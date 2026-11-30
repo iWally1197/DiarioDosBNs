@@ -23,12 +23,23 @@ const QUALITY = {
   equilibrada: { scale: 0.8, particles: 0.65, octaves: 4, bhSteps: 120, bloom: true, maxPx: 1.5 },
   leve: { scale: 0.6, particles: 0.35, octaves: 3, bhSteps: 70, bloom: false, maxPx: 1 }
 };
+function gpuName() {
+  try {
+    const gl = document.createElement('canvas').getContext('webgl2');
+    const ext = gl?.getExtension('WEBGL_debug_renderer_info');
+    const name = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : (gl?.getParameter(gl.RENDERER) || '');
+    gl?.getExtension('WEBGL_lose_context')?.loseContext();
+    return String(name);
+  } catch { return ''; }
+}
 function autoQuality() {
   const mobile = matchMedia('(pointer: coarse)').matches || innerWidth < 760;
-  const cores = navigator.hardwareConcurrency || 4;
-  if (mobile || cores <= 4) return 'leve';
-  if (cores <= 8) return 'equilibrada';
-  return 'alta';
+  const gpu = gpuName();
+  // GPUs integradas e de celular começam leves; a qualidade sobe sozinha se houver folga
+  if (mobile || /swiftshader|llvmpipe|software|mali|adreno|powervr|intel.*(uhd|hd) graphics/i.test(gpu)) return 'leve';
+  if (/intel|iris|apple|radeon\(tm\) graphics|vega/i.test(gpu)) return 'equilibrada';
+  if (/nvidia|geforce|rtx|gtx|radeon rx|quadro/i.test(gpu)) return 'alta';
+  return (navigator.hardwareConcurrency || 4) > 8 ? 'equilibrada' : 'leve';
 }
 
 /* ---------------- Elementos da página ---------------- */
@@ -271,6 +282,8 @@ function trackFrame(dt) {
     updateQualityNote();
   } else if (avg < 1 / 58 && renderScale < QUALITY[qualityName].scale) {
     lastAdapt = now; renderScale = Math.min(QUALITY[qualityName].scale, renderScale + 0.1); resize(true); updateQualityNote();
+  } else if (avg < 1 / 58 && qualityName === 'leve' && now - lastAdapt > 8000) {
+    lastAdapt = now; qualityName = 'equilibrada'; quality = { ...QUALITY.equilibrada }; renderScale = quality.scale; buildAll(); activeChapter = -1; updateQualityNote();
   }
 }
 function updateQualityNote() {
@@ -570,5 +583,14 @@ window.__cosmos = {
   pickables: () => pickables(simTime).map((p) => ({ id: p.id, screen: cam.project(p.center), radius: p.radius })),
   teardown,
   snap() { onScroll(); progressSmooth = progressTarget; },
+  bench(n = 20) { // ms por quadro com a GPU sincronizada
+    const gl = engine.gl, px = new Uint8Array(4);
+    const sync = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); // força o fim do quadro
+    frame(performance.now()); sync();
+    const t0 = performance.now();
+    for (let i = 0; i < n; i++) { frame(performance.now()); sync(); }
+    return +((performance.now() - t0) / n).toFixed(1);
+  },
+  setQuality(q) { applySetting('quality', q); },
   scrollToLocal(c, u) { const max = document.documentElement.scrollHeight - innerHeight; scrollTo(0, globalP(c, u) * max); }
 };
