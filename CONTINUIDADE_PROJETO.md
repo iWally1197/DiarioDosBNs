@@ -61,7 +61,9 @@
 - **Mascote flutuante:** o widget e seus estilos saíram de `quick-menu.js`, que também apaga as preferências antigas dele no navegador.
 - **Links e textos:** saíram o item "Assistente de Física" dos menus (todas as páginas e `quick-menu.js`), a nota do mascote e o cartão da IA na home (substituído por "Biblioteca de Física"), o link e o item do portal no `/universo/`, a rota em `clean-links.js`, `src-app.js` e `account-system.js` (incluindo o desvio `?next=ia` após o login), o `/ia/` do `sitemap.xml` e a menção no `llms.txt`.
 - **CSS:** o bloco "Assistente de Física e mascote oficial" saiu de `styles.css`, e as regras do mascote saíram de `ds.css`, `cosmos.css`, `chooser.css`, `questoes.css` e `vetores.css`.
-- **Mantidos de propósito:** as migrações `20261013090000_physics_ai_chat.sql` e `20261014235219_index_foreign_keys.sql` (histórico exigido pela verificação Supabase Preview) e, no Supabase, a função `physics-assistant` (ainda ATIVA) e as tabelas `physics_ai_conversations`, `physics_ai_messages` e `physics_ai_request_limits` (cerca de 25 mensagens). **Apagá-las é irreversível e depende da aprovação do proprietário.**
+- **Banco de dados (com aprovação do proprietário em 30/11/2026):** a migração `20261130212715_remove_physics_ai_assistant` apagou as tabelas `physics_ai_conversations`, `physics_ai_messages` e `physics_ai_request_limits` (2 conversas e 25 mensagens) e a função `consume_physics_ai_request()`. O arquivo do repositório é idêntico ao aplicado (mesmo hash). Contas, turmas, questões e animações foram conferidas e continuam intactas (14 usuários, 2 turmas, 1 176 questões, 92 animações).
+- **Mantidas de propósito:** as migrações antigas `20261013090000_physics_ai_chat.sql` e `20261014235219_index_foreign_keys.sql`, porque são o histórico exigido pela verificação Supabase Preview.
+- **Função `physics-assistant`:** continua listada no Supabase, mas já estava inerte (responde 410 "desativado" e não usa chave de API). As ferramentas disponíveis não apagam Edge Functions: **o proprietário deve apagá-la no painel** (Edge Functions → physics-assistant → Delete).
 - **Versões de cache:** `sem-ia-20261130-1` (`quick-menu.js`, `styles.css`, `account-system.js`, `src-app.js`, `clean-links.js`, `questoes.css`, `vetores.css`), `caderno-20261130-4` e `cosmos-20261130-3`.
 
 ## 3. Arquivos modificados
@@ -95,7 +97,7 @@
 5. `supabase/migrations/linked-project.json` contém SQL, apesar do nome. É ignorado pela CLI e foi mantido como estava.
 6. **Modo Interativo — desempenho:** medido no site publicado numa **Intel UHD Graphics** integrada (janela de 1024×768, `__cosmos.bench`): Leve de 8,8 a 10,3 ms por quadro, Equilibrada de 13 a 16,3 ms, Alta de 9 a 19,9 ms. A qualidade automática começa em Leve nessa GPU, sobe para Equilibrada quando há folga e reduz a resolução se passar de ~29 ms por quadro. Falta medir em tela cheia 1920×1080 e num celular real.
 7. **Modo Interativo — conta no cabeçalho:** a página `/universo/` não carrega `src-app.js`, então o botão do cabeçalho mostra "Entrar" mesmo com sessão ativa. O menu e as demais páginas funcionam normalmente.
-8. **Backend do assistente de IA ainda no Supabase:** a função `physics-assistant` (ativa) e as 3 tabelas `physics_ai_*`. O site não as usa mais. Para remover de vez: desativar ou apagar a função e criar uma migração que apague as tabelas e as funções `consume_physics_ai_request` e relacionadas. **Só fazer com aprovação explícita (apaga dados).**
+8. **Função `physics-assistant` no Supabase:** é a única sobra do assistente de IA. Está inerte, mas precisa ser apagada pelo painel do Supabase (Edge Functions → physics-assistant → Delete).
 9. Mensagem técnica exposta ao usuário: quando o serviço falha, `admin` mostra "Failed to fetch dynamically imported module…". Vem de `src-app.js` e pode ganhar um texto mais amigável.
 
 ## 5. Próxima etapa (exatamente)
