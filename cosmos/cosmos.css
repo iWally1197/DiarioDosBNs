@@ -163,9 +163,6 @@ html.cosmos-exploring .cosmos-main, html.cosmos-exploring .cosmos-rail { opacity
 html.cosmos-exploring, html.cosmos-exploring body { overflow: hidden; }
 html.cosmos-exploring #cosmos-canvas { cursor: grab; touch-action: none; }
 
-/* ---------- Mascote e acessibilidade sobre o universo ---------- */
-html.cosmos-page .bnzinho-widget { width: 70px; opacity: .9; }
-html.cosmos-page .bnzinho-widget__bubble { display: none; }
 
 /* ---------- Responsivo ---------- */
 @media (max-width: 760px) {

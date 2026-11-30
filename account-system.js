@@ -11,7 +11,7 @@
   const byId = (id) => document.getElementById(id);
   const setText = (node, value) => { if (node) node.textContent = String(value ?? ''); };
   const show = (node, visible = true) => { if (node) node.hidden = !visible; };
-  const legacyAccountRoutes = Object.freeze({'acessar-conta.html':'login/','admin-laboratorios.html':'admin-laboratorios/','admin.html':'admin/','escola.html':'escola/','aluno.html':'aluno/','animacao.html':'animacao/','apoie.html':'apoie/','auth-callback.html':'auth-callback/','auth.html':'login/','biblioteca-fisica.html':'biblioteca-fisica/','blender.html':'blender/','cadastro.html':'cadastro/','conta.html':'conta/','criar-perfil.html':'cadastro/','downloads.html':'downloads/','ia.html':'ia/','index.html':'','laboratorio-espelhos.html':'laboratorio-espelhos/','laboratorio-experimento.html':'laboratorio-experimento/','laboratorio-faraday.html':'laboratorio-faraday/','laboratorio-magnetismo.html':'laboratorio-magnetismo/','laboratorio-mru.html':'laboratorio-mru/','laboratorio-mruv.html':'laboratorio-mruv/','laboratorio-queda-livre.html':'laboratorio-queda-livre/','laboratorio.html':'laboratorio/','login.html':'login/','minha-area.html':'minha-area/','perfil.html':'perfil/','pesquisa.html':'pesquisa/','privacidade.html':'privacidade/','professor.html':'professor/','professores.html':'professores/','recuperar senha.html':'recuperar-senha/','recuperar-senha.html':'recuperar-senha/','site.html':'','termos.html':'termos/','topico.html':'topico/','turma.html':'turma/','turmas.html':'turmas/'});
+  const legacyAccountRoutes = Object.freeze({'acessar-conta.html':'login/','admin-laboratorios.html':'admin-laboratorios/','admin.html':'admin/','escola.html':'escola/','aluno.html':'aluno/','animacao.html':'animacao/','apoie.html':'apoie/','auth-callback.html':'auth-callback/','auth.html':'login/','biblioteca-fisica.html':'biblioteca-fisica/','blender.html':'blender/','cadastro.html':'cadastro/','conta.html':'conta/','criar-perfil.html':'cadastro/','downloads.html':'downloads/','index.html':'','laboratorio-espelhos.html':'laboratorio-espelhos/','laboratorio-experimento.html':'laboratorio-experimento/','laboratorio-faraday.html':'laboratorio-faraday/','laboratorio-magnetismo.html':'laboratorio-magnetismo/','laboratorio-mru.html':'laboratorio-mru/','laboratorio-mruv.html':'laboratorio-mruv/','laboratorio-queda-livre.html':'laboratorio-queda-livre/','laboratorio.html':'laboratorio/','login.html':'login/','minha-area.html':'minha-area/','perfil.html':'perfil/','pesquisa.html':'pesquisa/','privacidade.html':'privacidade/','professor.html':'professor/','professores.html':'professores/','recuperar senha.html':'recuperar-senha/','recuperar-senha.html':'recuperar-senha/','site.html':'','termos.html':'termos/','topico.html':'topico/','turma.html':'turma/','turmas.html':'turmas/'});
   const pageUrl = (file) => {
     const url = new URL(file, document.baseURI); let name = url.pathname.split('/').pop() || '';
     try { name = decodeURIComponent(name); } catch {}
@@ -202,10 +202,6 @@
       }
       status(notice, 'Entrada realizada. Abrindo suas turmas…', 'success');
       const requestedNext = new URLSearchParams(window.location.search).get('next');
-      if (requestedNext === 'ia') {
-        go('ia.html');
-        return;
-      }
       const returnUrl = safeReturnUrl();
       if (returnUrl) {
         window.location.assign(returnUrl);

@@ -2,7 +2,7 @@
 
 > **Leia este arquivo primeiro em toda nova sessão.** Depois analise o código atual e continue de onde parou. Não recomece do zero e preserve todas as funcionalidades existentes.
 
-Última atualização: 30/11/2026 · Etapa mais recente: **5 — Modo Interativo (Universo 3D)**
+Última atualização: 30/11/2026 · Etapa mais recente: **5b — Remoção do assistente de IA (BNzinho)**
 
 ---
 
@@ -10,7 +10,7 @@
 
 - **Site:** https://diariodosbns.com.br, publicado pelo GitHub Pages a partir da raiz da branch `main`.
 - **Repositório:** `iWally1197/DiarioDosBNs`.
-- **Backend:** Supabase, projeto `glzerebxnlkdtsbrwbhh`. Contas, turmas, atividades, questões, publicação de animações e assistente de IA.
+- **Backend:** Supabase, projeto `glzerebxnlkdtsbrwbhh`. Contas, turmas, atividades, questões e publicação de animações. (O assistente de IA foi retirado do site; ver Etapa 5b.)
 - **Tipo:** site estático em HTML, CSS e JS puros, sem build. Cada página existe duas vezes: na raiz (`login.html`) e numa pasta de rota limpa (`login/index.html`, com `<base href="/">`). **Altere sempre as duas.**
 - **Testes:** `node --test *.test.js` e `npm run test:questions`.
 
@@ -56,6 +56,14 @@
 - **Acessibilidade:** respeita `prefers-reduced-motion` e os modos da Central de Acessibilidade, sem flashes. O conteúdo é texto real em HTML. Se não houver WebGL2, aparece um aviso com o texto e o link para o modo clássico.
 - **Integração:** o cabeçalho, o menu, a Acessibilidade e o mascote do site continuam no universo. `ds.js` adiciona o atalho **Universo 3D** em todas as páginas do modo clássico. `clean-links.js` ganhou a rota `universo.html` → `/universo/`. O código 3D não importa nada de autenticação nem de banco.
 
+### Etapa 5b — Remoção completa do assistente de IA "BNzinho" (pedido do proprietário)
+- **Removidos:** a página do chat (`ia.html` e `ia/index.html` viraram só um redirecionamento para `/`, com `noindex`, para não quebrar links antigos), o script `physics-ai.js`, a imagem `assets/mascote-ia-fisica.png` e o código da função `supabase/functions/physics-assistant` com a entrada em `supabase/config.toml`.
+- **Mascote flutuante:** o widget e seus estilos saíram de `quick-menu.js`, que também apaga as preferências antigas dele no navegador.
+- **Links e textos:** saíram o item "Assistente de Física" dos menus (todas as páginas e `quick-menu.js`), a nota do mascote e o cartão da IA na home (substituído por "Biblioteca de Física"), o link e o item do portal no `/universo/`, a rota em `clean-links.js`, `src-app.js` e `account-system.js` (incluindo o desvio `?next=ia` após o login), o `/ia/` do `sitemap.xml` e a menção no `llms.txt`.
+- **CSS:** o bloco "Assistente de Física e mascote oficial" saiu de `styles.css`, e as regras do mascote saíram de `ds.css`, `cosmos.css`, `chooser.css`, `questoes.css` e `vetores.css`.
+- **Mantidos de propósito:** as migrações `20261013090000_physics_ai_chat.sql` e `20261014235219_index_foreign_keys.sql` (histórico exigido pela verificação Supabase Preview) e, no Supabase, a função `physics-assistant` (ainda ATIVA) e as tabelas `physics_ai_conversations`, `physics_ai_messages` e `physics_ai_request_limits` (cerca de 25 mensagens). **Apagá-las é irreversível e depende da aprovação do proprietário.**
+- **Versões de cache:** `sem-ia-20261130-1` (`quick-menu.js`, `styles.css`, `account-system.js`, `src-app.js`, `clean-links.js`, `questoes.css`, `vetores.css`), `caderno-20261130-4` e `cosmos-20261130-3`.
+
 ## 3. Arquivos modificados
 
 | Etapa | Arquivos |
@@ -87,7 +95,8 @@
 5. `supabase/migrations/linked-project.json` contém SQL, apesar do nome. É ignorado pela CLI e foi mantido como estava.
 6. **Modo Interativo — desempenho:** medido no site publicado numa **Intel UHD Graphics** integrada (janela de 1024×768, `__cosmos.bench`): Leve de 8,8 a 10,3 ms por quadro, Equilibrada de 13 a 16,3 ms, Alta de 9 a 19,9 ms. A qualidade automática começa em Leve nessa GPU, sobe para Equilibrada quando há folga e reduz a resolução se passar de ~29 ms por quadro. Falta medir em tela cheia 1920×1080 e num celular real.
 7. **Modo Interativo — conta no cabeçalho:** a página `/universo/` não carrega `src-app.js`, então o botão do cabeçalho mostra "Entrar" mesmo com sessão ativa. O menu e as demais páginas funcionam normalmente.
-8. Mensagem técnica exposta ao usuário: quando o serviço falha, `admin` mostra "Failed to fetch dynamically imported module…". Vem de `src-app.js` e pode ganhar um texto mais amigável.
+8. **Backend do assistente de IA ainda no Supabase:** a função `physics-assistant` (ativa) e as 3 tabelas `physics_ai_*`. O site não as usa mais. Para remover de vez: desativar ou apagar a função e criar uma migração que apague as tabelas e as funções `consume_physics_ai_request` e relacionadas. **Só fazer com aprovação explícita (apaga dados).**
+9. Mensagem técnica exposta ao usuário: quando o serviço falha, `admin` mostra "Failed to fetch dynamically imported module…". Vem de `src-app.js` e pode ganhar um texto mais amigável.
 
 ## 5. Próxima etapa (exatamente)
 
@@ -104,6 +113,6 @@
 - Não expor credenciais. `supabase-config.js` contém só a chave publicável.
 - No GitHub, apenas commits normais e avanço direto da `main`; nada de push forçado ou reescrita de histórico.
 - Ao mudar um `.js` ou `.css`, troque o `?v=` nas páginas que o carregam, por causa do cache do GitHub Pages.
-- No Modo Interativo, ao mudar arquivos de `cosmos/`, troque a versão atual (`cosmos-20261130-2`) nas páginas `universo/index.html`, `universo.html` e no bloco `xp:` das três páginas iniciais.
+- No Modo Interativo, ao mudar arquivos de `cosmos/`, troque a versão atual (`cosmos-20261130-3`) nas páginas `universo/index.html`, `universo.html` e no bloco `xp:` das três páginas iniciais.
 - Para a camada visual, troque a versão `caderno-…` dentro do bloco `ds:start…ds:end` de cada HTML.
 - Antes de publicar, rode os testes e compare as falhas com a lista da seção 4: não pode surgir falha nova.

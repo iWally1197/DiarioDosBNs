@@ -83,7 +83,6 @@
 .vl-limit-note { margin:10px 0 0; color:var(--vl-muted); font-size:9px; line-height:1.5; }
 .vector-lab-page :is(button,input,select,summary,a):focus-visible { outline:3px solid #f0ca78; outline-offset:2px; }
 /* Mantém a área de trabalho desobstruída; atalhos acessíveis permanecem no fluxo abaixo do laboratório. */
-.vector-lab-page #bnzinho-widget,.vector-lab-page .bnzinho-restore { display:none!important; }
 .vector-lab-page .a11y-launcher { position:static!important; display:block!important; width:max-content; margin:16px auto 24px; }
 .vector-lab-page.high-contrast { --vl-bg:#000; --vl-surface:#080808; --vl-surface-2:#000; --vl-line:rgba(255,255,255,.6); --vl-text:#fff; --vl-muted:#fff; --vl-gold:#ffdc00; --vl-blue:#00d8ff; }
 .vector-lab-page.low-stimulation * { animation:none!important; transition:none!important; box-shadow:none!important; text-shadow:none!important; }
