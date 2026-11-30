@@ -84,7 +84,7 @@
    - 15 conjuntos de políticas RLS permissivas duplicadas (aviso de desempenho).
 4. **Telas com login feito não foram vistas visualmente** (admin, minha área, turmas, perfil), porque o Supabase não é acessível do ambiente de testes. Os fluxos foram testados com uma biblioteca do Supabase simulada.
 5. `supabase/migrations/linked-project.json` contém SQL, apesar do nome. É ignorado pela CLI e foi mantido como estava.
-6. **Modo Interativo — desempenho real não medido:** os testes rodaram com renderização por software (sem GPU), que é lenta. A qualidade automática reduz a resolução sozinha, mas é preciso confirmar a fluidez num notebook e num celular reais.
+6. **Modo Interativo — desempenho:** medido no site publicado numa **Intel UHD Graphics** integrada (janela de 1024×768, `__cosmos.bench`): Leve de 8,8 a 10,3 ms por quadro, Equilibrada de 13 a 16,3 ms, Alta de 9 a 19,9 ms. A qualidade automática começa em Leve nessa GPU, sobe para Equilibrada quando há folga e reduz a resolução se passar de ~29 ms por quadro. Falta medir em tela cheia 1920×1080 e num celular real.
 7. **Modo Interativo — conta no cabeçalho:** a página `/universo/` não carrega `src-app.js`, então o botão do cabeçalho mostra "Entrar" mesmo com sessão ativa. O menu e as demais páginas funcionam normalmente.
 8. Mensagem técnica exposta ao usuário: quando o serviço falha, `admin` mostra "Failed to fetch dynamically imported module…". Vem de `src-app.js` e pode ganhar um texto mais amigável.
 
@@ -92,7 +92,7 @@
 
 **Etapa 6 — Validar o Modo Interativo em aparelhos reais e afinar.**
 
-1. Abrir https://diariodosbns.com.br com **Ctrl+F5**, conferir a tela de escolha, entrar no Modo interativo e percorrer os 6 capítulos para baixo e para cima, no notebook e no celular.
+1. (Medição na Intel UHD já feita, ver seção 4, item 6.) Abrir https://diariodosbns.com.br com **Ctrl+F5**, conferir a tela de escolha, entrar no Modo interativo e percorrer os 6 capítulos para baixo e para cima, no notebook e no celular.
 2. Se travar, abrir as Configurações da viagem e ver a nota de resolução. Se cair abaixo de 60%, reduzir as contagens de partículas em `QUALITY` (`cosmos/app.js`) ou os passos do buraco negro (`bhSteps`).
 3. Confirmar no notebook com login feito que home, Downloads e Tópico não recarregam sozinhos (Etapa 4 anterior, ainda pendente), e revisar visualmente admin, minha área, turmas e perfil.
 4. Opcionais: mostrar a conta logada no cabeçalho do universo sem carregar `src-app.js`; otimizar o laboratório de magnetismo; preparar a migração de segurança do Supabase (**só aplicar com aprovação**).
