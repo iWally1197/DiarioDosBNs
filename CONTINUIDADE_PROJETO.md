@@ -54,7 +54,7 @@
   - trilha de capítulos, barra de progresso, paralaxe e partículas que reagem ao cursor.
 - **Controles:** pausar movimento, som ambiente (WebAudio, desligado por padrão), intensidade do movimento, efeitos intensos, qualidade (automática, alta, equilibrada ou leve, com redução automática de resolução, brilho e passos do buraco negro), navegação capítulo por capítulo sem rolagem e troca para o modo clássico. Configurações salvas em `localStorage['diario-bns-cosmos-settings:v1']`.
 - **Acessibilidade:** respeita `prefers-reduced-motion` e os modos da Central de Acessibilidade, sem flashes. O conteúdo é texto real em HTML. Se não houver WebGL2, aparece um aviso com o texto e o link para o modo clássico.
-- **Integração:** o cabeçalho, o menu, a Acessibilidade e o mascote do site continuam no universo. `ds.js` adiciona o atalho **Universo 3D** em todas as páginas do modo clássico. `clean-links.js` ganhou a rota `universo.html` → `/universo/`. O código 3D não importa nada de autenticação nem de banco.
+- **Integração:** o cabeçalho, o menu e a Acessibilidade do site continuam no universo. `ds.js` adiciona o atalho **Universo 3D** em todas as páginas do modo clássico. `clean-links.js` ganhou a rota `universo.html` → `/universo/`. O código 3D não importa nada de autenticação nem de banco.
 
 ### Etapa 5b — Remoção completa do assistente de IA "BNzinho" (pedido do proprietário)
 - **Removidos:** a página do chat (`ia.html` e `ia/index.html` viraram só um redirecionamento para `/`, com `noindex`, para não quebrar links antigos), o script `physics-ai.js`, a imagem `assets/mascote-ia-fisica.png` e o código da função `supabase/functions/physics-assistant` com a entrada em `supabase/config.toml`.
