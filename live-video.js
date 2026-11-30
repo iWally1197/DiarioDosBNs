@@ -43,7 +43,7 @@
   }
 
   async function loadConfig() {
-    const module = await import('./src-supabase.js?v=live-admin-settings');
+    const module = await import('./src-supabase.js?v=single-client-20261130-1');
     const client = await module.supabasePromise;
     if (!client) throw new Error(module.supabaseLoadError || 'Serviço de configuração indisponível.');
     const { data, error } = await client.from('site_settings').select('value').eq('key', 'live_video').maybeSingle();

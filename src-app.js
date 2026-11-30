@@ -1,4 +1,4 @@
-import { supabase, supabaseReady, supabasePromise, supabaseLoadError } from './src-supabase.js?v=auth-fix-20261008';
+import { supabase, supabaseReady, supabasePromise, supabaseLoadError } from './src-supabase.js?v=single-client-20261130-1';
 
 // Load the shared accessibility controls on every page that uses the app module.
 if (!document.querySelector('script[data-diario-accessibility]')) {

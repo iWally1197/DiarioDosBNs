@@ -1,6 +1,6 @@
 import { experiments } from "./laboratorio-catalogo.js?v=mirror-catalog-tabs-20261023-1";
 import { laboratoryPublicationByExperimentId, laboratoryPublicationSlugs } from "./laboratorio-publicacao.js?v=laboratory-publication-sync-20261023-1";
-import { supabasePromise } from "./src-supabase.js?v=auth-fix-20261008";
+import { supabasePromise } from "./src-supabase.js?v=single-client-20261130-1";
 
 function withDeadline(promise, timeoutMs, message) {
   let timer;

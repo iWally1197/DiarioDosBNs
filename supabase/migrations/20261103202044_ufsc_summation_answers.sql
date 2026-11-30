@@ -1,6 +1,3 @@
--- Add support for UFSC's original seven-item sum-answer format.
--- This keeps standard A-E questions and the UEM five-code format working.
-
 create or replace function public.physics_question_choices_valid(
   p_choices jsonb,
   p_correct_option text,
@@ -68,14 +65,3 @@ as $function$
     false
   );
 $function$;
-
-alter table public.physics_questions
-  drop constraint if exists physics_questions_correct_option_check;
-
-alter table public.physics_questions
-  add constraint physics_questions_correct_option_check
-  check (
-    correct_option is null
-    or correct_option = any (array['A','B','C','D','E']::text[])
-    or correct_option ~ '^(0[0-9]|[1-9][0-9]|1[01][0-9]|12[0-7])$'
-  );

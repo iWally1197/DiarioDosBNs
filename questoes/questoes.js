@@ -1,5 +1,5 @@
 import {filterQuestions,filterByView,sortQuestions as sortQuestionList,recordAnswer,toggleFavorite,summarizeProgress,normalizeQuestionList,loadProgress,saveProgress} from "./questoes-core.mjs?v=ufsc-somatorio-20261103-1";
-import {supabasePromise} from "/src-supabase.js";
+import {supabasePromise} from "/src-supabase.js?v=single-client-20261130-1";
 import "./questoes-data.js?v=questoes-sem-autoral-20261029-1";
 
 (() => {

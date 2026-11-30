@@ -19,34 +19,53 @@ const fetchWithTimeout = async (input, init = {}) => {
   }
 };
 
-export const supabasePromise = (async () => {
+// Um único cliente por página. Os arquivos importam este módulo com query strings
+// diferentes (?v=...), e o navegador trata cada URL como um módulo separado. Sem este
+// registro compartilhado, cada cópia criava o próprio GoTrueClient e todos disputavam
+// a mesma sessão salva ("Multiple GoTrueClient instances detected"), o que podia
+// travar a verificação de login na renovação do token.
+export const SUPABASE_SDK_URL = 'https://esm.sh/@supabase/supabase-js@2.120.0';
+const shared = typeof window !== 'undefined'
+  ? (window.__diarioSupabaseShared ||= {})
+  : {};
+
+const createSharedClient = async () => {
   if (!supabaseReady) return null;
   let timer;
   try {
     const { createClient } = await Promise.race([
-      import('https://esm.sh/@supabase/supabase-js@2'),
+      import(SUPABASE_SDK_URL),
       new Promise((_, reject) => {
         timer = setTimeout(() => reject(new Error('O serviço de login demorou para responder.')), 12000);
       })
     ]);
     clearTimeout(timer);
-    supabase = createClient(supabaseConfig.url, supabaseConfig.publishableKey, {
+    const client = createClient(supabaseConfig.url, supabaseConfig.publishableKey, {
       auth: {
         flowType: 'pkce',
         persistSession: true,
         autoRefreshToken: true,
-        detectSessionInUrl: false
+        // As páginas de conta (account-system.js) pedem a leitura do retorno do e-mail.
+        detectSessionInUrl: Boolean(shared.detectSessionInUrl)
       },
       global: { fetch: fetchWithTimeout }
     });
-    if (typeof window !== 'undefined') window.diarioSupabase = supabase;
-    return supabase;
+    if (typeof window !== 'undefined') window.diarioSupabase = client;
+    return client;
   } catch (error) {
     clearTimeout(timer);
-    supabaseLoadError = error?.message || 'Não foi possível carregar o serviço de login.';
+    shared.error = error?.message || 'Não foi possível carregar o serviço de login.';
+    shared.promise = null; // permite nova tentativa sem recarregar
     return null;
   }
-})();
+};
 
-if (typeof window !== 'undefined') window.diarioSupabase = null;
+if (!shared.promise) shared.promise = createSharedClient();
 
+export const supabasePromise = shared.promise.then((client) => {
+  supabase = client;
+  supabaseLoadError = client ? '' : (shared.error || 'Não foi possível carregar o serviço de login.');
+  return client;
+});
+
+if (typeof window !== 'undefined' && !window.diarioSupabase) window.diarioSupabase = null;

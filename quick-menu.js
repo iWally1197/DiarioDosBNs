@@ -31,7 +31,7 @@
   applyTeacherVisibility(false);
   const checkTeacherAccess = async () => {
     try {
-      const { supabasePromise, supabaseReady } = await import('./src-supabase.js?v=auth-fix-20261008');
+      const { supabasePromise, supabaseReady } = await import('./src-supabase.js?v=single-client-20261130-1');
       if (!supabaseReady) return;
       const client = await supabasePromise;
       if (!client) return;

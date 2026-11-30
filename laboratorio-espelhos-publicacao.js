@@ -1,4 +1,4 @@
-import { supabasePromise } from './src-supabase.js';
+import { supabasePromise } from './src-supabase.js?v=single-client-20261130-1';
 
 const mirrors = Object.freeze([
   { tab: 'tab-plano', slug: 'lab-espelho-plano' },

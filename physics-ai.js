@@ -1,4 +1,4 @@
-import { supabasePromise } from './src-supabase.js';
+import { supabasePromise } from './src-supabase.js?v=single-client-20261130-1';
 
 const mascotImageSrc = 'assets/mascote-ia-fisica.png?v=bnzinho-art-20261013-1';
 const webLlmModuleUrl = 'https://esm.run/@mlc-ai/web-llm@0.2.85';

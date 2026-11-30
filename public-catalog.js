@@ -13,7 +13,7 @@ function withDeadline(promise, timeoutMs, message) {
 export function loadPublishedAnimationSlugs() {
   if (!diarioPublishedSlugsPromise) {
     const request = (async () => {
-      const { supabasePromise } = await import('./src-supabase.js?v=auth-fix-20261008');
+      const { supabasePromise } = await import('./src-supabase.js?v=single-client-20261130-1');
       const supabase = await withDeadline(
         supabasePromise,
         5000,

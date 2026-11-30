@@ -60,26 +60,42 @@
     });
   }
 
+  // Compartilha um único cliente Supabase com os demais scripts da página (menu, src-app).
+  // Este arquivo carrega antes deles e pede a leitura do retorno do e-mail (detectSessionInUrl).
+  const sharedSupabase = (window.__diarioSupabaseShared ||= {});
+  sharedSupabase.detectSessionInUrl = true;
+  const SUPABASE_SDK_URL = 'https://esm.sh/@supabase/supabase-js@2.120.0';
+
+  function createClient() {
+    return Promise.all([
+      import('./supabase-config.js'),
+      import(SUPABASE_SDK_URL)
+    ]).then(([configModule, sdk]) => {
+      const config = configModule.supabaseConfig;
+      if (!config?.url || !config?.publishableKey) throw new Error('Falta configurar o Supabase neste site.');
+      const client = sdk.createClient(config.url, config.publishableKey, {
+        auth: {
+          flowType: 'pkce',
+          persistSession: true,
+          autoRefreshToken: true,
+          detectSessionInUrl: true
+        },
+        global: { fetch: fetchWithDeadline }
+      });
+      window.diarioSupabase = client;
+      return client;
+    });
+  }
+
   function getClient() {
     if (!clientPromise) {
-      clientPromise = withDeadline(Promise.all([
-        import('./supabase-config.js'),
-        import('https://esm.sh/@supabase/supabase-js@2')
-      ]), 'O serviço de conta demorou para abrir. Confira a internet e tente de novo.')
-        .then(([configModule, sdk]) => {
-          const config = configModule.supabaseConfig;
-          if (!config?.url || !config?.publishableKey) throw new Error('Falta configurar o Supabase neste site.');
-          return sdk.createClient(config.url, config.publishableKey, {
-            auth: {
-              flowType: 'pkce',
-              persistSession: true,
-              autoRefreshToken: true,
-              detectSessionInUrl: true
-            },
-            global: { fetch: fetchWithDeadline }
-          });
+      if (!sharedSupabase.promise) sharedSupabase.promise = createClient().catch((error) => { sharedSupabase.error = error?.message || ''; return null; });
+      clientPromise = withDeadline(sharedSupabase.promise, 'O serviço de conta demorou para abrir. Confira a internet e tente de novo.')
+        .then((client) => {
+          if (!client) throw new Error(sharedSupabase.error || 'A conexão demorou ou caiu. Atualize a página e tente novamente.');
+          return client;
         })
-        .catch((error) => { clientPromise = null; throw error; });
+        .catch((error) => { clientPromise = null; if (sharedSupabase.promise) sharedSupabase.promise.then((c) => { if (!c) sharedSupabase.promise = null; }); throw error; });
     }
     return clientPromise;
   }
