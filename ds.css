@@ -86,11 +86,6 @@
 }
 
 /* ---------- 2. Base ---------- */
-@view-transition { navigation: auto; }
-::view-transition-old(root) { animation: ds-vt-out 180ms var(--ease) both; }
-::view-transition-new(root) { animation: ds-vt-in 280ms var(--ease-out) both; }
-@keyframes ds-vt-out { to { opacity: 0; } }
-@keyframes ds-vt-in { from { opacity: 0; transform: translateY(6px); } }
 
 html { scroll-padding-top: calc(var(--header-h) + 16px); }
 html body {
@@ -393,7 +388,6 @@ html body .account-message.is-busy { color: var(--muted) !important; border-styl
 /* ---------- 10. Movimento reduzido e modos de acessibilidade ---------- */
 @media (prefers-reduced-motion: reduce) {
   html.ds-js .ds-reveal { opacity: 1; transform: none; transition: none; }
-  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
   .ds-progress.is-loading, .eyebrow-dot { animation: none; }
 }
 html:has(body.a11y-motion-reduced, body.a11y-motion-minimal, body.a11y-stimulation-minimal) .ds-reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
