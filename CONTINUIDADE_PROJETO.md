@@ -34,7 +34,8 @@
 - **Verificação Supabase Preview no GitHub:** os arquivos de migração foram renomeados e divididos para as versões já aplicadas no banco (`20261031005254`, `20261103202044`, `20261103202320`), com conteúdo idêntico ao do banco. **O banco não foi alterado.** A verificação passou no commit `bd09a47`.
 
 
-### Etapa 5 — Modo Interativo: viagem 3D pelo universo
+### Etapa 5 — Modo Interativo: viagem 3D pelo universo (commits `c7e7ae5` e `c06a4a5`)
+(A Etapa 4, validação com conta real, segue pendente: ver seção 5.)
 - **Tecnologia:** motor próprio em **WebGL2** (`cosmos/engine.js`). Three.js e GSAP não puderam ser instalados no ambiente de desenvolvimento, que não tem rede para pacotes. Não há dependência externa nem CDN.
 - **Tela de escolha** na página inicial (`cosmos/chooser.js` e `cosmos/chooser.css`): aparece só na primeira visita, com fundo 3D de estrelas em túnel e os botões Modo interativo, Modo clássico e "Decidir depois" (Esc). A escolha fica salva em `localStorage['diario-bns-experiencia']` (`interativo` ou `classico`).
   - Um script no `<head>` de `index.html`, `site.html` e `site/index.html` (bloco `<!-- xp:start -->…<!-- xp:end -->`) redireciona para `/universo/` quando a preferência é `interativo`, exceto em links com âncora (`/#animacoes`).
@@ -103,6 +104,6 @@
 - Não expor credenciais. `supabase-config.js` contém só a chave publicável.
 - No GitHub, apenas commits normais e avanço direto da `main`; nada de push forçado ou reescrita de histórico.
 - Ao mudar um `.js` ou `.css`, troque o `?v=` nas páginas que o carregam, por causa do cache do GitHub Pages.
-- No Modo Interativo, ao mudar arquivos de `cosmos/`, troque `cosmos-20261130-1` nas páginas `universo/index.html`, `universo.html` e no bloco `xp:` das três páginas iniciais.
+- No Modo Interativo, ao mudar arquivos de `cosmos/`, troque a versão atual (`cosmos-20261130-2`) nas páginas `universo/index.html`, `universo.html` e no bloco `xp:` das três páginas iniciais.
 - Para a camada visual, troque a versão `caderno-…` dentro do bloco `ds:start…ds:end` de cada HTML.
 - Antes de publicar, rode os testes e compare as falhas com a lista da seção 4: não pode surgir falha nova.
