@@ -107,6 +107,7 @@
       ['Downloads', '/downloads/'],
       ['Turmas', '/turmas/']
     ];
+    const onCosmos = here.startsWith('/universo');
     const links = document.createElement('nav');
     links.className = 'ds-primary-links';
     links.setAttribute('aria-label', 'Atalhos principais');
@@ -118,6 +119,20 @@
       if (path !== '/' && here.startsWith(path)) a.setAttribute('aria-current', 'page');
       links.append(a);
     });
+
+    // atalho para o Modo Interativo (universo 3D) em todas as páginas do modo clássico
+    if (!onCosmos) {
+      const space = document.createElement('a');
+      space.href = '/universo/'; space.className = 'ds-space-link'; space.textContent = 'Universo 3D';
+      links.append(space);
+      const addMenuItem = (container) => {
+        if (!container || container.querySelector('a[href="/universo/"]')) return;
+        const a = document.createElement('a'); a.href = '/universo/'; a.textContent = 'Universo 3D (modo interativo)';
+        container.prepend(a);
+      };
+      addMenuItem(header.querySelector('.nav'));
+      addMenuItem(header.querySelector('.quick-access-panel'));
+    }
 
     const cta = document.createElement('a');
     cta.className = 'ds-header-cta';

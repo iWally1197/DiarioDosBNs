@@ -725,3 +725,8 @@ html body:has(.site-header .nav.is-open, .quick-access-panel.is-open) :is(.bnzin
   html body .site-header .nav > a, html body .site-header .nav .nav-account-links a { font-size: 1.05rem; min-height: 46px; }
   html body .site-header .nav > a:hover, html body .site-header .nav .nav-account-links a:hover { color: var(--gold); }
 }
+
+/* Atalho para o Modo Interativo */
+.ds-primary-links a.ds-space-link { margin-left: 4px; padding-left: 26px; color: var(--text); }
+.ds-primary-links a.ds-space-link::before { content: ""; position: absolute; left: 10px; top: 50%; width: 9px; height: 9px; margin-top: -4.5px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff, var(--accent) 55%, transparent 60%); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+.ds-primary-links a.ds-space-link:hover::before { box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 28%, transparent); }

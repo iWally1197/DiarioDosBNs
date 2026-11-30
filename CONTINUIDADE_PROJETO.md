@@ -2,7 +2,7 @@
 
 > **Leia este arquivo primeiro em toda nova sessão.** Depois analise o código atual e continue de onde parou. Não recomece do zero e preserve todas as funcionalidades existentes.
 
-Última atualização: 30/11/2026 · Último commit na `main`: `bd09a47` (o commit que adiciona este arquivo vem logo depois)
+Última atualização: 30/11/2026 · Etapa mais recente: **5 — Modo Interativo (Universo 3D)**
 
 ---
 
@@ -33,6 +33,28 @@
 - **Um cliente Supabase por página:** `src-supabase.js` e `account-system.js` compartilham o cliente em `window.__diarioSupabaseShared`. `account-system.js` marca `detectSessionInUrl = true`, necessário para o retorno do login por e-mail. O supabase-js está fixado em `2.120.0` (`esm.sh`), e todas as importações usam `src-supabase.js?v=single-client-20261130-1`.
 - **Verificação Supabase Preview no GitHub:** os arquivos de migração foram renomeados e divididos para as versões já aplicadas no banco (`20261031005254`, `20261103202044`, `20261103202320`), com conteúdo idêntico ao do banco. **O banco não foi alterado.** A verificação passou no commit `bd09a47`.
 
+
+### Etapa 5 — Modo Interativo: viagem 3D pelo universo
+- **Tecnologia:** motor próprio em **WebGL2** (`cosmos/engine.js`). Three.js e GSAP não puderam ser instalados no ambiente de desenvolvimento, que não tem rede para pacotes. Não há dependência externa nem CDN.
+- **Tela de escolha** na página inicial (`cosmos/chooser.js` e `cosmos/chooser.css`): aparece só na primeira visita, com fundo 3D de estrelas em túnel e os botões Modo interativo, Modo clássico e "Decidir depois" (Esc). A escolha fica salva em `localStorage['diario-bns-experiencia']` (`interativo` ou `classico`).
+  - Um script no `<head>` de `index.html`, `site.html` e `site/index.html` (bloco `<!-- xp:start -->…<!-- xp:end -->`) redireciona para `/universo/` quando a preferência é `interativo`, exceto em links com âncora (`/#animacoes`).
+  - `/?modo=classico` e `/?modo=interativo` trocam a preferência.
+- **Página `/universo/`** (`universo/index.html` e a cópia `universo.html`), com 6 capítulos:
+  - origem;
+  - estrela gigante com plasma, protuberâncias e ondas de calor;
+  - sistema planetário com 4 planetas (rochoso, oceânico com nuvens e lua, gigante gasoso, planeta com anéis e sombra), luas e cinturão de asteroides instanciado;
+  - nebulosa volumétrica e galáxia espiral em partículas com rotação diferencial;
+  - buraco negro com **traçado de raios** (lente gravitacional, disco de acreção com gradiente térmico e Doppler), ergosfera, grade de curvatura e partículas em espiral;
+  - teia cósmica com galáxias distantes e o portal para todas as áreas do site.
+- **Arquivos:** `cosmos/shaders.js` (shaders GLSL), `cosmos/world.js` (capítulos construídos sob demanda e liberados quando ficam longe), `cosmos/app.js` (rolagem → câmera, interação, interface), `cosmos/cosmos.css`.
+- **Interação:**
+  - seleção por raio (clique ou toque) com painel de informações e "Explorar de perto" (órbita com arrastar, roda, pinça e teclado);
+  - botões acessíveis por capítulo;
+  - trilha de capítulos, barra de progresso, paralaxe e partículas que reagem ao cursor.
+- **Controles:** pausar movimento, som ambiente (WebAudio, desligado por padrão), intensidade do movimento, efeitos intensos, qualidade (automática, alta, equilibrada ou leve, com redução automática de resolução, brilho e passos do buraco negro), navegação capítulo por capítulo sem rolagem e troca para o modo clássico. Configurações salvas em `localStorage['diario-bns-cosmos-settings:v1']`.
+- **Acessibilidade:** respeita `prefers-reduced-motion` e os modos da Central de Acessibilidade, sem flashes. O conteúdo é texto real em HTML. Se não houver WebGL2, aparece um aviso com o texto e o link para o modo clássico.
+- **Integração:** o cabeçalho, o menu, a Acessibilidade e o mascote do site continuam no universo. `ds.js` adiciona o atalho **Universo 3D** em todas as páginas do modo clássico. `clean-links.js` ganhou a rota `universo.html` → `/universo/`. O código 3D não importa nada de autenticação nem de banco.
+
 ## 3. Arquivos modificados
 
 | Etapa | Arquivos |
@@ -41,6 +63,7 @@
 | Fontes | `ds.css` e o bloco `ds:` das 78 páginas `.html` |
 | Supabase | `src-supabase.js`, `account-system.js`, `animation-access.js`; importação unificada em `features.js`, `laboratorio-catalogo-ui.js`, `laboratorio-espelhos-publicacao.js`, `live-video.js`, `physics-ai.js`, `public-catalog.js`, `questoes/questoes.js`, `quick-menu.js`, `src-app.js`, `admin/questoes/admin-questoes.js`; 28 `.html` com a nova versão de `animation-access.js` e `account-system.js`; 3 migrações em `supabase/migrations/` |
 | Continuidade | `CONTINUIDADE_PROJETO.md` (este arquivo) |
+| Modo Interativo | novos: `cosmos/engine.js`, `cosmos/shaders.js`, `cosmos/world.js`, `cosmos/app.js`, `cosmos/cosmos.css`, `cosmos/chooser.js`, `cosmos/chooser.css`, `universo/index.html`, `universo.html`; alterados: `index.html`, `site.html`, `site/index.html` (bloco `xp:`), `ds.js` e `ds.css` (atalho Universo 3D), `clean-links.js` (rota), versão `caderno-20261130-3` no bloco `ds:` das 80 páginas |
 
 ## 4. Erros e problemas pendentes
 
@@ -61,16 +84,18 @@
    - 15 conjuntos de políticas RLS permissivas duplicadas (aviso de desempenho).
 4. **Telas com login feito não foram vistas visualmente** (admin, minha área, turmas, perfil), porque o Supabase não é acessível do ambiente de testes. Os fluxos foram testados com uma biblioteca do Supabase simulada.
 5. `supabase/migrations/linked-project.json` contém SQL, apesar do nome. É ignorado pela CLI e foi mantido como estava.
-6. Mensagem técnica exposta ao usuário: quando o serviço falha, `admin` mostra "Failed to fetch dynamically imported module…". Vem de `src-app.js` e pode ganhar um texto mais amigável.
+6. **Modo Interativo — desempenho real não medido:** os testes rodaram com renderização por software (sem GPU), que é lenta. A qualidade automática reduz a resolução sozinha, mas é preciso confirmar a fluidez num notebook e num celular reais.
+7. **Modo Interativo — conta no cabeçalho:** a página `/universo/` não carrega `src-app.js`, então o botão do cabeçalho mostra "Entrar" mesmo com sessão ativa. O menu e as demais páginas funcionam normalmente.
+8. Mensagem técnica exposta ao usuário: quando o serviço falha, `admin` mostra "Failed to fetch dynamically imported module…". Vem de `src-app.js` e pode ganhar um texto mais amigável.
 
 ## 5. Próxima etapa (exatamente)
 
-**Etapa 4 — Validar com uma conta real e revisar as telas logadas.**
+**Etapa 6 — Validar o Modo Interativo em aparelhos reais e afinar.**
 
-1. Pedir ao usuário que abra o site no notebook com **Ctrl+F5**, entre na conta e confirme que home, Downloads e Tópico carregam sem recarregar sozinhos.
-2. Conferir nos logs do Supabase (`query_logs`, `edge_logs`, caminho `/rest/v1/animations`) que não há mais picos de dezenas de requisições por minuto vindas de um único IP.
-3. Com o usuário logado, revisar visualmente admin, minha área, turmas e perfil no tema claro e no escuro, e ajustar `ds.css` onde a camada nova conflitar com os estilos antigos.
-4. Depois disso, conforme o usuário escolher: (a) otimizar o laboratório de magnetismo (item 2 da seção 4), ou (b) preparar uma migração com os ajustes de segurança do Supabase (item 3), **só aplicando após aprovação explícita**.
+1. Abrir https://diariodosbns.com.br com **Ctrl+F5**, conferir a tela de escolha, entrar no Modo interativo e percorrer os 6 capítulos para baixo e para cima, no notebook e no celular.
+2. Se travar, abrir as Configurações da viagem e ver a nota de resolução. Se cair abaixo de 60%, reduzir as contagens de partículas em `QUALITY` (`cosmos/app.js`) ou os passos do buraco negro (`bhSteps`).
+3. Confirmar no notebook com login feito que home, Downloads e Tópico não recarregam sozinhos (Etapa 4 anterior, ainda pendente), e revisar visualmente admin, minha área, turmas e perfil.
+4. Opcionais: mostrar a conta logada no cabeçalho do universo sem carregar `src-app.js`; otimizar o laboratório de magnetismo; preparar a migração de segurança do Supabase (**só aplicar com aprovação**).
 
 ## 6. Regras para continuar com segurança
 
@@ -78,5 +103,6 @@
 - Não expor credenciais. `supabase-config.js` contém só a chave publicável.
 - No GitHub, apenas commits normais e avanço direto da `main`; nada de push forçado ou reescrita de histórico.
 - Ao mudar um `.js` ou `.css`, troque o `?v=` nas páginas que o carregam, por causa do cache do GitHub Pages.
+- No Modo Interativo, ao mudar arquivos de `cosmos/`, troque `cosmos-20261130-1` nas páginas `universo/index.html`, `universo.html` e no bloco `xp:` das três páginas iniciais.
 - Para a camada visual, troque a versão `caderno-…` dentro do bloco `ds:start…ds:end` de cada HTML.
 - Antes de publicar, rode os testes e compare as falhas com a lista da seção 4: não pode surgir falha nova.

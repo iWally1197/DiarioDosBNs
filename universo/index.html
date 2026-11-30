@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="pt-BR" class="cosmos-page" data-theme="dark">
+<head>
+  <base href="/">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#04060d">
+  <title>Universo 3D — Diário dos BNs</title>
+  <meta name="description" content="Modo Interativo do Diário dos BNs: uma viagem 3D por estrelas, planetas, nebulosas, galáxias e buracos negros controlada pela rolagem.">
+  <link rel="canonical" href="https://diariodosbns.com.br/universo/">
+  <link rel="icon" href="/favicon.ico" sizes="48x48" type="image/x-icon">
+  <script defer src="/clean-links.js?v=clean-routes-20261130-1"></script>
+  <link rel="stylesheet" href="/styles.css?v=mobile-20261028-1">
+  <script defer src="/quick-menu.js?v=teacher-visibility-20261019-1"></script>
+  <script defer data-diario-accessibility="true" src="/accessibility.js?v=accessibility-20261013-1"></script>
+  
+  <link rel="stylesheet" href="/cosmos/cosmos.css?v=cosmos-20261130-1">
+  <script type="module" src="/cosmos/app.js?v=cosmos-20261130-1"></script>
+<!-- ds:start --><script>try{var d=document.documentElement;if(!d.dataset.theme){d.dataset.theme=localStorage.getItem('diario-bns-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}}catch(e){}</script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=JetBrains+Mono:wght@400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=JetBrains+Mono:wght@400;500&display=swap"></noscript><link rel="stylesheet" href="/ds.css?v=caderno-20261130-3"><script defer src="/ds.js?v=caderno-20261130-3"></script><!-- ds:end -->
+</head>
+<body class="cosmos-body">
+  <a class="skip-link" href="/universo/#conteudo">Pular para o conteúdo</a>
+  <canvas id="cosmos-canvas" aria-hidden="true"></canvas>
+
+  <header class="site-header">
+    <a class="brand" href="/universo/" aria-label="Diário dos BNs, Universo 3D"><img class="brand-logo" src="/assets-diario-dos-bns-logo.jpeg" alt=""><span>Diário dos <b>BNs</b></span></a>
+    <button class="menu-toggle" aria-expanded="false" aria-controls="primary-nav"><span class="sr-only">Abrir menu</span><span></span><span></span><span></span></button>
+    <nav class="nav" id="primary-nav" aria-label="Navegação principal"><a href="/?modo=classico" data-classic-mode>Modo clássico</a><a href="/laboratorio/">Laboratório</a><a href="/questoes/">Questões</a><a href="/downloads/">Downloads</a><a class="nav-account" href="/login/">Entrar</a><a class="nav-account" href="/cadastro/">Criar conta</a></nav>
+  </header>
+
+  <div class="cosmos-hud" aria-hidden="false">
+    <div class="cosmos-progress" role="presentation"><span id="cosmos-progress-fill"></span></div>
+    <p class="cosmos-region" id="cosmos-region" aria-live="off">1/6 · O nascimento da viagem</p>
+    <nav class="cosmos-rail" id="cosmos-rail" aria-label="Capítulos da viagem">
+      <button type="button" aria-current="step"><span>Origem</span></button>
+      <button type="button"><span>Estrelas</span></button>
+      <button type="button"><span>Planetas</span></button>
+      <button type="button"><span>Nebulosas e galáxias</span></button>
+      <button type="button"><span>Buraco negro</span></button>
+      <button type="button"><span>Espaço profundo</span></button>
+    </nav>
+  </div>
+
+  <main id="conteudo" class="cosmos-main">
+    <section class="cosmos-chapter cosmos-chapter--intro" data-cosmos-chapter="0" aria-labelledby="cap0">
+      <div class="cosmos-card cosmos-card--hero">
+        <p class="cosmos-kicker">Modo interativo · Viagem pelo universo</p>
+        <h1 id="cap0" tabindex="-1"><span class="cosmos-title-a">Diário</span> <span class="cosmos-title-b">dos BNs</span></h1>
+        <p class="cosmos-lede">Role a página para atravessar o cosmos. Cada trecho da viagem para num fenômeno: estrelas, planetas, nebulosas, galáxias e um buraco negro. Clique nos corpos celestes para conhecê-los e explorá-los de perto.</p>
+        <div class="cosmos-actions">
+          <button type="button" class="cosmos-btn cosmos-btn--primary" data-go-chapter="1">Começar a viagem <span aria-hidden="true">↓</span></button>
+          <a class="cosmos-btn" href="/?modo=classico" data-classic-mode>Ir para o modo clássico</a>
+        </div>
+        <p class="cosmos-hint"><span aria-hidden="true">⌄</span> Role, use as setas do teclado ou escolha um capítulo à direita.</p>
+      </div>
+    </section>
+
+    <section class="cosmos-chapter" data-cosmos-chapter="1" aria-labelledby="cap1">
+      <div class="cosmos-card">
+        <p class="cosmos-kicker">Capítulo 2 · Estrelas</p>
+        <h2 id="cap1" tabindex="-1">Fornalhas de <em>plasma</em></h2>
+        <p>No núcleo de uma estrela, a fusão nuclear transforma hidrogênio em hélio e libera energia que leva milhares de anos para chegar à superfície. Lá em cima ela aparece como granulação: células de gás quente subindo e esfriando.</p>
+        <p>Os arcos brilhantes nas bordas são protuberâncias, plasma preso às linhas do campo magnético da estrela.</p>
+        <div class="cosmos-picks" aria-label="Corpos celestes desta região"><button type="button" data-pick="sun">Examinar a estrela</button></div>
+        <div class="cosmos-links"><a href="/laboratorio/">Experimentos de óptica no laboratório →</a><a href="/#animacoes">Física moderna em animações →</a></div>
+      </div>
+    </section>
+
+    <section class="cosmos-chapter" data-cosmos-chapter="2" aria-labelledby="cap2">
+      <div class="cosmos-card">
+        <p class="cosmos-kicker">Capítulo 3 · Planetas e sistemas</p>
+        <h2 id="cap2" tabindex="-1">Órbitas que obedecem a <em>Kepler</em></h2>
+        <p>Quatro mundos giram em volta de uma estrela laranja: um rochoso, um oceânico com lua, um gigante gasoso e um planeta com anéis. Os mais próximos completam a órbita mais rápido, como diz a terceira lei de Kepler, e entre eles circula um cinturão de asteroides.</p>
+        <div class="cosmos-picks" aria-label="Corpos celestes desta região"><button type="button" data-pick="system-star">Estrela</button><button type="button" data-pick="ignea">Ígnea</button><button type="button" data-pick="aurora">Aurora</button><button type="button" data-pick="titan">Colosso</button><button type="button" data-pick="anelado">Anelado</button></div>
+        <div class="cosmos-links"><a href="/questoes/">Praticar questões de gravitação →</a><a href="/laboratorio/">Simular movimentos →</a></div>
+      </div>
+    </section>
+
+    <section class="cosmos-chapter" data-cosmos-chapter="3" aria-labelledby="cap3">
+      <div class="cosmos-card">
+        <p class="cosmos-kicker">Capítulo 4 · Nebulosas e galáxias</p>
+        <h2 id="cap3" tabindex="-1">Berçários de <em>estrelas</em></h2>
+        <p>Nebulosas são nuvens de gás e poeira. O gás aquecido por estrelas jovens brilha em tons de vermelho e azul-esverdeado. Atravessando a nuvem, aparece uma galáxia espiral: o centro gira mais rápido que a borda, e os braços concentram a formação de estrelas.</p>
+        <div class="cosmos-picks" aria-label="Corpos celestes desta região"><button type="button" data-pick="galaxy">Examinar a galáxia</button></div>
+        <div class="cosmos-links"><a href="/downloads/">Cenas 3D para abrir no Blender →</a><a href="/blender/">Aprender Blender →</a></div>
+      </div>
+    </section>
+
+    <section class="cosmos-chapter" data-cosmos-chapter="4" aria-labelledby="cap4">
+      <div class="cosmos-card">
+        <p class="cosmos-kicker">Capítulo 5 · Buracos negros</p>
+        <h2 id="cap4" tabindex="-1">Onde a luz <em>se curva</em></h2>
+        <p>Perto de um buraco negro, a gravidade desvia a luz das estrelas ao fundo e a parte de trás do disco de acreção aparece por cima e por baixo da sombra central. O lado do disco que vem em nossa direção brilha mais (efeito Doppler relativístico).</p>
+        <p>Num buraco negro em rotação, a ergosfera é a região onde o próprio espaço-tempo é arrastado. É ali que acontece o processo de Penrose, tema da primeira animação do Diário.</p>
+        <div class="cosmos-picks" aria-label="Corpos celestes desta região"><button type="button" data-pick="blackhole">Explorar o buraco negro</button></div>
+        <p class="cosmos-note"><strong>Visualização ilustrativa.</strong> A imagem traça o caminho da luz com uma aproximação de Schwarzschild; ergosfera, grade e arrasto de referenciais são esquemáticos e fora de escala.</p>
+        <div class="cosmos-links"><a href="/#primeira-animacao">Animação do processo de Penrose →</a><a href="/ia/">Pergunte ao assistente de Física →</a></div>
+      </div>
+    </section>
+
+    <section class="cosmos-chapter cosmos-chapter--final" data-cosmos-chapter="5" aria-labelledby="cap5">
+      <div class="cosmos-card cosmos-card--wide">
+        <p class="cosmos-kicker">Capítulo 6 · Espaço profundo</p>
+        <h2 id="cap5" tabindex="-1">A <em>teia cósmica</em></h2>
+        <p>Em escalas de centenas de milhões de anos-luz, as galáxias se agrupam em aglomerados ligados por filamentos e separados por enormes vazios. É a maior estrutura que conhecemos, e daqui você escolhe para onde seguir no Diário.</p>
+        <nav class="cosmos-portal" aria-label="Áreas do Diário dos BNs">
+          <a href="/#animacoes"><b>Física em animações</b><span>Biblioteca de tópicos</span></a>
+          <a href="/laboratorio/"><b>Laboratório</b><span>Simulações interativas</span></a>
+          <a href="/questoes/"><b>Questões</b><span>Pratique com correção</span></a>
+          <a href="/downloads/"><b>Downloads</b><span>Projetos .blend</span></a>
+          <a href="/blender/"><b>Aprenda Blender</b><span>Primeiros passos</span></a>
+          <a href="/ia/"><b>Assistente de Física</b><span>Converse com o BNzinho</span></a>
+          <a href="/turmas/"><b>Turmas</b><span>Atividades e aulas</span></a>
+          <a href="/professores/" data-teacher-only hidden><b>Professores</b><span>Roteiros e orientações</span></a>
+          <a href="/pesquisa/"><b>Pesquisa</b><span>Objetivos e metodologia</span></a>
+          <a href="/apoie/"><b>Apoie o projeto</b><span>Contribua com o Diário</span></a>
+          <a href="/login/"><b>Entrar</b><span>Acesse sua conta</span></a>
+          <a href="/cadastro/"><b>Criar conta</b><span>Aluno, professor ou escola</span></a>
+        </nav>
+        <div class="cosmos-actions"><button type="button" class="cosmos-btn" data-go-chapter="0">Voltar ao início da viagem ↑</button><a class="cosmos-btn" href="/?modo=classico" data-classic-mode>Usar o modo clássico</a></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="cosmos-stepper" aria-label="Navegação por capítulos">
+    <button type="button" class="cosmos-btn" data-step="-1">← Anterior</button>
+    <button type="button" class="cosmos-btn cosmos-btn--primary" data-step="1">Próximo →</button>
+  </div>
+
+  <aside class="cosmos-panel" id="cosmos-panel" hidden aria-labelledby="cosmos-panel-title">
+    <button type="button" class="cosmos-panel-close" data-panel-close aria-label="Fechar informações">×</button>
+    <p class="cosmos-kicker" data-panel-kind></p>
+    <h2 id="cosmos-panel-title" data-panel-title></h2>
+    <ul data-panel-facts></ul>
+    <p data-panel-body></p>
+    <button type="button" class="cosmos-btn cosmos-btn--primary" data-panel-explore>Explorar de perto</button>
+  </aside>
+
+  <div class="cosmos-dock" id="cosmos-dock">
+    <button type="button" class="cosmos-icon" data-toggle-pause aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4v12M13 4v12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Pausar movimento</span></button>
+    <button type="button" class="cosmos-icon" data-toggle-sound aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8h3l4-3v10l-4-3H3z" fill="currentColor"/><path d="M13 7c1.2 1.6 1.2 4.4 0 6M15.5 5c2.4 2.8 2.4 7.2 0 10" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg><span>Ligar som</span></button>
+    <button type="button" class="cosmos-icon" data-open-settings aria-expanded="false" aria-controls="cosmos-settings"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="2.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 2.5v2.2M10 15.3v2.2M2.5 10h2.2M15.3 10h2.2M4.7 4.7l1.5 1.5M13.8 13.8l1.5 1.5M4.7 15.3l1.5-1.5M13.8 6.2l1.5-1.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Configurações</span></button>
+    <div class="cosmos-explore-hint" data-explore-hint hidden><span>Arraste para girar · roda ou pinça para aproximar · Esc volta</span><button type="button" class="cosmos-btn" data-explore-exit>Voltar à viagem</button></div>
+  </div>
+
+  <form class="cosmos-settings" id="cosmos-settings" hidden aria-labelledby="cosmos-settings-title" onsubmit="return false">
+    <div class="cosmos-settings-head"><h2 id="cosmos-settings-title">Configurações da viagem</h2><button type="button" class="cosmos-panel-close" data-close-settings aria-label="Fechar configurações">×</button></div>
+    <label>Qualidade gráfica
+      <select name="quality"><option value="auto">Automática (ajusta sozinha)</option><option value="alta">Alta</option><option value="equilibrada">Equilibrada</option><option value="leve">Leve (computadores mais simples)</option></select>
+    </label>
+    <p class="cosmos-small" id="cosmos-quality-note"></p>
+    <label>Intensidade do movimento <input type="range" name="motion" min="0" max="150" step="5"></label>
+    <label class="cosmos-check"><input type="checkbox" name="paused"> Pausar todos os movimentos automáticos</label>
+    <label class="cosmos-check"><input type="checkbox" name="fx"> Efeitos visuais intensos (brilho, coroa, ondas de calor)</label>
+    <label class="cosmos-check"><input type="checkbox" name="sound"> Som ambiente</label>
+    <fieldset><legend>Navegação</legend>
+      <label class="cosmos-check"><input type="radio" name="nav" value="scroll"> Rolagem cinematográfica</label>
+      <label class="cosmos-check"><input type="radio" name="nav" value="chapters"> Capítulo por capítulo (sem rolagem)</label>
+    </fieldset>
+    <a class="cosmos-btn" href="/?modo=classico" data-classic-mode>Trocar para o modo clássico</a>
+  </form>
+
+  <div class="cosmos-tooltip" id="cosmos-tooltip" hidden></div>
+  <p class="sr-only" id="cosmos-status" role="status" aria-live="polite"></p>
+  <div class="cosmos-fallback" id="cosmos-fallback" hidden>
+    <p><strong>A cena 3D não pôde ser iniciada neste navegador.</strong> Os textos e links da viagem continuam disponíveis abaixo, ou use o <a href="/?modo=classico" data-classic-mode>modo clássico</a>.</p>
+  </div>
+</body>
+</html>

@@ -1,0 +1,195 @@
+/* Diário dos BNs — Modo Interativo (estilos isolados, só carregados em /universo/) */
+html.cosmos-page, html.cosmos-page[data-theme] {
+  color-scheme: dark;
+  --bg: #04060d; --bg-soft: #070a14; --surface: rgba(10, 14, 28, .72); --surface-2: rgba(16, 22, 42, .8);
+  --text: #eef0f6; --muted: #a9b0c4; --subtle: #8e96ac; --line: rgba(210, 220, 255, .12); --line-strong: rgba(210, 220, 255, .24);
+  --gold: #f0c674; --accent: #f0c674; --blue: #8fb0ff; --ds-primary: #eef0f6; --ds-primary-ink: #04060d; --ds-primary-hover: #fff;
+  --cosmos-glass: rgba(8, 11, 24, .58);
+  background: #04060d;
+}
+html.cosmos-page body { background: transparent; color: var(--text); overflow-x: clip; }
+html.cosmos-page .theme-toggle, html.cosmos-page .ds-progress { display: none !important; }
+
+#cosmos-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100lvh; display: block; z-index: 0; background: #04060d; }
+.cosmos-body .site-header { background: linear-gradient(180deg, rgba(4, 6, 13, .7), rgba(4, 6, 13, 0)); backdrop-filter: none; -webkit-backdrop-filter: none; border-bottom: 0 !important; }
+.cosmos-body .site-header.is-scrolled { background: rgba(4, 6, 13, .55); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+
+/* ---------- HUD ---------- */
+.cosmos-hud { position: fixed; inset: 0; z-index: 5; pointer-events: none; }
+.cosmos-progress { position: absolute; top: 0; left: 0; right: 0; height: 2px; background: rgba(255, 255, 255, .06); }
+.cosmos-progress span { display: block; height: 100%; transform-origin: 0 50%; transform: scaleX(0); background: linear-gradient(90deg, #8fb0ff, #f0c674 60%, #ff8a5c); box-shadow: 0 0 12px rgba(240, 198, 116, .6); }
+.cosmos-region { position: absolute; left: max(24px, calc((100% - var(--max)) / 2)); bottom: 22px; margin: 0; font-family: var(--mono); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.cosmos-rail { position: absolute; right: 22px; top: 46%; transform: translateY(-50%); display: grid; gap: 6px; pointer-events: auto; }
+.cosmos-rail button {
+  position: relative; display: flex; align-items: center; justify-content: flex-end; gap: 10px; width: 180px; height: 30px; padding: 0;
+  border: 0; background: none; color: var(--muted); font: 500 .78rem var(--font); cursor: pointer;
+}
+.cosmos-rail button::after { content: ""; width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid rgba(220, 228, 255, .5); transition: transform .3s var(--ease-out), background .3s, border-color .3s, box-shadow .3s; }
+.cosmos-rail button span { opacity: 0; transform: translateX(6px); transition: opacity .25s, transform .25s; padding: 3px 8px; border-radius: 6px; background: rgba(4, 6, 13, .6); }
+.cosmos-rail button:hover span, .cosmos-rail button:focus-visible span, .cosmos-rail button[aria-current="step"] span { opacity: 1; transform: none; }
+.cosmos-rail button[aria-current="step"] { color: var(--text); }
+.cosmos-rail button[aria-current="step"]::after { background: var(--gold); border-color: var(--gold); transform: scale(1.35); box-shadow: 0 0 14px rgba(240, 198, 116, .8); }
+.cosmos-rail button:hover::after { border-color: #fff; }
+
+/* ---------- Capítulos (conteúdo em HTML sobre a cena) ---------- */
+.cosmos-main { position: relative; z-index: 2; pointer-events: none; }
+.cosmos-chapter { min-height: 190vh; display: flex; align-items: center; padding: 18vh max(24px, calc((100% - var(--max)) / 2)); }
+.cosmos-chapter--intro { min-height: 150vh; align-items: flex-start; padding-top: 15vh; }
+.cosmos-chapter--final { min-height: 230vh; align-items: flex-end; padding-bottom: 12vh; }
+.cosmos-card {
+  pointer-events: auto; width: min(480px, 100%); padding: 28px 30px; border-radius: 14px;
+  background: var(--cosmos-glass); border: 1px solid rgba(210, 220, 255, .12);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2);
+  box-shadow: 0 40px 80px -40px rgba(0, 0, 0, .8);
+  opacity: 0; transform: translateY(28px); transition: opacity .9s var(--ease-out), transform .9s var(--ease-out);
+}
+.cosmos-card.is-in { opacity: 1; transform: none; }
+.cosmos-card--hero { width: min(720px, 100%); background: none; border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; padding: 0; }
+.cosmos-card--wide { width: min(980px, 100%); }
+.cosmos-kicker { margin: 0 0 12px; font-family: var(--mono); font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); }
+.cosmos-card h1, .cosmos-card h2 { margin: 0 0 14px; color: #fff; outline: none; }
+.cosmos-card h2 { font-size: clamp(1.9rem, 3.6vw, 2.8rem); letter-spacing: -.02em; }
+.cosmos-card h2 em { font-style: italic; font-weight: 420; color: var(--gold); }
+.cosmos-card p { color: #c9cfdf; font-size: 1rem; line-height: 1.65; }
+.cosmos-card h1 { font-size: clamp(3.2rem, 8.2vw, 6.8rem); line-height: .92; letter-spacing: -.045em; font-weight: 500; }
+.cosmos-title-a, .cosmos-title-b { display: inline-block; }
+.cosmos-title-b { font-style: italic; font-weight: 400; background: linear-gradient(100deg, #f7e2b3, #f0c674 40%, #ff9a6b 75%, #9db7ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.cosmos-card--hero.is-in .cosmos-title-a { animation: cosmos-rise 1.4s var(--ease-out) both; }
+.cosmos-card--hero.is-in .cosmos-title-b { animation: cosmos-rise 1.4s .18s var(--ease-out) both; }
+@keyframes cosmos-rise { from { opacity: 0; transform: translateY(40px); filter: blur(12px); letter-spacing: .02em; } }
+.cosmos-lede { max-width: 54ch; font-size: clamp(1.02rem, 1.5vw, 1.18rem) !important; color: #d4d9e8 !important; }
+.cosmos-hint { margin-top: 26px; font-family: var(--mono); font-size: .74rem !important; letter-spacing: .04em; color: var(--muted) !important; }
+.cosmos-hint span { display: inline-block; animation: cosmos-bob 2.4s ease-in-out infinite; }
+@keyframes cosmos-bob { 50% { transform: translateY(4px); } }
+.cosmos-note { padding: 10px 12px; border-left: 2px solid var(--gold); background: rgba(240, 198, 116, .06); font-size: .88rem !important; }
+
+/* ---------- Botões ---------- */
+.cosmos-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+.cosmos-btn {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 22px;
+  border: 1px solid rgba(220, 228, 255, .28); border-radius: 999px; background: rgba(8, 11, 24, .35); color: #fff !important;
+  font: 600 .93rem var(--font); text-decoration: none; cursor: pointer; overflow: hidden; isolation: isolate;
+  transition: border-color .25s, background .25s, transform .15s, box-shadow .35s;
+}
+.cosmos-btn::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(120px 60px at var(--mx, 50%) var(--my, 50%), rgba(143, 176, 255, .35), transparent 70%); opacity: 0; transition: opacity .3s; }
+.cosmos-btn:hover { border-color: rgba(220, 228, 255, .6); box-shadow: 0 0 24px -6px rgba(143, 176, 255, .6); }
+.cosmos-btn:hover::before { opacity: 1; }
+.cosmos-btn:active { transform: scale(.97); }
+.cosmos-btn--primary { background: #eef0f6; color: #04060d !important; border-color: #eef0f6; }
+.cosmos-btn--primary:hover { background: #fff; box-shadow: 0 0 34px -4px rgba(240, 198, 116, .75); }
+.cosmos-picks { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 6px; }
+.cosmos-picks button {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 14px; border-radius: 999px;
+  border: 1px solid rgba(143, 176, 255, .35); background: rgba(143, 176, 255, .08); color: #dfe6ff; font: 500 .86rem var(--font); cursor: pointer;
+  transition: background .2s, border-color .2s;
+}
+.cosmos-picks button::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--blue); box-shadow: 0 0 10px var(--blue); }
+.cosmos-picks button:hover { background: rgba(143, 176, 255, .2); border-color: rgba(143, 176, 255, .7); }
+.cosmos-links { display: flex; flex-direction: column; gap: 6px; margin-top: 18px; padding-top: 14px; border-top: 1px solid rgba(210, 220, 255, .1); }
+.cosmos-links a { color: #fff; font-weight: 600; font-size: .92rem; text-decoration: none; }
+.cosmos-links a:hover { color: var(--gold); }
+
+/* ---------- Portal final ---------- */
+.cosmos-portal { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; margin-top: 22px; }
+.cosmos-portal a { display: grid; gap: 2px; padding: 16px 18px; border: 1px solid rgba(210, 220, 255, .12); border-radius: 10px; background: rgba(6, 9, 20, .7); color: #fff; text-decoration: none; transition: background .25s, border-color .25s, transform .3s var(--ease-out); }
+.cosmos-portal a:hover { border-color: rgba(240, 198, 116, .5); transform: translateY(-2px); }
+.cosmos-portal a b { font-family: var(--display); font-size: 1.08rem; font-weight: 600; }
+.cosmos-portal a span { color: var(--muted); font-size: .84rem; }
+.cosmos-portal a:hover { background: rgba(20, 28, 56, .9); }
+.cosmos-portal a:hover b { color: var(--gold); }
+.cosmos-portal a[hidden] { display: none !important; }
+
+/* ---------- Painel de informações ---------- */
+.cosmos-panel {
+  position: fixed; z-index: 20; right: 64px; top: calc(var(--header-h) + 64px); width: min(380px, calc(100vw - 32px)); max-height: calc(100vh - var(--header-h) - 110px); overflow: auto;
+  padding: 26px 26px 22px; border-radius: 16px; background: rgba(6, 9, 20, .78); border: 1px solid rgba(143, 176, 255, .28);
+  -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); box-shadow: 0 0 0 1px rgba(255, 255, 255, .02), 0 30px 80px -30px rgba(0, 0, 0, .9), 0 0 60px -30px rgba(143, 176, 255, .5);
+}
+.cosmos-panel.is-entering { animation: cosmos-panel-in .45s var(--ease-out); }
+@keyframes cosmos-panel-in { from { opacity: 0; transform: translateX(20px) scale(.98); } }
+.cosmos-panel h2 { margin: 0 0 12px; font-size: 1.7rem; color: #fff; }
+.cosmos-panel ul { margin: 0 0 14px; padding-left: 18px; color: #d8deee; font-size: .92rem; line-height: 1.55; }
+.cosmos-panel p { color: #c5cbdc; font-size: .93rem; line-height: 1.6; }
+.cosmos-panel-close { position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(220, 228, 255, .2); background: none; color: #fff; font-size: 20px; line-height: 1; cursor: pointer; }
+.cosmos-panel-close:hover { background: rgba(255, 255, 255, .08); }
+
+/* ---------- Dock de controles ---------- */
+.cosmos-dock { position: fixed; z-index: 15; right: max(24px, calc((100% - var(--max)) / 2)); top: calc(var(--header-h) + 12px); display: flex; justify-content: flex-end; flex-wrap: wrap; align-items: center; gap: 8px; }
+.cosmos-icon {
+  display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 12px; border-radius: 999px; cursor: pointer;
+  border: 1px solid rgba(220, 228, 255, .2); background: rgba(6, 9, 20, .55); color: #dfe4f2; font: 500 .8rem var(--font);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); transition: background .2s, border-color .2s;
+}
+.cosmos-icon svg { width: 16px; height: 16px; }
+.cosmos-icon:hover { background: rgba(20, 28, 56, .8); border-color: rgba(220, 228, 255, .5); }
+.cosmos-icon[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); }
+.cosmos-explore-hint { display: flex; align-items: center; gap: 12px; padding: 4px 4px 4px 16px; border-radius: 999px; background: rgba(6, 9, 20, .7); border: 1px solid rgba(143, 176, 255, .3); font-size: .82rem; color: #cfd6ea; }
+.cosmos-explore-hint[hidden] { display: none; }
+.cosmos-explore-hint .cosmos-btn { min-height: 34px; padding: 0 14px; }
+
+/* ---------- Configurações ---------- */
+.cosmos-settings {
+  position: fixed; z-index: 25; right: max(24px, calc((100% - var(--max)) / 2)); top: calc(var(--header-h) + 60px); width: min(380px, calc(100vw - 32px)); max-height: calc(100vh - var(--header-h) - 90px); overflow: auto; display: grid; gap: 14px;
+  padding: 22px; border-radius: 16px; background: rgba(6, 9, 20, .9); border: 1px solid rgba(220, 228, 255, .2); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  box-shadow: 0 30px 80px -30px rgba(0, 0, 0, .9); animation: cosmos-panel-in-b .3s var(--ease-out);
+}
+.cosmos-settings[hidden] { display: none; }
+@keyframes cosmos-panel-in-b { from { opacity: 0; transform: translateY(10px); } }
+.cosmos-settings-head { display: flex; justify-content: space-between; align-items: center; }
+.cosmos-settings-head h2 { margin: 0; font-size: 1.2rem; color: #fff; }
+.cosmos-settings-head .cosmos-panel-close { position: static; }
+.cosmos-settings label { display: grid; gap: 6px; color: #dfe4f2; font-size: .9rem; font-weight: 500; }
+.cosmos-settings .cosmos-check { display: flex; align-items: center; gap: 10px; font-weight: 400; }
+.cosmos-settings fieldset { margin: 0; padding: 10px 12px; border: 1px solid rgba(220, 228, 255, .15); border-radius: 10px; display: grid; gap: 8px; }
+.cosmos-settings legend { padding: 0 6px; font-family: var(--mono); font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.cosmos-settings select { min-height: 40px; padding: 0 10px; background: rgba(4, 6, 13, .8) !important; color: #fff !important; }
+.cosmos-small { margin: -8px 0 0; font-size: .78rem; color: var(--muted); min-height: 1em; }
+
+/* ---------- Tooltip, falha e navegação por capítulos ---------- */
+.cosmos-tooltip { position: fixed; z-index: 30; left: 0; top: 0; padding: 6px 10px; border-radius: 8px; pointer-events: none; background: rgba(6, 9, 20, .85); border: 1px solid rgba(143, 176, 255, .35); color: #fff; font: 500 .8rem var(--font); white-space: nowrap; }
+.cosmos-fallback { position: fixed; z-index: 30; left: 50%; top: 90px; transform: translateX(-50%); width: min(560px, calc(100vw - 32px)); padding: 16px 18px; border-radius: 12px; background: rgba(40, 20, 10, .9); border: 1px solid #f0c674; color: #fff; }
+.cosmos-fallback a { color: var(--gold); }
+body.cosmos-nogl #cosmos-canvas { background: radial-gradient(ellipse at 70% 30%, #1a1f40, #04060d 60%); }
+body.cosmos-nogl .cosmos-card { opacity: 1; transform: none; }
+
+.cosmos-stepper { display: none; }
+body.cosmos-stepped .cosmos-chapter { display: none; min-height: 0; }
+body.cosmos-stepped .cosmos-chapter.is-current { display: flex; min-height: 100vh; }
+body.cosmos-stepped .cosmos-card { opacity: 1; transform: none; }
+body.cosmos-stepped .cosmos-stepper { position: fixed; z-index: 15; left: 50%; transform: translateX(-50%); bottom: 26px; display: flex; gap: 10px; }
+
+html.cosmos-exploring .cosmos-panel { opacity: 0; pointer-events: none; transition: opacity .4s; }
+html.cosmos-exploring .cosmos-main, html.cosmos-exploring .cosmos-rail { opacity: 0; pointer-events: none; transition: opacity .5s; }
+html.cosmos-exploring, html.cosmos-exploring body { overflow: hidden; }
+html.cosmos-exploring #cosmos-canvas { cursor: grab; touch-action: none; }
+
+/* ---------- Mascote e acessibilidade sobre o universo ---------- */
+html.cosmos-page .bnzinho-widget { width: 70px; opacity: .9; }
+html.cosmos-page .bnzinho-widget__bubble { display: none; }
+
+/* ---------- Responsivo ---------- */
+@media (max-width: 760px) {
+  .cosmos-rail { right: 8px; }
+  .cosmos-rail button { width: 28px; }
+  .cosmos-rail button span { display: none; }
+  .cosmos-chapter { padding-inline: 16px; align-items: flex-end; padding-bottom: 16vh; }
+  .cosmos-chapter--intro { align-items: flex-start; }
+  .cosmos-card { padding: 18px; max-height: 52vh; overflow-y: auto; overscroll-behavior: contain; background: rgba(6, 9, 20, .5); }
+  .cosmos-card--hero { max-height: none; overflow: visible; background: none; }
+  .cosmos-card h2 { font-size: 1.6rem; }
+  .cosmos-card p { font-size: .94rem; line-height: 1.55; }
+  .cosmos-card--wide { max-height: 70vh; }
+  .cosmos-panel { right: 8px; left: 8px; top: auto; bottom: 96px; transform: none; width: auto; max-height: 56vh; }
+  @keyframes cosmos-panel-in { from { opacity: 0; transform: translateY(20px); } }
+  .cosmos-dock { right: auto; left: 12px; top: auto; bottom: 34px; }
+  .cosmos-region { display: none; }
+  .cosmos-icon span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .cosmos-settings { left: 8px; right: 8px; width: auto; top: auto; bottom: 84px; max-height: 70vh; overflow: auto; }
+  .cosmos-region { left: 12px; bottom: 16px; }
+  body.cosmos-stepped .cosmos-stepper { bottom: 84px; }
+  .cosmos-explore-hint span { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cosmos-card, .cosmos-card--hero .cosmos-title-a, .cosmos-card--hero .cosmos-title-b { animation: none !important; transition: none !important; opacity: 1; transform: none; }
+  .cosmos-hint span { animation: none; }
+}
