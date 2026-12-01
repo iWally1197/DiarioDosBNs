@@ -173,7 +173,7 @@ export function bakeBoard(phrase, { boardW = 8.4, boardH = 3.6, W = 2048, H = 10
       const down = y1 < y0 ? 1 : 0;
       const wob = noise(s.len[i] * 9 + s.t0 * 300, 3.3);
       const press = Math.max(0.15, (0.6 + 0.3 * down + 0.25 * (wob - 0.5)) * taper);
-      const width = (0.036 + 0.016 * down + 0.012 * wob) * (s.kind === 'mark' ? 1.3 : 1) * (0.72 + 0.28 * taper);
+      const width = (0.028 + 0.013 * down + 0.009 * wob) * (s.kind === 'mark' ? 1.3 : 1) * (0.72 + 0.28 * taper);
       const t = s.t0 + (s.t1 - s.t0) * u;
       const lv = Math.round(press * 255), tv = Math.max(1, Math.round(t * 255));
       pg.strokeStyle = `rgb(${lv},${lv},${lv})`; pg.lineWidth = width * ppm;
@@ -200,38 +200,36 @@ export function bakeBoard(phrase, { boardW = 8.4, boardH = 3.6, W = 2048, H = 10
     gr.addColorStop(0, 'rgba(120,120,120,0)'); gr.addColorStop(0.5, `rgba(120,120,120,${0.05 + rnd() * 0.08})`); gr.addColorStop(1, 'rgba(120,120,120,0)');
     gg.save(); gg.translate(x, y); gg.rotate((rnd() - 0.5) * 0.5); gg.fillStyle = gr; gg.fillRect(-w / 2, -h, w, h * 2); gg.restore();
   }
+  // pó que escorre: cópias do halo deslocadas para baixo, cada vez mais fracas
+  const dc = document.createElement('canvas'); dc.width = W; dc.height = H; const dg = dc.getContext('2d');
+  for (let k = 1; k <= 6; k++) { dg.globalAlpha = 0.24 / k; dg.drawImage(hc, (rnd() - 0.5) * 0.006 * ppm, k * 0.02 * ppm); }
   // composição na CPU: o giz só fica nos picos da rugosidade do quadro
   const hb = document.createElement('canvas'); hb.width = W; hb.height = H; const hbg = hb.getContext('2d', { willReadFrequently: true });
-  hbg.filter = 'blur(5px)'; hbg.drawImage(hc, 0, 0); hbg.filter = 'none';
+  hbg.filter = 'blur(5px)'; hbg.drawImage(hc, 0, 0); hbg.drawImage(dc, 0, 0); hbg.filter = 'none';
   const P = pg.getImageData(0, 0, W, H).data, T = tg.getImageData(0, 0, W, H).data, Gd = gg.getImageData(0, 0, W, H).data, Hd = hbg.getImageData(0, 0, W, H).data;
   const out = document.createElement('canvas'); out.width = W; out.height = H;
   const og = out.getContext('2d'); const img = og.createImageData(W, H); const D = img.data;
-  const k1 = 1 / (0.0028 * ppm), k2 = 1 / (0.0009 * ppm), k3 = 1 / (0.04 * ppm);
+  // grão em escalas visíveis de longe: poros de ~1 cm, falhas de giz seco de ~3 cm e pressão de ~9 cm
+  const kA = 1 / (0.011 * ppm), kB = 1 / (0.028 * ppm), kC = 1 / (0.09 * ppm), kF = 1 / (0.004 * ppm), k3 = 1 / (0.04 * ppm);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const i = (y * W + x) * 4;
     const p = P[i] / 255;
     let chalk = 0;
     const halo = Hd[i] / 255;
-    if (p > 0.004 || halo > 0.01) {
-      const grain = noise(x * k1, y * k1 * 0.45) * 0.5 + noise(x * k2 + 17, y * k2 + 9) * 0.32 + noise(x * k3, y * k3 * 0.3) * 0.18;
-      chalk = Math.min(1, Math.max(0, (p * 1.3 - grain * 0.95 + 0.06) * 3.0));
-      const fine = noise(x * k2 * 2.3 + 5, y * k2 * 2.3 + 1);
-      chalk = Math.max(chalk * (0.78 + 0.22 * fine), halo * 0.085 * fine);
+    if (p > 0.004) {
+      const gA = noise(x * kA, y * kA * 1.6), gB = noise(x * kB + 31, y * kB * 0.55 + 7);
+      const gC = noise(x * kC + 3, y * kC + 11), gF = noise(x * kF + 5, y * kF + 1);
+      // traço leve (subida) falha mais; descida com pressão fica cheia; bordas irregulares
+      const c = p * (0.74 + 0.4 * gC) + (gA - 0.5) * 0.66 + (gB - 0.5) * 0.48 + (gF - 0.5) * 0.22;
+      chalk = Math.min(1, Math.max(0, (c - 0.24) / 0.4)) * (0.86 + 0.14 * gF) * Math.min(1, p / 0.3);
     }
+    if (halo > 0.01) chalk = Math.max(chalk, halo * 0.045 * (0.5 + 0.5 * noise(x * kB + 31, y * kB * 0.55 + 7)));
     D[i] = Math.round(chalk * 255);
     D[i + 1] = chalk > 0 ? Math.max(1, T[i]) : 0;
     D[i + 2] = Math.min(255, Gd[i] * 0.75 + noise(x * k3 * 2, y * k3 * 0.5) * 12);
     D[i + 3] = 255;
   }
-  // pó de giz: pontinhos perto dos traços
-  for (const s of phrase.strokes) for (let i = 0; i < s.pts.length; i += 7) {
-    if (rnd() > 0.6) continue;
-    const [x, y] = s.pts[i]; const a = rnd() * Math.PI * 2, r = (0.012 + rnd() * 0.03) * ppm;
-    const px = Math.round(X(x) + Math.cos(a) * r), py = Math.round(Y(y) + Math.sin(a) * r);
-    if (px < 0 || py < 0 || px >= W || py >= H) continue;
-    const j = (py * W + px) * 4; const t = Math.round((s.t0 + (s.t1 - s.t0) * s.len[i] / Math.max(1e-6, s.L)) * 255);
-    D[j] = Math.max(D[j], 70 + Math.round(rnd() * 90)); D[j + 1] = D[j + 1] || Math.max(1, t);
-  }
+  // (o pó de giz fica no halo que escorre para baixo; pontos isolados viravam brilho de purpurina)
   og.putImageData(img, 0, 0);
   return { canvas: out, ppm, W, H };
 }

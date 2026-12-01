@@ -298,13 +298,16 @@ export function buildA1(w, assets) {
   // luzes: dois focos do teto sobre as letras e o lustre
   const spot = (x, k) => { const d = [0, -0.62, -0.78]; const l = Math.hypot(...d); return w.light([x, 6.4, 1.6], 13, warm(k), { spot: d.map((v) => v / l), cos: 0.55, prio: 3 }); };
   spot(14.2, 30); spot(18.8, 30);
+  // luz de destaque frontal (atrás da câmera): o bronze das letras brilha de frente em vez de ficar em contraluz
+  const kd = [0, -0.2, -0.98], kl = Math.hypot(...kd);
+  w.light([16.5, 4.1, 5.6], 15, warm(17), { spot: kd.map((v) => v / kl), cos: 0.74, prio: 6 });
   for (const x of [14.2, 18.8]) { w.lathe(MAT.brass, [[0.12, 0], [0.13, 0.02], [0.08, 0.22], [0.0, 0.24]], [x, 6.42, 1.6], [0.9, 0, 0]); w.cyl(MAT.iron, [x, 6.75, 1.6], 0.01, 0.5); }
   pendant(w, 16.5, 4.9, 3.2, 7, 6, 7);
   // letras de bronze: duas linhas em telas estreitas
   const portrait = innerWidth / innerHeight < 0.9;
   const lines = portrait ? ['DIÁRIO', 'DOS BNs'] : ['DIÁRIO DOS BNs'];
   const set = new LetterSet(assets.glyphs, { lines, cap: portrait ? 0.66 : 0.66, depth: 0.2, origin: [16.5, portrait ? 3.05 : 2.42, -3.0], floorY: 0, walls: [{ n: [0, 0, 1], d: -7.4 }], shatter: 0.45, seed: 11 });
-  w.addLetters(set, assets.glyphTex, { color: [0.62, 0.42, 0.20], patina: [0.20, 0.36, 0.29], raw: [0.95, 0.74, 0.46], metal: 1, rough: 0.3, patAmt: 0.45 }, 'A1');
+  w.addLetters(set, assets.glyphTex, { color: [0.66, 0.45, 0.22], patina: [0.20, 0.36, 0.29], raw: [0.95, 0.74, 0.46], metal: 0.86, rough: 0.34, patAmt: 0.4 }, 'A1');
   return { letters: set };
 }
 

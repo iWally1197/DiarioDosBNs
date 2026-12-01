@@ -1,6 +1,6 @@
 /* Diário dos BNs — Experiência interativa: laboratório científico antigo em 3D.
-   Motor WebGL2 próprio (sem dependências externas), câmera guiada pela rolagem com linha do tempo
-   reversível (equivalente a um ScrollTrigger com "scrub"), física das letras pré-calculada e
+   Motor WebGL2 próprio, câmera guiada pela rolagem com uma linha do tempo GSAP + ScrollTrigger
+   (scrub, reversível; arquivos locais em /vendor/gsap/), física das letras pré-calculada e
    dados reais do site. Não toca em autenticação nem grava nada no banco. */
 import { Engine, Camera, v3 } from '../cosmos/engine.js';
 import { World, smooth, clamp, lerp } from './world.js';
@@ -14,7 +14,7 @@ import * as SB from './scene-b.js';
 import * as SB2 from './scene-b2.js';
 import { LaunchSim, Scope, nixieAtlas, drawLiveScreen } from './screens.js';
 
-const VERSION = 'antigo-20261201-1';
+const VERSION = 'antigo-20261201-2';
 /* destinos reais dos botões (um único lugar para mudar) */
 const LINKS = { live: '/#ao-vivo', fisica: '/laboratorio/', quimica: '/laboratorio-digital/#quimica' };
 const SETTINGS_KEY = 'diario-bns-antigo:v1';
@@ -77,6 +77,17 @@ const env = { up: [0.032, 0.025, 0.018], dn: [0.012, 0.009, 0.006], haze: [0.028
 const params = { angle: 45, speed: 14, launchT0: 0, simLen: 0.8, simRamp: 20, simMass: 0.6 };
 const data = { counts: null, countsState: 'loading', live: null, topics: null };
 
+/* ---------------- GSAP + ScrollTrigger ----------------
+   gsap.min.js e ScrollTrigger.min.js (3.15.1, /vendor/gsap/) são carregados antes deste módulo.
+   A rolagem move uma única linha do tempo com scrub: scrollState.p (0..1) conduz a câmera, as
+   letras, as luzes e os mecanismos, nos dois sentidos. Se o GSAP não carregar, vale a suavização
+   própria (mesmo resultado, sem a biblioteca). */
+const gsap = window.gsap, ScrollTrigger = window.ScrollTrigger;
+const hasGsap = !!(gsap && ScrollTrigger);
+if (hasGsap) { gsap.registerPlugin(ScrollTrigger); ScrollTrigger.config({ ignoreMobileResize: true }); }
+const scrollState = { p: 0 };
+let timeline = null, stepTween = null;
+
 /* ---------------- percurso da câmera ----------------
    Cada chave: capítulo c, posição local u (0..1 dentro do capítulo) e
    - um alvo, uma direção (do alvo para a câmera) e a área que precisa caber na tela (fit, em metros); ou
@@ -103,13 +114,30 @@ const KEYS = [
   { c: 4, u: 0.22, tgt: [51, -2.9, -46.4], dir: [0, 0.32, 1], fit: [12.5, 3.4], fov: 52, max: 13.5 },
   { c: 4, u: 0.55, tgt: [51, -1.75, -44.6], dir: [0, 0.08, 1], fit: [5.0, 3.0], fov: 48, max: 9, card: true },
   { c: 4, u: 0.9, tgt: [51, -1.75, -44.6], dir: [0, 0.07, 1], fit: [4.9, 2.9], fov: 48, max: 9, card: true },
-  { c: 5, u: 0.45, tgt: [70.2, -2.75, -48.6], dir: [0, 0.16, 1], fit: [11.6, 2.4], fov: 46, max: 15, card: true },
-  { c: 6, u: 0.45, tgt: [86.4, -2.2, -48.6], dir: [-0.08, 0.14, 1], fit: [10.5, 5.2], fov: 50, max: 15, card: true },
-  { c: 7, u: 0.45, tgt: [101, -2.65, -47.2], dir: [0, 0.16, 1], fit: [8.4, 2.3], fov: 46, max: 14, card: true },
-  { c: 8, u: 0.45, tgt: [117.6, -1.2, -45.0], dir: [0.06, 0.12, 1], fit: [8.6, 5.4], fov: 56, max: 12, card: true },
-  { c: 9, u: 0.45, tgt: [130, -1.7, -50.5], dir: [0, 0.08, 1], fit: [7.2, 3.6], fov: 48, max: 15, card: true },
+  // galeria: visão do corredor e depois de perto, vitrine a vitrine
+  { c: 5, u: 0.12, tgt: [68.4, -2.65, -48.6], dir: [-0.22, 0.2, 1], fit: [8.6, 2.4], fov: 48, max: 13, card: true },
+  { c: 5, u: 0.4, tgt: [66.6, -2.8, -48.6], dir: [0.12, 0.22, 1], fit: [4.2, 1.5], fov: 44, max: 7, card: true },
+  { c: 5, u: 0.7, tgt: [73.8, -2.8, -48.6], dir: [-0.12, 0.22, 1], fit: [4.2, 1.5], fov: 44, max: 7, card: true },
+  // biblioteca: estantes, a mesa com o livro aberto e a escada
+  { c: 6, u: 0.1, tgt: [86.2, -1.5, -50.5], dir: [-0.1, 0.1, 1], fit: [10.5, 5.6], fov: 52, max: 15, card: true },
+  { c: 6, u: 0.42, tgt: [86.25, -3.28, -46.4], dir: [0.25, 0.8, 1], fit: [2.5, 1.2], fov: 46, max: 5, card: true },
+  { c: 6, u: 0.74, tgt: [89.0, -0.7, -50.8], dir: [-0.45, -0.22, 1], fit: [4.4, 5.0], fov: 54, max: 9, card: true },
+  // simulações: as três redomas, depois de perto
+  { c: 7, u: 0.12, tgt: [101, -2.6, -47.2], dir: [0, 0.18, 1], fit: [8.4, 2.3], fov: 46, max: 14, card: true },
+  { c: 7, u: 0.36, tgt: [97.9, -2.6, -47.2], dir: [0.1, 0.16, 1], fit: [1.5, 1.5], fov: 42, max: 4.5, card: true },
+  { c: 7, u: 0.58, tgt: [101, -2.6, -47.2], dir: [0, 0.16, 1], fit: [1.5, 1.5], fov: 42, max: 4.5, card: true },
+  { c: 7, u: 0.8, tgt: [104.1, -2.6, -47.2], dir: [-0.1, 0.16, 1], fit: [1.5, 1.5], fov: 42, max: 4.5, card: true },
+  // cúpula: olhar para o céu estrelado, o planetário e o buraco negro
+  { c: 8, u: 0.1, pos: [113.4, -2.7, -35.8], tgt: [116.2, 1.6, -43.5], fov: 62 },
+  { c: 8, u: 0.38, tgt: [115.4, -2.95, -45.4], dir: [0.15, 0.42, 1], fit: [2.5, 1.35], fov: 46, max: 5.5, card: true },
+  { c: 8, u: 0.68, tgt: [121.4, -2.75, -46.6], dir: [-0.2, 0.14, 1], fit: [1.6, 1.25], fov: 42, max: 4.5, card: true },
+  // diário: o mural com os assuntos publicados e o jornal na tribuna
+  { c: 9, u: 0.12, tgt: [130, -1.6, -49.2], dir: [0, 0.1, 1], fit: [7.4, 3.8], fov: 50, max: 13, card: true },
+  { c: 9, u: 0.42, tgt: [130, -0.8, -51.9], dir: [0, -0.02, 1], fit: [3.6, 2.6], fov: 46, max: 7, card: true },
+  { c: 9, u: 0.7, tgt: [127.6, -3.0, -45.6], dir: [0.15, 1.1, 1], fit: [1.15, 0.75], fov: 42, max: 3, card: true },
+  { c: 9, u: 0.94, tgt: [133.7, -3.15, -46.6], dir: [-0.35, 0.3, 1], fit: [2.7, 1.9], fov: 46, max: 6.5, card: true },
   { c: 10, u: 0.5, tgt: [142.3, -2.7, -47.0], dir: [0.02, 0.32, 1], fit: [5.2, 2.0], fov: 50, max: 14, card: 'wide' },
-  { c: 10, u: 1, tgt: [144.5, -2.2, -44], dir: [-0.6, 0.18, 1], fit: [9, 4.5], fov: 52, max: 12 }
+  { c: 10, u: 1, tgt: [147.3, -2.35, -41], dir: [-1, 0.14, 0.2], fit: [4.4, 4.1], fov: 52, max: 9.5 }
 ];
 let chStarts = sections.map((_, i) => i / NCH).concat([1]);
 function measure() {
@@ -117,6 +145,37 @@ function measure() {
   const max = Math.max(1, root.scrollHeight - innerHeight);
   // a câmera muda de capítulo quando o cartão do capítulo seguinte entra na tela
   chStarts = sections.map((s) => clamp((s.offsetTop - innerHeight * 0.9) / max, 0, 1)); chStarts[0] = 0; chStarts.push(1);
+  if (timeline) CHAPTERS.forEach((_, i) => timeline.addLabel(`parte-${i + 1}`, chStarts[i]));
+}
+/* linha do tempo principal: do topo (0) ao fim da página ('max'); refeita quando "reduzir movimentos" muda */
+function buildTimeline() {
+  if (!hasGsap) return;
+  timeline?.scrollTrigger?.kill(); timeline?.kill();
+  timeline = gsap.timeline({
+    defaults: { ease: 'none' },
+    scrollTrigger: {
+      start: 0, end: 'max', scrub: settings.reduce ? true : 0.9, invalidateOnRefresh: true,
+      onRefresh: () => measure(),
+      onUpdate: (self) => $('#ol-scroll-hint')?.classList.toggle('is-hidden', self.scroll() > 40)
+    }
+  });
+  timeline.to(scrollState, { p: 1, duration: 1 }, 0);
+  timeline.fromTo('#ol-progress-fill', { scaleX: 0 }, { scaleX: 1, duration: 1 }, 0);
+  measure();
+  if (settings.nav === 'steps') timeline.scrollTrigger.disable(false);
+}
+/* leva a cena imediatamente à posição atual da rolagem (sem a suavização) */
+function snapNow() {
+  if (hasGsap && timeline && settings.nav === 'scroll') {
+    // o ScrollTrigger só relê a rolagem no próximo evento "scroll"; aqui a posição é lida direto
+    const st = timeline.scrollTrigger, p = clamp((scrollY - st.start) / Math.max(1, st.end - st.start), 0, 1);
+    const tw = st.getTween?.(); if (tw && typeof tw.progress === 'function') tw.progress(1); // encerra o scrub em andamento
+    timeline.progress(p);
+    progressTarget = progressSmooth = scrollState.p;
+  } else {
+    if (settings.nav === 'scroll') onScroll();
+    stepTween?.kill(); scrollState.p = progressTarget; progressSmooth = progressTarget;
+  }
 }
 const globalP = (c, u) => chStarts[c] + u * (chStarts[c + 1] - chStarts[c]);
 const chapterAt = (p) => { let c = 0; for (let i = 0; i < NCH; i++) if (p >= chStarts[i] - 1e-4) c = i; return c; };
@@ -301,9 +360,12 @@ function frame(now) {
   const motion = settings.paused ? 0 : settings.motion / 100;
   simTime += dt * (settings.paused ? 0 : Math.max(0.15, motion));
   const real = (now - realT0) / 1000;
-  const follow = settings.reduce ? 30 : 3.2;
-  progressSmooth += (progressTarget - progressSmooth) * (1 - Math.exp(-dt * follow));
-  if (Math.abs(progressTarget - progressSmooth) < 1e-5) progressSmooth = progressTarget;
+  if (hasGsap) progressSmooth = scrollState.p; // GSAP: scrub da rolagem ou transição por partes
+  else {
+    const follow = settings.reduce ? 30 : 3.2;
+    progressSmooth += (progressTarget - progressSmooth) * (1 - Math.exp(-dt * follow));
+    if (Math.abs(progressTarget - progressSmooth) < 1e-5) progressSmooth = progressTarget;
+  }
   mouseS[0] += (mouse[0] - mouseS[0]) * (1 - Math.exp(-dt * 3)); mouseS[1] += (mouse[1] - mouseS[1]) * (1 - Math.exp(-dt * 3));
   // câmera
   const path = pathAt(progressSmooth);
@@ -322,7 +384,7 @@ function frame(now) {
   const ch = chapterAt(progressSmooth);
   if (ch !== activeCh) { activeCh = ch; onChapter(ch); }
   const u = sections.map((_, i) => localU(progressSmooth, i));
-  $('#ol-progress-fill').style.transform = `scaleX(${progressSmooth.toFixed(4)})`;
+  if (!hasGsap || settings.nav === 'steps') $('#ol-progress-fill').style.transform = `scaleX(${progressSmooth.toFixed(4)})`;
   // escrita do giz
   if (forceWritten) writeP = 1; else if (writeStart) writeP = settings.reduce ? 1 : clamp((real - writeStart) / 7.2, 0, 1);
   const st = { vis: vis.set, focusLab, time: simTime, real, dt, motion, reduce: settings.reduce, calm: settings.calm, flicker: !settings.calm, p: progressSmooth, u, ch, hover: hovered?.id || null, params, data, writeP, cam: pos, quality };
@@ -461,6 +523,7 @@ function goTo(i) {
     scrollTo({ top: target, behavior: settings.reduce ? 'auto' : 'smooth' });
   } else {
     stepIndex = i; progressTarget = globalP(i, i === 0 ? 0 : 0.6);
+    if (hasGsap) { stepTween?.kill(); stepTween = gsap.to(scrollState, { p: progressTarget, duration: settings.reduce ? 0 : 1.8, ease: 'power2.inOut' }); }
     sections.forEach((s, k) => s.classList.toggle('is-current', k === i));
   }
   sections[i]?.querySelector('.ol-card')?.classList.add('is-in');
@@ -591,10 +654,14 @@ function apply(name, value) {
   const before = settings[name]; settings[name] = value; save(); syncUI();
   if (name === 'sound') value ? startSound() : stopSound();
   if (name === 'quality' && value !== before && engine) { qualityName = value === 'auto' ? autoQuality() : value; quality = { ...QUALITY[qualityName] }; renderScale = quality.scale; if (world) world.q = quality; resize(true); noteQuality(); }
-  if (name === 'reading') { requestAnimationFrame(() => { measure(); onScroll(); }); if (!value) { last = performance.now(); } }
+  if (name === 'reduce' && value !== before && timeline) buildTimeline();
+  if (name === 'reading') { requestAnimationFrame(() => { hasGsap ? ScrollTrigger.refresh() : measure(); onScroll(); }); if (!value) { last = performance.now(); } }
   if (name === 'nav') {
-    if (value === 'steps') { stepIndex = Math.max(0, activeCh); goTo(stepIndex); }
-    else { sections.forEach((s) => s.classList.remove('is-current')); requestAnimationFrame(() => { measure(); sections[stepIndex]?.scrollIntoView(); onScroll(); }); }
+    if (value === 'steps') { timeline?.scrollTrigger?.disable(false); stepIndex = Math.max(0, activeCh); goTo(stepIndex); }
+    else {
+      stepTween?.kill(); sections.forEach((s) => s.classList.remove('is-current'));
+      requestAnimationFrame(() => { measure(); sections[stepIndex]?.scrollIntoView(); onScroll(); if (timeline) { timeline.scrollTrigger.enable(); ScrollTrigger.refresh(); } });
+    }
   }
 }
 function readAloud() {
@@ -651,6 +718,10 @@ function syncLiveFrame() {
 function bind() {
   addEventListener('scroll', onScroll, { passive: true });
   addEventListener('resize', () => { resize(); measure(); onScroll(); }, { passive: true });
+  if ('ResizeObserver' in window) {
+    let t = 0;
+    new ResizeObserver(() => { clearTimeout(t); t = setTimeout(() => { if (hasGsap && timeline) ScrollTrigger.refresh(); else { measure(); onScroll(); } }, 160); }).observe($('#conteudo'));
+  }
   addEventListener('pointermove', onPointerMove, { passive: true });
   addEventListener('pointerdown', onPointerDown);
   addEventListener('pointerup', onPointerUp); addEventListener('pointercancel', onPointerUp);
@@ -733,7 +804,7 @@ function fail(err) {
   } catch {}
   console.warn('[laboratório antigo] cena 3D indisponível:', err?.message || err);
 }
-function teardown() { running = false; cancelAnimationFrame(raf); stopSound(); try { world?.dispose(); engine?.dispose(); } catch {} window.__olDisposed = engine ? engine.resources.size : 0; }
+function teardown() { running = false; cancelAnimationFrame(raf); stopSound(); stepTween?.kill(); timeline?.scrollTrigger?.kill(); timeline?.kill(); try { world?.dispose(); engine?.dispose(); } catch {} window.__olDisposed = engine ? engine.resources.size : 0; }
 
 /* ---------------- início ---------------- */
 async function start() {
@@ -743,7 +814,8 @@ async function start() {
     await build();
     setupChalk();
     await step('Pronto', 100);
-    measure(); onScroll(); progressSmooth = progressTarget;
+    measure(); onScroll(); progressSmooth = progressTarget; scrollState.p = progressTarget;
+    buildTimeline(); snapNow();
     if (settings.nav === 'steps') goTo(0);
     noteQuality();
     body.classList.add('ol-ready');
@@ -759,9 +831,10 @@ window.__ol = {
   VERSION,
   get letters() { return { a1: scene.a1?.letters?.tau ?? null, au: scene.au?.letters?.tau ?? null }; },
   get state() { return { progress: +progressSmooth.toFixed(4), ch: activeCh, starts: chStarts.map((x) => +x.toFixed(3)), quality: qualityName, scale: renderScale, writeP: +writeP.toFixed(3), resources: engine?.resources.size, cam: cam.position.map((x) => +x.toFixed(2)), zone: world?.visibleZones(cam.position).id, hovered: hovered?.id || null, data: { counts: data.countsState, live: data.live ? (data.live.enabled ? 'live' : 'off') : null }, params: { ...params, onChange: undefined } }; },
-  snap() { onScroll(); progressSmooth = progressTarget; },
+  snap() { snapNow(); },
+  get gsap() { return { version: gsap?.version || null, active: !!timeline, scrub: timeline?.scrollTrigger?.vars.scrub ?? null, labels: timeline ? Object.fromEntries(Object.entries(timeline.labels).map(([k, v]) => [k, +v.toFixed(3)])) : null, enabled: timeline ? timeline.scrollTrigger.enabled : null }; },
   finishWriting() { forceWritten = true; },
-  scrollToLocal(c, u) { const max = root.scrollHeight - innerHeight; scrollTo(0, globalP(c, u) * max); onScroll(); progressSmooth = progressTarget; },
+  scrollToLocal(c, u) { const max = root.scrollHeight - innerHeight; scrollTo({ top: globalP(c, u) * max, behavior: 'instant' }); snapNow(); },
   picks: () => world.picks.map((p) => ({ id: p.id, zone: p.zone })),
   projectPick(id) { const p = world.picks.find((x) => x.id === id); if (!p) return null; const c = typeof p.center === 'function' ? p.center() : p.center; const s = cam.project(c); return { x: (s.x * 0.5 + 0.5) * innerWidth, y: (0.5 - s.y * 0.5) * innerHeight, behind: s.behind }; },
   bench(n = 20) { const gl = engine.gl, px = new Uint8Array(4); const sync = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); frame(performance.now()); sync(); const t0 = performance.now(); for (let i = 0; i < n; i++) { frame(performance.now()); sync(); } return +((performance.now() - t0) / n).toFixed(1); },

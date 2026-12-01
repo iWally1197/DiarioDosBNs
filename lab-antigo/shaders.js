@@ -216,7 +216,8 @@ void main(){
     float n=snoise(vec3(vW.xy*1.6,0.0))*0.5+0.5; float n2=snoise(vec3(vW.xy*9.0,3.0));
     vec3 slate=uColor*(0.82+0.22*n+0.05*n2);
     slate+=vec3(0.62,0.68,0.64)*t.b*0.14;
-    alb=mix(slate,vec3(0.84,0.85,0.81),chalk); rough=mix(0.78,0.96,chalk);
+    vec3 chalkC=vec3(0.80,0.82,0.79)*(0.9+0.1*n); // giz branco-acinzentado, fosco
+    alb=mix(slate,chalkC,chalk); rough=mix(0.78,0.97,chalk);
     float head=exp(-pow((uReveal-t.g)*90.0,2.0))*t.r*step(t.g,uReveal);
     emit+=vec3(1.0,0.96,0.88)*head*0.6*step(uReveal,0.999);
   } else if(uPat==9){ // textura com cor (papéis, cartazes, placas)
@@ -281,6 +282,7 @@ void main(){
   vec3 R=reflect(-V,N);
   col+=envCol(R,rough)*Fr*(1.0-0.7*rough)*(0.25+0.75*metal)*ao;
   col+=diff*amb*sheen*pow(1.0-NV,2.0)*4.0;
+  if(uPat==8) col=min(col,vec3(2.3)); // o giz não brilha: fica abaixo do limiar do bloom
   col+=emit;
   if(uGlass>0.5){
     float fres=pow(1.0-NV,3.0);
