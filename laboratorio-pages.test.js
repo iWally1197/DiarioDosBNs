@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import { experiments } from "./laboratorio-catalogo.js";
 import { experimentPageUrl } from "./laboratorio-catalogo-ui.js";
 
-const [catalogHtml, detailHtml, catalogScript, detailScript, physicsScript, mruHtml, mruScript, mruvHtml, mruvScript] = await Promise.all([
+const [catalogHtml, detailHtml, catalogUiScript, detailScript, physicsScript, mruHtml, mruScript, mruvHtml, mruvScript, catalogListScript] = await Promise.all([
   readFile(new URL("./laboratorio.html", import.meta.url), "utf8"),
   readFile(new URL("./laboratorio-experimento.html", import.meta.url), "utf8"),
   readFile(new URL("./laboratorio-catalogo-ui.js", import.meta.url), "utf8"),
@@ -13,8 +13,11 @@ const [catalogHtml, detailHtml, catalogScript, detailScript, physicsScript, mruH
   readFile(new URL("./laboratorio-mru.html", import.meta.url), "utf8"),
   readFile(new URL("./laboratorio-mru.js", import.meta.url), "utf8"),
   readFile(new URL("./laboratorio-mruv.html", import.meta.url), "utf8"),
-  readFile(new URL("./laboratorio-mruv.js", import.meta.url), "utf8")
+  readFile(new URL("./laboratorio-mruv.js", import.meta.url), "utf8"),
+  readFile(new URL("./laboratorio-lista.js", import.meta.url), "utf8")
 ]);
+// a lógica de links do catálogo fica na lista única (laboratorio-lista.js), usada também pela central 3D
+const catalogScript = `${catalogUiScript}\n${catalogListScript}`;
 
 test("catálogo lista links para páginas individuais e não hospeda animações", () => {
   assert.match(catalogHtml, /laboratorio-catalogo-ui\.js/);
