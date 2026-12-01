@@ -9,6 +9,7 @@ O site reúne conteúdos de Física para estudantes e professores. Use os links 
 - [Página inicial](https://diariodosbns.com.br/): apresentação do projeto e caminhos para começar.
 - [Questões de Física](https://diariodosbns.com.br/questoes/): banco de questões para praticar.
 - [Laboratório Virtual de Física](https://diariodosbns.com.br/laboratorio/): catálogo de simulações interativas.
+- [Experiência interativa: laboratório antigo em 3D](https://diariodosbns.com.br/laboratorio-antigo/): quadro de giz, telas de pesquisa, auditório ao vivo e escolha entre os laboratórios de Física e Química.
 - [Laboratórios de espelhos](https://diariodosbns.com.br/laboratorio-espelhos/): área de espelhos publicados, com disponibilidade atualizada pelo site.
 - [Biblioteca de Física](https://diariodosbns.com.br/biblioteca-fisica/): mapa de tópicos e conteúdos de Física.
 - [Downloads](https://diariodosbns.com.br/downloads/): projetos e materiais disponíveis.

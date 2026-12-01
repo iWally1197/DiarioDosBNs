@@ -107,7 +107,7 @@
       ['Downloads', '/downloads/'],
       ['Turmas', '/turmas/']
     ];
-    const onCosmos = here.startsWith('/universo') || here.startsWith('/laboratorio-digital');
+    const onCosmos = ['/universo', '/laboratorio-digital', '/laboratorio-antigo'].some((r) => here.startsWith(r));
     const links = document.createElement('nav');
     links.className = 'ds-primary-links';
     links.setAttribute('aria-label', 'Atalhos principais');
@@ -127,7 +127,7 @@
       links.append(space);
       const addMenuItem = (container) => {
         if (!container || container.querySelector('a[href="/?modo=interativo"]')) return;
-        const a = document.createElement('a'); a.href = '/?modo=interativo'; a.textContent = 'Modo interativo (Laboratório 3D)';
+        const a = document.createElement('a'); a.href = '/?modo=interativo'; a.textContent = 'Modo interativo (laboratório 3D)';
         container.prepend(a);
       };
       addMenuItem(header.querySelector('.nav'));

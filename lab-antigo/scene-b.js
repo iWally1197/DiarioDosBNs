@@ -7,7 +7,7 @@ import { m4, v3 } from '../cosmos/engine.js';
 import { wallWithHoles, archWindow, pendant, bottle, bookcase } from './scene-a.js';
 
 export const FY = -4.2, ZB = -52, ZF = -30, CEIL = 2.8;
-export const WINDOWS_B = [[43.6, -2.6, 46.0, 2.0], [56.0, -2.6, 58.4, 2.0], [66.6, -2.6, 69.0, 2.0], [85.0, -2.6, 87.4, 2.0], [99.8, -2.6, 102.2, 2.0], [128.8, -2.6, 131.2, 2.0], [140.8, -2.6, 143.2, 2.0]];
+export const WINDOWS_B = [[43.6, -2.6, 46.0, 2.0], [56.0, -2.6, 58.4, 2.0], [66.6, -2.6, 69.0, 2.0], [85.0, -2.6, 87.4, 2.0], [99.8, -2.6, 102.2, 2.0], [133.0, -2.6, 135.4, 2.0], [140.8, -2.6, 143.2, 2.0]];
 const WARM = [1.0, 0.7, 0.4]; const warm = (k) => WARM.map((c) => c * k);
 const ease = (t) => t * t * (3 - 2 * t);
 const seg = (u, a, b) => ease(clamp((u - a) / (b - a), 0, 1));
@@ -39,7 +39,7 @@ export function buildShellB(w) {
     w.bbox(MAT.woodDark, [x, CEIL - 0.6, (ZB + ZF) / 2], [0.7, 1.2, ZF - ZB - 5], 0.03);
     w.bbox(MAT.brass, [x, CEIL - 1.25, ZB + 2.52], [0.76, 0.1, 0.12], 0.02);
   }
-  for (const [id, a, b] of segs) { w.at(id); w.part(0, 900, { a: [(a + b) / 2, (FY + CEIL) / 2, (ZB + ZF) / 2], p: [(b - a) / 2, (CEIL - FY) / 2, (ZF - ZB) / 2, 0], color: [1, 0.9, 0.7] }); }
+  for (const [id, a, b] of segs) { w.at(id); if (id !== 'B4') w.light([(a + b) / 2, 1.6, -42], 14, warm(22), { prio: 1 }); w.part(0, 900, { a: [(a + b) / 2, (FY + CEIL) / 2, (ZB + ZF) / 2], p: [(b - a) / 2, (CEIL - FY) / 2, (ZF - ZB) / 2, 0], color: [1, 0.9, 0.7] }); }
 }
 
 /* bico de Bunsen com chama azul */
@@ -178,7 +178,7 @@ export function buildB0(w, assets, links) {
   const W = 3.6, H = 2.36;
   w.bbox(MAT.woodDark, [0, 0, -0.06], [W, H, 0.16], 0.04, [0, 0, 0], { parent: P });
   for (const [dx, dy, sw, sh] of [[0, H / 2 - 0.04, W, 0.08], [0, -H / 2 + 0.04, W, 0.08], [-W / 2 + 0.04, 0, 0.08, H], [W / 2 - 0.04, 0, 0.08, H], [0, -0.08, 0.06, H - 0.6]]) w.bbox(MAT.brass, [dx, dy, 0.035], [sw, sh, 0.04], 0.012, [0, 0, 0], { parent: P });
-  w.sign(assets.choice.title, [0, H / 2 - 0.25, 0.04], [0, 0, 0], [2.8, 0.36], { rough: 0.35 }, { parent: P });
+  w.sign(assets.choice.title, [0, H / 2 - 0.17, 0.04], [0, 0, 0], [2.6, 0.3], { rough: 0.35 }, { parent: P });
   for (const [x, y] of [[-W / 2 + 0.12, H / 2 - 0.12], [W / 2 - 0.12, H / 2 - 0.12], [-W / 2 + 0.12, -H / 2 + 0.12], [W / 2 - 0.12, -H / 2 + 0.12]]) w.ball(MAT.brassClean, [x, y, 0.06], 0.025, { parent: P });
   // engrenagens decorativas nas laterais
   const gears = [];
@@ -192,7 +192,7 @@ export function buildB0(w, assets, links) {
   const opts = [];
   for (const [id, sx, label] of [['fisica', -0.88, 'Laboratório de Física'], ['quimica', 0.88, 'Laboratório de Química']]) {
     const C = { m: m4.identity(), sx, push: 0 };
-    w.box(id === 'fisica' ? { ...MAT.felt, color: [0.04, 0.1, 0.07] } : { ...MAT.velvet, color: [0.16, 0.025, 0.03] }, [0, 0.33, -0.02], [1.56, 1.1, 0.02], [0, 0, 0], { parent: C });
+    w.box(id === 'fisica' ? { ...MAT.felt, color: [0.04, 0.1, 0.07] } : { ...MAT.velvet, color: [0.16, 0.025, 0.03] }, [0, 0.33, 0.035], [1.56, 1.1, 0.01], [0, 0, 0], { parent: C });
     for (const [dx, dy, ww, hh] of [[0, 0.9, 1.6, 0.05], [0, -0.24, 1.6, 0.05], [-0.8, 0.33, 0.05, 1.18], [0.8, 0.33, 0.05, 1.18]]) w.bbox(MAT.brassClean, [dx, dy, 0.05], [ww, hh, 0.06], 0.012, [0, 0, 0], { parent: C });
     const frame = w.bbox(MAT.brassClean, [0, -0.83, 0.04], [1.62, 0.32, 0.04], 0.015, [0, 0, 0], { parent: C });
     w.sign(assets.choice[id + 'Card'], [0, -0.46, 0.035], [0, 0, 0], [1.5, 0.4], { rough: 0.8 }, { parent: C });
@@ -263,10 +263,10 @@ export function buildB0(w, assets, links) {
       const hov = st.hover === 'lab-' + o.id || st.focusLab === o.id;
       o.hl += ((hov ? 1 : 0) - o.hl) * (1 - Math.exp(-st.dt * 8));
       const other = st.hover?.startsWith('lab-') && !hov ? 1 : 0;
-      o.C.m = m4.multiply(P.m, M([o.C.sx, -0.02, 0.02 + o.hl * 0.1], [0, -o.C.sx * 0.05 * o.hl, 0]));
+      o.C.m = m4.multiply(P.m, M([o.C.sx, -0.1, 0.02 + o.hl * 0.1], [0, -o.C.sx * 0.05 * o.hl, 0]));
       o.dio.m = o.C.m;
       o.frame.hl = o.btn.hl = o.hl;
-      o.btn.mat.extra = [0.06 + o.hl * 0.45, 0.5, 0, 0];
+      o.btn.mat.extra = [o.hl * 0.3, 0.5, 0, 0];
       const sh = (1 - oo);
       o.shutter.model = m4.multiply(o.C.m, M([0, 0.33 + (1 - sh) * 0.62, 0.11], [0, 0, 0], [1.56, Math.max(0.001, 1.1 * sh), 0.02]));
       o.shutter.hidden = sh < 0.01;

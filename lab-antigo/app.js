@@ -5,11 +5,13 @@
 import { Engine, Camera, v3 } from '../cosmos/engine.js';
 import { World, smooth, clamp, lerp } from './world.js';
 import * as S from './shaders.js';
+import * as G from './geometry.js';
 import { buildPhrase, bakeBoard, headAt, paintFallback } from './chalk.js';
 import { buildGlyphAtlas } from './letters.js';
 import * as T from './textures.js';
 import * as SA from './scene-a.js';
 import * as SB from './scene-b.js';
+import * as SB2 from './scene-b2.js';
 import { LaunchSim, Scope, nixieAtlas, drawLiveScreen } from './screens.js';
 
 const VERSION = 'antigo-20261201-1';
@@ -101,20 +103,20 @@ const KEYS = [
   { c: 4, u: 0.22, tgt: [51, -2.9, -46.4], dir: [0, 0.32, 1], fit: [12.5, 3.4], fov: 52, max: 13.5 },
   { c: 4, u: 0.55, tgt: [51, -1.75, -44.6], dir: [0, 0.08, 1], fit: [5.0, 3.0], fov: 48, max: 9, card: true },
   { c: 4, u: 0.9, tgt: [51, -1.75, -44.6], dir: [0, 0.07, 1], fit: [4.9, 2.9], fov: 48, max: 9, card: true },
-  { c: 5, u: 0.45, tgt: [70, -2.7, -47.2], dir: [0, 0.14, 1], fit: [12.5, 3.8], fov: 50, max: 15, card: true },
-  { c: 6, u: 0.45, tgt: [86, -2.0, -48.0], dir: [-0.1, 0.12, 1], fit: [12, 5.5], fov: 52, max: 15, card: true },
-  { c: 7, u: 0.45, tgt: [101, -2.75, -46.6], dir: [0, 0.18, 1], fit: [10.5, 3.2], fov: 50, max: 13, card: true },
-  { c: 8, u: 0.45, tgt: [116, -2.2, -46.0], dir: [0.1, 0.3, 1], fit: [10, 5.5], fov: 54, max: 14, card: true },
-  { c: 9, u: 0.45, tgt: [130, -2.2, -49.2], dir: [0, 0.1, 1], fit: [9.5, 4.5], fov: 50, max: 15, card: true },
-  { c: 10, u: 0.5, tgt: [142, -2.4, -47.5], dir: [0, 0.12, 1], fit: [9, 4.2], fov: 50, max: 14, card: true },
-  { c: 10, u: 1, tgt: [142, -2.2, -47.5], dir: [0, 0.2, 1], fit: [11, 5], fov: 52, max: 15 }
+  { c: 5, u: 0.45, tgt: [70.2, -2.75, -48.6], dir: [0, 0.16, 1], fit: [11.6, 2.4], fov: 46, max: 15, card: true },
+  { c: 6, u: 0.45, tgt: [86.4, -2.2, -48.6], dir: [-0.08, 0.14, 1], fit: [10.5, 5.2], fov: 50, max: 15, card: true },
+  { c: 7, u: 0.45, tgt: [101, -2.65, -47.2], dir: [0, 0.16, 1], fit: [8.4, 2.3], fov: 46, max: 14, card: true },
+  { c: 8, u: 0.45, tgt: [117.6, -1.2, -45.0], dir: [0.06, 0.12, 1], fit: [8.6, 5.4], fov: 56, max: 12, card: true },
+  { c: 9, u: 0.45, tgt: [130, -1.7, -50.5], dir: [0, 0.08, 1], fit: [7.2, 3.6], fov: 48, max: 15, card: true },
+  { c: 10, u: 0.5, tgt: [142.3, -2.7, -47.0], dir: [0.02, 0.32, 1], fit: [5.2, 2.0], fov: 50, max: 14, card: 'wide' },
+  { c: 10, u: 1, tgt: [144.5, -2.2, -44], dir: [-0.6, 0.18, 1], fit: [9, 4.5], fov: 52, max: 12 }
 ];
 let chStarts = sections.map((_, i) => i / NCH).concat([1]);
 function measure() {
   if (body.classList.contains('ol-steps')) return;
   const max = Math.max(1, root.scrollHeight - innerHeight);
   // a câmera muda de capítulo quando o cartão do capítulo seguinte entra na tela
-  chStarts = sections.map((s) => clamp((s.offsetTop - innerHeight * 0.72) / max, 0, 1)); chStarts[0] = 0; chStarts.push(1);
+  chStarts = sections.map((s) => clamp((s.offsetTop - innerHeight * 0.9) / max, 0, 1)); chStarts[0] = 0; chStarts.push(1);
 }
 const globalP = (c, u) => chStarts[c] + u * (chStarts[c + 1] - chStarts[c]);
 const chapterAt = (p) => { let c = 0; for (let i = 0; i < NCH; i++) if (p >= chStarts[i] - 1e-4) c = i; return c; };
@@ -123,7 +125,8 @@ function keyCam(k, aspect) {
   if (k.pos) return { pos: k.pos, tgt: k.tgt, fov: k.fov };
   const land = aspect >= 1.15, mobile = innerWidth < 760;
   // com cartão de texto, o assunto ocupa o lado livre (direita no paisagem, metade de cima no retrato)
-  const fw = k.card && land && !mobile ? k.fit[0] / 0.64 : k.fit[0], fh = k.card && (!land || mobile) ? k.fit[1] / 0.52 : k.fit[1];
+  const side = k.card && k.card !== 'wide' && land && !mobile;
+  const fw = side ? k.fit[0] / 0.64 : k.fit[0], fh = k.card && !side ? k.fit[1] / 0.52 : k.fit[1];
   let fov = k.fov * Math.PI / 180;
   const need = (f) => { const th = Math.tan(f / 2); return Math.max(fh / 2 / th, fw / 2 / (th * aspect)) * 1.06; };
   let d = need(fov);
@@ -134,7 +137,7 @@ function keyCam(k, aspect) {
   if (k.card) {
     const fwd = v3.scale(dir, -1), right = v3.norm(v3.cross(fwd, [0, 1, 0])), up = v3.cross(right, fwd);
     const th = Math.tan(fov / 2);
-    const off = land && !mobile ? v3.scale(right, -d * th * aspect * 0.34) : v3.scale(up, -d * th * 0.46);
+    const off = side ? v3.scale(right, -d * th * aspect * 0.34) : v3.scale(up, -d * th * 0.46);
     pos = v3.add(pos, off); tgt = v3.add(tgt, off);
   }
   return { pos, tgt, fov: fov * 180 / Math.PI };
@@ -205,6 +208,17 @@ async function makeWorld() {
     quimicaBtn: P('ENTRAR NO LABORATÓRIO DE QUÍMICA', { w: 1536, h: 240, size: 78 })
   };
   assets.go = (url, id) => goLab(url, id);
+  const card = (t, d, seed) => world.texture(T.paperCard(t, d, { w: 1024, h: 296, titleSize: 58, textSize: 32, seed }));
+  assets.gallery = [card('Pêndulo de Newton', 'Momento e energia passam de esfera em esfera.', 3), card('Radiômetro de Crookes', 'A luz aquece as palhetas escuras e o moinho gira.', 4), card('Prisma de vidro', 'A luz branca se abre nas cores do espectro.', 5), card('Tubo de raios catódicos', 'Elétrons atravessam o vácuo e fazem o vidro brilhar.', 6)];
+  const D = (t) => P(t, { w: 1536, h: 220, size: 96, dark: true });
+  assets.libSign = D('BIBLIOTECA CIENTÍFICA'); assets.discoverySign = D('ESPAÇO DE DESCOBERTAS'); assets.diarySign = D('DIÁRIO CIENTÍFICO'); assets.accessSign = D('ACESSIBILIDADE');
+  assets.exitSign = P('SAÍDA · SITE CLÁSSICO', { w: 1024, h: 192, size: 74, dark: true });
+  assets.simPlaques = ['PÊNDULO', 'PLANO INCLINADO', 'MASSA-MOLA'].map((t) => P(t, { w: 768, h: 240, size: 80 }));
+  assets.bhPlaque = P('BURACO NEGRO', { w: 768, h: 240, size: 84 });
+  assets.leverPlaques = ['MOVIMENTO', 'CONTRASTE', 'TEXTO', 'SOM', 'CALMA'].map((t) => P(t, { w: 768, h: 192, size: 84 }));
+  assets.corkC = document.createElement('canvas'); assets.corkC.width = 2048; assets.corkC.height = 1344; T.corkBoard(assets.corkC, data.topics);
+  assets.corkTex = world.texture(assets.corkC); assets.newsTex = world.texture(T.newspaper(data.topics));
+  assets.openSettings = () => openSettings();
   const pc = document.createElement('canvas'); pc.width = 420; pc.height = 580; T.agedPaper(pc.getContext('2d'), 420, 580, 5); assets.paperTex = world.texture(pc);
   await step('Moldando as letras de bronze', 48);
   assets.glyphs = buildGlyphAtlas('DIÁRIOSBNsAV', { capPx: 74 });
@@ -221,6 +235,10 @@ async function makeWorld() {
   await step('Erguendo o painel dos laboratórios', 86);
   SB.buildShellB(world);
   scene.b0 = SB.buildB0(world, assets, LINKS);
+  await step('Arrumando galeria, biblioteca e cúpula', 90);
+  SB2.buildB1(world, assets); SB2.buildB2(world, assets); SB2.buildB3(world, assets, params); SB2.buildB4(world, assets);
+  scene.b5 = SB2.buildB5(world, assets); SB2.buildB6(world, assets, () => settings);
+  world.pick('exit-door', { zone: 'B6', center: [147.8, -2.6, -41], radius: 1.6, label: 'Ir para o site clássico', alwaysLabel: true, click: () => { try { window.DiarioExperiences ? window.DiarioExperiences.remember('classico') : localStorage.setItem('diario-bns-experiencia', 'classico'); } catch {} location.assign('/?modo=classico'); } });
   await step('Enviando para a placa de vídeo', 92);
   world.finalize();
   post.copy = engine.program(S.post.vs, S.post.copy); post.bright = engine.program(S.post.vs, S.post.bright);
@@ -267,7 +285,7 @@ function resize(force = false) {
 const ENV = {
   A: { up: [0.032, 0.025, 0.018], dn: [0.012, 0.009, 0.006], haze: [0.028, 0.02, 0.014, 0.013], exposure: 1.0, scatter: 0.026 },
   AU: { up: [0.075, 0.058, 0.045], dn: [0.03, 0.022, 0.016], haze: [0.03, 0.022, 0.018, 0.01], exposure: 1.15, scatter: 0.0 },
-  B: { up: [0.032, 0.025, 0.018], dn: [0.012, 0.009, 0.006], haze: [0.028, 0.02, 0.014, 0.013], exposure: 1.0, scatter: 0.045 }
+  B: { up: [0.06, 0.047, 0.034], dn: [0.022, 0.017, 0.012], haze: [0.028, 0.02, 0.014, 0.013], exposure: 1.0, scatter: 0.045 }
 };
 function updateEnv(dt, zid) {
   const E = zid === 'AU' ? ENV.AU : zid.startsWith('B') ? ENV.B : ENV.A;
@@ -455,7 +473,7 @@ function onChapter(c) {
 }
 
 /* ---------------- sobreposições presas à cena (vídeo ao vivo) ---------------- */
-function positionOverlays() { scene.au?.overlay?.(cam, positionQuad); }
+function positionOverlays() { syncLiveFrame(); scene.au?.overlay?.(cam, positionQuad); }
 function positionQuad(el, corners) {
   // corners: 4 pontos do mundo (sup. esq., sup. dir., inf. dir., inf. esq.) → homografia CSS matrix3d
   const W = innerWidth, H = innerHeight;
@@ -606,14 +624,27 @@ async function loadData() {
   fetchLive().then((l) => {
     data.live = l;
     const s = $('#ol-live-status'); if (!s) return;
-    if (l.enabled) { s.textContent = `Transmitindo agora: ${l.title}`; s.classList.add('is-live'); }
+    if (l.enabled) { s.textContent = `Transmitindo agora: ${l.title}`; s.classList.add('is-live'); prepareLiveFrame(l); }
     else s.textContent = 'Nenhuma transmissão acontecendo neste momento. Quando houver, ela aparecerá na tela do auditório.';
   }).catch(() => { data.live = { enabled: false, error: true }; const s = $('#ol-live-status'); if (s) s.textContent = 'Não foi possível verificar a transmissão agora.'; });
   fetchTopics().then((t) => {
     data.topics = t;
+    if (assets.corkC && world) { T.corkBoard(assets.corkC, t); G.refreshTexture(world.gl, assets.corkTex, assets.corkC, true); G.refreshTexture(world.gl, assets.newsTex, T.newspaper(t), true); }
     const ul = $('#ol-news'); if (!ul) return;
     ul.replaceChildren(...t.slice(0, 8).map((x) => { const li = document.createElement('li'); const a = document.createElement('a'); a.href = `/topico/?topico=${encodeURIComponent(x.id)}`; a.innerHTML = ''; a.append(x.name); const sp = document.createElement('span'); sp.textContent = `${x.area} · ${x.count} animações`; a.append(sp); li.append(a); return li; }));
   }).catch(() => {});
+}
+
+/* vídeo da transmissão encaixado na tela 3D do auditório (só carrega perto do auditório) */
+function prepareLiveFrame(l) {
+  const box = $('#ol-live-frame'); if (!box || !l.embed) return;
+  box.hidden = false; box.style.visibility = 'hidden';
+  box.dataset.src = `${l.embed}?rel=0&modestbranding=1`;
+}
+function syncLiveFrame() {
+  const box = $('#ol-live-frame'); if (!box || box.hidden || !box.dataset.src) return;
+  const near = activeCh >= 2 && activeCh <= 4;
+  if (near && !box.firstChild) { const f = document.createElement('iframe'); f.src = box.dataset.src; f.title = 'Transmissão ao vivo do Diário dos BNs'; f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture'; f.allowFullscreen = true; f.loading = 'lazy'; box.append(f); }
 }
 
 /* ---------------- ligações ---------------- */
@@ -726,6 +757,7 @@ start();
 /* gancho para testes automatizados */
 window.__ol = {
   VERSION,
+  get letters() { return { a1: scene.a1?.letters?.tau ?? null, au: scene.au?.letters?.tau ?? null }; },
   get state() { return { progress: +progressSmooth.toFixed(4), ch: activeCh, starts: chStarts.map((x) => +x.toFixed(3)), quality: qualityName, scale: renderScale, writeP: +writeP.toFixed(3), resources: engine?.resources.size, cam: cam.position.map((x) => +x.toFixed(2)), zone: world?.visibleZones(cam.position).id, hovered: hovered?.id || null, data: { counts: data.countsState, live: data.live ? (data.live.enabled ? 'live' : 'off') : null }, params: { ...params, onChange: undefined } }; },
   snap() { onScroll(); progressSmooth = progressTarget; },
   finishWriting() { forceWritten = true; },
@@ -735,7 +767,6 @@ window.__ol = {
   bench(n = 20) { const gl = engine.gl, px = new Uint8Array(4); const sync = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); frame(performance.now()); sync(); const t0 = performance.now(); for (let i = 0; i < n; i++) { frame(performance.now()); sync(); } return +((performance.now() - t0) / n).toFixed(1); },
   setQuality(q) { apply('quality', q); },
   apply,
-  dbgPanel: () => scene.b0.opts.map((o) => ({ hl: o.hl, P: world.items.find((i) => i.parent && i.parent !== o.C && i.parent.loc === undefined && i.zone === 'B0' && i.mat.pat === 1)?.parent.m?.slice(12, 15), id: o.id, C: [...o.C.m].slice(12, 15).map((x) => +x.toFixed(2)), items: world.items.filter((it) => it.parent === o.C).length, first: (() => { const it = world.items.find((i) => i.parent === o.C); return it ? [...it.model].slice(12, 15).map((x) => +x.toFixed(2)) : null; })(), hidden: o.shutter.hidden })),
   debug: () => ({ nl: world.U.uNL, lights: world.lights.length, zones: world.lights.map((l) => l.zone).join(','), lp: [...world.U.uLP].slice(0, 12).map((x) => +x.toFixed(2)), lc: [...world.U.uLC].slice(0, 6).map((x) => +x.toFixed(2)), q: world.q }),
   teardown
 };

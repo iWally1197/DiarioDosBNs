@@ -92,6 +92,8 @@ function start() {
   const dispose = () => { cancelAnimationFrame(raf); try { engine?.dispose(); } catch {} engine = null; };
   const close = (save) => {
     if (save) { try { localStorage.setItem(KEY, save); } catch {} }
+    // tira o ?modo=… do endereço para que recarregar a página não abra a escolha de novo
+    try { const u = new URL(location.href); if (u.searchParams.has('modo')) { u.searchParams.delete('modo'); history.replaceState(history.state, '', u.pathname + (u.search || '') + u.hash); } } catch {}
     root.classList.remove('needs-experience-choice');
     box.classList.remove('is-in'); box.classList.add('is-out');
     setTimeout(() => { dispose(); box.remove(); root.classList.remove('xp-open'); (opener && opener.focus) ? opener.focus({ preventScroll: true }) : document.getElementById('conteudo')?.focus?.(); }, reduced ? 0 : 520);

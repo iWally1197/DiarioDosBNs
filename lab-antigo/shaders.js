@@ -85,7 +85,7 @@ vec3 inscatter(vec3 ro, vec3 pw){
   if(uScat.y<0.5) return vec3(0.0);
   vec3 d=pw-ro; float L=length(d); d/=max(L,1e-3);
   float Lm=min(L,30.0); int n=int(uScat.y);
-  float j=h21(gl_FragCoord.xy+fract(uTime*7.31)*91.0);
+  float j=fract(52.9829189*fract(dot(gl_FragCoord.xy+vec2(floor(fract(uTime*0.37)*64.0)*5.588238),vec2(0.06711056,0.00583715))));
   float acc=0.0;
   for(int i=0;i<24;i++){ if(i>=n) break; float t=(float(i)+j)/float(n)*Lm; acc+=sunVis(ro+d*t,false); }
   acc*=Lm/float(n);

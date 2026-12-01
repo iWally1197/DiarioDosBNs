@@ -522,6 +522,9 @@ try {
   initGraphics();
   measureChapters(); onScroll(); progressSmooth = progressTarget;
   if (settings.nav === 'chapters') goToChapter(0);
+  // âncoras vindas do laboratório antigo: #fisica e #quimica abrem a bancada correspondente
+  const anchor = { '#fisica': 2, '#quimica': 3 }[location.hash];
+  if (anchor !== undefined) requestAnimationFrame(() => { measureChapters(); scrollTo(0, globalP(anchor, 0.55) * Math.max(1, document.documentElement.scrollHeight - innerHeight)); onScroll(); progressSmooth = progressTarget; });
   updateQualityNote();
   body.classList.add('lab-ready');
   loop();

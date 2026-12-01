@@ -27,14 +27,22 @@
     {
       id: 'interativo', type: 'interactive', order: 10, chooser: true, featured: true, icon: 'atom',
       label: 'Modo interativo',
-      description: 'Entre num Laboratório Digital 3D: bancadas de Física e Química, hologramas, moléculas, circuitos e simulações, guiado pela rolagem.',
-      route: '/laboratorio-digital/'
+      description: 'Entre num laboratório científico antigo em 3D: o quadro de giz, as telas de pesquisa, o auditório ao vivo e a escolha entre os laboratórios de Física e Química, guiado pela rolagem.',
+      route: '/laboratorio-antigo/'
     },
     {
       id: 'classico', type: 'classic', order: 20, chooser: true, icon: 'page',
       label: 'Modo clássico',
       description: 'O site completo, como sempre: tópicos, laboratório, questões, downloads e turmas.',
       route: '/'
+    },
+    /* Fora da escolha (só pelo endereço direto ou por links internos): o Laboratório Digital 3D,
+       que também abre a bancada de Química a partir do laboratório antigo. */
+    {
+      id: 'laboratorio-digital', type: 'interactive', order: 80, chooser: false, icon: 'flask',
+      label: 'Laboratório Digital 3D',
+      description: 'Bancadas de Física e Química com hologramas, moléculas, circuitos e simulações.',
+      route: '/laboratorio-digital/'
     },
     /* Rota preservada, fora da escolha: a viagem pelo universo continua abrindo em /universo/ pelo endereço direto. */
     {

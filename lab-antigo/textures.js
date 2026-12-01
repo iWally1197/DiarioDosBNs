@@ -166,3 +166,60 @@ export function paperCard(title, text, { w = 1024, h = 288, titleSize = 64, text
   if (line) g.fillText(line, x, y);
   return c;
 }
+
+/* mural de cortiça com papéis presos (tópicos reais do site) */
+export function corkBoard(c, topics) {
+  const g = c.getContext('2d'), W = c.width, H = c.height;
+  const r = rng(77);
+  g.fillStyle = '#7a5530'; g.fillRect(0, 0, W, H);
+  for (let i = 0; i < 9000; i++) { g.fillStyle = `rgba(${40 + r() * 80},${25 + r() * 50},${10 + r() * 20},${0.25 + r() * 0.3})`; g.fillRect(r() * W, r() * H, 2 + r() * 4, 2 + r() * 4); }
+  const list = (topics && topics.length) ? topics.slice(0, 8) : [];
+  if (!list.length) {
+    g.fillStyle = 'rgba(240,225,190,0.9)'; g.font = `italic 600 64px ${SERIF}`; g.textAlign = 'center'; g.fillText('Carregando os assuntos publicados…', W / 2, H / 2); return c;
+  }
+  const cols = 4, cw = W / cols, ch = H / 2;
+  list.forEach((t, i) => {
+    const x = (i % cols) * cw + cw / 2, y = Math.floor(i / cols) * ch + ch / 2;
+    g.save(); g.translate(x, y); g.rotate((r() - 0.5) * 0.12);
+    const pw = cw * 0.82, ph = ch * 0.78;
+    g.fillStyle = 'rgba(0,0,0,0.35)'; g.fillRect(-pw / 2 + 10, -ph / 2 + 12, pw, ph);
+    const p = makeCanvas(Math.round(pw), Math.round(ph)); agedPaper(p.getContext('2d'), p.width, p.height, 30 + i, [234, 222, 194]); g.drawImage(p, -pw / 2, -ph / 2);
+    g.fillStyle = '#7a4a1c'; g.font = `600 30px ${MONO}`; g.textAlign = 'left'; g.fillText(String(t.area).toUpperCase(), -pw / 2 + 34, -ph / 2 + 70);
+    g.fillStyle = '#22140a'; g.font = `700 50px ${SERIF}`;
+    wrapText(g, t.name, -pw / 2 + 34, -ph / 2 + 135, pw - 68, 56, 2);
+    g.fillStyle = '#3a2614'; g.font = `italic 400 30px ${SERIF}`;
+    wrapText(g, t.intro, -pw / 2 + 34, -ph / 2 + 260, pw - 68, 38, 4);
+    g.fillStyle = '#7a4a1c'; g.font = `500 26px ${MONO}`; g.fillText(`${t.count} animações →`, -pw / 2 + 34, ph / 2 - 36);
+    const pin = g.createRadialGradient(-6, -ph / 2 + 22, 2, 0, -ph / 2 + 28, 22); pin.addColorStop(0, '#ff8a7a'); pin.addColorStop(1, '#7a0d06');
+    g.fillStyle = pin; g.beginPath(); g.arc(0, -ph / 2 + 28, 20, 0, Math.PI * 2); g.fill();
+    g.restore();
+  });
+  return c;
+}
+function wrapText(g, text, x, y, maxW, lh, maxLines) {
+  const words = String(text || '').split(/\s+/); let line = '', n = 0;
+  for (let k = 0; k < words.length; k++) {
+    const t = line ? line + ' ' + words[k] : words[k];
+    if (g.measureText(t).width > maxW && line) { if (++n >= maxLines) { g.fillText(line + '…', x, y); return; } g.fillText(line, x, y); y += lh; line = words[k]; } else line = t;
+  }
+  if (line) g.fillText(line, x, y);
+}
+
+/* jornal aberto na tribuna */
+export function newspaper(topics, w = 1024, h = 683) {
+  const c = makeCanvas(w, h), g = c.getContext('2d');
+  agedPaper(g, w, h, 61, [228, 218, 192]);
+  g.fillStyle = '#1e1309'; g.textAlign = 'center';
+  g.font = `700 86px ${SERIF}`; g.fillText('Diário Científico', w / 2, 105);
+  g.font = `500 22px ${MONO}`; g.fillText(`${new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' }).toUpperCase()} · DIÁRIO DOS BNs`, w / 2, 145);
+  g.fillRect(40, 160, w - 80, 3); g.fillRect(40, 168, w - 80, 1);
+  g.font = `700 40px ${SERIF}`; g.fillText('Visualizando o invisível', w / 2, 225);
+  g.font = `italic 400 24px ${SERIF}`; g.fillText('assuntos publicados nesta edição', w / 2, 260);
+  const list = (topics || []).slice(0, 6); g.textAlign = 'left';
+  list.forEach((t, i) => {
+    const x = 50 + (i % 3) * ((w - 100) / 3), y = 310 + Math.floor(i / 3) * 175;
+    g.font = `700 28px ${SERIF}`; g.fillStyle = '#1e1309'; g.fillText(t.name.length > 22 ? t.name.slice(0, 21) + '…' : t.name, x, y);
+    g.fillStyle = 'rgba(40,26,12,0.45)'; for (let k = 0; k < 4; k++) g.fillRect(x, y + 22 + k * 22, (w - 100) / 3 - 30 - (k === 3 ? 60 : 0), 6);
+  });
+  return c;
+}

@@ -1,10 +1,13 @@
 /* Diário dos BNs — Laboratório Antigo: camada HTML sobre a cena 3D (cartões, trilho, painel, carregamento). */
 :root { --ol-ink: #f2e6cc; --ol-ink-soft: #d8c7a4; --ol-brass: #d2a457; --ol-brass-deep: #8a6228; --ol-bg: #0d0906; --ol-card: rgba(18, 12, 8, 0.8); --ol-line: rgba(210, 164, 87, 0.45); --ol-scale: 1; }
 html.ol-page, .ol-body { background: var(--ol-bg); color: var(--ol-ink); }
-.ol-body { margin: 0; overflow-x: hidden; }
+.ol-body { margin: 0; overflow-x: clip; }
 #ol-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100lvh; display: block; z-index: 0; background: #0d0906; }
 .ol-body .site-header { position: fixed; top: 0; left: 0; right: 0; z-index: 30; background: linear-gradient(180deg, rgba(10, 7, 4, 0.86), rgba(10, 7, 4, 0.55)); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border-bottom: 1px solid rgba(210, 164, 87, 0.18); }
-.ol-main { position: relative; z-index: 5; }
+.ol-main { position: relative; z-index: 5; pointer-events: none; }
+.ol-ch { pointer-events: none; }
+.ol-card.is-in, .ol-card:focus-within { pointer-events: auto; }
+.ol-nogl .ol-main, .ol-reading .ol-main, .ol-nogl .ol-ch, .ol-reading .ol-ch, .ol-nogl .ol-card, .ol-reading .ol-card { pointer-events: auto; }
 .sr-only { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* ---------- capítulos de rolagem ---------- */
@@ -62,7 +65,7 @@ html.ol-page, .ol-body { background: var(--ol-bg); color: var(--ol-ink); }
 .ol-hud { position: fixed; inset: 0; pointer-events: none; z-index: 12; }
 .ol-progress { position: absolute; left: 0; right: 0; top: 0; height: 2px; background: rgba(210, 164, 87, 0.12); z-index: 40; }
 .ol-progress span { display: block; height: 100%; background: linear-gradient(90deg, #8a6228, #e8c27b); transform-origin: left; transform: scaleX(0); }
-.ol-rail { position: absolute; right: clamp(0.4rem, 1.5vw, 1.2rem); top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 0.2rem; pointer-events: auto; }
+.ol-rail { position: absolute; right: clamp(0.4rem, 1.5vw, 1.2rem); top: 54%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 0.2rem; pointer-events: auto; }
 .ol-rail button { position: relative; width: 1.9rem; height: 1.6rem; border: 0; background: none; cursor: pointer; padding: 0; }
 .ol-rail button::before { content: ""; position: absolute; right: 0.6rem; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; border-radius: 50%; border: 1px solid rgba(232, 194, 123, 0.7); background: rgba(13, 9, 6, 0.6); transition: transform 0.25s, background 0.25s; }
 .ol-rail button[aria-current="step"]::before { background: #e8c27b; transform: scale(1.35); box-shadow: 0 0 10px rgba(232, 194, 123, 0.7); }
@@ -73,7 +76,7 @@ html.ol-page, .ol-body { background: var(--ol-bg); color: var(--ol-ink); }
 .ol-scroll-hint i { width: 14px; height: 14px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); animation: ol-arrow 1.8s ease-in-out infinite; }
 @keyframes ol-arrow { 0%, 100% { transform: translateY(-3px) rotate(45deg); opacity: 0.5; } 50% { transform: translateY(5px) rotate(45deg); opacity: 1; } }
 .ol-scroll-hint.is-hidden { opacity: 0; }
-.ol-dock { position: fixed; right: clamp(0.6rem, 2vw, 1.4rem); bottom: clamp(0.6rem, 2vw, 1.2rem); z-index: 25; display: flex; gap: 0.35rem; }
+.ol-dock { position: fixed; right: clamp(0.6rem, 2vw, 1.4rem); top: 5.1rem; z-index: 25; display: flex; gap: 0.35rem; }
 .ol-icon { display: inline-flex; align-items: center; gap: 0.35rem; height: 2.4rem; padding: 0 0.7rem; border-radius: 999px; border: 1px solid var(--ol-line); background: rgba(13, 9, 6, 0.78); color: var(--ol-ink); font: 600 0.76rem/1 "DM Sans", sans-serif; cursor: pointer; backdrop-filter: blur(6px); }
 .ol-icon svg { width: 1.05rem; height: 1.05rem; }
 .ol-icon[aria-pressed="true"] { border-color: var(--ol-brass); color: #ffe2a8; }
@@ -84,7 +87,7 @@ html.ol-page, .ol-body { background: var(--ol-bg); color: var(--ol-ink); }
 .ol-live-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
 
 /* ---------- painel de acessibilidade ---------- */
-.ol-settings { position: fixed; right: clamp(0.6rem, 2vw, 1.4rem); bottom: 3.6rem; z-index: 35; width: min(23rem, calc(100vw - 1.2rem)); max-height: calc(100vh - 6rem); overflow: auto; box-sizing: border-box; padding: 1rem 1.1rem; background: rgba(16, 11, 7, 0.96); border: 1px solid var(--ol-line); border-radius: 6px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6); color: var(--ol-ink); font-size: calc(0.88rem * var(--ol-scale)); }
+.ol-settings { position: fixed; right: clamp(0.6rem, 2vw, 1.4rem); top: 8.2rem; z-index: 35; width: min(23rem, calc(100vw - 1.2rem)); max-height: calc(100vh - 9.5rem); overflow: auto; box-sizing: border-box; padding: 1rem 1.1rem; background: rgba(16, 11, 7, 0.96); border: 1px solid var(--ol-line); border-radius: 6px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6); color: var(--ol-ink); font-size: calc(0.88rem * var(--ol-scale)); }
 .ol-settings-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem; }
 .ol-settings h2 { font-family: Fraunces, Georgia, serif; font-size: 1.15rem; margin: 0; }
 .ol-settings fieldset { border: 1px solid rgba(210, 164, 87, 0.25); border-radius: 4px; margin: 0 0 0.6rem; padding: 0.5rem 0.7rem 0.6rem; display: grid; gap: 0.4rem; }
@@ -128,12 +131,12 @@ html.ol-page, .ol-body { background: var(--ol-bg); color: var(--ol-ink); }
 @media (max-width: 760px) {
   .ol-card { margin: 0 auto; width: calc(100vw - 1.4rem); max-height: 46vh; padding: 0.85rem 0.95rem 0.95rem; }
   .ol-card h2 { font-size: calc(1.3rem * var(--ol-scale)); }
-  .ol-rail { top: auto; bottom: 4rem; transform: none; gap: 0; }
-  .ol-rail button { height: 1.15rem; }
-  .ol-rail span { display: none; }
+  .ol-rail { display: none; }
+  .ol-scroll-hint { white-space: nowrap; letter-spacing: 0.22em; }
   .ol-icon span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .ol-icon { padding: 0 0.65rem; }
-  .ol-settings { bottom: 3.4rem; }
+  .ol-settings { top: 7.6rem; }
+  .ol-dock { top: 4.6rem; }
   .ol-ch { padding-bottom: 3.6rem; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -142,3 +145,5 @@ html.ol-page, .ol-body { background: var(--ol-bg); color: var(--ol-ink); }
 }
 
 .ol-leaving #ol-canvas { transition: filter 0.6s ease, opacity 0.6s ease; filter: brightness(1.6) blur(2px); opacity: 0.2; }
+
+.ol-nogl [data-toggle-pause], .ol-nogl [data-toggle-sound], .ol-reading [data-toggle-pause] { display: none; }
