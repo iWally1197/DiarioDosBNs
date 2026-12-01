@@ -106,6 +106,7 @@
 - **Menos efeitos e mais nitidez:** vinheta 0,34 (era 0,62), aberração cromática 0, granulação 0,014; nomes do trilho só ao passar o cursor; qualidade Leve começa em 80% e Equilibrada em 90%, e a resolução sobe até 100% quando a placa de vídeo tem folga (`trackFrame`).
 - **Testes (Chrome com SwiftShader):** 29 de interação (5 novos: vídeo escondido nas letras e na bancada, monitor nítido grande, troca de bloco no cartão, vídeo de volta no auditório), 20 de GSAP e sincronia, 23 da tela de escolha, cartões sem rolagem interna em 7 tamanhos, sem WebGL; testes do repositório iguais à linha de base.
 - **Versão de cache:** `antigo-20261201-3`.
+- **Conferido no ar (01/12/2026, navegador do proprietário, Intel UHD, 1024×768):** versão `-3` carregada; parte 2 sem o vídeo por cima das letras; parte 3 com o monitor nítido grande e o cartão só com o lançamento; parte 4 com o vídeo da transmissão ativa encaixado na tela do auditório.
 
 ## 3. Arquivos modificados
 
