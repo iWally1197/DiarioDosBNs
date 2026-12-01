@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="pt-BR" class="ol-page" data-theme="dark">
+<head>
+  <base href="/">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d0906">
+  <title>Laboratório antigo · Visualizando o invisível — Diário dos BNs</title>
+  <meta name="description" content="Experiência interativa do Diário dos BNs: um laboratório científico antigo em 3D, com o quadro de giz, telas de pesquisa vintage, auditório ao vivo e a entrada para os laboratórios de Física e Química.">
+  <link rel="canonical" href="https://diariodosbns.com.br/laboratorio-antigo/">
+  <link rel="icon" href="/favicon.ico" sizes="48x48" type="image/x-icon">
+  <script defer src="/clean-links.js?v=sem-ia-20261130-1"></script>
+  <link rel="stylesheet" href="/styles.css?v=sem-ia-20261130-1">
+  <script defer src="/quick-menu.js?v=sem-ia-20261130-1"></script>
+  <script defer data-diario-accessibility="true" src="/accessibility.js?v=accessibility-20261013-1"></script>
+  <script src="/experiences/registry.js?v=antigo-20261201-1"></script>
+  <link rel="stylesheet" href="/lab-antigo/lab.css?v=antigo-20261201-1">
+  <script type="module" src="/lab-antigo/app.js?v=antigo-20261201-1"></script>
+
+<!-- ds:start --><script>try{var d=document.documentElement;if(!d.dataset.theme){d.dataset.theme=localStorage.getItem('diario-bns-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}}catch(e){}</script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=JetBrains+Mono:wght@400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=JetBrains+Mono:wght@400;500&display=swap"></noscript><link rel="stylesheet" href="/ds.css?v=caderno-20261130-4"><script defer src="/ds.js?v=caderno-20261130-4"></script><!-- ds:end -->
+</head>
+<body class="ol-body">
+  <a class="skip-link" href="/laboratorio-antigo/#conteudo">Pular para o conteúdo</a>
+  <canvas id="ol-canvas" aria-hidden="true"></canvas>
+  <div class="ol-fallback-art" id="ol-fallback-art" hidden aria-hidden="true"><canvas id="ol-fallback-board"></canvas></div>
+
+  <header class="site-header">
+    <a class="brand" href="/laboratorio-antigo/" aria-label="Diário dos BNs, laboratório antigo"><img class="brand-logo" src="/assets-diario-dos-bns-logo.jpeg" alt=""><span>Diário dos <b>BNs</b></span></a>
+    <button class="menu-toggle" aria-expanded="false" aria-controls="primary-nav"><span class="sr-only">Abrir menu</span><span></span><span></span><span></span></button>
+    <nav class="nav" id="primary-nav" aria-label="Navegação principal"><a href="/?modo=classico" data-classic-mode>Site clássico</a><a href="/?modo=escolher">Trocar de experiência</a><a href="/laboratorio/">Laboratório</a><a href="/questoes/">Questões</a><a href="/downloads/">Downloads</a><a class="nav-account" href="/login/">Entrar</a><a class="nav-account" href="/cadastro/">Criar conta</a></nav>
+  </header>
+
+  <div class="ol-loader" id="ol-loader" role="status" aria-live="polite">
+    <div class="ol-loader-gauge" aria-hidden="true"><span class="ol-needle" id="ol-needle"></span></div>
+    <p class="ol-loader-title">Acendendo as lâmpadas do laboratório…</p>
+    <p class="ol-loader-step" id="ol-loader-step">Preparando</p>
+    <div class="ol-loader-bar" aria-hidden="true"><span id="ol-loader-fill"></span></div>
+    <a class="ol-loader-skip" href="/?modo=classico" data-classic-mode>Prefiro o site clássico</a>
+  </div>
+
+  <div class="ol-hud">
+    <div class="ol-progress" role="presentation"><span id="ol-progress-fill"></span></div>
+    <nav class="ol-rail" id="ol-rail" aria-label="Partes do laboratório">
+      <button type="button" data-go="0"><span>Quadro</span></button>
+      <button type="button" data-go="1"><span>Diário</span></button>
+      <button type="button" data-go="2"><span>Telas</span></button>
+      <button type="button" data-go="3"><span>Ao vivo</span></button>
+      <button type="button" data-go="4"><span>Laboratórios</span></button>
+      <button type="button" data-go="5"><span>Galeria</span></button>
+      <button type="button" data-go="6"><span>Biblioteca</span></button>
+      <button type="button" data-go="7"><span>Simulações</span></button>
+      <button type="button" data-go="8"><span>Descobertas</span></button>
+      <button type="button" data-go="9"><span>Diário científico</span></button>
+      <button type="button" data-go="10"><span>Acessibilidade</span></button>
+    </nav>
+    <p class="ol-scroll-hint" id="ol-scroll-hint" aria-hidden="true"><span>Desça para explorar</span><i></i></p>
+  </div>
+
+  <main id="conteudo" class="ol-main">
+    <section class="ol-ch ol-ch--intro" data-ch="0" style="--len:110" aria-labelledby="t0">
+      <div class="ol-card ol-card--ghost">
+        <h1 id="t0" tabindex="-1" class="sr-only">Diário dos BNs: visualizando o invisível</h1>
+        <p class="sr-only">Você está diante de um grande laboratório científico antigo. No quadro verde, escrita a giz, está a frase “visualizando o invisível...”. Role a página para percorrer o laboratório.</p>
+      </div>
+    </section>
+
+    <section class="ol-ch" data-ch="1" style="--len:190" aria-labelledby="t1">
+      <div class="ol-card">
+        <p class="ol-kicker">Salão principal</p>
+        <h2 id="t1" tabindex="-1">Um laboratório onde a Física <em>aparece</em></h2>
+        <p>Forças, campos e ondas não se veem a olho nu. O Diário dos BNs transforma essas ideias em imagens, animações e experimentos que você pode observar e controlar.</p>
+        <p class="ol-small">Continue descendo: as letras perdem o equilíbrio e caem. Ao voltar a rolagem, elas se reconstroem.</p>
+      </div>
+    </section>
+
+    <section class="ol-ch" data-ch="2" style="--len:200" aria-labelledby="t2">
+      <div class="ol-card">
+        <p class="ol-kicker">Bancada de instrumentos</p>
+        <h2 id="t2" tabindex="-1">Telas de pesquisa</h2>
+        <div class="ol-block" aria-labelledby="t2a">
+          <h3 id="t2a">Lançamento oblíquo</h3>
+          <p>O monitor mostra um projétil em movimento: a trajetória parabólica, o vetor velocidade e as componentes horizontal e vertical. Gire os botões do aparelho ou use os controles abaixo.</p>
+          <div class="ol-controls">
+            <label>Ângulo de lançamento <input type="range" id="ol-angle" min="10" max="80" step="1" value="45"><output id="ol-angle-out">45°</output></label>
+            <label>Velocidade inicial <input type="range" id="ol-speed" min="6" max="20" step="0.5" value="14"><output id="ol-speed-out">14 m/s</output></label>
+            <button type="button" class="ol-btn" id="ol-launch">Lançar de novo</button>
+          </div>
+          <p class="ol-readout" id="ol-launch-readout" aria-live="polite"></p>
+        </div>
+        <div class="ol-block" aria-labelledby="t2b">
+          <h3 id="t2b">Comunidade do Diário dos BNs</h3>
+          <dl class="ol-counts" id="ol-counts" aria-busy="true">
+            <div><dt>Alunos</dt><dd data-count="students">…</dd></div>
+            <div><dt>Professores</dt><dd data-count="teachers">…</dd></div>
+            <div><dt>Escolas</dt><dd data-count="schools">…</dd></div>
+          </dl>
+          <p class="ol-small" id="ol-counts-status">Buscando os totais no banco de dados…</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="ol-ch" data-ch="3" style="--len:230" aria-labelledby="t3">
+      <div class="ol-card">
+        <p class="ol-kicker">Auditório científico</p>
+        <h2 id="t3" tabindex="-1">Ao vivo</h2>
+        <p>Transmissões científicas, aulas ao vivo, apresentações de experimentos, palestras, eventos educacionais e encontros da comunidade.</p>
+        <p class="ol-live" id="ol-live-status" aria-live="polite">Verificando se há transmissão agora…</p>
+        <a class="ol-btn ol-btn--primary" id="ol-live-link" href="/#ao-vivo">Entrar no ao vivo <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="ol-live-frame" id="ol-live-frame" hidden></div>
+    </section>
+
+    <section class="ol-ch" data-ch="4" style="--len:240" aria-labelledby="t4">
+      <div class="ol-card">
+        <p class="ol-kicker">Bancada experimental</p>
+        <h2 id="t4" tabindex="-1">Escolha seu laboratório</h2>
+        <p>Um mecanismo escondido na bancada ergue o painel de seleção. Passe o cursor sobre as opções no painel ou use os botões.</p>
+        <div class="ol-choice">
+          <a class="ol-btn ol-btn--primary" id="ol-go-fisica" href="/laboratorio/" data-lab="fisica"><b>Entrar no laboratório de Física</b><span>Investigue as leis que governam o universo por meio de experimentos e simulações interativas.</span></a>
+          <a class="ol-btn ol-btn--primary" id="ol-go-quimica" href="/laboratorio-digital/#quimica" data-lab="quimica"><b>Entrar no laboratório de Química</b><span>Explore as transformações da matéria, as reações químicas e o comportamento das substâncias.</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="ol-ch" data-ch="5" style="--len:150" aria-labelledby="t5">
+      <div class="ol-card">
+        <p class="ol-kicker">Corredor das vitrines</p>
+        <h2 id="t5" tabindex="-1">Galeria de experimentos</h2>
+        <p>Quatro experimentos históricos funcionam dentro das vitrines: o pêndulo de Newton, o radiômetro de Crookes girando com a luz, o prisma que abre a luz branca em cores e o tubo de raios catódicos.</p>
+        <div class="ol-links"><a href="/laboratorio/">Experimentos interativos →</a><a href="/#animacoes">Física em animações →</a></div>
+      </div>
+    </section>
+
+    <section class="ol-ch" data-ch="6" style="--len:150" aria-labelledby="t6">
+      <div class="ol-card">
+        <p class="ol-kicker">Biblioteca científica</p>
+        <h2 id="t6" tabindex="-1">Estantes, livros e materiais</h2>
+        <p>Na mesa de leitura, um livro aberto vira as páginas sozinho. As estantes guardam os materiais de estudo do Diário.</p>
+        <div class="ol-links"><a href="/biblioteca-fisica/">Biblioteca de Física →</a><a href="/downloads/">Downloads de projetos →</a><a href="/questoes/">Banco de questões →</a><a href="/blender/">Aprenda Blender →</a></div>
+      </div>
+    </section>
+
+    <section class="ol-ch" data-ch="7" style="--len:190" aria-labelledby="t7">
+      <div class="ol-card">
+        <p class="ol-kicker">Redomas de vidro</p>
+        <h2 id="t7" tabindex="-1">Simulações físicas</h2>
+        <p>Três pequenos experimentos sob redomas. Mude os parâmetros e observe a resposta.</p>
+        <div class="ol-controls">
+          <label>Comprimento do pêndulo <input type="range" id="ol-sim-len" min="0.3" max="1.2" step="0.05" value="0.8"><output id="ol-sim-len-out"></output></label>
+          <label>Inclinação da rampa <input type="range" id="ol-sim-ramp" min="5" max="45" step="1" value="20"><output id="ol-sim-ramp-out"></output></label>
+          <label>Massa no sistema massa-mola <input type="range" id="ol-sim-mass" min="0.2" max="2" step="0.1" value="0.6"><output id="ol-sim-mass-out"></output></label>
+        </div>
+        <p class="ol-readout" id="ol-sim-readout" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="ol-ch" data-ch="8" style="--len:150" aria-labelledby="t8">
+      <div class="ol-card">
+        <p class="ol-kicker">Sala da cúpula</p>
+        <h2 id="t8" tabindex="-1">Espaço de descobertas</h2>
+        <p>Sob o céu estrelado da cúpula, um planetário mecânico de latão gira os planetas em volta do Sol. Ao lado, um modelo de buraco negro mostra o disco de matéria quente girando em volta da região de onde nem a luz escapa.</p>
+        <p class="ol-small">Modelos ilustrativos: tamanhos e distâncias não estão em escala.</p>
+        <div class="ol-links"><a href="/topico/?topico=gravitacao">Gravitação →</a><a href="/topico/?topico=fisica-moderna">Física moderna →</a></div>
+      </div>
+    </section>
+
+    <section class="ol-ch" data-ch="9" style="--len:140" aria-labelledby="t9">
+      <div class="ol-card">
+        <p class="ol-kicker">Mural e prelo</p>
+        <h2 id="t9" tabindex="-1">Diário científico</h2>
+        <p>Os assuntos publicados no Diário dos BNs, presos no mural da redação.</p>
+        <ul class="ol-news" id="ol-news"></ul>
+      </div>
+    </section>
+
+    <section class="ol-ch ol-ch--final" data-ch="10" style="--len:140" aria-labelledby="t10">
+      <div class="ol-card ol-card--wide">
+        <p class="ol-kicker">Mesa de controle</p>
+        <h2 id="t10" tabindex="-1">Acessibilidade e saída</h2>
+        <p>Ajuste a experiência do seu jeito: movimento, contraste, tamanho do texto, leitura em voz alta e som. A acessibilidade vem antes dos efeitos visuais.</p>
+        <button type="button" class="ol-btn ol-btn--primary" data-open-settings>Abrir o painel de acessibilidade</button>
+        <nav class="ol-portal" aria-label="Áreas do Diário dos BNs">
+          <a href="/laboratorio/"><b>Laboratório</b><span>Simulações interativas</span></a>
+          <a href="/questoes/"><b>Questões</b><span>Pratique com correção</span></a>
+          <a href="/biblioteca-fisica/"><b>Biblioteca de Física</b><span>Conceitos e materiais</span></a>
+          <a href="/downloads/"><b>Downloads</b><span>Projetos .blend</span></a>
+          <a href="/turmas/"><b>Turmas</b><span>Atividades e aulas</span></a>
+          <a href="/pesquisa/"><b>Pesquisa</b><span>Objetivos e metodologia</span></a>
+          <a href="/apoie/"><b>Apoie o projeto</b><span>Contribua com o Diário</span></a>
+          <a href="/login/"><b>Entrar</b><span>Acesse sua conta</span></a>
+        </nav>
+        <div class="ol-actions"><button type="button" class="ol-btn" data-go="0">Voltar ao quadro ↑</button><a class="ol-btn" href="/?modo=classico" data-classic-mode>Ir para o site clássico</a><a class="ol-btn" href="/?modo=escolher">Trocar de experiência</a></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="ol-stepper" aria-label="Navegação passo a passo">
+    <button type="button" class="ol-btn" data-step="-1">← Anterior</button>
+    <button type="button" class="ol-btn ol-btn--primary" data-step="1">Próximo →</button>
+  </div>
+
+  <div class="ol-dock" id="ol-dock">
+    <button type="button" class="ol-icon" data-toggle-pause aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4v12M13 4v12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Pausar movimento</span></button>
+    <button type="button" class="ol-icon" data-toggle-sound aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8h3l4-3v10l-4-3H3z" fill="currentColor"/><path d="M13 7c1.2 1.6 1.2 4.4 0 6M15.5 5c2.4 2.8 2.4 7.2 0 10" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg><span>Ligar som</span></button>
+    <button type="button" class="ol-icon" data-open-settings aria-expanded="false" aria-controls="ol-settings"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="4.2" r="1.7" fill="currentColor"/><path d="M4 7.5h12M10 7.5v4.5M10 12l-3 5M10 12l3 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" fill="none"/></svg><span>Acessibilidade</span></button>
+  </div>
+
+  <form class="ol-settings" id="ol-settings" hidden aria-labelledby="ol-settings-title" onsubmit="return false">
+    <div class="ol-settings-head"><h2 id="ol-settings-title">Acessibilidade e ajustes</h2><button type="button" class="ol-close" data-close-settings aria-label="Fechar o painel">×</button></div>
+    <fieldset><legend>Movimento</legend>
+      <label>Intensidade das animações <input type="range" name="motion" min="0" max="100" step="5"></label>
+      <label class="ol-check"><input type="checkbox" name="reduce"> Reduzir movimentos (câmera direta, letras paradas)</label>
+      <label class="ol-check"><input type="checkbox" name="paused"> Pausar as animações automáticas</label>
+      <label class="ol-check"><input type="checkbox" name="calm"> Evitar sobrecarga de estímulos (sem cintilação, menos partículas e brilho)</label>
+    </fieldset>
+    <fieldset><legend>Leitura</legend>
+      <label>Contraste <select name="contrast"><option value="normal">Normal</option><option value="alto">Alto</option></select></label>
+      <label>Tamanho do texto <select name="text"><option value="0.9">Menor</option><option value="1">Padrão</option><option value="1.15">Maior</option><option value="1.3">Muito maior</option></select></label>
+      <label class="ol-check"><input type="checkbox" name="labels"> Mostrar o nome dos objetos ao passar o cursor</label>
+      <label class="ol-check"><input type="checkbox" name="reading"> Modo de leitura (apenas texto, sem a cena 3D)</label>
+      <button type="button" class="ol-btn" data-read-aloud>Ler esta parte em voz alta</button>
+    </fieldset>
+    <fieldset><legend>Som</legend>
+      <label class="ol-check"><input type="checkbox" name="sound"> Som ambiente do laboratório</label>
+      <label>Volume <input type="range" name="volume" min="0" max="100" step="5"></label>
+    </fieldset>
+    <fieldset><legend>Navegação e gráficos</legend>
+      <label class="ol-check"><input type="radio" name="nav" value="scroll"> Rolagem cinematográfica</label>
+      <label class="ol-check"><input type="radio" name="nav" value="steps"> Uma parte de cada vez (botões Anterior/Próximo)</label>
+      <label>Qualidade gráfica <select name="quality"><option value="auto">Automática</option><option value="alta">Alta</option><option value="equilibrada">Equilibrada</option><option value="leve">Leve (computadores mais simples)</option></select></label>
+      <p class="ol-small" id="ol-quality-note"></p>
+    </fieldset>
+    <div class="ol-actions"><a class="ol-btn" href="/?modo=classico" data-classic-mode>Site clássico</a><a class="ol-btn" href="/?modo=escolher">Trocar de experiência</a></div>
+  </form>
+
+  <div class="ol-tooltip" id="ol-tooltip" hidden></div>
+  <p class="sr-only" id="ol-status" role="status" aria-live="polite"></p>
+  <div class="ol-fallback" id="ol-fallback" hidden>
+    <p><strong>A cena 3D não pôde ser iniciada neste aparelho.</strong> O conteúdo do laboratório continua disponível em texto logo abaixo, ou use o <a href="/?modo=classico" data-classic-mode>site clássico</a>.</p>
+  </div>
+</body>
+</html>
