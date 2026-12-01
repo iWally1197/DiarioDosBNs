@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="pt-BR" class="lab-page" data-theme="dark">
+<head>
+  <base href="/">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#04060d">
+  <title>Laboratório Digital 3D — Diário dos BNs</title>
+  <meta name="description" content="Modo Interativo do Diário dos BNs: um Laboratório Digital 3D com bancadas de Física e Química, hologramas, moléculas, circuitos e simulações, controlado pela rolagem.">
+  <link rel="canonical" href="https://diariodosbns.com.br/laboratorio-digital/">
+  <link rel="icon" href="/favicon.ico" sizes="48x48" type="image/x-icon">
+  <script defer src="/clean-links.js?v=sem-ia-20261130-1"></script>
+  <link rel="stylesheet" href="/styles.css?v=sem-ia-20261130-1">
+  <script defer src="/quick-menu.js?v=sem-ia-20261130-1"></script>
+  <script defer data-diario-accessibility="true" src="/accessibility.js?v=accessibility-20261013-1"></script>
+  
+  <script src="/experiences/registry.js?v=lab-20261130-1"></script>
+  <link rel="stylesheet" href="/lab3d/lab.css?v=lab-20261130-1">
+  <script type="module" src="/lab3d/app.js?v=lab-20261130-1"></script>
+
+<!-- ds:start --><script>try{var d=document.documentElement;if(!d.dataset.theme){d.dataset.theme=localStorage.getItem('diario-bns-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}}catch(e){}</script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=JetBrains+Mono:wght@400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=JetBrains+Mono:wght@400;500&display=swap"></noscript><link rel="stylesheet" href="/ds.css?v=caderno-20261130-4"><script defer src="/ds.js?v=caderno-20261130-4"></script><!-- ds:end -->
+</head>
+<body class="lab-body">
+  <a class="skip-link" href="/laboratorio-digital/#conteudo">Pular para o conteúdo</a>
+  <canvas id="lab-canvas" aria-hidden="true"></canvas>
+
+  <header class="site-header">
+    <a class="brand" href="/laboratorio-digital/" aria-label="Diário dos BNs, Laboratório Digital 3D"><img class="brand-logo" src="/assets-diario-dos-bns-logo.jpeg" alt=""><span>Diário dos <b>BNs</b></span></a>
+    <button class="menu-toggle" aria-expanded="false" aria-controls="primary-nav"><span class="sr-only">Abrir menu</span><span></span><span></span><span></span></button>
+    <nav class="nav" id="primary-nav" aria-label="Navegação principal"><a href="/?modo=classico" data-classic-mode>Modo clássico</a><a href="/?modo=escolher">Trocar de experiência</a><a href="/laboratorio/">Laboratório</a><a href="/questoes/">Questões</a><a href="/downloads/">Downloads</a><a class="nav-account" href="/login/">Entrar</a><a class="nav-account" href="/cadastro/">Criar conta</a></nav>
+  </header>
+
+  <div class="lab-hud" aria-hidden="false">
+    <div class="lab-progress" role="presentation"><span id="lab-progress-fill"></span></div>
+    <p class="lab-region" id="lab-region" aria-live="off">1/6 · A estrutura científica</p>
+    <nav class="lab-rail" id="lab-rail" aria-label="Capítulos da visita">
+      <button type="button" aria-current="step"><span>Estrutura</span></button>
+      <button type="button"><span>Salão do átomo</span></button>
+      <button type="button"><span>Física</span></button>
+      <button type="button"><span>Química</span></button>
+      <button type="button"><span>Simulações</span></button>
+      <button type="button"><span>Saída</span></button>
+    </nav>
+  </div>
+
+  <main id="conteudo" class="lab-main">
+    <section class="lab-chapter lab-chapter--intro" data-lab-chapter="0" aria-labelledby="cap0">
+      <div class="lab-card lab-card--hero">
+        <p class="lab-kicker">Modo interativo · Laboratório Digital 3D</p>
+        <h1 id="cap0" tabindex="-1"><span class="lab-title-a">Diário</span> <span class="lab-title-b">dos BNs</span></h1>
+        <p class="lab-lede">Role a página para se aproximar da estrutura científica, atravessar a porta e entrar no laboratório. Lá dentro há bancadas de Física e Química, hologramas, moléculas, circuitos e simulações. Clique nos equipamentos para conhecê-los e mexer nos experimentos.</p>
+        <div class="lab-actions">
+          <button type="button" class="lab-btn lab-btn--primary" data-go-chapter="1">Entrar no laboratório <span aria-hidden="true">↓</span></button>
+          <a class="lab-btn" href="/?modo=classico" data-classic-mode>Ir para o modo clássico</a>
+        </div>
+        <p class="lab-hint"><span aria-hidden="true">⌄</span> Role, use as setas do teclado ou escolha um capítulo à direita.</p>
+      </div>
+    </section>
+
+    <section class="lab-chapter" data-lab-chapter="1" aria-labelledby="cap1">
+      <div class="lab-card">
+        <p class="lab-kicker">Capítulo 2 · Salão do átomo</p>
+        <h2 id="cap1" tabindex="-1">A matéria por <em>dentro</em></h2>
+        <p>No centro do salão, um átomo holográfico flutua sobre o pedestal: o núcleo reúne prótons e nêutrons, e os elétrons ocupam níveis de energia. Aqui o laboratório antigo, de latão e madeira, encontra a tecnologia digital.</p>
+        <p>Na parede da esquerda, o painel mostra as equações que organizam a Física.</p>
+        <div class="lab-picks" aria-label="Equipamentos desta região"><button type="button" data-pick="atom">Examinar o átomo</button><button type="button" data-pick="equations">Ver as equações</button></div>
+        <div class="lab-links"><a href="/#animacoes">Física moderna em animações →</a><a href="/biblioteca-fisica/">Biblioteca de Física →</a></div>
+      </div>
+    </section>
+
+    <section class="lab-chapter" data-lab-chapter="2" aria-labelledby="cap2">
+      <div class="lab-card">
+        <p class="lab-kicker">Capítulo 3 · Bancada de Física</p>
+        <h2 id="cap2" tabindex="-1">Mecânica, ondas e <em>eletricidade</em></h2>
+        <p>Um ímã com suas linhas de campo, uma mola oscilando, o pêndulo de Newton, uma bobina de Tesla lançando arcos e um prisma abrindo a luz em cores. Cada aparelho tem controles: mude o comprimento do fio, a tensão da bobina ou o ângulo do laser.</p>
+        <div class="lab-picks" aria-label="Equipamentos desta região"><button type="button" data-pick="magnet">Ímã</button><button type="button" data-pick="spring">Massa-mola</button><button type="button" data-pick="cradle">Pêndulo</button><button type="button" data-pick="tesla">Bobina de Tesla</button><button type="button" data-pick="prism">Prisma</button></div>
+        <div class="lab-links"><a href="/laboratorio/">Simulações no Laboratório →</a><a href="/questoes/">Praticar questões →</a></div>
+      </div>
+    </section>
+
+    <section class="lab-chapter" data-lab-chapter="3" aria-labelledby="cap3">
+      <div class="lab-card">
+        <p class="lab-kicker">Capítulo 4 · Bancada de Química</p>
+        <h2 id="cap3" tabindex="-1">Reações, moléculas e <em>elementos</em></h2>
+        <p>Tubos de ensaio, um indicador de pH feito com repolho roxo, uma destilação com bico de Bunsen e um projetor de moléculas. Na parede, a tabela periódica em holograma reúne os 118 elementos.</p>
+        <div class="lab-picks" aria-label="Equipamentos desta região"><button type="button" data-pick="flask">Indicador de pH</button><button type="button" data-pick="still">Destilação</button><button type="button" data-pick="molecule">Molécula</button><button type="button" data-pick="periodic">Tabela periódica</button></div>
+        <div class="lab-links"><a href="/biblioteca-fisica/">Biblioteca de Física →</a><a href="/questoes/">Praticar questões →</a></div>
+      </div>
+    </section>
+
+    <section class="lab-chapter" data-lab-chapter="4" aria-labelledby="cap4">
+      <div class="lab-card">
+        <p class="lab-kicker">Capítulo 5 · Simulações e painel de controle</p>
+        <h2 id="cap4" tabindex="-1">Do circuito ao <em>caos</em></h2>
+        <p>No fundo do salão ficam as simulações: a interferência de ondas de duas fontes, o atrator de Lorenz e as telas de circuito e osciloscópio. Os cabos luminosos no chão ligam as máquinas ao painel central.</p>
+        <div class="lab-picks" aria-label="Equipamentos desta região"><button type="button" data-pick="waves">Interferência de ondas</button><button type="button" data-pick="lorenz">Atrator de Lorenz</button><button type="button" data-pick="scope">Osciloscópio</button><button type="button" data-pick="circuit">Circuito</button></div>
+        <p class="lab-note"><strong>Visualizações ilustrativas.</strong> Os hologramas simplificam os fenômenos para fins didáticos; escalas e proporções não são reais.</p>
+        <div class="lab-links"><a href="/laboratorio/">Simulações interativas →</a></div>
+      </div>
+    </section>
+
+    <section class="lab-chapter lab-chapter--final" data-lab-chapter="5" aria-labelledby="cap5">
+      <div class="lab-card lab-card--wide">
+        <p class="lab-kicker">Capítulo 6 · Saída</p>
+        <h2 id="cap5" tabindex="-1">O portal para o <em>Diário</em></h2>
+        <p>Ao fundo, o portal leva de volta às áreas do site. Escolha para onde seguir.</p>
+        <nav class="lab-portal" aria-label="Áreas do Diário dos BNs">
+          <a href="/#animacoes"><b>Física em animações</b><span>Biblioteca de tópicos</span></a>
+          <a href="/laboratorio/"><b>Laboratório</b><span>Simulações interativas</span></a>
+          <a href="/questoes/"><b>Questões</b><span>Pratique com correção</span></a>
+          <a href="/downloads/"><b>Downloads</b><span>Projetos .blend</span></a>
+          <a href="/blender/"><b>Aprenda Blender</b><span>Primeiros passos</span></a>
+          <a href="/biblioteca-fisica/"><b>Biblioteca de Física</b><span>Conceitos e materiais</span></a>
+          <a href="/turmas/"><b>Turmas</b><span>Atividades e aulas</span></a>
+          <a href="/professores/" data-teacher-only hidden><b>Professores</b><span>Roteiros e orientações</span></a>
+          <a href="/pesquisa/"><b>Pesquisa</b><span>Objetivos e metodologia</span></a>
+          <a href="/apoie/"><b>Apoie o projeto</b><span>Contribua com o Diário</span></a>
+          <a href="/login/"><b>Entrar</b><span>Acesse sua conta</span></a>
+          <a href="/cadastro/"><b>Criar conta</b><span>Aluno, professor ou escola</span></a>
+        </nav>
+        <div class="lab-actions"><button type="button" class="lab-btn" data-go-chapter="0">Voltar à entrada ↑</button><a class="lab-btn" href="/?modo=classico" data-classic-mode>Usar o modo clássico</a><a class="lab-btn" href="/?modo=escolher">Trocar de experiência</a></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="lab-stepper" aria-label="Navegação por capítulos">
+    <button type="button" class="lab-btn" data-step="-1">← Anterior</button>
+    <button type="button" class="lab-btn lab-btn--primary" data-step="1">Próximo →</button>
+  </div>
+
+  <aside class="lab-panel" id="lab-panel" hidden aria-labelledby="lab-panel-title">
+    <button type="button" class="lab-panel-close" data-panel-close aria-label="Fechar informações">×</button>
+    <p class="lab-kicker" data-panel-kind></p>
+    <h2 id="lab-panel-title" data-panel-title></h2>
+    <ul data-panel-facts></ul>
+    <div data-panel-controls></div>
+    <p data-panel-body></p>
+    <button type="button" class="lab-btn lab-btn--primary" data-panel-explore>Explorar de perto</button>
+  </aside>
+
+  <div class="lab-dock" id="lab-dock">
+    <button type="button" class="lab-icon" data-toggle-pause aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4v12M13 4v12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Pausar movimento</span></button>
+    <button type="button" class="lab-icon" data-toggle-sound aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8h3l4-3v10l-4-3H3z" fill="currentColor"/><path d="M13 7c1.2 1.6 1.2 4.4 0 6M15.5 5c2.4 2.8 2.4 7.2 0 10" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg><span>Ligar som</span></button>
+    <button type="button" class="lab-icon" data-open-settings aria-expanded="false" aria-controls="lab-settings"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="2.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 2.5v2.2M10 15.3v2.2M2.5 10h2.2M15.3 10h2.2M4.7 4.7l1.5 1.5M13.8 13.8l1.5 1.5M4.7 15.3l1.5-1.5M13.8 6.2l1.5-1.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Configurações</span></button>
+    <div class="lab-explore-hint" data-explore-hint hidden><span>Arraste para girar · roda ou pinça para aproximar · Esc volta</span><button type="button" class="lab-btn" data-explore-exit>Voltar à visita</button></div>
+  </div>
+
+  <form class="lab-settings" id="lab-settings" hidden aria-labelledby="lab-settings-title" onsubmit="return false">
+    <div class="lab-settings-head"><h2 id="lab-settings-title">Configurações do laboratório</h2><button type="button" class="lab-panel-close" data-close-settings aria-label="Fechar configurações">×</button></div>
+    <label>Qualidade gráfica
+      <select name="quality"><option value="auto">Automática (ajusta sozinha)</option><option value="alta">Alta</option><option value="equilibrada">Equilibrada</option><option value="leve">Leve (computadores mais simples)</option></select>
+    </label>
+    <p class="lab-small" id="lab-quality-note"></p>
+    <label>Intensidade do movimento <input type="range" name="motion" min="0" max="150" step="5"></label>
+    <label class="lab-check"><input type="checkbox" name="paused"> Pausar todos os movimentos automáticos</label>
+    <label class="lab-check"><input type="checkbox" name="fx"> Efeitos visuais intensos (brilho e clarão da porta)</label>
+    <label class="lab-check"><input type="checkbox" name="sound"> Som ambiente</label>
+    <fieldset><legend>Navegação</legend>
+      <label class="lab-check"><input type="radio" name="nav" value="scroll"> Rolagem cinematográfica</label>
+      <label class="lab-check"><input type="radio" name="nav" value="chapters"> Capítulo por capítulo (sem rolagem)</label>
+    </fieldset>
+    <a class="lab-btn" href="/?modo=classico" data-classic-mode>Trocar para o modo clássico</a>
+    <a class="lab-btn" href="/?modo=escolher">Trocar de experiência</a>
+  </form>
+
+  <div class="lab-tooltip" id="lab-tooltip" hidden></div>
+  <p class="sr-only" id="lab-status" role="status" aria-live="polite"></p>
+  <div class="lab-fallback" id="lab-fallback" hidden>
+    <p><strong>A cena 3D não pôde ser iniciada neste navegador.</strong> Os textos e links da visita continuam disponíveis abaixo, ou use o <a href="/?modo=classico" data-classic-mode>modo clássico</a>.</p>
+  </div>
+</body>
+</html>

@@ -1,4 +1,4 @@
-/* Diário dos BNs — tela de escolha entre Modo Interativo e Modo Clássico (página inicial).
+/* Diário dos BNs — tela de escolha entre as experiências do site (página inicial). As opções vêm de /experiences/registry.js.
    Aparece só na primeira visita (sem preferência salva). Nunca bloqueia o site: Esc ou
    "Decidir depois" fecham na hora, e a cena 3D é descartada da memória ao fechar. */
 import { Engine, Camera, rng } from './engine.js';
@@ -6,6 +6,25 @@ import * as S from './shaders.js';
 
 const KEY = 'diario-bns-experiencia';
 const root = document.documentElement;
+
+/* As opções vêm de /experiences/registry.js: para ganhar uma nova experiência basta registrá-la lá. */
+const ICONS = {
+  atom: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="24" cy="24" r="6"/><ellipse cx="24" cy="24" rx="20" ry="7" transform="rotate(-20 24 24)"/><circle cx="41" cy="17" r="2.2" fill="currentColor"/></svg>',
+  orbit: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="24" cy="24" r="6"/><ellipse cx="24" cy="24" rx="20" ry="7" transform="rotate(-20 24 24)"/><circle cx="41" cy="17" r="2.2" fill="currentColor"/></svg>',
+  flask: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M19 7h10M21 7v13L9 40a3 3 0 0 0 2.7 4.4h24.6A3 3 0 0 0 39 40L27 20V7"/><path d="M15 31h18"/></svg>',
+  page: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="9" y="8" width="30" height="32" rx="3"/><path d="M15 16h18M15 22h18M15 28h12"/></svg>'
+};
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const options = (window.DiarioExperiences?.chooserList?.() || []);
+function optionHtml(e) {
+  const icon = e.iconSvg || ICONS[e.icon] || ICONS.page;
+  return `
+        <button type="button" class="xp-option${e.featured ? ' xp-option--3d' : ''}" data-choice="${esc(e.id)}">
+          <span class="xp-option-icon" aria-hidden="true">${icon}</span>
+          <span class="xp-option-text"><b>${esc(e.label)}</b><small>${esc(e.description)}</small></span>
+          <span class="xp-option-go" aria-hidden="true">→</span>
+        </button>`;
+}
 
 function start() {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches || document.body.matches('.a11y-motion-reduced, .a11y-motion-minimal, .a11y-stimulation-minimal');
@@ -21,26 +40,15 @@ function start() {
       <p class="xp-kicker">Física em outra dimensão</p>
       <h1 id="xp-title" class="xp-title"><span>Diário</span> <em>dos BNs</em></h1>
       <p class="xp-lede">Como você quer explorar o Diário hoje?</p>
-      <div class="xp-options">
-        <button type="button" class="xp-option xp-option--3d" data-choice="interativo">
-          <span class="xp-option-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="24" cy="24" r="6"/><ellipse cx="24" cy="24" rx="20" ry="7" transform="rotate(-20 24 24)"/><circle cx="41" cy="17" r="2.2" fill="currentColor"/></svg></span>
-          <span class="xp-option-text"><b>Modo interativo</b><small>Uma viagem 3D pelo universo: estrelas, planetas, galáxias e um buraco negro, guiada pela rolagem.</small></span>
-          <span class="xp-option-go" aria-hidden="true">→</span>
-        </button>
-        <button type="button" class="xp-option" data-choice="classico">
-          <span class="xp-option-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="9" y="8" width="30" height="32" rx="3"/><path d="M15 16h18M15 22h18M15 28h12"/></svg></span>
-          <span class="xp-option-text"><b>Modo clássico</b><small>O site completo, como sempre: tópicos, laboratório, questões, downloads e turmas.</small></span>
-          <span class="xp-option-go" aria-hidden="true">→</span>
-        </button>
-      </div>
-      <p class="xp-note">A escolha fica salva neste navegador. Para trocar depois, use <b>Universo 3D</b> ou <b>Modo clássico</b> no menu.</p>
+      <div class="xp-options">${options.map(optionHtml).join('')}</div>
+      <p class="xp-note">A escolha fica salva neste navegador. Para trocar depois, use <b>Modo interativo</b> ou <b>Modo clássico</b> no menu.</p>
       <button type="button" class="xp-later" data-choice="later">Decidir depois</button>
     </div>`;
   document.body.append(box);
   root.classList.add('xp-open');
   requestAnimationFrame(() => box.classList.add('is-in'));
-  const first = box.querySelector('[data-choice="interativo"]');
-  first.focus({ preventScroll: true });
+  const first = box.querySelector('.xp-option--3d') || box.querySelector('.xp-option');
+  first?.focus({ preventScroll: true });
 
   // luz que acompanha o cursor nos botões
   box.querySelectorAll('.xp-option').forEach((b) => b.addEventListener('pointermove', (e) => {
@@ -93,12 +101,13 @@ function start() {
     const b = e.target.closest('[data-choice]');
     if (!b) return;
     const choice = b.dataset.choice;
-    if (choice === 'interativo') {
-      try { localStorage.setItem(KEY, 'interativo'); } catch {}
+    const exp = window.DiarioExperiences?.get?.(choice);
+    if (exp && exp.type === 'interactive' && exp.route) {
+      try { localStorage.setItem(KEY, exp.id); } catch {}
       b.classList.add('is-chosen'); box.classList.add('is-launching');
       warpTarget = reduced ? 0 : 1.6;
-      setTimeout(() => { dispose(); location.assign('/universo/'); }, reduced ? 0 : 900);
-    } else if (choice === 'classico') close('classico');
+      setTimeout(() => { dispose(); location.assign(exp.route); }, reduced ? 0 : 900);
+    } else if (exp) close(exp.id);
     else close(null);
   });
   box.addEventListener('keydown', (e) => {
@@ -128,4 +137,4 @@ void main(){
   fs: `in float vA; in vec3 vC; out vec4 o; void main(){vec2 p=gl_PointCoord*2.0-1.0; float r=dot(p,p); if(r>1.0)discard; o=vec4(vC,exp(-r*4.0)*vA);}`
 };
 
-if (root.classList.contains('needs-experience-choice')) start();
+if (root.classList.contains('needs-experience-choice') && options.length) start();

@@ -107,7 +107,7 @@
       ['Downloads', '/downloads/'],
       ['Turmas', '/turmas/']
     ];
-    const onCosmos = here.startsWith('/universo');
+    const onCosmos = here.startsWith('/universo') || here.startsWith('/laboratorio-digital');
     const links = document.createElement('nav');
     links.className = 'ds-primary-links';
     links.setAttribute('aria-label', 'Atalhos principais');
@@ -120,14 +120,14 @@
       links.append(a);
     });
 
-    // atalho para o Modo Interativo (universo 3D) em todas as páginas do modo clássico
+    // atalho para o Modo Interativo (a experiência definida em /experiences/registry.js) em todas as páginas do modo clássico
     if (!onCosmos) {
       const space = document.createElement('a');
-      space.href = '/universo/'; space.className = 'ds-space-link'; space.textContent = 'Universo 3D';
+      space.href = '/?modo=interativo'; space.className = 'ds-space-link'; space.textContent = 'Modo interativo';
       links.append(space);
       const addMenuItem = (container) => {
-        if (!container || container.querySelector('a[href="/universo/"]')) return;
-        const a = document.createElement('a'); a.href = '/universo/'; a.textContent = 'Universo 3D (modo interativo)';
+        if (!container || container.querySelector('a[href="/?modo=interativo"]')) return;
+        const a = document.createElement('a'); a.href = '/?modo=interativo'; a.textContent = 'Modo interativo (Laboratório 3D)';
         container.prepend(a);
       };
       addMenuItem(header.querySelector('.nav'));

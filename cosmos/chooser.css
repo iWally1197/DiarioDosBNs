@@ -16,7 +16,7 @@ html.xp-open .a11y-launcher { visibility: hidden; }
 .xp-title { margin: 0; font-family: var(--display, Georgia, serif); font-size: clamp(3rem, 9vw, 6.4rem); font-weight: 500; line-height: .95; letter-spacing: -.04em; color: #fff; }
 .xp-title em { font-style: italic; font-weight: 400; background: linear-gradient(100deg, #f7e2b3, #f0c674 40%, #ff9a6b 75%, #9db7ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .xp-lede { margin: 18px 0 34px; color: #c9cfdf; font-size: clamp(1rem, 1.6vw, 1.2rem); }
-.xp-options { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; text-align: left; }
+.xp-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 16px; text-align: left; }
 .xp-option {
   position: relative; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 16px; min-height: 132px; padding: 22px;
   border: 1px solid rgba(210, 220, 255, .2); border-radius: 16px; background: rgba(8, 11, 24, .55); color: #fff; font: inherit; text-align: left; cursor: pointer; overflow: hidden; isolation: isolate;
@@ -45,7 +45,6 @@ html.xp-open .a11y-launcher { visibility: hidden; }
 .xp-later:hover { color: #fff; }
 .xp-later:focus-visible { outline: 2px solid #8fb0ff; outline-offset: 3px; }
 @media (max-width: 720px) {
-  .xp-options { grid-template-columns: 1fr; }
   .xp-option { min-height: 0; padding: 18px; }
 }
 @media (prefers-reduced-motion: reduce) {
