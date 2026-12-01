@@ -2,7 +2,7 @@
 
 > **Leia este arquivo primeiro em toda nova sessão.** Depois analise o código atual e continue de onde parou. Não recomece do zero e preserve todas as funcionalidades existentes.
 
-Última atualização: 01/12/2026 · Etapa mais recente: **8 — Laboratório antigo com GSAP ScrollTrigger, giz realista e salas finais de perto**
+Última atualização: 01/12/2026 · Etapa mais recente: **9 — Revisão de clareza do laboratório antigo (telas maiores, lançamento nítido, textos legíveis)**
 
 ---
 
@@ -94,7 +94,18 @@
 - **Salas finais** (chaves `KEYS` das partes 6 a 11 em `app.js`): a câmera percorre cada sala e enquadra de perto: vitrines duas a duas; mesa da biblioteca com o livro e a luminária, depois a escada e as estantes; cada redoma (pêndulo, rampa, mola); o céu estrelado da cúpula, o planetário e o buraco negro; o mural com os tópicos reais, o jornal na tribuna e o prelo; a porta de saída.
 - **Cache dos módulos:** um `<script type="importmap">` nas duas páginas versiona todos os módulos importados (`lab-antigo/*.js`, `cosmos/engine.js`, `cosmos/shaders.js`, `supabase-config.js`) com `antigo-20261201-2`. Resolve o antigo problema 11 (módulos sem versão).
 - **Testes (Chrome com SwiftShader):** 20 de GSAP e sincronia (versão dos 14 módulos, rótulos, as 11 partes com texto e câmera juntos, roda do mouse com scrub, letras indo e voltando, reduzir movimentos, modo por partes), os 24 de interação, os 23 da tela de escolha, sem WebGL e celular 390×844; testes do repositório iguais à linha de base.
-- **Publicação:** push na `main` confirmado (`08b644c` e este documento). **Ainda não conferido no site publicado:** nesta sessão o leitor da web pediu aprovação e ninguém respondeu, e o navegador do computador do proprietário não estava conectado. A conferência é o item 1 da Etapa 9.
+- **Publicação:** push na `main` (`08b644c`). Conferido depois no navegador do proprietário (Intel UHD Graphics): versão `antigo-20261201-2` e GSAP 3.15.1 ativos no site publicado.
+
+### Etapa 9 — Revisão de clareza do laboratório antigo (commit `2930749`, pedido do proprietário: "menos decoração, mais clareza")
+- **Diagnóstico no computador do proprietário** (navegador do app, GPU Intel UHD, qualidade Leve a 68% da resolução): o vídeo do ao vivo aparecia por cima das letras e do monitor; o monitor do lançamento ocupava ~¼ da tela, verde sobre preto e borrado; cartões largos com rolagem interna e letras pequenas; textos dentro da cena 3D ilegíveis; nomes do trilho por cima dos painéis; vinheta, aberração cromática e granulação fortes.
+- **Vídeo do ao vivo** (`positionOverlays` em `lab-antigo/app.js`): só aparece com a câmera dentro do auditório (zona `AU`) e na parte 4 (Ao vivo). Como é HTML por cima da cena, não é escondido por paredes.
+- **Lançamento oblíquo** (`LaunchSim` em `lab-antigo/screens.js`): desenho novo em 720×508 com cores por grandeza (trajetória âmbar `#ffb13d`, v `#ff5a3f`, vₓ `#5fc4ff`, vᵧ `#7fe38d`), legenda, valores de vₓ (constante) e vᵧ (mudando), altura máxima junto ao eixo y, alcance com cota, θ no arco; sem vetores depois do pouso. A tela 3D ficou maior (0,98 × 0,69 m), sem tingimento verde e com varredura discreta (`uP.z` no modo 0 do shader `screen`). **Versão nítida:** um `<canvas id="ol-crt-frame">` desenhado na resolução do aparelho é preso à tela 3D por homografia CSS (`positionCrt` → `positionQuad`), aparece só na parte 3 (bancada) perto do monitor e some com a distância; enquanto ele cobre a tela, a textura 3D não é redesenhada (`assets.crtCovered`).
+- **Enquadramento** (`measureLayout` e `keyCam`): a câmera usa o espaço livre medido na página (direita do cartão no paisagem; entre o cabeçalho e o cartão no retrato/cartão largo). Na vertical a câmera **inclina** em vez de descer (no celular ela atravessava o chão nas letras). Chaves mais próximas para monitor, Nixie, tela do auditório (com as letras AO VIVO inteiras), painel de escolha, letras (agora ao lado do cartão), cúpula e mesa final.
+- **Cartões** (`lab-antigo/lab.css`): 22,5rem de largura, fundo 90% opaco, texto base 1rem, títulos sem itálico decorativo, rótulos em DM Sans; leituras do lançamento em três caixas; na bancada o cartão mostra só o bloco do aparelho em foco (`.ol-block.is-muted`, que continua legível para leitores de tela e reaparece com o foco do teclado); diário com 5 assuntos em uma linha e "Ver todos os assuntos"; frases de apoio (`.ol-hint`) escondidas só no celular; cartão final rola com a página no celular. Sem rolagem interna em 1024×768, 1366×657, 1280×720, 1920×969, 768×1024, 390×844 e 360×740.
+- **Textos 3D:** painel de escolha com título grande e uma linha curta; botões em duas linhas; programação do auditório e aviso "sem transmissão" maiores; notas do mural só com área, título grande e total; cartões de papel sem itálico.
+- **Menos efeitos e mais nitidez:** vinheta 0,34 (era 0,62), aberração cromática 0, granulação 0,014; nomes do trilho só ao passar o cursor; qualidade Leve começa em 80% e Equilibrada em 90%, e a resolução sobe até 100% quando a placa de vídeo tem folga (`trackFrame`).
+- **Testes (Chrome com SwiftShader):** 29 de interação (5 novos: vídeo escondido nas letras e na bancada, monitor nítido grande, troca de bloco no cartão, vídeo de volta no auditório), 20 de GSAP e sincronia, 23 da tela de escolha, cartões sem rolagem interna em 7 tamanhos, sem WebGL; testes do repositório iguais à linha de base.
+- **Versão de cache:** `antigo-20261201-3`.
 
 ## 3. Arquivos modificados
 
@@ -106,6 +117,7 @@
 | Continuidade | `CONTINUIDADE_PROJETO.md` (este arquivo) |
 | Experiências e Laboratório Digital | novos: `experiences/registry.js`, `lab3d/*`, `laboratorio-digital/index.html`, `laboratorio-digital.html`; alterados: `cosmos/chooser.js`, `cosmos/chooser.css`, `index.html`, `site.html`, `site/index.html`, `ds.js` |
 | Laboratório antigo | novos: `lab-antigo/*` (14 arquivos), `laboratorio-antigo/index.html`, `laboratorio-antigo.html`; alterados: `experiences/registry.js`, `cosmos/chooser.js`, `ds.js`, `lab3d/app.js`, `clean-links.js`, `sitemap.xml`, `llms.txt` e as versões de cache das páginas `.html` |
+| Revisão de clareza do laboratório antigo | `lab-antigo/app.js`, `lab-antigo/lab.css`, `lab-antigo/scene-a.js`, `lab-antigo/screens.js`, `lab-antigo/shaders.js`, `lab-antigo/textures.js`, `laboratorio-antigo/index.html`, `laboratorio-antigo.html` |
 | GSAP e polimento do laboratório antigo | novos: `vendor/gsap/gsap.min.js`, `vendor/gsap/ScrollTrigger.min.js`, `vendor/gsap/README.md`; alterados: `lab-antigo/app.js`, `lab-antigo/chalk.js`, `lab-antigo/scene-a.js`, `lab-antigo/shaders.js`, `laboratorio-antigo/index.html`, `laboratorio-antigo.html` |
 | Modo Interativo | novos: `cosmos/engine.js`, `cosmos/shaders.js`, `cosmos/world.js`, `cosmos/app.js`, `cosmos/cosmos.css`, `cosmos/chooser.js`, `cosmos/chooser.css`, `universo/index.html`, `universo.html`; alterados: `index.html`, `site.html`, `site/index.html` (bloco `xp:`), `ds.js` e `ds.css` (atalho Universo 3D), `clean-links.js` (rota), versão `caderno-20261130-3` no bloco `ds:` das 80 páginas |
 
@@ -138,11 +150,11 @@
 
 ## 5. Próxima etapa (exatamente)
 
-**Etapa 9 — Validar o laboratório antigo em aparelhos reais e retomar o Laboratório Digital.**
+**Etapa 10 — Ouvir o proprietário sobre a revisão e retomar o Laboratório Digital.**
 
-1. Abrir https://diariodosbns.com.br com **Ctrl+F5**, escolher **Modo interativo** e percorrer as 11 partes de `/laboratorio-antigo/` para baixo e para cima, no notebook e no celular. Conferir: a escrita do giz (fosca, sem brilho), a queda e a reconstrução das letras, os botões do monitor, os totais, a tela do auditório, o painel de escolha e as salas finais vistas de perto.
-2. Medir com `__ol.bench()` no console (Leve, Equilibrada e Alta). Se passar de ~30 ms em Leve, reduzir `scatter`, `particles` ou `letterSteps` em `QUALITY` (`lab-antigo/app.js`). Conferir a suavidade da rolagem: o atraso do scrub é `scrub: 0.9` em `buildTimeline`.
-3. Retomar o **Laboratório Digital 3D** (`lab3d/`), que o proprietário pediu para continuar depois. Para oferecê-lo também na tela de escolha, basta trocar `chooser: false` por `true` no registro.
+1. Pedir ao proprietário que abra https://diariodosbns.com.br/laboratorio-antigo/ com **Ctrl+F5** no notebook e no celular e diga se as telas, o lançamento e os textos ficaram claros. Ajustes finos ficam nas chaves `KEYS` (enquadramento), em `LaunchSim` (desenho do lançamento) e em `lab-antigo/lab.css` (cartões).
+2. Medir com `__ol.bench()` no console. Com a resolução subindo até 100%, conferir se a placa Intel UHD fica abaixo de ~30 ms por quadro em tela cheia; se não, reduzir o teto em `trackFrame`.
+3. Retomar o **Laboratório Digital 3D** (`lab3d/`), que o proprietário pediu para continuar depois. Para oferecê-lo na tela de escolha, basta trocar `chooser: false` por `true` no registro.
 4. Pendências antigas: apagar a Edge Function `physics-assistant` no painel do Supabase; validar com login real as telas de conta (Etapa 4); preparar (sem aplicar) a migração de segurança do Supabase.
 
 ## 6. Regras para continuar com segurança
@@ -153,7 +165,8 @@
 - Ao mudar um `.js` ou `.css`, troque o `?v=` nas páginas que o carregam, por causa do cache do GitHub Pages.
 - No Modo Interativo, ao mudar arquivos de `cosmos/`, troque a versão atual (`cosmos-20261130-3`) nas páginas `universo/index.html`, `universo.html` e no bloco `xp:` das três páginas iniciais.
 - Para a camada visual, troque a versão `caderno-…` dentro do bloco `ds:start…ds:end` de cada HTML.
-- No laboratório antigo, ao mudar arquivos de `lab-antigo/`, troque a versão atual (`antigo-20261201-2`) em **todas** as ocorrências de `laboratorio-antigo/index.html` e `laboratorio-antigo.html` (o `?v=` do `app.js`, do `lab.css` e cada linha do `<script type="importmap">`) e na constante `VERSION` de `lab-antigo/app.js`. Um único "substituir tudo" nesses três arquivos basta. Os destinos dos botões ficam só na constante `LINKS`.
+- No laboratório antigo, ao mudar arquivos de `lab-antigo/`, troque a versão atual (`antigo-20261201-3`) em **todas** as ocorrências de `laboratorio-antigo/index.html` e `laboratorio-antigo.html` (o `?v=` do `app.js`, do `lab.css` e cada linha do `<script type="importmap">`) e na constante `VERSION` de `lab-antigo/app.js`. Um único "substituir tudo" nesses três arquivos basta. Os destinos dos botões ficam só na constante `LINKS`.
 - GSAP: os arquivos ficam em `vendor/gsap/` (versão no `?v=3.15.1` das páginas). A rolagem do laboratório depende da função `buildTimeline`; não crie outro listener de rolagem para a câmera.
 - Para incluir ou tirar uma experiência da tela de escolha, mexa apenas em `experiences/registry.js`.
+- Laboratório antigo: tudo o que for HTML por cima da cena (vídeo do ao vivo, monitor nítido) precisa de uma condição de visibilidade por parte/zona, porque não é escondido por objetos 3D.
 - Antes de publicar, rode os testes e compare as falhas com a lista da seção 4: não pode surgir falha nova.
