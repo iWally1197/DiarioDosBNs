@@ -21,7 +21,7 @@ const labsPromise = loadLabs();
 const LABS_PART = 5, HUB_KEY = 'diario-bns-antigo:central';
 let hub = null, hubAtEntry = false;
 
-const VERSION = 'antigo-20261201-4';
+const VERSION = 'antigo-20261201-5';
 /* destinos reais dos botões (um único lugar para mudar) */
 const LINKS = { live: '/#ao-vivo', fisica: '/laboratorio/', quimica: '/laboratorio-digital/#quimica' };
 const SETTINGS_KEY = 'diario-bns-antigo:v1';
@@ -125,9 +125,9 @@ const KEYS = [
   // central dos laboratórios virtuais: a fileira inteira e depois as estações de perto
   // parte 6: primeiro a fileira de laboratórios virtuais (paradas ajustadas por tuneLabKeys), depois as
   // vitrines históricas ao fundo, duas a duas, como na galeria original
-  { c: 5, u: 0.07, labs: true, tgt: [70.1, -3.05, -44.8], dir: [0, 0.42, 1], fit: [12.6, 2.2], fov: 46, max: 14, card: true },
-  { c: 5, u: 0.25, labs: true, tgt: [67.4, -3.05, -44.6], dir: [0.06, 0.36, 1], fit: [6.4, 1.6], fov: 44, max: 9, card: true },
-  { c: 5, u: 0.43, labs: true, tgt: [72.8, -3.05, -44.6], dir: [-0.06, 0.36, 1], fit: [6.4, 1.6], fov: 44, max: 9, card: true },
+  { c: 5, u: 0.07, labs: true, rail: true, tgt: [70.1, -3.05, -44.8], dir: [0, 0.42, 1], fit: [12.6, 2.2], fov: 46, max: 14, card: true },
+  { c: 5, u: 0.25, labs: true, rail: true, tgt: [67.4, -3.05, -44.6], dir: [0.06, 0.36, 1], fit: [6.4, 1.6], fov: 44, max: 9, card: true },
+  { c: 5, u: 0.43, labs: true, rail: true, tgt: [72.8, -3.05, -44.6], dir: [-0.06, 0.36, 1], fit: [6.4, 1.6], fov: 44, max: 9, card: true },
   { c: 5, u: 0.63, tgt: [68.4, -2.65, -48.6], dir: [-0.22, 0.2, 1], fit: [8.6, 2.4], fov: 48, max: 13, card: true },
   { c: 5, u: 0.8, tgt: [66.6, -2.8, -48.6], dir: [0.12, 0.22, 1], fit: [4.2, 1.5], fov: 44, max: 7, card: true },
   { c: 5, u: 0.95, tgt: [73.8, -2.8, -48.6], dir: [-0.12, 0.22, 1], fit: [4.2, 1.5], fov: 44, max: 7, card: true },
@@ -208,6 +208,9 @@ function measureLayout() {
   }
   if (wide) layout.wideBottom = clamp(1 - (wide.scrollHeight + 24) / innerHeight, 0.35, 0.8);
   const dock = $('.ol-dock'); layout.top = dock ? clamp((dock.getBoundingClientRect().bottom + 6) / innerHeight, 0.06, 0.22) : 0.13;
+  // trilho de partes à direita: as paradas marcadas com rail: true deixam esse espaço livre
+  const rail = $('#ol-rail')?.getBoundingClientRect();
+  layout.rail = rail && rail.width ? clamp((innerWidth - rail.left + 10) / innerWidth, 0, 0.12) : 0;
 }
 function keyCam(k, aspect) {
   if (k.pos) return { pos: k.pos, tgt: k.tgt, fov: k.fov };
@@ -217,7 +220,8 @@ function keyCam(k, aspect) {
   // cabeçalho e o cartão no retrato); sem cartão, só se desconta o cabeçalho
   const side = k.card && k.card !== 'wide' && land && !mobile;
   const band = side || !k.card ? [layout.top, 1] : [layout.top, k.card === 'wide' && land && !mobile ? layout.wideBottom : layout.bottom];
-  const fw = side ? k.fit[0] / (1 - layout.side) : k.fit[0], fh = k.fit[1] / (band[1] - band[0]);
+  const rail = side && k.rail ? layout.rail || 0 : 0;
+  const fw = side ? k.fit[0] / (1 - layout.side - rail) : k.fit[0], fh = k.fit[1] / (band[1] - band[0]);
   let fov = k.fov * Math.PI / 180;
   const need = (f) => { const th = Math.tan(f / 2); return Math.max(fh / 2 / th, fw / 2 / (th * aspect)) * 1.06; };
   let d = need(fov);
@@ -231,7 +235,7 @@ function keyCam(k, aspect) {
     // o assunto vai para o centro da faixa livre: na vertical a câmera só inclina (mover a câmera
     // podia levá-la para baixo do chão no celular); na horizontal ela desliza para o lado do cartão
     tgt = v3.add(tgt, v3.scale(up, d * th * ((band[0] + band[1]) - 1)));
-    if (side) { const off = v3.scale(right, -d * th * aspect * layout.side); pos = v3.add(pos, off); tgt = v3.add(tgt, off); }
+    if (side) { const off = v3.scale(right, -d * th * aspect * (layout.side - rail)); pos = v3.add(pos, off); tgt = v3.add(tgt, off); }
   }
   return { pos, tgt, fov: fov * 180 / Math.PI };
 }
@@ -375,7 +379,7 @@ function resize(force = false) {
   Object.values(targets).forEach((t) => engine.release(t));
   targets = { scene: engine.target(w, h, { depth: true }), half: engine.target(Math.max(2, w >> 1), Math.max(2, h >> 1)), q1: engine.target(Math.max(2, w >> 2), Math.max(2, h >> 2)), q2: engine.target(Math.max(2, w >> 2), Math.max(2, h >> 2)) };
   cam.aspect = innerWidth / innerHeight; keyCache = null;
-  if (labTags) { labTags.edge = 0; labTags.mode = null; }
+  if (labTags) { labTags.edge = 0; labTags.widths = false; }
   measure();
 }
 
@@ -607,38 +611,50 @@ function setupLabTags() {
     a.addEventListener('pointerleave', () => scene.labs.setTagHover(null));
     a.addEventListener('click', (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; e.preventDefault(); goLab(lab.url, 'lab-' + st.id, lab.title); });
     box.append(a);
-    return { a, st, i, on: false, hot: false, in: false, x: 0, y: 0, w: 0, px: 0 };
+    return { a, st, i, on: false, hot: false, in: false, x: 0, y: 0, w: 0, wFull: 0, wCompact: 0, px: 0 };
   });
   host.append(box);
-  labTags = { box, items, shown: false, mode: null, edge: 0 };
+  labTags = { box, items, shown: false, mode: null, edge: 0, widths: false };
+  document.fonts?.ready?.then(() => { if (labTags) labTags.widths = false; });
 }
 function positionLabTags() {
   if (!labTags) return;
   const show = activeCh === LABS_PART && labsFocus === 'labs' && !settings.reading && world.visibleZones(cam.position).id === 'B1';
   if (show !== labTags.shown) { labTags.shown = show; labTags.box.classList.toggle('is-on', show); }
   if (!show) return;
-  const W = innerWidth, H = innerHeight, hov = hovered?.id || null;
-  let gap = Infinity, prev = null;
-  for (const it of labTags.items) {
-    const p = cam.project(it.st.anchor);
-    it.x = (p.x * 0.5 + 0.5) * W; it.y = (0.5 - p.y * 0.5) * H;
-    it.in = !p.behind && it.y > 64 && it.y < H - 8 && it.x > -300 && it.x < W + 300;
-    if (it.in) { if (prev) gap = Math.min(gap, it.x - prev.x); prev = it; }
-  }
-  // estações próximas na tela: rótulos compactos e, se ainda faltar espaço, em duas alturas alternadas
-  const mode = gap > 150 ? '' : gap > 92 ? 'is-compact' : 'is-compact is-stagger';
-  if (mode !== labTags.mode) {
-    labTags.box.classList.remove('is-compact', 'is-stagger'); if (mode) labTags.box.classList.add(...mode.split(' '));
-    labTags.mode = mode; labTags.items.forEach((it) => { it.w = it.a.offsetWidth; });
+  const W = innerWidth, H = innerHeight, hov = hovered?.id || null, items = labTags.items;
+  // larguras dos rótulos nos dois tamanhos (medidas uma vez e de novo após redimensionar)
+  if (!labTags.widths) {
+    const box = labTags.box, keep = labTags.mode || '';
+    box.classList.remove('is-compact', 'is-stagger'); items.forEach((it) => { it.wFull = it.a.offsetWidth; });
+    box.classList.add('is-compact'); items.forEach((it) => { it.wCompact = it.a.offsetWidth; });
+    box.classList.remove('is-compact'); if (keep) box.classList.add(...keep.split(' '));
+    labTags.widths = true;
   }
   if (!labTags.edge) { const r = $('#ol-rail')?.getBoundingClientRect(); labTags.edge = r && r.width ? r.left - 4 : W - 6; }
-  for (const it of labTags.items) {
-    // estação na tela: o rótulo fica inteiro dentro dela (deslizando para dentro, com a haste ainda
-    // apontando para o objeto); estação saindo de quadro ou atrás do trilho de partes: o rótulo some
-    const vis = it.in && it.x > 8 && it.x < labTags.edge - 8;
-    if (vis !== it.on) { it.on = vis; it.a.style.visibility = vis ? '' : 'hidden'; }
-    if (vis) {
-      const cx = clamp(it.x, it.w / 2 + 4, labTags.edge - it.w / 2), px = Math.round(clamp(it.x - cx, 8 - it.w / 2, it.w / 2 - 8));
+  const edge = labTags.edge, vis = [];
+  for (const it of items) {
+    const p = cam.project(it.st.anchor);
+    it.x = (p.x * 0.5 + 0.5) * W; it.y = (0.5 - p.y * 0.5) * H;
+    // estação na tela: rótulo visível; estação saindo de quadro ou atrás do trilho de partes: some
+    // (margens diferentes para mostrar e esconder evitam o pisca-pisca na borda)
+    const m = it.on ? 4 : 14, on = !p.behind && it.y > 64 && it.y < H - 8 && it.x > m && it.x < edge - m;
+    if (on !== it.on) { it.on = on; it.a.style.visibility = on ? '' : 'hidden'; }
+    if (on) vis.push(it);
+  }
+  // o rótulo desliza para dentro da tela (a haste continua apontando para o objeto); o tamanho é
+  // escolhido pelas posições finais: normal, compacto ou compacto em duas alturas alternadas
+  const cxOf = (it, w) => clamp(it.x, w / 2 + 4, edge - w / 2);
+  const fits = (key, pad) => vis.every((it, i) => i === 0 || cxOf(it, it[key]) - cxOf(vis[i - 1], vis[i - 1][key]) >= (it[key] + vis[i - 1][key]) / 2 + pad);
+  const mode = fits('wFull', 12) ? '' : fits('wCompact', 8) ? 'is-compact' : 'is-compact is-stagger';
+  if (mode !== labTags.mode) {
+    labTags.box.classList.remove('is-compact', 'is-stagger'); if (mode) labTags.box.classList.add(...mode.split(' '));
+    labTags.mode = mode;
+  }
+  for (const it of items) {
+    it.w = mode ? it.wCompact : it.wFull;
+    if (it.on) {
+      const cx = cxOf(it, it.w), px = Math.round(clamp(it.x - cx, 8 - it.w / 2, it.w / 2 - 8));
       if (px !== it.px) { it.px = px; it.a.style.setProperty('--px', px + 'px'); }
       it.a.style.transform = `translate(${cx.toFixed(1)}px, ${it.y.toFixed(1)}px)`;
     }
