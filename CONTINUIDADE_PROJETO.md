@@ -2,7 +2,7 @@
 
 > **Leia este arquivo primeiro em toda nova sessão.** Depois analise o código atual e continue de onde parou. Não recomece do zero e preserve todas as funcionalidades existentes.
 
-Última atualização: 01/12/2026 · Etapa mais recente: **10 — Central dos laboratórios virtuais (tela inicial, mapa e objetos 3D que abrem cada laboratório)**
+Última atualização: 01/12/2026 · Etapa mais recente: **11 — Escolha entre modo interativo e clássico a cada visita**
 
 ---
 
@@ -37,7 +37,7 @@
 ### Etapa 5 — Modo Interativo: viagem 3D pelo universo (commits `c7e7ae5` e `c06a4a5`)
 (A Etapa 4, validação com conta real, segue pendente: ver seção 5.)
 - **Tecnologia:** motor próprio em **WebGL2** (`cosmos/engine.js`). Three.js e GSAP não puderam ser instalados no ambiente de desenvolvimento, que não tem rede para pacotes. Não há dependência externa nem CDN.
-- **Tela de escolha** na página inicial (`cosmos/chooser.js` e `cosmos/chooser.css`): aparece só na primeira visita, com fundo 3D de estrelas em túnel e os botões Modo interativo, Modo clássico e "Decidir depois" (Esc). A escolha fica salva em `localStorage['diario-bns-experiencia']` (`interativo` ou `classico`).
+- **Tela de escolha** na página inicial (`cosmos/chooser.js` e `cosmos/chooser.css`): aparecia só na primeira visita, com fundo 3D de estrelas em túnel e os botões Modo interativo, Modo clássico e "Decidir depois" (Esc), e a escolha ficava salva em `localStorage['diario-bns-experiencia']`. **Desde a Etapa 11, aparece em toda visita e a escolha vale só para a visita (ver Etapa 11).**
   - Um script no `<head>` de `index.html`, `site.html` e `site/index.html` (bloco `<!-- xp:start -->…<!-- xp:end -->`) redireciona para `/universo/` quando a preferência é `interativo`, exceto em links com âncora (`/#animacoes`).
   - `/?modo=classico` e `/?modo=interativo` trocam a preferência.
 - **Página `/universo/`** (`universo/index.html` e a cópia `universo.html`), com 6 capítulos:
@@ -126,6 +126,15 @@
 - **Conferido no ar (01/12/2026, navegador do proprietário, Intel UHD, 1024×768, qualidade Leve):** versão `-5` carregada; a central abriu ao entrar com os 5 laboratórios publicados lidos do banco (sem aviso de falha); na parte 6, os 5 rótulos visíveis e longe do trilho; o cursor sobre o MRU acendeu o anel e o rótulo; o clique no objeto 3D do MRU abriu direto `/laboratorio-mru/`; o botão "Mapa dos laboratórios" abriu o mapa com as 11 partes ("você está aqui" na parte 1) e os 5 laboratórios com os mesmos endereços; console sem erros.
 - **Versões de cache:** `antigo-20261201-5` (laboratório antigo, com `labs.js` e `scene-labs.js` no mapa de importação; a `-4` foi a primeira publicação desta etapa) e `central-20261201-1` (`laboratorio-catalogo-ui.js` nas duas páginas do catálogo e `laboratorio-lista.js`).
 
+### Etapa 11 — Escolha entre modo interativo e clássico a cada visita (pedido do proprietário: "faça com que toda vez que entrar no site tenha que escolher entre interativo e clássico")
+- **Regra nova:** a escolha vale só para a visita atual (`sessionStorage['diario-bns-experiencia']`, que some quando a aba ou o navegador fecham). Toda visita nova à página inicial (aba nova, navegador reaberto, link de fora) mostra a tela de escolha. Dentro da mesma visita, recarregar ou voltar à página inicial não pergunta de novo: quem escolheu o clássico fica na home; quem escolheu o interativo volta ao laboratório (como antes); links com âncora (`/#ao-vivo`, `/#animacoes`) continuam abrindo a home clássica.
+- **Escolha obrigatória:** saíram o botão "Decidir depois" e o Esc para fechar sem escolher. Para a página nunca travar, se a tela de escolha não abrir em 12 s (arquivo bloqueado ou rede ruim), o registro tira a trava de rolagem e o site clássico fica usável (`ask` em `experiences/registry.js`).
+- **Preferência antiga:** a escolha permanente gravada antes (`localStorage`, mesma chave) não pula mais a pergunta e é apagada no primeiro carregamento (`dropSaved`).
+- **Sem mudança:** `?modo=interativo` e `?modo=classico` (atalhos "Modo interativo" do cabeçalho clássico e "Site clássico" das experiências) definem a escolha da visita sem perguntar; `?modo=escolher` ("Trocar de experiência") reabre a escolha. Quem entra direto numa página interna (um laboratório, o login, as questões) vai direto a ela; a pergunta aparece quando essa pessoa abrir a página inicial naquela visita.
+- **Arquivos:** `experiences/registry.js` (`read`/`write` em `sessionStorage`, `dropSaved`, `ask` com tempo limite; comentário do topo atualizado) e `cosmos/chooser.js` (sem "Decidir depois" e Esc; grava pela API do registro; nota "A escolha vale para esta visita"). As páginas que gravam a escolha (`lab-antigo/app.js`, `lab3d/app.js`) já usavam `DiarioExperiences.remember`, que agora grava na visita; `cosmos/app.js` (arquivo `/universo/`) ainda grava direto no `localStorage`, o que não tem mais efeito.
+- **Versões de cache:** `escolha-20261201-1` em `experiences/registry.js` (index, site, site/index, laboratorio-antigo e laboratorio-digital, nas duas cópias) e em `cosmos/chooser.js` (index, site, site/index). `cosmos/chooser.css` não mudou (a regra `.xp-later` ficou sem uso).
+- **Testes (Chrome com SwiftShader):** 30 da tela de escolha (7 novos: sem "Decidir depois", Esc não fecha, nova visita pergunta de novo depois de escolher o interativo e depois de escolher o clássico, preferência antiga salva — interativo e clássico — não pula a escolha e é apagada, a página volta a rolar se a escolha não carregar; e a escolha guardada só na visita); 18 do Laboratório Digital, sem erros; 29 de interação e 22 da central do laboratório antigo; testes do repositório iguais à linha de base.
+
 ## 3. Arquivos modificados
 
 | Etapa | Arquivos |
@@ -136,6 +145,7 @@
 | Continuidade | `CONTINUIDADE_PROJETO.md` (este arquivo) |
 | Experiências e Laboratório Digital | novos: `experiences/registry.js`, `lab3d/*`, `laboratorio-digital/index.html`, `laboratorio-digital.html`; alterados: `cosmos/chooser.js`, `cosmos/chooser.css`, `index.html`, `site.html`, `site/index.html`, `ds.js` |
 | Laboratório antigo | novos: `lab-antigo/*` (14 arquivos), `laboratorio-antigo/index.html`, `laboratorio-antigo.html`; alterados: `experiences/registry.js`, `cosmos/chooser.js`, `ds.js`, `lab3d/app.js`, `clean-links.js`, `sitemap.xml`, `llms.txt` e as versões de cache das páginas `.html` |
+| Escolha a cada visita | `experiences/registry.js`, `cosmos/chooser.js`; versão do registro e da escolha em `index.html`, `site.html`, `site/index.html`, `laboratorio-antigo/index.html`, `laboratorio-antigo.html`, `laboratorio-digital/index.html`, `laboratorio-digital.html` |
 | Central dos laboratórios virtuais | novos: `laboratorio-lista.js`, `lab-antigo/labs.js`, `lab-antigo/scene-labs.js`; alterados: `laboratorio-catalogo-ui.js`, `laboratorio.html`, `laboratorio/index.html`, `laboratorio-pages.test.js` (lê também a lista nova), `lab-antigo/app.js`, `lab-antigo/lab.css`, `laboratorio-antigo/index.html`, `laboratorio-antigo.html` |
 | Revisão de clareza do laboratório antigo | `lab-antigo/app.js`, `lab-antigo/lab.css`, `lab-antigo/scene-a.js`, `lab-antigo/screens.js`, `lab-antigo/shaders.js`, `lab-antigo/textures.js`, `laboratorio-antigo/index.html`, `laboratorio-antigo.html` |
 | GSAP e polimento do laboratório antigo | novos: `vendor/gsap/gsap.min.js`, `vendor/gsap/ScrollTrigger.min.js`, `vendor/gsap/README.md`; alterados: `lab-antigo/app.js`, `lab-antigo/chalk.js`, `lab-antigo/scene-a.js`, `lab-antigo/shaders.js`, `laboratorio-antigo/index.html`, `laboratorio-antigo.html` |
@@ -170,13 +180,14 @@
 
 ## 5. Próxima etapa (exatamente)
 
-**Etapa 11 — Ouvir o proprietário sobre a central dos laboratórios e retomar o Laboratório Digital.**
+**Etapa 12 — Ouvir o proprietário sobre a central dos laboratórios e a escolha a cada visita, e retomar o Laboratório Digital.**
 
-1. Pedir ao proprietário que abra https://diariodosbns.com.br/laboratorio-antigo/ com **Ctrl+F5** no notebook e no celular e diga se a central (lista e mapa), as estações 3D e os rótulos estão claros. Ajustes finos: modelos em `MODELS` de `lab-antigo/scene-labs.js` (escala em `MODEL_SCALE`), enquadramento em `tuneLabKeys` (`app.js`), textos e aparência em `lab-antigo/labs.js` e `lab-antigo/lab.css`.
-2. Quando Lançamento oblíquo ou Lente divergente forem publicados no painel, conferir a fileira com 6 ou 7 estações (as paradas da câmera se ajustam sozinhas).
-3. Medir com `__ol.bench()` no console. Com a resolução subindo até 100%, conferir se a placa Intel UHD fica abaixo de ~30 ms por quadro em tela cheia; se não, reduzir o teto em `trackFrame`.
-4. Retomar o **Laboratório Digital 3D** (`lab3d/`), que o proprietário pediu para continuar depois. Para oferecê-lo na tela de escolha, basta trocar `chooser: false` por `true` no registro.
-5. Pendências antigas: apagar a Edge Function `physics-assistant` no painel do Supabase; validar com login real as telas de conta (Etapa 4); preparar (sem aplicar) a migração de segurança do Supabase.
+1. Pedir ao proprietário que abra https://diariodosbns.com.br/ numa aba nova (a escolha deve aparecer), escolha um modo e confira que, na mesma visita, voltar à página inicial não pergunta de novo. Se ele quiser que a pergunta apareça também ao voltar à página inicial na mesma visita, basta não guardar a escolha (`write` em `experiences/registry.js`).
+2. Pedir que abra https://diariodosbns.com.br/laboratorio-antigo/ com **Ctrl+F5** no notebook e no celular e diga se a central (lista e mapa), as estações 3D e os rótulos estão claros. Ajustes finos: modelos em `MODELS` de `lab-antigo/scene-labs.js` (escala em `MODEL_SCALE`), enquadramento em `tuneLabKeys` (`app.js`), textos e aparência em `lab-antigo/labs.js` e `lab-antigo/lab.css`.
+3. Quando Lançamento oblíquo ou Lente divergente forem publicados no painel, conferir a fileira com 6 ou 7 estações (as paradas da câmera se ajustam sozinhas).
+4. Medir com `__ol.bench()` no console. Com a resolução subindo até 100%, conferir se a placa Intel UHD fica abaixo de ~30 ms por quadro em tela cheia; se não, reduzir o teto em `trackFrame`.
+5. Retomar o **Laboratório Digital 3D** (`lab3d/`), que o proprietário pediu para continuar depois. Para oferecê-lo na tela de escolha, basta trocar `chooser: false` por `true` no registro.
+6. Pendências antigas: apagar a Edge Function `physics-assistant` no painel do Supabase; validar com login real as telas de conta (Etapa 4); preparar (sem aplicar) a migração de segurança do Supabase.
 
 ## 6. Regras para continuar com segurança
 
@@ -189,6 +200,7 @@
 - No laboratório antigo, ao mudar arquivos de `lab-antigo/`, troque a versão atual (`antigo-20261201-5`) em **todas** as ocorrências de `laboratorio-antigo/index.html` e `laboratorio-antigo.html` (o `?v=` do `app.js`, do `lab.css` e cada linha do `<script type="importmap">`) e na constante `VERSION` de `lab-antigo/app.js`. Um único "substituir tudo" nesses três arquivos basta. Os destinos dos botões ficam só na constante `LINKS`.
 - GSAP: os arquivos ficam em `vendor/gsap/` (versão no `?v=3.15.1` das páginas). A rolagem do laboratório depende da função `buildTimeline`; não crie outro listener de rolagem para a câmera.
 - Para incluir ou tirar uma experiência da tela de escolha, mexa apenas em `experiences/registry.js`.
+- Escolha de modo: vale só para a visita (`sessionStorage`); não volte a gravá-la em `localStorage`, senão a pergunta deixa de aparecer a cada visita. Ao mudar `experiences/registry.js` ou `cosmos/chooser.js`, troque o `?v=escolha-…` nas 7 páginas que carregam o registro e nas 3 páginas iniciais que carregam a escolha.
 - Laboratório antigo: tudo o que for HTML por cima da cena (vídeo do ao vivo, monitor nítido, rótulos das estações) precisa de uma condição de visibilidade por parte/zona, porque não é escondido por objetos 3D.
 - Laboratórios virtuais: a lista é uma só (`laboratorio-lista.js`) para o catálogo `/laboratorio/`, a central, o mapa, o cartão da parte 6 e as estações 3D. Não crie outra lista. Laboratório novo entra como hoje no catálogo (`laboratorio-catalogo.js` e `laboratorio-publicacao.js`) e aparece sozinho na central quando for publicado; para ter modelo 3D próprio, acrescente uma função com o mesmo `id` em `MODELS` de `lab-antigo/scene-labs.js` (as animações dos modelos usam `w.M`, nunca `M`). Ao mudar `laboratorio-lista.js`, troque o `?v=central-…` em `laboratorio-catalogo-ui.js`, `lab-antigo/labs.js` e nas duas páginas do catálogo.
 - Objetos clicáveis do laboratório antigo: no toque, a ação acontece ao soltar o dedo sem arrastar (`onPointerUp`); não volte a acionar no `pointerdown` para toque, senão deslizar para rolar abre páginas.

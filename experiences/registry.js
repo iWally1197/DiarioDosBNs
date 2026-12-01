@@ -3,13 +3,19 @@
    COMO ADICIONAR UMA NOVA EXPERIÊNCIA INTERATIVA (3 passos, sem mexer em mais nada):
    1. Crie a pasta da experiência (ex.: /minha-experiencia/index.html) com a página completa.
    2. Acrescente UM objeto na lista EXPERIENCES abaixo (copie o exemplo comentado).
-   3. Na página nova, chame  DiarioExperiences.remember('seu-id')  quando ela abrir (grava a preferência).
-   A tela de escolha da página inicial desenha o cartão sozinha, o redirecionamento da preferência salva
+   3. Na página nova, chame  DiarioExperiences.remember('seu-id')  quando ela abrir (marca a escolha da visita).
+   A tela de escolha da página inicial desenha o cartão sozinha, o redirecionamento da escolha da visita
    e os atalhos do menu passam a reconhecer o novo id. Para tirar uma opção da escolha sem apagar a rota,
    use  chooser: false  (a página continua acessível pelo endereço direto).
 
+   ESCOLHA A CADA VISITA (pedido do proprietário em 01/12/2026): a escolha vale só para a visita atual
+   (sessionStorage 'diario-bns-experiencia', que some quando a aba ou o navegador fecham). Toda vez que
+   alguém entra no site pela página inicial, precisa escolher de novo entre os modos. Dentro da mesma
+   visita, voltar à página inicial não pergunta outra vez. A preferência permanente antiga (localStorage,
+   mesma chave) é apagada no primeiro carregamento.
+
    Campos:
-     id           identificador salvo no navegador (localStorage 'diario-bns-experiencia'). Nunca reaproveite um id.
+     id           identificador da escolha (sessionStorage 'diario-bns-experiencia'). Nunca reaproveite um id.
      type         'interactive' (abre uma rota própria) ou 'classic' (fica no site clássico).
      order        posição na tela de escolha (menor aparece primeiro).
      label        título do cartão.
@@ -62,8 +68,16 @@
   ];
 
   function byId(id) { for (var i = 0; i < EXPERIENCES.length; i++) if (EXPERIENCES[i].id === id) return EXPERIENCES[i]; return null; }
-  function read() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
-  function write(id) { try { if (id) localStorage.setItem(KEY, id); else localStorage.removeItem(KEY); } catch (e) {} }
+  /* escolha da visita atual: sessionStorage (cada aba nova, ou o navegador reaberto, começa sem escolha) */
+  function read() { try { return sessionStorage.getItem(KEY); } catch (e) { return null; } }
+  function write(id) { try { if (id) sessionStorage.setItem(KEY, id); else sessionStorage.removeItem(KEY); } catch (e) {} }
+  /* preferência permanente de antes de 01/12/2026: não vale mais e sai do navegador */
+  function dropSaved() { try { localStorage.removeItem(KEY); } catch (e) {} }
+  /* pede a escolha; se a tela de escolha não abrir (rede lenta ou erro), a página não fica travada */
+  function ask(root) {
+    root.classList.add('needs-experience-choice');
+    setTimeout(function () { if (!root.classList.contains('xp-open')) root.classList.remove('needs-experience-choice'); }, 12000);
+  }
 
   var api = {
     key: KEY,
@@ -81,10 +95,10 @@
     /* Chamado no <head> da página inicial. Decide: redirecionar, ficar no clássico ou mostrar a escolha. */
     boot: function () {
       try {
-        var q = new URLSearchParams(location.search).get('modo');
-        var saved = read();
         var root = document.documentElement;
-        if (q === 'escolher') { write(null); root.classList.add('needs-experience-choice'); return; }
+        dropSaved();
+        var q = new URLSearchParams(location.search).get('modo');
+        if (q === 'escolher') { write(null); ask(root); return; }
         if (q) {
           var wanted = byId(q);
           if (wanted) {
@@ -93,11 +107,11 @@
             return;
           }
         }
-        var pref = saved ? byId(saved) : null;
-        if (pref && pref.type === 'interactive' && pref.route && !location.hash) { location.replace(pref.route); return; }
-        if (pref) return;            // preferência válida (clássico, ou interativo com âncora): não pergunta de novo
-        root.classList.add('needs-experience-choice');   // sem preferência (ou id antigo que não existe mais)
-      } catch (e) { /* sem localStorage: o site clássico abre normalmente */ }
+        var saved = read(), chosen = saved ? byId(saved) : null;
+        if (chosen && chosen.type === 'interactive' && chosen.route && !location.hash) { location.replace(chosen.route); return; }
+        if (chosen) return;          // já escolheu nesta visita (clássico, ou interativo com âncora): não pergunta de novo
+        ask(root);                   // visita nova (ou id que não existe mais): a escolha é obrigatória
+      } catch (e) { /* sem armazenamento: o site clássico abre normalmente */ }
     }
   };
   window.DiarioExperiences = api;

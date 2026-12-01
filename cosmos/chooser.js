@@ -1,11 +1,12 @@
 /* Diário dos BNs — tela de escolha entre as experiências do site (página inicial). As opções vêm de /experiences/registry.js.
-   Aparece só na primeira visita (sem preferência salva). Nunca bloqueia o site: Esc ou
-   "Decidir depois" fecham na hora, e a cena 3D é descartada da memória ao fechar. */
+   Aparece em toda visita nova (a escolha vale só para a visita, ver registry.js) e é obrigatória: não há
+   "Decidir depois" nem Esc para fechar sem escolher. Se ela não conseguir abrir, o registro libera a página
+   sozinho depois de alguns segundos. A cena 3D é descartada da memória ao fechar. */
 import { Engine, Camera, rng } from './engine.js';
 import * as S from './shaders.js';
 
-const KEY = 'diario-bns-experiencia';
 const root = document.documentElement;
+const remember = (id) => { try { window.DiarioExperiences?.remember?.(id); } catch {} };
 
 /* As opções vêm de /experiences/registry.js: para ganhar uma nova experiência basta registrá-la lá. */
 const ICONS = {
@@ -41,8 +42,7 @@ function start() {
       <h1 id="xp-title" class="xp-title"><span>Diário</span> <em>dos BNs</em></h1>
       <p class="xp-lede">Como você quer explorar o Diário hoje?</p>
       <div class="xp-options">${options.map(optionHtml).join('')}</div>
-      <p class="xp-note">A escolha fica salva neste navegador. Para trocar depois, use <b>Modo interativo</b> ou <b>Modo clássico</b> no menu.</p>
-      <button type="button" class="xp-later" data-choice="later">Decidir depois</button>
+      <p class="xp-note">A escolha vale para esta visita. Para trocar, use <b>Modo interativo</b> ou <b>Modo clássico</b> no menu.</p>
     </div>`;
   document.body.append(box);
   root.classList.add('xp-open');
@@ -91,7 +91,7 @@ function start() {
 
   const dispose = () => { cancelAnimationFrame(raf); try { engine?.dispose(); } catch {} engine = null; };
   const close = (save) => {
-    if (save) { try { localStorage.setItem(KEY, save); } catch {} }
+    if (save) remember(save);
     // tira o ?modo=… do endereço para que recarregar a página não abra a escolha de novo
     try { const u = new URL(location.href); if (u.searchParams.has('modo')) { u.searchParams.delete('modo'); history.replaceState(history.state, '', u.pathname + (u.search || '') + u.hash); } } catch {}
     root.classList.remove('needs-experience-choice');
@@ -105,15 +105,15 @@ function start() {
     const choice = b.dataset.choice;
     const exp = window.DiarioExperiences?.get?.(choice);
     if (exp && exp.type === 'interactive' && exp.route) {
-      try { localStorage.setItem(KEY, exp.id); } catch {}
+      remember(exp.id);
       b.classList.add('is-chosen'); box.classList.add('is-launching');
       warpTarget = reduced ? 0 : 1.6;
       setTimeout(() => { dispose(); location.assign(exp.route); }, reduced ? 0 : 900);
     } else if (exp) close(exp.id);
-    else close(null);
   });
   box.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') { e.preventDefault(); close(null); return; }
+    // escolha obrigatória: Esc não fecha (o foco fica nas opções)
+    if (e.key === 'Escape') { e.preventDefault(); return; }
     if (e.key !== 'Tab') return;
     const f = [...box.querySelectorAll('button')];
     const i = f.indexOf(document.activeElement);
