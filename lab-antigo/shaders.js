@@ -382,9 +382,10 @@ void main(){
     vec2 c=uv*2.0-1.0; vec2 cu=c*(1.0+uP.x*dot(c,c)); vec2 u2=cu*0.5+0.5;
     vec2 m=smoothstep(vec2(0.0),vec2(0.025),u2)*smoothstep(vec2(1.0),vec2(0.975),u2);
     vec3 t=texture(uTex,u2).rgb;
-    float scan=0.78+0.22*sin(u2.y*uP.y*6.2831);
-    float flick=0.96+0.04*sin(uTime*57.0)+0.02*snoise(vec3(uTime*3.0,0.0,0.0));
-    col=t*uTint*scan*flick*m.x*m.y*(1.0-0.35*dot(c,c));
+    float sa=uP.z>0.0?uP.z:0.22; // intensidade das linhas de varredura (o monitor do lançamento usa pouco)
+    float scan=1.0-sa+sa*sin(u2.y*uP.y*6.2831);
+    float flick=uP.z>0.0?1.0:0.96+0.04*sin(uTime*57.0)+0.02*snoise(vec3(uTime*3.0,0.0,0.0));
+    col=t*uTint*scan*flick*m.x*m.y*(1.0-(uP.z>0.0?0.12:0.35)*dot(c,c));
     col+=uTint*0.012*m.x*m.y;
     float ref=pow(1.0-NV,4.0)*0.25+0.06*smoothstep(0.55,0.95,uv.y)*smoothstep(0.1,0.4,uv.x);
     col+=vec3(0.9,0.8,0.65)*ref;

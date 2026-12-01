@@ -160,7 +160,7 @@ export function paperCard(title, text, { w = 1024, h = 288, titleSize = 64, text
   g.font = `700 ${titleSize}px ${SERIF}`;
   let ts = titleSize; while (g.measureText(title).width > w - 70 && ts > 20) { ts -= 2; g.font = `700 ${ts}px ${SERIF}`; }
   g.fillText(title, x, 30);
-  g.font = `italic 500 ${textSize}px ${SERIF}`; g.fillStyle = '#3a2614';
+  g.font = `500 ${textSize}px ${SANS}`; g.fillStyle = '#33210f';
   const words = text.split(' '); let line = '', y = 30 + ts + 18;
   for (const word of words) { const t = line ? line + ' ' + word : word; if (g.measureText(t).width > w - 80 && line) { g.fillText(line, x, y); y += textSize * 1.25; line = word; } else line = t; }
   if (line) g.fillText(line, x, y);
@@ -184,12 +184,11 @@ export function corkBoard(c, topics) {
     const pw = cw * 0.82, ph = ch * 0.78;
     g.fillStyle = 'rgba(0,0,0,0.35)'; g.fillRect(-pw / 2 + 10, -ph / 2 + 12, pw, ph);
     const p = makeCanvas(Math.round(pw), Math.round(ph)); agedPaper(p.getContext('2d'), p.width, p.height, 30 + i, [234, 222, 194]); g.drawImage(p, -pw / 2, -ph / 2);
-    g.fillStyle = '#7a4a1c'; g.font = `600 30px ${MONO}`; g.textAlign = 'left'; g.fillText(String(t.area).toUpperCase(), -pw / 2 + 34, -ph / 2 + 70);
-    g.fillStyle = '#22140a'; g.font = `700 50px ${SERIF}`;
-    wrapText(g, t.name, -pw / 2 + 34, -ph / 2 + 135, pw - 68, 56, 2);
-    g.fillStyle = '#3a2614'; g.font = `italic 400 30px ${SERIF}`;
-    wrapText(g, t.intro, -pw / 2 + 34, -ph / 2 + 260, pw - 68, 38, 4);
-    g.fillStyle = '#7a4a1c'; g.font = `500 26px ${MONO}`; g.fillText(`${t.count} animações →`, -pw / 2 + 34, ph / 2 - 36);
+    // poucas palavras e letras grandes: legíveis de longe (a lista completa está no cartão de texto)
+    g.fillStyle = '#7a4a1c'; g.font = `700 34px ${SANS}`; g.textAlign = 'left'; g.fillText(String(t.area).toUpperCase(), -pw / 2 + 34, -ph / 2 + 92);
+    g.fillStyle = '#22140a'; g.font = `700 64px ${SERIF}`;
+    wrapText(g, t.name, -pw / 2 + 34, -ph / 2 + 180, pw - 68, 70, 3);
+    g.fillStyle = '#5a3412'; g.font = `600 36px ${SANS}`; g.fillText(`${t.count} animações →`, -pw / 2 + 34, ph / 2 - 46);
     const pin = g.createRadialGradient(-6, -ph / 2 + 22, 2, 0, -ph / 2 + 28, 22); pin.addColorStop(0, '#ff8a7a'); pin.addColorStop(1, '#7a0d06');
     g.fillStyle = pin; g.beginPath(); g.arc(0, -ph / 2 + 28, 20, 0, Math.PI * 2); g.fill();
     g.restore();

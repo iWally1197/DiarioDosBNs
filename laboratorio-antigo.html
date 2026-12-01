@@ -14,12 +14,12 @@
   <script defer src="/quick-menu.js?v=sem-ia-20261130-1"></script>
   <script defer data-diario-accessibility="true" src="/accessibility.js?v=accessibility-20261013-1"></script>
   <script src="/experiences/registry.js?v=antigo-20261201-1"></script>
-  <link rel="stylesheet" href="/lab-antigo/lab.css?v=antigo-20261201-2">
+  <link rel="stylesheet" href="/lab-antigo/lab.css?v=antigo-20261201-3">
   <!-- versão de cache de todos os módulos do laboratório (trocar junto com o ?v= do app.js) -->
-  <script type="importmap">{"imports": {"/lab-antigo/chalk.js": "/lab-antigo/chalk.js?v=antigo-20261201-2", "/lab-antigo/geometry.js": "/lab-antigo/geometry.js?v=antigo-20261201-2", "/lab-antigo/letters.js": "/lab-antigo/letters.js?v=antigo-20261201-2", "/lab-antigo/scene-a.js": "/lab-antigo/scene-a.js?v=antigo-20261201-2", "/lab-antigo/scene-b.js": "/lab-antigo/scene-b.js?v=antigo-20261201-2", "/lab-antigo/scene-b2.js": "/lab-antigo/scene-b2.js?v=antigo-20261201-2", "/lab-antigo/screens.js": "/lab-antigo/screens.js?v=antigo-20261201-2", "/lab-antigo/shaders.js": "/lab-antigo/shaders.js?v=antigo-20261201-2", "/lab-antigo/textures.js": "/lab-antigo/textures.js?v=antigo-20261201-2", "/lab-antigo/world.js": "/lab-antigo/world.js?v=antigo-20261201-2", "/cosmos/engine.js": "/cosmos/engine.js?v=antigo-20261201-2", "/cosmos/shaders.js": "/cosmos/shaders.js?v=antigo-20261201-2", "/supabase-config.js": "/supabase-config.js?v=antigo-20261201-2"}}</script>
+  <script type="importmap">{"imports": {"/lab-antigo/chalk.js": "/lab-antigo/chalk.js?v=antigo-20261201-3", "/lab-antigo/geometry.js": "/lab-antigo/geometry.js?v=antigo-20261201-3", "/lab-antigo/letters.js": "/lab-antigo/letters.js?v=antigo-20261201-3", "/lab-antigo/scene-a.js": "/lab-antigo/scene-a.js?v=antigo-20261201-3", "/lab-antigo/scene-b.js": "/lab-antigo/scene-b.js?v=antigo-20261201-3", "/lab-antigo/scene-b2.js": "/lab-antigo/scene-b2.js?v=antigo-20261201-3", "/lab-antigo/screens.js": "/lab-antigo/screens.js?v=antigo-20261201-3", "/lab-antigo/shaders.js": "/lab-antigo/shaders.js?v=antigo-20261201-3", "/lab-antigo/textures.js": "/lab-antigo/textures.js?v=antigo-20261201-3", "/lab-antigo/world.js": "/lab-antigo/world.js?v=antigo-20261201-3", "/cosmos/engine.js": "/cosmos/engine.js?v=antigo-20261201-3", "/cosmos/shaders.js": "/cosmos/shaders.js?v=antigo-20261201-3", "/supabase-config.js": "/supabase-config.js?v=antigo-20261201-3"}}</script>
   <script defer src="/vendor/gsap/gsap.min.js?v=3.15.1"></script>
   <script defer src="/vendor/gsap/ScrollTrigger.min.js?v=3.15.1"></script>
-  <script type="module" src="/lab-antigo/app.js?v=antigo-20261201-2"></script>
+  <script type="module" src="/lab-antigo/app.js?v=antigo-20261201-3"></script>
 
 <!-- ds:start --><script>try{var d=document.documentElement;if(!d.dataset.theme){d.dataset.theme=localStorage.getItem('diario-bns-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}}catch(e){}</script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=JetBrains+Mono:wght@400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=JetBrains+Mono:wght@400;500&display=swap"></noscript><link rel="stylesheet" href="/ds.css?v=caderno-20261201-1"><script defer src="/ds.js?v=caderno-20261201-1"></script><!-- ds:end -->
 </head>
@@ -81,17 +81,21 @@
       <div class="ol-card">
         <p class="ol-kicker">Bancada de instrumentos</p>
         <h2 id="t2" tabindex="-1">Telas de pesquisa</h2>
-        <div class="ol-block" aria-labelledby="t2a">
+        <div class="ol-block" id="ol-block-launch" aria-labelledby="t2a">
           <h3 id="t2a">Lançamento oblíquo</h3>
-          <p>O monitor mostra um projétil em movimento: a trajetória parabólica, o vetor velocidade e as componentes horizontal e vertical. Gire os botões do aparelho ou use os controles abaixo.</p>
+          <p class="ol-hint">Mude o ângulo e a velocidade e veja a trajetória, a velocidade <span class="ol-key ol-key--v">v</span> e suas componentes <span class="ol-key ol-key--vx">horizontal</span> e <span class="ol-key ol-key--vy">vertical</span>.</p>
           <div class="ol-controls">
             <label>Ângulo de lançamento <input type="range" id="ol-angle" min="10" max="80" step="1" value="45"><output id="ol-angle-out">45°</output></label>
             <label>Velocidade inicial <input type="range" id="ol-speed" min="6" max="20" step="0.5" value="14"><output id="ol-speed-out">14 m/s</output></label>
             <button type="button" class="ol-btn" id="ol-launch">Lançar de novo</button>
           </div>
-          <p class="ol-readout" id="ol-launch-readout" aria-live="polite"></p>
+          <dl class="ol-counts ol-counts--launch" id="ol-launch-readout" aria-live="polite">
+            <div><dt>Altura máx.</dt><dd id="ol-hmax">5,0 m</dd></div>
+            <div><dt>Alcance</dt><dd id="ol-range">20,0 m</dd></div>
+            <div><dt>Tempo de voo</dt><dd id="ol-tflight">2,0 s</dd></div>
+          </dl>
         </div>
-        <div class="ol-block" aria-labelledby="t2b">
+        <div class="ol-block" id="ol-block-community" aria-labelledby="t2b">
           <h3 id="t2b">Comunidade do Diário dos BNs</h3>
           <dl class="ol-counts" id="ol-counts" aria-busy="true">
             <div><dt>Alunos</dt><dd data-count="students">…</dd></div>
@@ -112,13 +116,14 @@
         <a class="ol-btn ol-btn--primary" id="ol-live-link" href="/#ao-vivo">Entrar no ao vivo <span aria-hidden="true">→</span></a>
       </div>
       <div class="ol-live-frame" id="ol-live-frame" hidden></div>
+      <canvas class="ol-crt-frame" id="ol-crt-frame" aria-hidden="true"></canvas>
     </section>
 
     <section class="ol-ch" data-ch="4" style="--len:240" aria-labelledby="t4">
       <div class="ol-card">
         <p class="ol-kicker">Bancada experimental</p>
         <h2 id="t4" tabindex="-1">Escolha seu laboratório</h2>
-        <p>Um mecanismo escondido na bancada ergue o painel de seleção. Passe o cursor sobre as opções no painel ou use os botões.</p>
+        <p class="ol-hint">Um mecanismo escondido na bancada ergue o painel de seleção. Passe o cursor sobre as opções no painel ou use os botões.</p>
         <div class="ol-choice">
           <a class="ol-btn ol-btn--primary" id="ol-go-fisica" href="/laboratorio/" data-lab="fisica"><b>Entrar no laboratório de Física</b><span>Investigue as leis que governam o universo por meio de experimentos e simulações interativas.</span></a>
           <a class="ol-btn ol-btn--primary" id="ol-go-quimica" href="/laboratorio-digital/#quimica" data-lab="quimica"><b>Entrar no laboratório de Química</b><span>Explore as transformações da matéria, as reações químicas e o comportamento das substâncias.</span></a>
@@ -148,7 +153,7 @@
       <div class="ol-card">
         <p class="ol-kicker">Redomas de vidro</p>
         <h2 id="t7" tabindex="-1">Simulações físicas</h2>
-        <p>Três pequenos experimentos sob redomas. Mude os parâmetros e observe a resposta.</p>
+        <p class="ol-hint">Três pequenos experimentos sob redomas. Mude os parâmetros e observe a resposta.</p>
         <div class="ol-controls">
           <label>Comprimento do pêndulo <input type="range" id="ol-sim-len" min="0.3" max="1.2" step="0.05" value="0.8"><output id="ol-sim-len-out"></output></label>
           <label>Inclinação da rampa <input type="range" id="ol-sim-ramp" min="5" max="45" step="1" value="20"><output id="ol-sim-ramp-out"></output></label>
@@ -172,8 +177,9 @@
       <div class="ol-card">
         <p class="ol-kicker">Mural e prelo</p>
         <h2 id="t9" tabindex="-1">Diário científico</h2>
-        <p>Os assuntos publicados no Diário dos BNs, presos no mural da redação.</p>
+        <p class="ol-hint">Os assuntos publicados no Diário dos BNs, presos no mural da redação.</p>
         <ul class="ol-news" id="ol-news"></ul>
+        <div class="ol-links"><a href="/#animacoes">Ver todos os assuntos <span aria-hidden="true">→</span></a></div>
       </div>
     </section>
 

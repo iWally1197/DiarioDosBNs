@@ -14,7 +14,7 @@ import * as SB from './scene-b.js';
 import * as SB2 from './scene-b2.js';
 import { LaunchSim, Scope, nixieAtlas, drawLiveScreen } from './screens.js';
 
-const VERSION = 'antigo-20261201-2';
+const VERSION = 'antigo-20261201-3';
 /* destinos reais dos botões (um único lugar para mudar) */
 const LINKS = { live: '/#ao-vivo', fisica: '/laboratorio/', quimica: '/laboratorio-digital/#quimica' };
 const SETTINGS_KEY = 'diario-bns-antigo:v1';
@@ -31,8 +31,8 @@ try { window.DiarioExperiences ? window.DiarioExperiences.remember('interativo')
 
 const QUALITY = {
   alta: { scale: 1, maxPx: 2, lights: 8, scatter: 16, particles: 1, bloom: true, letterSteps: 56 },
-  equilibrada: { scale: 0.85, maxPx: 1.5, lights: 7, scatter: 10, particles: 0.7, bloom: true, letterSteps: 44 },
-  leve: { scale: 0.68, maxPx: 1, lights: 5, scatter: 5, particles: 0.4, bloom: false, letterSteps: 32 }
+  equilibrada: { scale: 0.9, maxPx: 1.5, lights: 7, scatter: 10, particles: 0.7, bloom: true, letterSteps: 44 },
+  leve: { scale: 0.8, maxPx: 1, lights: 5, scatter: 5, particles: 0.4, bloom: false, letterSteps: 32 }
 };
 function gpuName() {
   try { const gl = document.createElement('canvas').getContext('webgl2'); const ext = gl?.getExtension('WEBGL_debug_renderer_info'); const n = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : (gl?.getParameter(gl.RENDERER) || ''); gl?.getExtension('WEBGL_lose_context')?.loseContext(); return String(n); } catch { return ''; }
@@ -76,6 +76,7 @@ let hovered = null, dragging = null, audio = null, focusLab = null, leaving = fa
 const env = { up: [0.032, 0.025, 0.018], dn: [0.012, 0.009, 0.006], haze: [0.028, 0.02, 0.014, 0.013], exposure: 1.0, sun: 1 };
 const params = { angle: 45, speed: 14, launchT0: 0, simLen: 0.8, simRamp: 20, simMass: 0.6 };
 const data = { counts: null, countsState: 'loading', live: null, topics: null };
+let benchFocus = null;
 
 /* ---------------- GSAP + ScrollTrigger ----------------
    gsap.min.js e ScrollTrigger.min.js (3.15.1, /vendor/gsap/) são carregados antes deste módulo.
@@ -96,24 +97,24 @@ const KEYS = [
   { c: 0, u: 0, tgt: [0, 2.42, -7.9], dir: [0, -0.07, 1], fit: [9.4, 4.4], fov: 46, min: 9.2, max: 13.4 },
   { c: 0, u: 0.75, tgt: [0.3, 2.45, -7.9], dir: [-0.04, -0.06, 1], fit: [9.0, 4.3], fov: 46, min: 9.0, max: 12.6 },
   { c: 1, u: 0.05, pos: [8.2, 2.3, 5.4], tgt: [12.5, 2.5, -4.5], fov: 52 },
-  { c: 1, u: 0.3, tgt: [16.5, 2.55, -3.0], dir: [0, 0.02, 1], fit: [11.4, 4.0], fov: 48, max: 11.8 },
-  { c: 1, u: 0.46, tgt: [16.5, 2.5, -3.0], dir: [0.02, 0.05, 1], fit: [11.0, 3.9], fov: 48, max: 11.8 },
-  { c: 1, u: 0.8, tgt: [16.8, 0.9, -3.0], dir: [-0.18, 0.42, 1], fit: [10.5, 5.5], fov: 52, max: 10 },
+  { c: 1, u: 0.3, tgt: [16.5, 2.55, -3.0], dir: [0, 0.02, 1], fit: [11.4, 4.0], fov: 48, max: 12.5, card: true },
+  { c: 1, u: 0.46, tgt: [16.5, 2.5, -3.0], dir: [0.02, 0.05, 1], fit: [11.0, 3.9], fov: 48, max: 12.5, card: true },
+  { c: 1, u: 0.8, tgt: [16.8, 0.9, -3.0], dir: [-0.18, 0.42, 1], fit: [10.5, 5.5], fov: 52, max: 11, card: true },
   { c: 2, u: 0.08, pos: [24.0, 2.4, 4.6], tgt: [28.0, 1.5, -6.2], fov: 52 },
-  { c: 2, u: 0.24, tgt: [27.45, 1.62, -6.35], dir: [0.12, 0.12, 1], fit: [2.5, 1.35], fov: 42, max: 6, card: true },
-  { c: 2, u: 0.46, tgt: [27.45, 1.62, -6.35], dir: [0.1, 0.12, 1], fit: [2.4, 1.3], fov: 42, max: 6, card: true },
-  { c: 2, u: 0.64, tgt: [31.35, 1.52, -6.4], dir: [-0.06, 0.16, 1], fit: [3.7, 1.25], fov: 42, max: 6.5, card: true },
-  { c: 2, u: 0.84, tgt: [31.35, 1.52, -6.4], dir: [-0.08, 0.17, 1], fit: [3.6, 1.2], fov: 42, max: 6.5, card: true },
+  { c: 2, u: 0.24, tgt: [27.45, 1.58, -6.35], dir: [0.03, 0.06, 1], fit: [1.08, 0.86], fov: 40, max: 4, card: true },
+  { c: 2, u: 0.48, tgt: [27.45, 1.58, -6.35], dir: [0.02, 0.06, 1], fit: [1.08, 0.86], fov: 40, max: 4, card: true },
+  { c: 2, u: 0.66, tgt: [31.35, 1.5, -6.4], dir: [-0.04, 0.14, 1], fit: [3.45, 1.0], fov: 40, max: 6, card: true },
+  { c: 2, u: 0.86, tgt: [31.35, 1.5, -6.4], dir: [-0.06, 0.15, 1], fit: [3.4, 1.0], fov: 40, max: 6, card: true },
   { c: 3, u: 0.0, pos: [30, 3.0, -2.6], tgt: [30, 3.2, -14], fov: 54 },
   { c: 3, u: 0.14, pos: [30, 4.4, -9.5], tgt: [30, 2.6, -30], fov: 56 },
   { c: 3, u: 0.4, pos: [30, 3.4, -17.5], tgt: [30, 2.2, -47.6], fov: 54 },
-  { c: 3, u: 0.55, tgt: [30, 3.5, -47.6], dir: [0, 0.1, 1], fit: [15.2, 11.6], fov: 50, max: 30, card: true },
-  { c: 3, u: 0.86, tgt: [30, 3.4, -47.6], dir: [0, 0.09, 1], fit: [15.0, 11.4], fov: 50, max: 30, card: true },
+  { c: 3, u: 0.55, tgt: [30, 3.0, -47.6], dir: [0, 0.06, 1], fit: [15.4, 11.0], fov: 50, max: 30, card: true },
+  { c: 3, u: 0.86, tgt: [30, 3.0, -47.6], dir: [0, 0.06, 1], fit: [15.3, 10.9], fov: 50, max: 30, card: true },
   { c: 4, u: 0.0, pos: [33.0, -0.6, -31.5], tgt: [41.5, -2.3, -38.5], fov: 56 },
   { c: 4, u: 0.1, pos: [39.6, -2.1, -38.4], tgt: [48, -2.4, -41.5], fov: 58 },
   { c: 4, u: 0.22, tgt: [51, -2.9, -46.4], dir: [0, 0.32, 1], fit: [12.5, 3.4], fov: 52, max: 13.5 },
-  { c: 4, u: 0.55, tgt: [51, -1.75, -44.6], dir: [0, 0.08, 1], fit: [5.0, 3.0], fov: 48, max: 9, card: true },
-  { c: 4, u: 0.9, tgt: [51, -1.75, -44.6], dir: [0, 0.07, 1], fit: [4.9, 2.9], fov: 48, max: 9, card: true },
+  { c: 4, u: 0.55, tgt: [51, -1.75, -44.6], dir: [0, 0.06, 1], fit: [4.3, 2.75], fov: 46, max: 8, card: true },
+  { c: 4, u: 0.9, tgt: [51, -1.75, -44.6], dir: [0, 0.05, 1], fit: [4.25, 2.7], fov: 46, max: 8, card: true },
   // galeria: visão do corredor e depois de perto, vitrine a vitrine
   { c: 5, u: 0.12, tgt: [68.4, -2.65, -48.6], dir: [-0.22, 0.2, 1], fit: [8.6, 2.4], fov: 48, max: 13, card: true },
   { c: 5, u: 0.4, tgt: [66.6, -2.8, -48.6], dir: [0.12, 0.22, 1], fit: [4.2, 1.5], fov: 44, max: 7, card: true },
@@ -129,18 +130,19 @@ const KEYS = [
   { c: 7, u: 0.8, tgt: [104.1, -2.6, -47.2], dir: [-0.1, 0.16, 1], fit: [1.5, 1.5], fov: 42, max: 4.5, card: true },
   // cúpula: olhar para o céu estrelado, o planetário e o buraco negro
   { c: 8, u: 0.1, pos: [113.4, -2.7, -35.8], tgt: [116.2, 1.6, -43.5], fov: 62 },
-  { c: 8, u: 0.38, tgt: [115.4, -2.95, -45.4], dir: [0.15, 0.42, 1], fit: [2.5, 1.35], fov: 46, max: 5.5, card: true },
-  { c: 8, u: 0.68, tgt: [121.4, -2.75, -46.6], dir: [-0.2, 0.14, 1], fit: [1.6, 1.25], fov: 42, max: 4.5, card: true },
+  { c: 8, u: 0.38, tgt: [115.4, -3.0, -45.4], dir: [0.15, 0.42, 1], fit: [3.1, 1.75], fov: 46, max: 6, card: true },
+  { c: 8, u: 0.68, tgt: [121.4, -2.9, -46.6], dir: [-0.2, 0.14, 1], fit: [2.0, 1.8], fov: 42, max: 5, card: true },
   // diário: o mural com os assuntos publicados e o jornal na tribuna
   { c: 9, u: 0.12, tgt: [130, -1.6, -49.2], dir: [0, 0.1, 1], fit: [7.4, 3.8], fov: 50, max: 13, card: true },
   { c: 9, u: 0.42, tgt: [130, -0.8, -51.9], dir: [0, -0.02, 1], fit: [3.6, 2.6], fov: 46, max: 7, card: true },
   { c: 9, u: 0.7, tgt: [127.6, -3.0, -45.6], dir: [0.15, 1.1, 1], fit: [1.15, 0.75], fov: 42, max: 3, card: true },
   { c: 9, u: 0.94, tgt: [133.7, -3.15, -46.6], dir: [-0.35, 0.3, 1], fit: [2.7, 1.9], fov: 46, max: 6.5, card: true },
-  { c: 10, u: 0.5, tgt: [142.3, -2.7, -47.0], dir: [0.02, 0.32, 1], fit: [5.2, 2.0], fov: 50, max: 14, card: 'wide' },
+  { c: 10, u: 0.5, tgt: [142.2, -2.85, -47.0], dir: [0.02, 0.32, 1], fit: [4.0, 1.5], fov: 50, max: 10, card: 'wide' },
   { c: 10, u: 1, tgt: [147.3, -2.35, -41], dir: [-1, 0.14, 0.2], fit: [4.4, 4.1], fov: 52, max: 9.5 }
 ];
 let chStarts = sections.map((_, i) => i / NCH).concat([1]);
 function measure() {
+  measureLayout(); keyCache = null;
   if (body.classList.contains('ol-steps')) return;
   const max = Math.max(1, root.scrollHeight - innerHeight);
   // a câmera muda de capítulo quando o cartão do capítulo seguinte entra na tela
@@ -180,12 +182,29 @@ function snapNow() {
 const globalP = (c, u) => chStarts[c] + u * (chStarts[c + 1] - chStarts[c]);
 const chapterAt = (p) => { let c = 0; for (let i = 0; i < NCH; i++) if (p >= chStarts[i] - 1e-4) c = i; return c; };
 const localU = (p, c) => clamp((p - chStarts[c]) / Math.max(1e-6, chStarts[c + 1] - chStarts[c]), 0, 1);
+/* espaço livre da tela, medido na página: o cartão ocupa a esquerda (paisagem) ou a base (retrato/largo)
+   e o cabeçalho com os botões ocupa o alto. Atualizado no carregamento e quando a janela muda. */
+const layout = { side: 0.36, top: 0.13, bottom: 0.48, wideBottom: 0.46 };
+function measureLayout() {
+  const cards = $$('.ol-card:not(.ol-card--ghost)');
+  const normal = cards.find((c) => !c.classList.contains('ol-card--wide')), wide = cards.find((c) => c.classList.contains('ol-card--wide'));
+  if (normal) {
+    const r = normal.getBoundingClientRect();
+    layout.side = clamp((r.left + r.width + 14) / innerWidth, 0.16, 0.5);
+    const mh = parseFloat(getComputedStyle(normal).maxHeight);
+    if (Number.isFinite(mh)) layout.bottom = clamp(1 - mh / innerHeight - 0.03, 0.4, 0.75);
+  }
+  if (wide) layout.wideBottom = clamp(1 - (wide.scrollHeight + 24) / innerHeight, 0.35, 0.8);
+  const dock = $('.ol-dock'); layout.top = dock ? clamp((dock.getBoundingClientRect().bottom + 6) / innerHeight, 0.06, 0.22) : 0.13;
+}
 function keyCam(k, aspect) {
   if (k.pos) return { pos: k.pos, tgt: k.tgt, fov: k.fov };
   const land = aspect >= 1.15, mobile = innerWidth < 760;
-  // com cartão de texto, o assunto ocupa o lado livre (direita no paisagem, metade de cima no retrato)
+  // com cartão de texto, o assunto ocupa o espaço livre (à direita do cartão no paisagem, entre o
+  // cabeçalho e o cartão no retrato); sem cartão, só se desconta o cabeçalho
   const side = k.card && k.card !== 'wide' && land && !mobile;
-  const fw = side ? k.fit[0] / 0.64 : k.fit[0], fh = k.card && !side ? k.fit[1] / 0.52 : k.fit[1];
+  const band = side || !k.card ? [layout.top, 1] : [layout.top, k.card === 'wide' && land && !mobile ? layout.wideBottom : layout.bottom];
+  const fw = side ? k.fit[0] / (1 - layout.side) : k.fit[0], fh = k.fit[1] / (band[1] - band[0]);
   let fov = k.fov * Math.PI / 180;
   const need = (f) => { const th = Math.tan(f / 2); return Math.max(fh / 2 / th, fw / 2 / (th * aspect)) * 1.06; };
   let d = need(fov);
@@ -193,11 +212,13 @@ function keyCam(k, aspect) {
   d = Math.min(Math.max(d, k.min || 0), k.max);
   const l = Math.hypot(...k.dir); const dir = k.dir.map((x) => x / l);
   let pos = v3.add(k.tgt, v3.scale(dir, d)), tgt = k.tgt;
-  if (k.card) {
+  {
     const fwd = v3.scale(dir, -1), right = v3.norm(v3.cross(fwd, [0, 1, 0])), up = v3.cross(right, fwd);
     const th = Math.tan(fov / 2);
-    const off = side ? v3.scale(right, -d * th * aspect * 0.34) : v3.scale(up, -d * th * 0.46);
-    pos = v3.add(pos, off); tgt = v3.add(tgt, off);
+    // o assunto vai para o centro da faixa livre: na vertical a câmera só inclina (mover a câmera
+    // podia levá-la para baixo do chão no celular); na horizontal ela desliza para o lado do cartão
+    tgt = v3.add(tgt, v3.scale(up, d * th * ((band[0] + band[1]) - 1)));
+    if (side) { const off = v3.scale(right, -d * th * aspect * layout.side); pos = v3.add(pos, off); tgt = v3.add(tgt, off); }
   }
   return { pos, tgt, fov: fov * 180 / Math.PI };
 }
@@ -261,10 +282,10 @@ async function makeWorld() {
   assets.posterOptics = world.texture(T.chartPoster('optica'));
   assets.choice = {
     title: P('ESCOLHA SEU LABORATÓRIO', { w: 1536, h: 200, size: 96, dark: true }),
-    fisicaCard: world.texture(T.paperCard('Laboratório de Física', 'Investigue as leis que governam o universo por meio de experimentos e simulações interativas.')),
-    quimicaCard: world.texture(T.paperCard('Laboratório de Química', 'Explore as transformações da matéria, as reações químicas e o comportamento das substâncias.', { seed: 12 })),
-    fisicaBtn: P('ENTRAR NO LABORATÓRIO DE FÍSICA', { w: 1536, h: 240, size: 78 }),
-    quimicaBtn: P('ENTRAR NO LABORATÓRIO DE QUÍMICA', { w: 1536, h: 240, size: 78 })
+    fisicaCard: world.texture(T.paperCard('Laboratório de Física', 'Experimentos e simulações interativas', { w: 1024, h: 272, titleSize: 84, textSize: 50 })),
+    quimicaCard: world.texture(T.paperCard('Laboratório de Química', 'Matéria, reações e substâncias', { w: 1024, h: 272, titleSize: 84, textSize: 50, seed: 12 })),
+    fisicaBtn: P(['ENTRAR NO LABORATÓRIO', 'DE FÍSICA'], { w: 1536, h: 240, size: 92 }),
+    quimicaBtn: P(['ENTRAR NO LABORATÓRIO', 'DE QUÍMICA'], { w: 1536, h: 240, size: 92 })
   };
   assets.go = (url, id) => goLab(url, id);
   const card = (t, d, seed) => world.texture(T.paperCard(t, d, { w: 1024, h: 296, titleSize: 58, textSize: 32, seed }));
@@ -384,6 +405,7 @@ function frame(now) {
   const ch = chapterAt(progressSmooth);
   if (ch !== activeCh) { activeCh = ch; onChapter(ch); }
   const u = sections.map((_, i) => localU(progressSmooth, i));
+  if (ch === 2) { const f = u[2] < 0.57 ? 'launch' : 'community'; if (f !== benchFocus) { benchFocus = f; $('#ol-block-launch')?.classList.toggle('is-muted', f !== 'launch'); $('#ol-block-community')?.classList.toggle('is-muted', f !== 'community'); } }
   if (!hasGsap || settings.nav === 'steps') $('#ol-progress-fill').style.transform = `scaleX(${progressSmooth.toFixed(4)})`;
   // escrita do giz
   if (forceWritten) writeP = 1; else if (writeStart) writeP = settings.reduce ? 1 : clamp((real - writeStart) / 7.2, 0, 1);
@@ -420,8 +442,8 @@ function render(vis) {
   const hc = settings.contrast === 'alto';
   engine.draw(engine.quad, post.composite, {
     uTex: src.tex, uBloom: bloom ? targets.q1.tex : src.tex, uBloomGain: bloom ? (settings.calm ? 0.18 : 0.34) : 0,
-    uExposure: env.exposure * (hc ? 1.25 : 1), uTime: simTime, uFade: introFade, uGrain: settings.calm ? 0.012 : 0.03,
-    uSat: hc ? 1.05 : 0.92, uVig: hc ? 0.25 : 0.62, uCA: settings.calm || hc ? 0 : 0.5, uContrast: hc ? 1.12 : 1.02
+    uExposure: env.exposure * (hc ? 1.25 : 1), uTime: simTime, uFade: introFade, uGrain: settings.calm ? 0.006 : 0.014,
+    uSat: hc ? 1.05 : 0.96, uVig: hc ? 0.18 : 0.34, uCA: 0, uContrast: hc ? 1.12 : 1.04
   }, { depthTest: false, depthWrite: false, cull: 'none' });
 }
 
@@ -536,14 +558,34 @@ function onChapter(c) {
 }
 
 /* ---------------- sobreposições presas à cena (vídeo ao vivo) ---------------- */
-function positionOverlays() { syncLiveFrame(); scene.au?.overlay?.(cam, positionQuad); }
-function positionQuad(el, corners) {
+function positionOverlays() {
+  syncLiveFrame();
+  // o vídeo fica por cima da cena: só aparece com a câmera dentro do auditório, na parte do Ao vivo,
+  // senão atravessaria paredes e objetos (antes surgia sobre as letras e sobre o monitor)
+  const live = $('#ol-live-frame');
+  if (activeCh === 3 && world.visibleZones(cam.position).id === 'AU') scene.au?.overlay?.(cam, positionQuad);
+  else if (live && live.style.visibility !== 'hidden') live.style.visibility = 'hidden';
+  positionCrt();
+}
+/* monitor do lançamento: versão nítida desenhada em HTML na resolução da tela, presa à tela 3D */
+let crt = null;
+function positionCrt() {
+  if (!crt) { const el = $('#ol-crt-frame'); if (!el || !assets.crtQuad || !assets.LaunchSim) return; crt = { el, sim: new assets.LaunchSim(1.8, el), on: false }; }
+  const c = assets.crtCenter, dist = Math.hypot(cam.position[0] - c[0], cam.position[1] - c[1], cam.position[2] - c[2]);
+  const op = activeCh === 2 && !settings.reading && cam.position[2] > c[2] ? clamp((4.6 - dist) / 0.9, 0, 1) : 0;
+  assets.crtCovered = op > 0.98;
+  if (op <= 0.01) { if (crt.on) { crt.el.style.visibility = 'hidden'; crt.on = false; } return; }
+  crt.sim.draw(simTime, params);
+  positionQuad(crt.el, assets.crtQuad, crt.sim.c.width, crt.sim.c.height);
+  crt.el.style.opacity = op.toFixed(3); crt.on = true;
+}
+function positionQuad(el, corners, w = 1600, h = 900) {
   // corners: 4 pontos do mundo (sup. esq., sup. dir., inf. dir., inf. esq.) → homografia CSS matrix3d
   const W = innerWidth, H = innerHeight;
   const pts = corners.map((c) => cam.project(c));
   if (pts.some((p) => p.behind || Math.abs(p.x) > 3 || Math.abs(p.y) > 3)) { el.style.visibility = 'hidden'; return; }
   const P = pts.map((p) => [(p.x * 0.5 + 0.5) * W, (0.5 - p.y * 0.5) * H]);
-  const w = 1600, h = 900; el.style.width = w + 'px'; el.style.height = h + 'px';
+  el.style.width = w + 'px'; el.style.height = h + 'px';
   const m = homography([[0, 0], [w, 0], [w, h], [0, h]], P);
   el.style.transform = `matrix3d(${m.join(',')})`; el.style.visibility = 'visible';
 }
@@ -614,7 +656,7 @@ function trackFrame(dt) {
     else if (quality.scatter > 4) quality.scatter = Math.max(4, quality.scatter - 4);
     else quality.bloom = false;
     noteQuality();
-  } else if (avg < 1 / 57 && renderScale < QUALITY[qualityName].scale) { lastAdapt = now; renderScale = Math.min(QUALITY[qualityName].scale, renderScale + 0.08); resize(true); noteQuality(); }
+  } else if (avg < 1 / 57 && renderScale < 1) { lastAdapt = now; renderScale = Math.min(1, renderScale + 0.08); resize(true); noteQuality(); } // sobra de tempo: mais nitidez
 }
 function noteQuality() { const n = $('#ol-quality-note'); if (n) n.textContent = `Qualidade ${qualityName}; resolução em ${Math.round(renderScale * 100)}%.`; }
 
@@ -698,7 +740,7 @@ async function loadData() {
     data.topics = t;
     if (assets.corkC && world) { T.corkBoard(assets.corkC, t); G.refreshTexture(world.gl, assets.corkTex, assets.corkC, true); G.refreshTexture(world.gl, assets.newsTex, T.newspaper(t), true); }
     const ul = $('#ol-news'); if (!ul) return;
-    ul.replaceChildren(...t.slice(0, 8).map((x) => { const li = document.createElement('li'); const a = document.createElement('a'); a.href = `/topico/?topico=${encodeURIComponent(x.id)}`; a.innerHTML = ''; a.append(x.name); const sp = document.createElement('span'); sp.textContent = `${x.area} · ${x.count} animações`; a.append(sp); li.append(a); return li; }));
+    ul.replaceChildren(...t.slice(0, 5).map((x) => { const li = document.createElement('li'); const a = document.createElement('a'); a.href = `/topico/?topico=${encodeURIComponent(x.id)}`; a.innerHTML = ''; a.append(x.name); const sp = document.createElement('span'); sp.textContent = `${x.area} · ${x.count} animações`; a.append(sp); li.append(a); return li; }));
   }).catch(() => {});
 }
 
@@ -780,7 +822,8 @@ function launchReadout() {
   const g = 9.8, th = params.angle * Math.PI / 180, v = params.speed;
   const H = v * v * Math.sin(th) ** 2 / (2 * g), R = v * v * Math.sin(2 * th) / g, tv = 2 * v * Math.sin(th) / g;
   const f = (x) => x.toFixed(1).replace('.', ',');
-  const el = $('#ol-launch-readout'); if (el) el.textContent = `Altura máxima ${f(H)} m · alcance ${f(R)} m · tempo de voo ${f(tv)} s`;
+  const set = (id, t) => { const el = $(id); if (el) el.textContent = t; };
+  set('#ol-hmax', `${f(H)} m`); set('#ol-range', `${f(R)} m`); set('#ol-tflight', `${f(tv)} s`);
 }
 
 /* ---------------- ir para o laboratório escolhido (com uma breve aproximação) ---------------- */

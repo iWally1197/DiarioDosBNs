@@ -4,73 +4,131 @@ import { SERIF, SANS, MONO } from './textures.js';
 
 const fmt = (x, d = 1) => x.toFixed(d).replace('.', ',');
 
-/* ---------- monitor do lançamento oblíquo ---------- */
+/* ---------- monitor do lançamento oblíquo ----------
+   Desenho claro em cores: cada grandeza tem uma cor (trajetória âmbar, v vermelho-alaranjado, vₓ azul,
+   vᵧ verde) e as anotações ficam fora do caminho do projétil. Tamanho lógico 720×508 (proporção da tela
+   do monitor); "scale" multiplica a resolução para a versão nítida sobreposta à cena. */
+const CRT = { bg0: '#0d1a15', bg1: '#07100c', grid: 'rgba(185,222,202,0.11)', axis: '#ece4cc', tick: '#bccdc2', note: '#f3ead2',
+  path: '#ffb13d', plan: 'rgba(236,228,204,0.5)', ball: '#fff6dc', ring: '#ff8a3d', v: '#ff5a3f', vx: '#5fc4ff', vy: '#7fe38d' };
+/* "v" com índice desenhado em fonte menor (ex.: v + x → vₓ); align: left | center | right */
+function vsub(g, sub, x, y, size, color, align = 'left', suffix = '') {
+  g.fillStyle = color; g.textBaseline = 'middle';
+  g.font = `700 ${size}px ${SANS}`; const wv = g.measureText('v').width;
+  g.font = `700 ${Math.round(size * 0.7)}px ${SANS}`; const ws = g.measureText(sub).width;
+  g.font = `600 ${size}px ${SANS}`; const wt = suffix ? g.measureText(suffix).width : 0;
+  const w = wv + ws + wt; let x0 = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
+  g.textAlign = 'left'; g.font = `700 ${size}px ${SANS}`; g.fillText('v', x0, y);
+  g.font = `700 ${Math.round(size * 0.7)}px ${SANS}`; if (sub) g.fillText(sub, x0 + wv, y + size * 0.3);
+  if (suffix) { g.font = `600 ${size}px ${SANS}`; g.fillText(suffix, x0 + wv + ws, y); }
+  return w;
+}
+function niceStep(span) { for (const st of [1, 2, 5, 10, 20, 50]) if (span / st <= 7) return st; return 100; }
 export class LaunchSim {
-  constructor(w = 640, h = 480) { this.c = makeCanvas(w, h); this.g = this.c.getContext('2d'); this.w = w; this.h = h; }
+  constructor(scale = 1, canvas = null) {
+    this.W = 720; this.H = 508; this.s = scale;
+    this.c = canvas || makeCanvas(1, 1); this.c.width = Math.round(this.W * scale); this.c.height = Math.round(this.H * scale);
+    this.g = this.c.getContext('2d');
+  }
   draw(time, P) {
-    const g = this.g, W = this.w, H = this.h, gr = 9.8;
+    const g = this.g, W = this.W, H = this.H, gr = 9.8;
+    g.setTransform(this.s, 0, 0, this.s, 0, 0); g.setLineDash([]); g.shadowBlur = 0;
     const th = P.angle * Math.PI / 180, v = P.speed, vx = v * Math.cos(th), vy0 = v * Math.sin(th);
     const tf = 2 * vy0 / gr, R = vx * tf, Hm = vy0 * vy0 / (2 * gr);
-    g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
-    const L = 64, B = 62, Rt = 26, Tp = 74;
-    const X = Math.max(R * 1.12, 8), Y = Math.max(Hm * 1.3, 4);
-    const s = Math.min((W - L - Rt) / X, (H - B - Tp) / Y);
-    const px = (x) => L + x * s, py = (y) => H - B - y * s;
-    // grade
-    const stepM = X > 30 ? 10 : X > 14 ? 5 : 2;
-    g.strokeStyle = 'rgba(255,255,255,0.09)'; g.lineWidth = 1;
-    for (let x = 0; x <= X + 0.01; x += stepM) { g.beginPath(); g.moveTo(px(x), py(0)); g.lineTo(px(x), Tp - 10); g.stroke(); }
-    for (let y = 0; y <= (H - B - Tp + 10) / s; y += stepM) { g.beginPath(); g.moveTo(px(0), py(y)); g.lineTo(W - Rt + 6, py(y)); g.stroke(); }
+    const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, CRT.bg0); bg.addColorStop(1, CRT.bg1);
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    // cabeçalho: título e dados do lançamento
+    g.fillStyle = 'rgba(255,255,255,0.045)'; g.fillRect(0, 0, W, 48);
+    g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillStyle = CRT.note; g.font = `700 23px ${SANS}`;
+    g.fillText('Lançamento oblíquo', 20, 25);
+    g.textAlign = 'right'; g.font = `500 16px ${MONO}`; g.fillStyle = CRT.tick;
+    const gw = g.measureText(`   θ = ${P.angle}°   g = 9,8 m/s²`).width;
+    g.fillText(`   θ = ${P.angle}°   g = 9,8 m/s²`, W - 20, 25);
+    g.textAlign = 'right'; g.fillText(`${fmt(v)} m/s`, W - 20 - gw, 25);
+    const w0 = g.measureText(`${fmt(v)} m/s`).width; g.font = `500 16px ${MONO}`; g.fillText('= ', W - 20 - gw - w0, 25);
+    vsub(g, '0', W - 20 - gw - w0 - g.measureText('= ').width - 2, 25, 16, CRT.tick, 'right');
+    // área do gráfico
+    const L = 64, Rt = 26, T = 84, B = 86;
+    const X = Math.max(R * 1.1, 8), Y = Math.max(Hm * 1.3, 4);
+    const sc = Math.min((W - L - Rt) / X, (H - T - B) / Y);
+    const px = (x) => L + x * sc, py = (y) => H - B - y * sc;
+    const line = (x0, y0, x1, y1) => { g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); };
+    const st = niceStep(Math.max(X, Y));
+    g.strokeStyle = CRT.grid; g.lineWidth = 1;
+    for (let x = st; px(x) <= W - Rt; x += st) line(px(x), py(0), px(x), T - 8);
+    for (let y = st; py(y) >= T - 8; y += st) line(px(0), py(y), W - Rt, py(y));
     // eixos
-    g.strokeStyle = 'rgba(255,255,255,0.85)'; g.fillStyle = 'rgba(255,255,255,0.85)'; g.lineWidth = 2;
-    g.beginPath(); g.moveTo(px(0), Tp - 18); g.lineTo(px(0), py(0)); g.lineTo(W - Rt + 12, py(0)); g.stroke();
-    tri(g, W - Rt + 16, py(0), 0); tri(g, px(0), Tp - 22, -Math.PI / 2);
-    g.font = `500 15px ${MONO}`; g.textAlign = 'center';
-    for (let x = stepM; x <= X + 0.01; x += stepM) g.fillText(String(x), px(x), py(0) + 20);
-    g.textAlign = 'right';
-    for (let y = stepM; y <= (H - B - Tp) / s; y += stepM) g.fillText(String(y), px(0) - 8, py(y) + 5);
-    g.textAlign = 'left'; g.fillText('x (m)', W - 70, py(0) + 40); g.fillText('y (m)', 10, Tp - 26);
-    // trajetória prevista (tracejada)
-    g.setLineDash([6, 7]); g.strokeStyle = 'rgba(255,255,255,0.35)'; g.lineWidth = 1.5; g.beginPath();
-    for (let i = 0; i <= 60; i++) { const t = tf * i / 60; const x = vx * t, y = vy0 * t - gr * t * t / 2; i ? g.lineTo(px(x), py(y)) : g.moveTo(px(x), py(y)); }
+    g.strokeStyle = CRT.axis; g.fillStyle = CRT.axis; g.lineWidth = 2.5;
+    line(px(0), py(0), W - Rt + 4, py(0)); line(px(0), py(0), px(0), T - 16);
+    tri(g, W - Rt + 12, py(0), 0, 11); tri(g, px(0), T - 24, -Math.PI / 2, 11);
+    g.font = `500 16px ${MONO}`; g.fillStyle = CRT.tick;
+    g.textAlign = 'center'; g.textBaseline = 'top';
+    for (let x = st; px(x) <= W - Rt - 6; x += st) g.fillText(String(x), px(x), py(0) + 7);
+    g.textAlign = 'right'; g.textBaseline = 'middle';
+    for (let y = st; py(y) >= T - 2; y += st) g.fillText(String(y), px(0) - 9, py(y));
+    g.fillText('0', px(0) - 9, py(0) + 12);
+    g.textAlign = 'left'; g.fillText('y (m)', px(0) + 12, T - 22);
+    g.textAlign = 'right'; g.textBaseline = 'top'; g.fillText('x (m)', W - Rt, py(0) + 48);
+    // trajetória prevista
+    g.setLineDash([7, 7]); g.strokeStyle = CRT.plan; g.lineWidth = 2; g.beginPath();
+    for (let i = 0; i <= 64; i++) { const t = tf * i / 64; const x = vx * t, y = vy0 * t - gr * t * t / 2; i ? g.lineTo(px(x), py(y)) : g.moveTo(px(x), py(y)); }
     g.stroke(); g.setLineDash([]);
-    // tempo da animação (reinicia após pousar)
-    const cycle = tf + 1.6; const tc = Math.min(tf, ((time - (P.launchT0 || 0)) % cycle + cycle) % cycle);
-    const x = vx * tc, y = vy0 * tc - gr * tc * tc / 2, vyy = vy0 - gr * tc;
     // altura máxima e alcance
-    g.strokeStyle = 'rgba(255,255,255,0.55)'; g.setLineDash([3, 5]); g.beginPath(); g.moveTo(px(0), py(Hm)); g.lineTo(px(R / 2), py(Hm)); g.lineTo(px(R / 2), py(0)); g.stroke(); g.setLineDash([]);
-    g.fillStyle = '#fff'; g.font = `600 16px ${MONO}`; g.textAlign = 'left';
-    g.fillText(`H máx = ${fmt(Hm)} m`, px(0) + 8, py(Hm) - 8);
-    g.lineWidth = 1.5; g.beginPath(); g.moveTo(px(0), py(0) + 34); g.lineTo(px(R), py(0) + 34); g.moveTo(px(0), py(0) + 28); g.lineTo(px(0), py(0) + 40); g.moveTo(px(R), py(0) + 28); g.lineTo(px(R), py(0) + 40); g.stroke();
-    g.textAlign = 'center'; g.fillText(`alcance = ${fmt(R)} m`, px(R / 2), py(0) + 54);
-    // rastro percorrido
-    g.shadowColor = '#fff'; g.shadowBlur = 8; g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath();
-    for (let i = 0; i <= 50; i++) { const t = tc * i / 50; const xx = vx * t, yy = vy0 * t - gr * t * t / 2; i ? g.lineTo(px(xx), py(yy)) : g.moveTo(px(xx), py(yy)); }
-    g.stroke();
+    g.strokeStyle = 'rgba(243,234,210,0.55)'; g.lineWidth = 1.5; g.setLineDash([4, 5]);
+    line(px(0), py(Hm), px(R / 2), py(Hm)); line(px(R / 2), py(Hm), px(R / 2), py(0)); g.setLineDash([]);
+    g.font = `600 18px ${SANS}`; g.fillStyle = CRT.note; g.textBaseline = 'bottom';
+    // rótulo junto ao eixo y, acima da linha tracejada: longe do projétil quando ele passa pelo topo
+    g.textAlign = 'left'; g.fillText(`altura máx. ${fmt(Hm)} m`, px(0) + 10, py(Hm) - 6);
+    const yb = py(0) + 40;
+    g.strokeStyle = CRT.note; g.lineWidth = 1.5; line(px(0), yb, px(R), yb); line(px(0), yb - 6, px(0), yb + 6); line(px(R), yb - 6, px(R), yb + 6);
+    g.textAlign = 'center'; g.textBaseline = 'top'; g.fillText(`alcance ${fmt(R)} m`, px(R / 2), yb + 8);
     // ângulo de lançamento
-    g.lineWidth = 2; g.beginPath(); g.arc(px(0), py(0), 46, -th, 0); g.stroke();
-    g.shadowBlur = 0; g.font = `italic 600 18px ${SERIF}`; g.textAlign = 'left'; g.fillText(`θ = ${P.angle}°`, px(0) + 52, py(0) - 12);
-    // vetores: v, vx, vy
-    const k = 0.11 * s * Math.max(0.6, 12 / v);
-    const arrow = (x0, y0, dx, dy, w, label, dash) => {
-      if (Math.hypot(dx, dy) < 2) return;
-      g.lineWidth = w; if (dash) g.setLineDash([5, 4]); g.beginPath(); g.moveTo(x0, y0); g.lineTo(x0 + dx, y0 + dy); g.stroke(); g.setLineDash([]);
-      tri(g, x0 + dx, y0 + dy, Math.atan2(dy, dx), w > 2 ? 11 : 8);
-      if (label) { g.font = `italic 600 17px ${SERIF}`; g.fillText(label, x0 + dx + 8, y0 + dy - 6); }
+    g.strokeStyle = CRT.note; g.lineWidth = 2; g.beginPath(); g.arc(px(0), py(0), 44, -th, 0); g.stroke();
+    g.font = `600 17px ${SANS}`; g.textAlign = 'left'; g.textBaseline = 'middle';
+    g.fillText(`θ = ${P.angle}°`, px(0) + 54 * Math.cos(th / 2), py(0) - 54 * Math.sin(th / 2));
+    // instante atual (o lançamento se repete depois de pousar)
+    const cycle = tf + 1.6; const tc = Math.min(tf, ((time - (P.launchT0 || 0)) % cycle + cycle) % cycle);
+    const bx = px(vx * tc), by = py(vy0 * tc - gr * tc * tc / 2), vyy = vy0 - gr * tc;
+    // caminho percorrido
+    g.strokeStyle = CRT.path; g.lineWidth = 4; g.lineCap = 'round'; g.beginPath();
+    for (let i = 0; i <= 48; i++) { const t = tc * i / 48; const xx = px(vx * t), yy = py(vy0 * t - gr * t * t / 2); i ? g.lineTo(xx, yy) : g.moveTo(xx, yy); }
+    g.stroke(); g.lineCap = 'butt';
+    // vetores: o vetor inicial sempre mede 118 px; as componentes mostram vₓ constante e vᵧ mudando
+    const landed = tc >= tf - 1e-6;
+    const k = 118 / v;
+    const arrow = (dx, dy, col, w, dash) => {
+      if (Math.hypot(dx, dy) < 3) return;
+      g.strokeStyle = col; g.fillStyle = col; g.lineWidth = w; if (dash) g.setLineDash([6, 4]);
+      line(bx, by, bx + dx, by + dy); g.setLineDash([]); tri(g, bx + dx, by + dy, Math.atan2(dy, dx), w > 3 ? 13 : 11);
     };
-    const bx = px(x), by = py(y);
-    g.strokeStyle = 'rgba(255,255,255,0.75)'; g.fillStyle = 'rgba(255,255,255,0.75)';
-    arrow(bx, by, vx * k, 0, 2, 'vₓ', true);
-    arrow(bx, by, 0, -vyy * k, 2, 'vᵧ', true);
-    g.strokeStyle = '#fff'; g.fillStyle = '#fff'; arrow(bx, by, vx * k, -vyy * k, 3.5, 'v');
+    const ax = vx * k, ay = -vyy * k;
+    if (!landed) {
+      g.strokeStyle = 'rgba(243,234,210,0.35)'; g.lineWidth = 1; g.setLineDash([2, 4]);
+      line(bx + ax, by, bx + ax, by + ay); line(bx, by + ay, bx + ax, by + ay); g.setLineDash([]);
+      arrow(ax, 0, CRT.vx, 3.5, false); arrow(0, ay, CRT.vy, 3.5, false); arrow(ax, ay, CRT.v, 5, false);
+      vsub(g, 'x', bx + ax / 2, by + (ay < 0 ? 18 : -18), 18, CRT.vx, 'center', ` ${fmt(vx)}`);
+      if (Math.abs(ay) > 22) vsub(g, 'y', bx - 10, by + ay / 2, 18, CRT.vy, 'right', ` ${fmt(vyy)}`);
+      vsub(g, '', bx + ax + 10, by + ay - 6, 19, CRT.v, 'left');
+    }
     // projétil
-    g.shadowBlur = 16; g.beginPath(); g.arc(bx, by, 8, 0, Math.PI * 2); g.fill(); g.shadowBlur = 0;
-    // leituras
-    g.font = `600 17px ${MONO}`; g.textAlign = 'left'; g.fillStyle = '#fff';
-    g.fillText(`θ  ${String(P.angle).padStart(2, ' ')}°`, 18, 28); g.fillText(`v₀ ${fmt(v)} m/s`, 18, 50);
-    g.fillText(`t  ${fmt(tc, 2)} s`, 190, 28); g.fillText(`vₓ ${fmt(vx)}  vᵧ ${fmt(vyy)}`, 190, 50);
-    g.textAlign = 'right'; g.font = `700 18px ${MONO}`; g.fillText('LANÇAMENTO OBLÍQUO', W - 18, 28);
-    g.font = `500 13px ${MONO}`; g.fillText('g = 9,8 m/s²', W - 18, 50);
+    g.shadowColor = 'rgba(255,170,80,0.9)'; g.shadowBlur = 14; g.fillStyle = CRT.ball; g.beginPath(); g.arc(bx, by, 9.5, 0, Math.PI * 2); g.fill();
+    g.shadowBlur = 0; g.strokeStyle = CRT.ring; g.lineWidth = 3; g.stroke();
+    // legenda
+    const lx = W - Rt - 186, ly = T - 2;
+    g.fillStyle = 'rgba(4,10,8,0.62)'; g.fillRect(lx - 10, ly - 6, 190, 98);
+    const item = (i, col, sub, label, dash) => {
+      const y = ly + 10 + i * 22; g.strokeStyle = col; g.lineWidth = 3.5; if (dash) g.setLineDash([6, 5]); line(lx, y, lx + 26, y); g.setLineDash([]);
+      let x = lx + 36; if (sub !== null) x += vsub(g, sub, x, y, 15, CRT.note) + 6;
+      g.fillStyle = CRT.note; g.font = `500 15px ${SANS}`; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(label, x, y);
+    };
+    item(0, CRT.v, '', 'velocidade'); item(1, CRT.vx, 'x', 'horizontal (m/s)'); item(2, CRT.vy, 'y', 'vertical (m/s)'); item(3, CRT.plan, null, 'trajetória prevista', true);
+    // vidro do monitor: brilho suave no canto e bordas escurecidas
+    if (this.s > 1) {
+      const r = g.createRadialGradient(W / 2, H / 2, H * 0.45, W / 2, H / 2, W * 0.72); r.addColorStop(0, 'rgba(0,0,0,0)'); r.addColorStop(1, 'rgba(0,0,0,0.38)');
+      g.fillStyle = r; g.fillRect(0, 0, W, H);
+      const s2 = g.createLinearGradient(0, 0, W * 0.5, H * 0.5); s2.addColorStop(0, 'rgba(255,255,255,0.06)'); s2.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = s2; g.fillRect(0, 0, W, H);
+    }
+    g.setTransform(1, 0, 0, 1, 0, 0);
     return this.c;
   }
 }
@@ -139,28 +197,30 @@ export function drawLiveScreen(c, live, now = new Date()) {
     g.strokeStyle = 'rgba(243,227,194,0.7)'; g.lineWidth = 3;
     for (const r of [220, 160, 100]) { g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke(); }
     g.beginPath(); g.moveTo(cx - 260, cy); g.lineTo(cx + 260, cy); g.moveTo(cx, cy - 240); g.lineTo(cx, cy + 240); g.stroke();
-    g.fillStyle = 'rgba(7,5,4,0.85)'; g.fillRect(cx - 330, cy - 70, 660, 140);
-    g.fillStyle = '#f3e3c2'; g.textAlign = 'center'; g.font = `600 36px ${SERIF}`; g.fillText('Nenhuma transmissão no momento', cx, cy - 22);
-    g.font = `400 24px ${SANS}`; g.fillStyle = '#d8c7a4'; g.fillText('Quando houver uma transmissão, ela aparecerá nesta tela.', cx, cy + 26);
+    g.fillStyle = 'rgba(7,5,4,0.88)'; g.fillRect(cx - 390, cy - 80, 780, 160);
+    g.fillStyle = '#f3e3c2'; g.textAlign = 'center'; g.font = `600 42px ${SERIF}`; g.fillText('Nenhuma transmissão no momento', cx, cy - 24);
+    g.font = `400 30px ${SANS}`; g.fillStyle = '#e2d3b3'; g.fillText('A próxima transmissão aparecerá nesta tela.', cx, cy + 30);
     g.textAlign = 'left';
   }
   g.strokeStyle = 'rgba(210,164,87,0.5)'; g.strokeRect(px, py, pw, ph);
   // programação
-  const lx = 1010; g.fillStyle = '#d2a457'; g.font = `600 24px ${MONO}`; g.fillText('PROGRAMAÇÃO DO AUDITÓRIO', lx, 205);
+  const lx = 1010; g.fillStyle = '#e0b462'; g.font = `700 30px ${SANS}`; g.fillText('PROGRAMAÇÃO DO AUDITÓRIO', lx, 205);
   const items = [['Transmissões científicas', 'antena'], ['Aulas ao vivo', 'quadro'], ['Apresentações de experimentos', 'frasco'], ['Palestras', 'tribuna'], ['Eventos educacionais', 'estrela'], ['Encontros da comunidade', 'pessoas']];
   items.forEach(([t, ic], i) => {
     const y = 262 + i * 72;
     g.strokeStyle = 'rgba(210,164,87,0.3)'; g.strokeRect(lx, y - 30, 530, 60);
     icon(g, ic, lx + 34, y);
-    g.fillStyle = '#f3e3c2'; g.font = `500 27px ${SANS}`; g.fillText(t, lx + 72, y + 2);
+    g.fillStyle = '#f6ead0'; let fs = 32; g.font = `600 ${fs}px ${SANS}`;
+    while (g.measureText(t).width > 445 && fs > 22) { fs -= 1; g.font = `600 ${fs}px ${SANS}`; }
+    g.fillText(t, lx + 72, y + 2);
   });
   // botão
   const bx = 60, by = 740, bw = 900, bh = 100;
   const bg = g.createLinearGradient(0, by, 0, by + bh); bg.addColorStop(0, '#e2b86a'); bg.addColorStop(1, '#9c7130');
   g.fillStyle = bg; g.fillRect(bx, by, bw, bh); g.strokeStyle = '#f6dc9a'; g.lineWidth = 3; g.strokeRect(bx + 6, by + 6, bw - 12, bh - 12);
   g.fillStyle = '#1d1207'; g.font = `700 44px ${SANS}`; g.textAlign = 'center'; g.fillText('ENTRAR NO AO VIVO  →', bx + bw / 2, by + bh / 2 + 2); g.textAlign = 'left';
-  g.fillStyle = '#b89a6a'; g.font = `400 22px ${SANS}`; g.fillText(on ? 'A transmissão está acontecendo agora.' : 'Avisaremos aqui quando a próxima transmissão começar.', lx, 740 + 30);
-  g.fillText('Diário dos BNs · auditório científico', lx, 740 + 66);
+  g.fillStyle = '#d4bd92'; g.font = `500 27px ${SANS}`; g.fillText(on ? 'A transmissão está no ar agora.' : 'Aviso aqui quando começar.', lx, 740 + 30);
+  g.fillText('Diário dos BNs · auditório', lx, 740 + 70);
   return { player: [px / W, py / H, (px + pw) / W, (py + ph) / H], button: [bx / W, by / H, (bx + bw) / W, (by + bh) / H] };
 }
 function wrap(g, text, x, y, maxW, lh) { const words = String(text).split(/\s+/); let line = ''; for (const w of words) { const t = line ? line + ' ' + w : w; if (g.measureText(t).width > maxW && line) { g.fillText(line, x, y); y += lh; line = w; } else line = t; } if (line) g.fillText(line, x, y); }

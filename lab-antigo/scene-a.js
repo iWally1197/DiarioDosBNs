@@ -335,11 +335,15 @@ export function buildA2(w, assets, params) {
   // ---- monitor do lançamento oblíquo ----
   const cx = 27.45, cyB = top, cz = -6.78;
   w.bbox(MAT.woodRed, [cx, cyB + 0.53, cz], [1.34, 1.06, 0.86], 0.03);
-  w.bbox(MAT.black, [cx, cyB + 0.6, cz + 0.43], [1.16, 0.86, 0.02], 0.01);
-  for (const [dx, dy, sw, sh] of [[0, 0.335, 0.94, 0.03], [0, -0.335, 0.94, 0.03], [-0.47, 0, 0.03, 0.7], [0.47, 0, 0.03, 0.7]]) w.bbox(MAT.brass, [cx + dx, cyB + 0.67 + dy, cz + 0.445], [sw, sh, 0.02], 0.006);
+  w.bbox(MAT.black, [cx, cyB + 0.62, cz + 0.43], [1.22, 0.9, 0.02], 0.01);
+  for (const [dx, dy, sw, sh] of [[0, 0.36, 1.03, 0.03], [0, -0.36, 1.03, 0.03], [-0.515, 0, 0.03, 0.75], [0.515, 0, 0.03, 0.75]]) w.bbox(MAT.brass, [cx + dx, cyB + 0.67 + dy, cz + 0.445], [sw, sh, 0.02], 0.006);
   assets.launch = new (assets.LaunchSim)();
   assets.launchTex = w.texture(assets.launch.draw(0, params), { mips: false });
-  const crt = w.addScreen({ mesh: G.bulge(0.9, 0.64, 0.05, 20), mode: 0, tex: assets.launchTex, local: M([cx, cyB + 0.67, cz + 0.435]), tint: [0.42, 1.0, 0.55], i: 1.35, p: [0.07, 210, 0, 0] });
+  const crt = w.addScreen({ mesh: G.bulge(0.98, 0.69, 0.03, 20), mode: 0, tex: assets.launchTex, local: M([cx, cyB + 0.67, cz + 0.435]), tint: [1, 1, 1], i: 1.25, p: [0.025, 300, 0.05, 0] });
+  // cantos da tela (sup. esq., sup. dir., inf. dir., inf. esq.) para a versão nítida sobreposta em HTML
+  const qz = cz + 0.435 + 0.028;
+  assets.crtQuad = [[cx - 0.475, cyB + 0.67 + 0.335, qz], [cx + 0.475, cyB + 0.67 + 0.335, qz], [cx + 0.475, cyB + 0.67 - 0.335, qz], [cx - 0.475, cyB + 0.67 - 0.335, qz]];
+  assets.crtCenter = [cx, cyB + 0.67, qz];
   const kA = knob(w, [cx - 0.3, cyB + 0.24, cz + 0.45]), kS = knob(w, [cx + 0.02, cyB + 0.24, cz + 0.45]);
   w.sign(assets.plaques.launch, [cx, cyB + 0.24 - 0.0, cz + 0.442], [0, 0, 0], [0.001, 0.001]);
   w.sign(assets.plaques.angle, [cx - 0.3, cyB + 0.13, cz + 0.445], [0, 0, 0], [0.22, 0.055]);
@@ -350,7 +354,7 @@ export function buildA2(w, assets, params) {
   w.sign(assets.plaques.launchBtn, [cx + 0.36, cyB + 0.13, cz + 0.445], [0, 0, 0], [0.18, 0.05]);
   const pilot = w.ball({ color: [0.3, 1, 0.4], emit: [0.4, 2.2, 0.6] }, [cx + 0.55, cyB + 1.0, cz + 0.44], 0.014, { dyn: true });
   w.halo([cx + 0.55, cyB + 1.0, cz + 0.45], 0.06, [0.4, 1, 0.5], 0.8);
-  const crtLight = w.light([cx, cyB + 0.7, cz + 0.9], 4, [0.25, 0.9, 0.35], { flicker: 0.02 });
+  const crtLight = w.light([cx, cyB + 0.7, cz + 0.9], 4, [0.55, 0.62, 0.58], { flicker: 0.01 });
   // ---- painel Nixie da comunidade ----
   const nx = 31.35, ny = top, nz = -6.7;
   w.bbox(MAT.woodRed, [nx, ny + 0.24, nz], [3.3, 0.48, 0.7], 0.025);
@@ -426,7 +430,7 @@ export function buildA2(w, assets, params) {
     btnCap.mat.emit = [0.25 + pr * 1.5, 0.01 + pr * 0.15, 0];
     if (visible && st.time - lastDraw > 1 / 30) {
       lastDraw = st.time;
-      G.refreshTexture(w.gl, assets.launchTex, assets.launch.draw(st.time, params));
+      if (!assets.crtCovered) G.refreshTexture(w.gl, assets.launchTex, assets.launch.draw(st.time, params));
       G.refreshTexture(w.gl, assets.scopeTex, assets.scope.draw(st.time));
     }
     crt.i = 1.3 + Math.sin(st.time * 60) * 0.02;
