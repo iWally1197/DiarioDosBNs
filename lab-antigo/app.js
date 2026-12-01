@@ -9,6 +9,7 @@ import { buildPhrase, bakeBoard, headAt, paintFallback } from './chalk.js';
 import { buildGlyphAtlas } from './letters.js';
 import * as T from './textures.js';
 import * as SA from './scene-a.js';
+import * as SB from './scene-b.js';
 import { LaunchSim, Scope, nixieAtlas, drawLiveScreen } from './screens.js';
 
 const VERSION = 'antigo-20261201-1';
@@ -69,7 +70,7 @@ let assets = {}, scene = {}, phrase = null;
 let raf = 0, running = false, last = performance.now(), simTime = 0, realT0 = performance.now();
 let progressTarget = 0, progressSmooth = 0, activeCh = -1, mouse = [0, 0], mouseS = [0, 0];
 let readyAt = 0, writeStart = 0, writeP = 0, forceWritten = false, introFade = 0, frameTimes = [], lastAdapt = 0;
-let hovered = null, dragging = null, audio = null;
+let hovered = null, dragging = null, audio = null, focusLab = null, leaving = false;
 const env = { up: [0.032, 0.025, 0.018], dn: [0.012, 0.009, 0.006], haze: [0.028, 0.02, 0.014, 0.013], exposure: 1.0, sun: 1 };
 const params = { angle: 45, speed: 14, launchT0: 0, simLen: 0.8, simRamp: 20, simMass: 0.6 };
 const data = { counts: null, countsState: 'loading', live: null, topics: null };
@@ -95,9 +96,9 @@ const KEYS = [
   { c: 3, u: 0.4, pos: [30, 3.4, -17.5], tgt: [30, 2.2, -47.6], fov: 54 },
   { c: 3, u: 0.55, tgt: [30, 3.5, -47.6], dir: [0, 0.1, 1], fit: [15.2, 11.6], fov: 50, max: 30, card: true },
   { c: 3, u: 0.86, tgt: [30, 3.4, -47.6], dir: [0, 0.09, 1], fit: [15.0, 11.4], fov: 50, max: 30, card: true },
-  { c: 4, u: 0.0, pos: [34.5, -1.2, -34.5], tgt: [41, -2.4, -41], fov: 56 },
-  { c: 4, u: 0.12, pos: [39.2, -2.2, -40.8], tgt: [47, -2.6, -42.5], fov: 56 },
-  { c: 4, u: 0.26, tgt: [51, -2.85, -46.2], dir: [0, 0.3, 1], fit: [12.5, 3.4], fov: 52, max: 12 },
+  { c: 4, u: 0.0, pos: [33.0, -0.6, -31.5], tgt: [41.5, -2.3, -38.5], fov: 56 },
+  { c: 4, u: 0.1, pos: [39.6, -2.1, -38.4], tgt: [48, -2.4, -41.5], fov: 58 },
+  { c: 4, u: 0.22, tgt: [51, -2.9, -46.4], dir: [0, 0.32, 1], fit: [12.5, 3.4], fov: 52, max: 13.5 },
   { c: 4, u: 0.55, tgt: [51, -1.75, -44.6], dir: [0, 0.08, 1], fit: [5.0, 3.0], fov: 48, max: 9, card: true },
   { c: 4, u: 0.9, tgt: [51, -1.75, -44.6], dir: [0, 0.07, 1], fit: [4.9, 2.9], fov: 48, max: 9, card: true },
   { c: 5, u: 0.45, tgt: [70, -2.7, -47.2], dir: [0, 0.14, 1], fit: [12.5, 3.8], fov: 50, max: 15, card: true },
@@ -195,6 +196,15 @@ async function makeWorld() {
     students: P('ALUNOS', { w: 768, h: 192, size: 96 }), teachers: P('PROFESSORES', { w: 768, h: 192, size: 88 }), schools: P('ESCOLAS', { w: 768, h: 192, size: 96 }),
     community: P('COMUNIDADE DO DIÁRIO DOS BNs', { w: 1536, h: 240, size: 92, sub: 'totais reais · banco de dados', subSize: 44, dark: true })
   };
+  assets.posterOptics = world.texture(T.chartPoster('optica'));
+  assets.choice = {
+    title: P('ESCOLHA SEU LABORATÓRIO', { w: 1536, h: 200, size: 96, dark: true }),
+    fisicaCard: world.texture(T.paperCard('Laboratório de Física', 'Investigue as leis que governam o universo por meio de experimentos e simulações interativas.')),
+    quimicaCard: world.texture(T.paperCard('Laboratório de Química', 'Explore as transformações da matéria, as reações químicas e o comportamento das substâncias.', { seed: 12 })),
+    fisicaBtn: P('ENTRAR NO LABORATÓRIO DE FÍSICA', { w: 1536, h: 240, size: 78 }),
+    quimicaBtn: P('ENTRAR NO LABORATÓRIO DE QUÍMICA', { w: 1536, h: 240, size: 78 })
+  };
+  assets.go = (url, id) => goLab(url, id);
   const pc = document.createElement('canvas'); pc.width = 420; pc.height = 580; T.agedPaper(pc.getContext('2d'), 420, 580, 5); assets.paperTex = world.texture(pc);
   await step('Moldando as letras de bronze', 48);
   assets.glyphs = buildGlyphAtlas('DIÁRIOSBNsAV', { capPx: 74 });
@@ -207,7 +217,10 @@ async function makeWorld() {
   scene.a0 = SA.buildA0(world, assets);
   if (SA.buildA1) { await step('Calculando a queda das letras', 70); scene.a1 = SA.buildA1(world, assets); }
   if (SA.buildA2) { await step('Ligando as telas de pesquisa', 78); scene.a2 = SA.buildA2(world, assets, params); }
-  if (SA.buildAU) { await step('Abrindo o auditório', 84); scene.au = SA.buildAU(world, assets); }
+  if (SA.buildAU) { await step('Abrindo o auditório', 82); scene.au = SA.buildAU(world, assets); }
+  await step('Erguendo o painel dos laboratórios', 86);
+  SB.buildShellB(world);
+  scene.b0 = SB.buildB0(world, assets, LINKS);
   await step('Enviando para a placa de vídeo', 92);
   world.finalize();
   post.copy = engine.program(S.post.vs, S.post.copy); post.bright = engine.program(S.post.vs, S.post.bright);
@@ -233,7 +246,7 @@ function r8Texture(gl, data, w, h) {
 function setSun() {
   const U = world.U;
   U.uSunDir = SA.SUN_DIR; U.uSunCol = [1.0, 0.78, 0.52].map((c) => c * 2.3);
-  const A = SA.WINDOWS_A, B = SA.WINDOWS_B || [];
+  const A = SA.WINDOWS_A, B = SB.WINDOWS_B || [];
   U.uWinA.fill(0); A.forEach((w, i) => U.uWinA.set(w, i * 4)); U.uNWA = A.length;
   U.uWinB.fill(0); B.forEach((w, i) => U.uWinB.set(w, i * 4)); U.uNWB = B.length;
   U.uWall = [-8.0, -52.0, 40.5, 40.6];
@@ -294,7 +307,7 @@ function frame(now) {
   $('#ol-progress-fill').style.transform = `scaleX(${progressSmooth.toFixed(4)})`;
   // escrita do giz
   if (forceWritten) writeP = 1; else if (writeStart) writeP = settings.reduce ? 1 : clamp((real - writeStart) / 7.2, 0, 1);
-  const st = { vis: vis.set, time: simTime, real, dt, motion, reduce: settings.reduce, calm: settings.calm, flicker: !settings.calm, p: progressSmooth, u, ch, hover: hovered?.id || null, params, data, writeP, cam: pos, quality };
+  const st = { vis: vis.set, focusLab, time: simTime, real, dt, motion, reduce: settings.reduce, calm: settings.calm, flicker: !settings.calm, p: progressSmooth, u, ch, hover: hovered?.id || null, params, data, writeP, cam: pos, quality };
   updateChalk(st);
   updateLetters(st);
   world.update(st);
@@ -642,6 +655,14 @@ function bind() {
   speed?.addEventListener('input', () => { params.speed = Number(speed.value); params.launchT0 = simTime; syncLaunch(); });
   $('#ol-launch')?.addEventListener('click', () => { params.launchT0 = simTime; });
   params.onChange = syncLaunch; syncLaunch();
+  // botões HTML da escolha: foco/passar o cursor acende o compartimento 3D; o clique faz a transição
+  $$('[data-lab]').forEach((a) => {
+    a.href = LINKS[a.dataset.lab];
+    const on = () => { focusLab = a.dataset.lab; }, off = () => { if (focusLab === a.dataset.lab && !leaving) focusLab = null; };
+    a.addEventListener('mouseenter', on); a.addEventListener('focus', on); a.addEventListener('mouseleave', off); a.addEventListener('blur', off);
+    a.addEventListener('click', (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; e.preventDefault(); goLab(LINKS[a.dataset.lab], a.dataset.lab); });
+  });
+  const liveA = $('#ol-live-link'); if (liveA) liveA.href = LINKS.live;
   const sims = [['ol-sim-len', 'simLen'], ['ol-sim-ramp', 'simRamp'], ['ol-sim-mass', 'simMass']];
   const syncSims = () => {
     const g = 9.8, Tp = 2 * Math.PI * Math.sqrt(params.simLen / g), a = g * Math.sin(params.simRamp * Math.PI / 180) * 5 / 7, Tm = 2 * Math.PI * Math.sqrt(params.simMass / 40);
@@ -658,6 +679,16 @@ function launchReadout() {
   const H = v * v * Math.sin(th) ** 2 / (2 * g), R = v * v * Math.sin(2 * th) / g, tv = 2 * v * Math.sin(th) / g;
   const f = (x) => x.toFixed(1).replace('.', ',');
   const el = $('#ol-launch-readout'); if (el) el.textContent = `Altura máxima ${f(H)} m · alcance ${f(R)} m · tempo de voo ${f(tv)} s`;
+}
+
+/* ---------------- ir para o laboratório escolhido (com uma breve aproximação) ---------------- */
+function goLab(url, id) {
+  if (leaving) return; leaving = true;
+  focusLab = id; announce(`Entrando no laboratório de ${id === 'fisica' ? 'Física' : 'Química'}…`);
+  const delay = settings.reduce ? 0 : 650;
+  body.classList.add('ol-leaving');
+  setTimeout(() => location.assign(url), delay);
+  setTimeout(() => { leaving = false; body.classList.remove('ol-leaving'); }, 4000);
 }
 
 /* ---------------- falhas e encerramento ---------------- */
@@ -704,6 +735,7 @@ window.__ol = {
   bench(n = 20) { const gl = engine.gl, px = new Uint8Array(4); const sync = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); frame(performance.now()); sync(); const t0 = performance.now(); for (let i = 0; i < n; i++) { frame(performance.now()); sync(); } return +((performance.now() - t0) / n).toFixed(1); },
   setQuality(q) { apply('quality', q); },
   apply,
+  dbgPanel: () => scene.b0.opts.map((o) => ({ hl: o.hl, P: world.items.find((i) => i.parent && i.parent !== o.C && i.parent.loc === undefined && i.zone === 'B0' && i.mat.pat === 1)?.parent.m?.slice(12, 15), id: o.id, C: [...o.C.m].slice(12, 15).map((x) => +x.toFixed(2)), items: world.items.filter((it) => it.parent === o.C).length, first: (() => { const it = world.items.find((i) => i.parent === o.C); return it ? [...it.model].slice(12, 15).map((x) => +x.toFixed(2)) : null; })(), hidden: o.shutter.hidden })),
   debug: () => ({ nl: world.U.uNL, lights: world.lights.length, zones: world.lights.map((l) => l.zone).join(','), lp: [...world.U.uLP].slice(0, 12).map((x) => +x.toFixed(2)), lc: [...world.U.uLC].slice(0, 6).map((x) => +x.toFixed(2)), q: world.q }),
   teardown
 };

@@ -149,3 +149,20 @@ export function bookPages(w = 1024, h = 640, seed = 4) {
   }
   return c;
 }
+
+/* cartão de papel com título e texto (painel de escolha, placas de vitrine) */
+export function paperCard(title, text, { w = 1024, h = 288, titleSize = 64, textSize = 34, seed = 7, align = 'center' } = {}) {
+  const c = makeCanvas(w, h), g = c.getContext('2d');
+  agedPaper(g, w, h, seed, [232, 220, 190]);
+  g.strokeStyle = 'rgba(70,45,20,0.6)'; g.lineWidth = 3; g.strokeRect(12, 12, w - 24, h - 24);
+  g.fillStyle = '#26170a'; g.textAlign = align; g.textBaseline = 'top';
+  const x = align === 'center' ? w / 2 : 40;
+  g.font = `700 ${titleSize}px ${SERIF}`;
+  let ts = titleSize; while (g.measureText(title).width > w - 70 && ts > 20) { ts -= 2; g.font = `700 ${ts}px ${SERIF}`; }
+  g.fillText(title, x, 30);
+  g.font = `italic 500 ${textSize}px ${SERIF}`; g.fillStyle = '#3a2614';
+  const words = text.split(' '); let line = '', y = 30 + ts + 18;
+  for (const word of words) { const t = line ? line + ' ' + word : word; if (g.measureText(t).width > w - 80 && line) { g.fillText(line, x, y); y += textSize * 1.25; line = word; } else line = t; }
+  if (line) g.fillText(line, x, y);
+  return c;
+}

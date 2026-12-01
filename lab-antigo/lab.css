@@ -140,3 +140,5 @@ html.ol-page, .ol-body { background: var(--ol-bg); color: var(--ol-ink); }
   .ol-card { transition: none; }
   .ol-scroll-hint i { animation: none; }
 }
+
+.ol-leaving #ol-canvas { transition: filter 0.6s ease, opacity 0.6s ease; filter: brightness(1.6) blur(2px); opacity: 0.2; }
