@@ -2,7 +2,7 @@
 
 > **Leia este arquivo primeiro em toda nova sessão.** Depois analise o código atual e continue de onde parou. Não recomece do zero e preserve todas as funcionalidades existentes.
 
-Última atualização: 30/11/2026 · Etapa mais recente: **5b — Remoção do assistente de IA (BNzinho)**
+Última atualização: 30/11/2026 · Etapa mais recente: **7 — Experiência interativa: laboratório científico antigo em 3D**
 
 ---
 
@@ -66,6 +66,24 @@
 - **Função `physics-assistant`:** continua listada no Supabase, mas já estava inerte (responde 410 "desativado" e não usa chave de API). As ferramentas disponíveis não apagam Edge Functions: **o proprietário deve apagá-la no painel** (Edge Functions → physics-assistant → Delete).
 - **Versões de cache:** `sem-ia-20261130-1` (`quick-menu.js`, `styles.css`, `account-system.js`, `src-app.js`, `clean-links.js`, `questoes.css`, `vetores.css`), `caderno-20261130-4` e `cosmos-20261130-3`.
 
+### Etapa 6 — Registro de experiências e Laboratório Digital 3D (commit `695bb40`, trabalho pausado a pedido do proprietário)
+- **Registro central** `experiences/registry.js`: lista única das experiências (id, tipo, ordem, rótulo, descrição, rota, ícone, `chooser`). A tela de escolha (`cosmos/chooser.js`) desenha um cartão para cada item com `chooser: true`; o `boot()` no `<head>` da home trata `?modo=escolher`, `?modo=<id>` e a preferência salva em `localStorage['diario-bns-experiencia']`.
+- **Como adicionar uma experiência nova** (sem mexer no resto): criar a pasta da página, acrescentar um objeto na lista `EXPERIENCES` (há um exemplo comentado) e chamar `DiarioExperiences.remember('id')` na página nova. Testado: um terceiro item no registro vira um terceiro cartão e abre a rota dele.
+- **Laboratório Digital 3D** (`lab3d/*`, `/laboratorio-digital/`): bancadas de Física e Química com hologramas, moléculas, indicador de pH, bobina de Tesla, prisma e ondas. Hoje fica **fora da escolha** (`chooser: false`) e abre direto na bancada de Química com `/laboratorio-digital/#quimica` (ou de Física com `#fisica`). O proprietário disse que vai continuar este projeto depois.
+
+### Etapa 7 — Experiência interativa: laboratório científico antigo (commit `4798cdb`)
+- **Rota:** `/laboratorio-antigo/` (`laboratorio-antigo/index.html` e a cópia `laboratorio-antigo.html`). O cartão **Modo interativo** da tela de escolha abre esta página (`route` no registro). O **Modo clássico** continua igual.
+- **Tecnologia:** o mesmo motor WebGL2 próprio (`cosmos/engine.js`). Three.js, GSAP, React Three Fiber e Rapier **não foram usados**: o ambiente de desenvolvimento não tem rede para instalar pacotes nem acessar CDN, e o site não usa React. A rolagem controla uma linha do tempo reversível (equivalente ao ScrollTrigger com *scrub*) e a física das letras é uma simulação de corpos rígidos calculada uma vez no carregamento e gravada quadro a quadro (estados determinísticos), por isso a reconstrução ao voltar a rolagem é exata.
+- **Arquivos** (pasta `lab-antigo/`): `app.js` (carregamento por etapas, câmera, capítulos, interações, painel de ajustes, som, dados, alternativa sem WebGL, gancho de testes `window.__ol`), `world.js` (materiais, lotes estáticos por zona, luzes, halos, sombras de contato, partículas, letras, telas), `shaders.js` (madeira, assoalho, latão com pátina, lambri, quadro de giz, sol pelas janelas com caixilhos e sombras de móveis, poeira volumétrica, letras por campo de distância, tubo de raios catódicos, Nixie, pós-processamento), `geometry.js`, `chalk.js` (alfabeto cursivo próprio e textura de giz), `letters.js` (campos de distância dos glifos, fragmentos de Voronoi e física), `textures.js` e `screens.js` (desenhos em canvas), `scene-a.js` (sala do quadro, salão das letras, bancada das telas, auditório), `scene-b.js` (ala B e painel de escolha), `scene-b2.js` (galeria, biblioteca, simulações, cúpula, diário e acessibilidade), `data.js`, `lab.css`.
+- **Capítulos:** 0 quadro de giz com "visualizando o invisível..." escrito à mão por um giz que flutua (sem fonte digital; textura com falhas, pó e marcas apagadas) · 1 letras de bronze "DIÁRIO DOS BNs" que caem, se partem e se reconstroem (duas linhas em telas retrato) · 2 telas vintage: monitor de tubo com o lançamento oblíquo (ângulo e velocidade por botões giratórios 3D ou controles HTML; vetores, componentes, altura máxima e alcance) e painel Nixie com alunos, professores e escolas · 3 auditório em degraus com a tela gigante AO VIVO, lâmpada "no ar" e letras douradas "AO VIVO" que se montam na entrada · 4 bancada experimental: o painel ESCOLHA SEU LABORATÓRIO sobe de um alçapão, recolhe as persianas e avança; os compartimentos de Física e Química reagem ao cursor (avançam, acendem, aceleram o diorama) e ao clique · 5 galeria (pêndulo de Newton, radiômetro de Crookes, prisma, tubo de raios catódicos) · 6 biblioteca (estantes, escada, mesa com livro que vira a página) · 7 simulações sob redomas (pêndulo, plano inclinado, massa-mola com controles) · 8 cúpula de descobertas (planetário mecânico e modelo de buraco negro) · 9 diário científico (mural com os tópicos reais de `topics.json`, jornal e prelo) · 10 mesa de acessibilidade e saída.
+- **Dados reais (somente leitura, sem alterar o banco):** `public_account_counts` (totais) e `site_settings.live_video` (transmissão), pela API REST com a chave publicável de `supabase-config.js`. Se a leitura falhar, a página diz que os dados não estão disponíveis (nada é inventado). Quando há transmissão, o vídeo do YouTube é encaixado sobre a tela 3D do auditório.
+- **Destinos dos botões** (constante `LINKS` no topo de `lab-antigo/app.js`): Física → `/laboratorio/`; Química → `/laboratorio-digital/#quimica`; Ao vivo → `/#ao-vivo`.
+- **Acessibilidade:** painel "Ajustes" (intensidade das animações, reduzir movimentos, pausar, evitar sobrecarga, contraste alto, tamanho do texto, nomes dos objetos, modo de leitura sem 3D, leitura em voz alta, som e volume, navegação por partes, qualidade). Respeita `prefers-reduced-motion` e a Central de Acessibilidade do site. Todo o conteúdo existe como texto HTML, com teclado. Sem WebGL, aparece o quadro com a frase desenhada em 2D e todo o texto. Preferências em `localStorage['diario-bns-antigo:v1']`.
+- **Integração:** `experiences/registry.js` (rota e descrição), `cosmos/chooser.js` (ao fechar a escolha tira o `?modo=` do endereço), `ds.js` (sem o atalho "Modo interativo" dentro das experiências), `lab3d/app.js` (âncoras `#fisica` e `#quimica`), `clean-links.js`, `sitemap.xml`, `llms.txt`.
+- **Versões de cache:** `antigo-20261201-1` (página, `registry.js`, `chooser.*`, `clean-links.js`) e `caderno-20261201-1` no bloco `ds:` das 84 páginas.
+- **Verificado no ar (30/11/2026):** a escolha mostra o novo cartão e abre `/laboratorio-antigo/`; totais reais (11 alunos, 2 professores, 0 escolas); a transmissão ativa "Motivação para os estudos" aparece encaixada na tela 3D do auditório; painel de escolha e site clássico funcionando.
+- **Testes feitos (Chrome com SwiftShader):** 23 testes da tela de escolha e dos redirecionamentos e 24 da experiência (escrita do giz, letras indo e voltando, "AO VIVO", controles e botões 3D, totais, vídeo encaixado, botões de Física e Química, ao vivo, painel de ajustes, trilho, teclado, liberação da GPU, sem erros no console); celular 390×844 sem rolagem lateral; alternativa sem WebGL; testes do repositório iguais à linha de base.
+
 ## 3. Arquivos modificados
 
 | Etapa | Arquivos |
@@ -74,6 +92,8 @@
 | Fontes | `ds.css` e o bloco `ds:` das 78 páginas `.html` |
 | Supabase | `src-supabase.js`, `account-system.js`, `animation-access.js`; importação unificada em `features.js`, `laboratorio-catalogo-ui.js`, `laboratorio-espelhos-publicacao.js`, `live-video.js`, `physics-ai.js`, `public-catalog.js`, `questoes/questoes.js`, `quick-menu.js`, `src-app.js`, `admin/questoes/admin-questoes.js`; 28 `.html` com a nova versão de `animation-access.js` e `account-system.js`; 3 migrações em `supabase/migrations/` |
 | Continuidade | `CONTINUIDADE_PROJETO.md` (este arquivo) |
+| Experiências e Laboratório Digital | novos: `experiences/registry.js`, `lab3d/*`, `laboratorio-digital/index.html`, `laboratorio-digital.html`; alterados: `cosmos/chooser.js`, `cosmos/chooser.css`, `index.html`, `site.html`, `site/index.html`, `ds.js` |
+| Laboratório antigo | novos: `lab-antigo/*` (14 arquivos), `laboratorio-antigo/index.html`, `laboratorio-antigo.html`; alterados: `experiences/registry.js`, `cosmos/chooser.js`, `ds.js`, `lab3d/app.js`, `clean-links.js`, `sitemap.xml`, `llms.txt` e as versões de cache das páginas `.html` |
 | Modo Interativo | novos: `cosmos/engine.js`, `cosmos/shaders.js`, `cosmos/world.js`, `cosmos/app.js`, `cosmos/cosmos.css`, `cosmos/chooser.js`, `cosmos/chooser.css`, `universo/index.html`, `universo.html`; alterados: `index.html`, `site.html`, `site/index.html` (bloco `xp:`), `ds.js` e `ds.css` (atalho Universo 3D), `clean-links.js` (rota), versão `caderno-20261130-3` no bloco `ds:` das 80 páginas |
 
 ## 4. Erros e problemas pendentes
@@ -98,16 +118,19 @@
 6. **Modo Interativo — desempenho:** medido no site publicado numa **Intel UHD Graphics** integrada (janela de 1024×768, `__cosmos.bench`): Leve de 8,8 a 10,3 ms por quadro, Equilibrada de 13 a 16,3 ms, Alta de 9 a 19,9 ms. A qualidade automática começa em Leve nessa GPU, sobe para Equilibrada quando há folga e reduz a resolução se passar de ~29 ms por quadro. Falta medir em tela cheia 1920×1080 e num celular real.
 7. **Modo Interativo — conta no cabeçalho:** a página `/universo/` não carrega `src-app.js`, então o botão do cabeçalho mostra "Entrar" mesmo com sessão ativa. O menu e as demais páginas funcionam normalmente.
 8. **Função `physics-assistant` no Supabase:** é a única sobra do assistente de IA. Está inerte, mas precisa ser apagada pelo painel do Supabase (Edge Functions → physics-assistant → Delete).
-9. Mensagem técnica exposta ao usuário: quando o serviço falha, `admin` mostra "Failed to fetch dynamically imported module…". Vem de `src-app.js` e pode ganhar um texto mais amigável.
+9. **Laboratório antigo — desempenho:** medido no site publicado numa **Intel UHD Graphics** integrada (painel de 1024×768, `__ol.bench`): Leve de 7,9 a 8,9 ms por quadro e Equilibrada de 15 a 20 ms (a mais pesada é o auditório). A qualidade automática começa em Leve em celulares e GPUs integradas e reduz a resolução quando passa de ~30 ms por quadro. Falta medir em tela cheia 1920×1080 e num celular real.
+10. **Botão "Entrar no ao vivo":** leva a `/#ao-vivo`, a seção da home clássica, que só aparece quando `live_video.enabled` é `true`. Sem transmissão, a pessoa chega ao topo da home.
+11. **Módulos do laboratório antigo sem versão própria:** só `app.js` e `data.js` têm `?v=`. Os outros módulos de `lab-antigo/` são importados sem versão; o GitHub Pages guarda cache por cerca de 10 minutos, então logo depois de publicar uma mudança pode haver mistura de versões por alguns minutos.
+12. Mensagem técnica exposta ao usuário: quando o serviço falha, `admin` mostra "Failed to fetch dynamically imported module…". Vem de `src-app.js` e pode ganhar um texto mais amigável.
 
 ## 5. Próxima etapa (exatamente)
 
-**Etapa 6 — Validar o Modo Interativo em aparelhos reais e afinar.**
+**Etapa 8 — Validar o laboratório antigo em aparelhos reais e retomar o Laboratório Digital.**
 
-1. (Medição na Intel UHD já feita, ver seção 4, item 6.) Abrir https://diariodosbns.com.br com **Ctrl+F5**, conferir a tela de escolha, entrar no Modo interativo e percorrer os 6 capítulos para baixo e para cima, no notebook e no celular.
-2. Se travar, abrir as Configurações da viagem e ver a nota de resolução. Se cair abaixo de 60%, reduzir as contagens de partículas em `QUALITY` (`cosmos/app.js`) ou os passos do buraco negro (`bhSteps`).
-3. Confirmar no notebook com login feito que home, Downloads e Tópico não recarregam sozinhos (Etapa 4 anterior, ainda pendente), e revisar visualmente admin, minha área, turmas e perfil.
-4. Opcionais: mostrar a conta logada no cabeçalho do universo sem carregar `src-app.js`; otimizar o laboratório de magnetismo; preparar a migração de segurança do Supabase (**só aplicar com aprovação**).
+1. Abrir https://diariodosbns.com.br com **Ctrl+F5**, escolher **Modo interativo** e percorrer as 11 partes de `/laboratorio-antigo/` para baixo e para cima, no notebook e no celular. Conferir a escrita do giz, a queda e a reconstrução das letras, os botões do monitor, os totais, a tela do auditório e os dois botões do painel de escolha.
+2. Medir com `__ol.bench()` no console (Leve, Equilibrada e Alta). Se passar de ~30 ms em Leve, reduzir `scatter`, `particles` ou `letterSteps` em `QUALITY` (`lab-antigo/app.js`).
+3. Retomar o **Laboratório Digital 3D** (`lab3d/`), que o proprietário pediu para continuar depois. Para oferecê-lo também na tela de escolha, basta trocar `chooser: false` por `true` no registro.
+4. Pendências antigas: apagar a Edge Function `physics-assistant` no painel do Supabase; validar com login real as telas de conta (Etapa 4); preparar (sem aplicar) a migração de segurança do Supabase.
 
 ## 6. Regras para continuar com segurança
 
@@ -117,4 +140,6 @@
 - Ao mudar um `.js` ou `.css`, troque o `?v=` nas páginas que o carregam, por causa do cache do GitHub Pages.
 - No Modo Interativo, ao mudar arquivos de `cosmos/`, troque a versão atual (`cosmos-20261130-3`) nas páginas `universo/index.html`, `universo.html` e no bloco `xp:` das três páginas iniciais.
 - Para a camada visual, troque a versão `caderno-…` dentro do bloco `ds:start…ds:end` de cada HTML.
+- No laboratório antigo, ao mudar arquivos de `lab-antigo/`, troque `antigo-20261201-1` em `laboratorio-antigo/index.html` e `laboratorio-antigo.html` (e a constante `VERSION` em `lab-antigo/app.js`). Os destinos dos botões ficam só na constante `LINKS`.
+- Para incluir ou tirar uma experiência da tela de escolha, mexa apenas em `experiences/registry.js`.
 - Antes de publicar, rode os testes e compare as falhas com a lista da seção 4: não pode surgir falha nova.
