@@ -94,6 +94,7 @@
 - **Salas finais** (chaves `KEYS` das partes 6 a 11 em `app.js`): a câmera percorre cada sala e enquadra de perto: vitrines duas a duas; mesa da biblioteca com o livro e a luminária, depois a escada e as estantes; cada redoma (pêndulo, rampa, mola); o céu estrelado da cúpula, o planetário e o buraco negro; o mural com os tópicos reais, o jornal na tribuna e o prelo; a porta de saída.
 - **Cache dos módulos:** um `<script type="importmap">` nas duas páginas versiona todos os módulos importados (`lab-antigo/*.js`, `cosmos/engine.js`, `cosmos/shaders.js`, `supabase-config.js`) com `antigo-20261201-2`. Resolve o antigo problema 11 (módulos sem versão).
 - **Testes (Chrome com SwiftShader):** 20 de GSAP e sincronia (versão dos 14 módulos, rótulos, as 11 partes com texto e câmera juntos, roda do mouse com scrub, letras indo e voltando, reduzir movimentos, modo por partes), os 24 de interação, os 23 da tela de escolha, sem WebGL e celular 390×844; testes do repositório iguais à linha de base.
+- **Publicação:** push na `main` confirmado (`08b644c` e este documento). **Ainda não conferido no site publicado:** nesta sessão o leitor da web pediu aprovação e ninguém respondeu, e o navegador do computador do proprietário não estava conectado. A conferência é o item 1 da Etapa 9.
 
 ## 3. Arquivos modificados
 
