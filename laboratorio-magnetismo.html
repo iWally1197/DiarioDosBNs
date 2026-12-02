@@ -10,10 +10,10 @@
   <title>Ímãs e eletroímãs — Laboratórios do Diário dos BNs</title>
   <link rel="icon" type="image/jpeg" href="assets-diario-dos-bns-logo.jpeg">
   <link rel="stylesheet" href="styles.css?v=sem-ia-20261130-1">
-  <link rel="stylesheet" href="laboratorio-simulador.css?v=ima-20261202-2">
+  <link rel="stylesheet" href="laboratorio-simulador.css?v=ima-20261202-3">
   <script src="script.js?v=menu-button-20261014-2" defer></script>
   <script src="quick-menu.js?v=sem-ia-20261130-1" defer></script>
-  <script type="module" src="laboratorio-magnetismo-sim.js?v=ima-20261202-2"></script>
+  <script type="module" src="laboratorio-magnetismo-sim.js?v=ima-20261202-3"></script>
   <script defer data-diario-accessibility="true" src="accessibility.js?v=accessibility-20261013-1"></script>
 <!-- ds:start --><script>try{var d=document.documentElement;if(!d.dataset.theme){d.dataset.theme=localStorage.getItem('diario-bns-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}}catch(e){}</script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=JetBrains+Mono:wght@400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=JetBrains+Mono:wght@400;500&display=swap"></noscript><link rel="stylesheet" href="/ds.css?v=caderno-20261201-1"><script defer src="/ds.js?v=caderno-20261201-1"></script><!-- ds:end -->
 </head>
@@ -138,7 +138,7 @@
       <details class="sim-model">
         <summary>Sobre o modelo físico e seus limites</summary>
         <p>Cada ímã é um cilindro uniformemente magnetizado e cada eletroímã é uma bobina cilíndrica. As duas fontes têm o mesmo campo de uma folha de corrente (K = M no ímã; K = N·I/L na bobina), calculado em três dimensões pela fórmula exata de Derby e Olbert. A bancada é o plano que contém os eixos de todas as fontes; nesse plano o campo não tem componente perpendicular, então o desenho mostra o campo completo, não uma projeção.</p>
-        <p>As forças e os torques são a força de Lorentz sobre essas correntes equivalentes, somada sobre a superfície de cada ímã. Os ímãs soltos deslizam com atrito de bancada (ajustável) e colidem sem quicar. O eletroímã fica preso à bancada.</p>
+        <p>As forças e os torques são a força de Lorentz sobre essas correntes equivalentes, somada sobre a superfície de cada ímã. Os ímãs soltos deslizam com atrito de bancada (ajustável) e colidem sem quicar. Para o movimento ser fácil de acompanhar, ele é suavizado: a velocidade cresce aos poucos, é proporcional à força líquida (força magnética menos atrito), fica limitada a 8 cm/s (giro a 1 rad/s) e diminui quando o ímã se aproxima de outro corpo. A direção e o sentido do movimento são os da força calculada; o ritmo é ilustrativo, não o de ímãs reais, que se juntam muito mais depressa. O eletroímã fica preso à bancada.</p>
         <p><strong>Aproximações:</strong> a magnetização dos ímãs é rígida e uniforme; o núcleo de ferro é linear até saturar (1,7 MA/m), sem histerese; as linhas de campo seguem o desenho da bancada anterior: um número fixo de linhas sai da face norte de cada fonte (18 por ímã na densidade 1×) e é traçado pelo campo calculado, por isso a forma das linhas é a do campo, mas a quantidade é só ilustrativa e o valor de B vem do medidor; no eletroímã desligado não há corrente e, como o núcleo é linear, o campo da bobina desaparece por completo (um ferro real guardaria um pouco de magnetismo residual); o campo da Terra é simplificado como uniforme. O tempo de oscilação das bússolas é ilustrativo: a direção em que elas param é a do campo calculado.</p>
       </details>
       <p class="sim-advanced-link"><a href="/laboratorio-magnetismo-completo/">Bancada avançada (versão anterior): gráficos, exportação CSV, esferas de metal e medidor de energia induzida →</a></p>

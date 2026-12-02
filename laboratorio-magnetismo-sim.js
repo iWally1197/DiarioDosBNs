@@ -7,9 +7,9 @@
 import {
   prepareSource, addSourceField, forceTorqueOn, cylinderInertia, sourceBox, boxOverlap,
   sourceCenterField, sourceSheetCurrent, EARTH_FIELD_T
-} from "./laboratorio-magnetismo-fontes.js?v=ima-20261202-2";
+} from "./laboratorio-magnetismo-fontes.js?v=ima-20261202-3";
 
-const VERSION = "ima-20261202-2";
+const VERSION = "ima-20261202-3";
 const STORE_KEY = "diario-bns-ima:v1";
 const G = 9.81;
 const WORLD_LIMIT = 1.0;           // a bancada vai de −1 m a +1 m
@@ -375,37 +375,72 @@ function pushOut(obj, others) {
 }
 
 let draggingId = null;
+/* Movimento suave dos ímãs soltos (ilustrativo, sem mudar o campo nem as forças calculadas):
+   a força e o torque magnéticos, descontado o atrito, definem uma velocidade-alvo proporcional
+   a eles (saturando em MOTION.vMax); a velocidade real se aproxima desse alvo aos poucos
+   (constante de tempo MOTION.tau), com aceleração limitada, e o ímã freia perto de encostar. */
+const MOTION = {
+  vMax: 0.08,     // m/s — velocidade máxima de deslocamento
+  aMax: 0.20,     // m/s² — aceleração máxima
+  fRef: 6,        // N — força líquida que leva a ~76% de vMax (tanh(1))
+  tau: 0.45,      // s — tempo de resposta da velocidade (suaviza partida e parada)
+  wMax: 1.0,      // rad/s — giro máximo
+  alphaMax: 2.5,  // rad/s² — aceleração angular máxima
+  tRef: 0.08,     // N·m — torque líquido de referência
+  tauW: 0.45,     // s — tempo de resposta do giro
+  approach: 2.5,  // 1/s — perto de outro corpo, a velocidade de aproximação fica ≤ approach × folga
+  vMin: 0.003     // m/s — velocidade mínima para terminar de encostar
+};
+/** Folga (m) entre dois corpos ao longo da linha dos centros, e a direção de a para b. */
+function gapBetween(a, b) {
+  const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1e-9;
+  const ux = dx / d, uy = dy / d;
+  const ext = (o) => { const bx = sourceBox(o), c = Math.cos(o.angle), sn = Math.sin(o.angle); return bx.hx * Math.abs(ux * c + uy * sn) + bx.hy * Math.abs(-ux * sn + uy * c); };
+  return { gap: d - ext(a) - ext(b), ux, uy };
+}
 function stepPhysics(dt) {
   const all = sources();
   const free = all.filter((s) => s.kind === "magnet" && !s.pinned && s.id !== draggingId);
   let moved = false;
   if (free.length) {
     const mu = state.settings.friction, muS = mu * 1.25;
-    const sub = Math.max(4, Math.ceil(dt / (1 / 480)));
+    const sub = Math.max(2, Math.ceil(dt / (1 / 240)));
     const h = dt / sub;
     for (let k = 0; k < sub; k++) {
       ensurePrepared();
       const ft = new Map(free.map((m) => [m, forceTorqueOn(m, all, { earth: state.settings.earth })]));
       for (const m of free) {
-        const { mass, inertia } = cylinderInertia(m);
+        const { mass } = cylinderInertia(m);
         const f = ft.get(m);
         const fN = Math.hypot(f.fx, f.fy), speed = Math.hypot(m.vx, m.vy);
-        if (speed < 1e-5 && fN <= muS * mass * G) { m.vx = 0; m.vy = 0; }
-        else {
-          m.vx += f.fx / mass * h; m.vy += f.fy / mass * h;
-          const sp = Math.hypot(m.vx, m.vy), dv = mu * G * h;
-          if (sp <= dv) { m.vx = 0; m.vy = 0; } else { m.vx *= 1 - dv / sp; m.vy *= 1 - dv / sp; }
+        // translação: alvo proporcional à força líquida (força magnética menos atrito)
+        let tx = 0, ty = 0;
+        const fric = (speed < 1e-5 ? muS : mu) * mass * G;
+        if (fN > fric) { const v = MOTION.vMax * Math.tanh((fN - fric) / MOTION.fRef); tx = f.fx / fN * v; ty = f.fy / fN * v; }
+        // perto de outro corpo, a aproximação desacelera até encostar devagar
+        for (const o of all) {
+          if (o === m) continue;
+          const g = gapBetween(m, o), toward = tx * g.ux + ty * g.uy;
+          if (toward > 0) { const cap = Math.max(MOTION.vMin, MOTION.approach * Math.max(0, g.gap)); if (toward > cap) { tx -= (toward - cap) * g.ux; ty -= (toward - cap) * g.uy; } }
         }
-        const tFric = mu * mass * G * m.length / 4;
-        if (Math.abs(m.w) < 1e-4 && Math.abs(f.torque) <= 1.25 * tFric) m.w = 0;
-        else {
-          m.w += f.torque / inertia * h;
-          const dw = tFric / inertia * h;
-          m.w = Math.abs(m.w) <= dw ? 0 : m.w - Math.sign(m.w) * dw;
+        let ax = (tx - m.vx) / MOTION.tau, ay = (ty - m.vy) / MOTION.tau;
+        const aN = Math.hypot(ax, ay); if (aN > MOTION.aMax) { ax *= MOTION.aMax / aN; ay *= MOTION.aMax / aN; }
+        m.vx += ax * h; m.vy += ay * h;
+        // frenagem antecipada: a velocidade de aproximação nunca passa de √(2·aMax·folga),
+        // então o ímã desacelera no máximo com aMax e encosta devagar, sem parada brusca
+        for (const o of all) {
+          if (o === m) continue;
+          const g = gapBetween(m, o), toward = m.vx * g.ux + m.vy * g.uy;
+          const cap = Math.max(MOTION.vMin, Math.sqrt(2 * MOTION.aMax * Math.max(0, g.gap)));
+          if (toward > cap) { m.vx -= (toward - cap) * g.ux; m.vy -= (toward - cap) * g.uy; }
         }
-        const vmax = 4;
-        const sp = Math.hypot(m.vx, m.vy); if (sp > vmax) { m.vx *= vmax / sp; m.vy *= vmax / sp; }
-        m.w = clamp(m.w, -60, 60);
+        if (!tx && !ty && Math.hypot(m.vx, m.vy) < 2e-4) { m.vx = 0; m.vy = 0; }
+        // rotação: mesmo esquema, com o torque menos o atrito de giro
+        const tFric = (Math.abs(m.w) < 1e-4 ? 1.25 : 1) * mu * mass * G * m.length / 4;
+        const tq = Math.abs(f.torque) > tFric ? Math.sign(f.torque) * MOTION.wMax * Math.tanh((Math.abs(f.torque) - tFric) / MOTION.tRef) : 0;
+        const alpha = clamp((tq - m.w) / MOTION.tauW, -MOTION.alphaMax, MOTION.alphaMax);
+        m.w += alpha * h;
+        if (!tq && Math.abs(m.w) < 1e-3) m.w = 0;
         if (m.vx || m.vy || m.w) {
           m.x += m.vx * h; m.y += m.vy * h; m.angle += m.w * h; moved = true;
         }

@@ -2,7 +2,7 @@
 
 > **Leia este arquivo primeiro em toda nova sessão.** Depois analise o código atual e continue de onde parou. Não recomece do zero e preserve todas as funcionalidades existentes.
 
-Última atualização: 02/12/2026 · Etapa mais recente: **15 — Página de acesso aos Laboratórios de Química** (depois da **14 — laboratório de vetores reformulado**)
+Última atualização: 02/12/2026 · Etapa mais recente: **15b — Movimento suave dos ímãs** (depois da **15 — página de acesso aos Laboratórios de Química**)
 
 ---
 
@@ -214,6 +214,11 @@
 - Link para a bancada 3D de Química existente (`/laboratorio-digital/#quimica`). A página entrou no `sitemap.xml`. **Não mexi** na página de Física nem nos menus: a ida Física → Química ainda depende de o proprietário autorizar um link/alternância em `/laboratorio/` (e, se quiser, no menu).
 - **Testes:** `laboratorio-quimica.test.js` (3: os 12 experimentos com assunto/nível/visualização; cartões sem bancada não têm link; as duas cópias carregam a biblioteca). No Chrome: 12 cartões, chips, nível, visualização, busca (inclusive sem acento), aviso de vazio, limpar, `?area=`, cópia da raiz, sem rolagem lateral em 768, 390 e 360 px.
 - **Versão de cache:** `quimica-20261202-1`.
+
+### Etapa 15b — Movimento suave dos ímãs (pedido do proprietário: "movimentos muito mais suaves, naturais e graduais")
+- Só `stepPhysics` de `laboratorio-magnetismo-sim.js` mudou (constantes em `MOTION`); campo, forças, desenho e controles iguais. A força e o torque calculados, descontado o atrito, dão uma velocidade-alvo proporcional a eles (tanh, até 8 cm/s; giro até 1 rad/s); a velocidade chega ao alvo aos poucos (τ = 0,45 s) com aceleração limitada a 0,2 m/s² (2,5 rad/s²); perto de outro corpo a aproximação fica abaixo de √(2·aMax·folga), então o ímã freia antes e encosta a ~3 mm/s.
+- Medido em “Atração e repulsão” (ímãs de 1 T): antes 1,74 m/s e 104 m/s², saltos de 19 mm por quadro, encostavam em < 0,5 s; agora 0,06 m/s, 0,42 m/s² (no toque final), ≤ 1 mm por quadro, encostam em ~1 s. Repulsão: antes 0,60 m/s; agora 0,05 m/s. O texto “Sobre o modelo” avisa que o ritmo é ilustrativo.
+- Testes de interação ajustados ao novo ritmo (espera maior no teste do ímã fixo); todos passam. Versão `ima-20261202-3`.
 
 ## 3. Arquivos modificados
 

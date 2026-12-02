@@ -10,8 +10,8 @@ const [page, pageRoot, sim, advanced, advancedRoot, catalogUi] = await Promise.a
 
 test("a página de ímãs carrega o simulador novo nas duas cópias", () => {
   for (const html of [page, pageRoot]) {
-    assert.match(html, /laboratorio-magnetismo-sim\.js\?v=ima-20261202-2/);
-    assert.match(html, /laboratorio-simulador\.css\?v=ima-20261202-2/);
+    assert.match(html, /laboratorio-magnetismo-sim\.js\?v=ima-20261202-3/);
+    assert.match(html, /laboratorio-simulador\.css\?v=ima-20261202-3/);
     for (const id of ["sim-canvas", "sim-play", "sim-reset", "sim-step", "sim-zoom-in", "sim-zoom-out", "sim-zoom-fit", "sim-fullscreen", "sim-settings-open", "sim-help-open", "sim-panel"]) assert.match(html, new RegExp(`id="${id}"`));
     assert.match(html, /href="\/laboratorio-magnetismo-completo\/"/);
   }
@@ -24,9 +24,9 @@ test("todos os seletores por ID usados pelo simulador existem na página", () =>
 });
 
 test("o simulador usa a física das fontes cilíndricas e não valores fixos", () => {
-  assert.match(sim, /from "\.\/laboratorio-magnetismo-fontes\.js\?v=ima-20261202-2"/);
+  assert.match(sim, /from "\.\/laboratorio-magnetismo-fontes\.js\?v=ima-20261202-3"/);
   assert.match(sim, /forceTorqueOn/);
-  assert.match(sim, /const VERSION = "ima-20261202-2"/);
+  assert.match(sim, /const VERSION = "ima-20261202-3"/);
 });
 
 test("a bancada avançada anterior continua disponível e sem indexação", () => {
