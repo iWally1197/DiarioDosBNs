@@ -3,256 +3,147 @@
 <head>
   <meta charset="utf-8">
   <base href="/">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#08101f">
-  <meta name="description" content="Laboratório virtual de vetores: crie, manipule, decomponha e combine vetores em 2D e 3D.">
-  <title>Laboratório de Vetores | Diário dos BNs</title>
-  <link rel="icon" type="image/jpeg" href="/assets-diario-dos-bns-logo.jpeg">
-  <link rel="stylesheet" href="/styles.css?v=sem-ia-20261130-1">
-  <link rel="stylesheet" href="/laboratorio-vetores/vetores.css?v=sem-ia-20261130-1">
   <script defer src="/clean-links.js?v=antigo-20261201-1"></script>
-  <script defer src="/script.js?v=menu-button-20261014-2"></script>
-  <script defer src="/quick-menu.js?v=sem-ia-20261130-1"></script>
-  <script defer data-diario-accessibility="true" src="/accessibility.js?v=accessibility-20261013-1"></script>
-  <script type="module" src="/laboratorio-vetores/vector-lab.js?v=vector-lab-actions-20261030-1"></script>
-
-
-
-
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#08101f">
+  <meta name="description" content="Laboratório interativo de vetores: desenhe vetores no plano cartesiano, veja componentes, módulo e direção, some, subtraia, multiplique, calcule produtos escalar e vetorial e aplique em problemas de Física.">
+  <title>Laboratório de Vetores — Laboratórios do Diário dos BNs</title>
+  <link rel="icon" type="image/jpeg" href="assets-diario-dos-bns-logo.jpeg">
+  <link rel="stylesheet" href="styles.css?v=sem-ia-20261130-1">
+  <link rel="stylesheet" href="laboratorio-simulador.css?v=ima-20261202-2">
+  <link rel="stylesheet" href="laboratorio-vetores/vetores-lab.css?v=vetores-20261202-1">
+  <script src="script.js?v=menu-button-20261014-2" defer></script>
+  <script src="quick-menu.js?v=sem-ia-20261130-1" defer></script>
+  <script type="module" src="laboratorio-vetores/vetores-sim.js?v=vetores-20261202-1"></script>
+  <script defer data-diario-accessibility="true" src="accessibility.js?v=accessibility-20261013-1"></script>
 <!-- ds:start --><script>try{var d=document.documentElement;if(!d.dataset.theme){d.dataset.theme=localStorage.getItem('diario-bns-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}}catch(e){}</script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=JetBrains+Mono:wght@400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=JetBrains+Mono:wght@400;500&display=swap"></noscript><link rel="stylesheet" href="/ds.css?v=caderno-20261201-1"><script defer src="/ds.js?v=caderno-20261201-1"></script><!-- ds:end -->
 </head>
-<body class="vector-lab-page">
-  <a class="skip-link" href="#vector-workspace">Pular para o laboratório</a>
+<body class="sim-body">
+  <a class="skip-link" href="/laboratorio-vetores/#sim-stage">Pular para o plano cartesiano</a>
   <header class="site-header">
-    <a class="brand" href="/" aria-label="Diário dos BNs, página inicial"><img class="brand-logo" src="/assets-diario-dos-bns-logo.jpeg" alt=""><span>Diário dos <b>BNs</b></span></a>
+    <a class="brand" href="/" aria-label="Diário dos BNs, página inicial"><img class="brand-logo" src="assets-diario-dos-bns-logo.jpeg" alt=""><span>Diário dos <b>BNs</b></span></a>
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav"><span class="sr-only">Abrir menu</span><span></span><span></span><span></span></button>
     <nav class="nav" id="primary-nav" aria-label="Navegação principal">
-      <a href="/">Início</a><a href="/questoes/">Questões</a><a href="/turmas/">Turmas</a><a href="/downloads/">Downloads</a><a href="/blender/">Aprenda Blender</a><a href="/laboratorio/" aria-current="page">Laboratório</a><a href="/apoie/">Apoie o projeto</a>
+      <a href="/">Início</a><a href="/turmas/">Turmas</a><a href="/downloads/">Downloads</a><a href="/blender/">Aprenda Blender</a><a href="/laboratorio/" aria-current="page">Laboratório</a><a href="/apoie/">Apoie o projeto</a><a class="nav-account" href="/login/">Entrar</a><a class="nav-account" href="/cadastro/">Criar conta</a>
     </nav>
     <button class="theme-toggle" type="button" aria-label="Ativar modo claro"><span class="theme-icon" aria-hidden="true">☼</span><span class="theme-label">Modo claro</span></button>
   </header>
 
-  <main class="vector-page-wrap" id="vector-workspace">
-    <nav class="vector-breadcrumbs" aria-label="Você está em"><a href="/">Início</a><span>/</span><a href="/laboratorio/">Laboratório</a><span>/</span><span aria-current="page">Vetores</span></nav>
-    <section class="vector-heading">
-      <div>
-        <p class="vector-kicker">OBSERVAR · MANIPULAR · CALCULAR</p>
-        <h1>Laboratório <span>de Vetores</span></h1>
-        <p>Crie vetores, altere suas componentes e veja operações, projeções e aplicações físicas serem atualizadas no espaço cartesiano.</p>
+  <main id="conteudo" class="sim-page vx-page">
+    <div class="sim-shell" id="sim-shell">
+      <div class="sim-titlebar">
+        <a class="sim-back" href="/laboratorio/" aria-label="Voltar aos laboratórios"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6"/></svg><span>Laboratórios</span></a>
+        <div class="sim-title">
+          <span class="sim-area">Física e Matemática</span>
+          <h1>Laboratório de Vetores</h1>
+        </div>
+        <div class="sim-scenes" role="tablist" aria-label="Partes do laboratório">
+          <button type="button" role="tab" data-scene="explorar" aria-selected="true">Explorar</button>
+          <button type="button" role="tab" data-scene="operacoes" aria-selected="false">Operações</button>
+          <button type="button" role="tab" data-scene="escalar" aria-selected="false">Produto escalar</button>
+          <button type="button" role="tab" data-scene="vetorial" aria-selected="false">Produto vetorial 3D</button>
+          <button type="button" role="tab" data-scene="fisica" aria-selected="false">Física</button>
+          <button type="button" role="tab" data-scene="desafios" aria-selected="false">Desafios</button>
+        </div>
+        <div class="sim-actions">
+          <button type="button" class="sim-icon-btn" id="sim-help-open" aria-haspopup="dialog" title="Ajuda e atalhos"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M7.8 7.6a2.3 2.3 0 1 1 3.3 2.1c-.7.4-1.1.8-1.1 1.6v.4M10 14.3v.2"/></svg><span class="sr-only">Ajuda e atalhos</span></button>
+          <button type="button" class="sim-icon-btn" id="sim-settings-open" aria-expanded="false" aria-controls="sim-settings" title="Configurações, salvar e imagem"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 5.5h7M14.5 5.5H16M4 10h2.5M10 10h6M4 14.5h8.5M15.5 14.5H16"/><circle cx="12.7" cy="5.5" r="1.7"/><circle cx="8.2" cy="10" r="1.7"/><circle cx="14" cy="14.5" r="1.7"/></svg><span class="sr-only">Configurações</span></button>
+          <button type="button" class="sim-icon-btn" id="sim-fullscreen" aria-pressed="false" title="Tela cheia"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 7.5v-4h4M12.5 3.5h4v4M16.5 12.5v4h-4M7.5 16.5h-4v-4"/></svg><span class="sr-only">Tela cheia</span></button>
+        </div>
       </div>
-      <div class="vector-heading-actions">
-        <a class="vl-button vl-quiet" href="/laboratorio/">Voltar aos laboratórios</a>
+
+      <div class="sim-stage" id="sim-stage" tabindex="-1">
+        <canvas id="sim-canvas" tabindex="0" role="application" aria-roledescription="plano cartesiano interativo" aria-label="Plano cartesiano. Com o foco aqui: N seleciona o próximo vetor, setas movem a ponta (com Alt, o vetor inteiro), I inverte o sentido, D duplica, H oculta, Delete exclui, Ctrl+Z desfaz." aria-describedby="sim-scene-summary"></canvas>
+        <p class="sr-only" id="sim-scene-summary" aria-live="polite"></p>
+
+        <div class="sim-hint" id="sim-hint" role="note">
+          <p id="sim-hint-text"></p>
+          <button type="button" class="sim-hint-close" id="sim-hint-close" aria-label="Fechar instrução">×</button>
+        </div>
+        <div class="vx-cursor" id="vx-cursor" hidden aria-hidden="true"></div>
+        <div class="vx-toast" id="vx-toast" hidden role="status"></div>
+
+        <div class="sim-toolbox" role="toolbar" aria-label="Ferramentas">
+          <span class="sim-toolbox-label">Ferramentas</span>
+          <button type="button" data-tool="draw" aria-pressed="true" title="Desenhar: arraste num ponto vazio para criar um vetor"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="vx-ic" d="M4 19 18 5"/><path class="vx-ic-fill" d="M20 3l-1.2 6.2-5-5z"/><circle class="vx-ic" cx="4" cy="19" r="2"/></svg><span>Desenhar</span></button>
+          <button type="button" data-tool="pan" aria-pressed="false" title="Mover a vista: arraste o plano"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="vx-ic" d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg><span>Mover vista</span></button>
+          <button type="button" id="vx-add" title="Novo vetor"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="vx-ic" d="M12 5v14M5 12h14"/></svg><span>Novo vetor</span></button>
+          <button type="button" id="vx-clear" title="Limpar o plano"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="vx-ic" d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13"/></svg><span>Limpar</span></button>
+        </div>
+
+        <div class="sim-time" role="group" aria-label="Histórico e reprodução">
+          <button type="button" class="sim-round sim-round-sm" id="vx-undo" title="Desfazer (Ctrl+Z)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 5 4 8.5 7.5 12M4.5 8.5H12a4 4 0 0 1 0 8h-2"/></svg><span class="sr-only">Desfazer</span></button>
+          <button type="button" class="sim-round" id="vx-play" aria-pressed="false" title="Construir passo a passo" hidden><svg class="i-play" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4.8v10.4l8.2-5.2z"/></svg><svg class="i-pause" viewBox="0 0 20 20" aria-hidden="true"><path d="M6.5 4.8v10.4M13.5 4.8v10.4"/></svg><span class="sr-only">Reproduzir</span></button>
+          <button type="button" class="sim-round sim-round-sm" id="vx-redo" title="Refazer (Ctrl+Shift+Z)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 5 16 8.5 12.5 12M15.5 8.5H8a4 4 0 0 0 0 8h2"/></svg><span class="sr-only">Refazer</span></button>
+        </div>
+
+        <div class="sim-zoom" role="group" aria-label="Zoom">
+          <button type="button" id="sim-zoom-in" title="Aproximar (+)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4.5v11M4.5 10h11"/></svg><span class="sr-only">Aproximar</span></button>
+          <button type="button" id="sim-zoom-out" title="Afastar (−)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10h11"/></svg><span class="sr-only">Afastar</span></button>
+          <button type="button" id="sim-zoom-fit" title="Enquadrar os vetores"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7.5V4h3.5M12.5 4H16v3.5M16 12.5V16h-3.5M7.5 16H4v-3.5"/><circle cx="10" cy="10" r="2"/></svg><span class="sr-only">Enquadrar os vetores</span></button>
+        </div>
+
+        <button type="button" class="sim-panel-toggle" id="sim-panel-toggle" aria-expanded="true" aria-controls="sim-panel"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 5.5h12M4 10h12M4 14.5h12"/></svg><span>Painel</span></button>
+
+        <aside class="sim-panel" id="sim-panel" aria-label="Painel de vetores e cálculos">
+          <div id="sim-panel-body" class="vx-panel-body"></div>
+        </aside>
+
+        <div class="sim-settings" id="sim-settings" hidden role="dialog" aria-label="Configurações">
+          <div class="sim-settings-head"><h2>Configurações</h2><button type="button" class="sim-hint-close" id="sim-settings-close" aria-label="Fechar configurações">×</button></div>
+          <label class="sim-switch"><input type="checkbox" data-setting="grid" checked><span>Grade cartesiana</span></label>
+          <label class="vx-setrow">Passo da grade <select class="vx-select" data-setting="gridStep"><option value="0.5">0,5</option><option value="1">1</option><option value="2">2</option><option value="5">5</option></select></label>
+          <label class="sim-switch"><input type="checkbox" data-setting="snap" checked><span>Encaixar na grade ao arrastar</span></label>
+          <label class="vx-setrow">Unidade de ângulo <select class="vx-select" data-setting="angleUnit"><option value="deg">graus</option><option value="rad">radianos</option></select></label>
+          <label class="sim-switch"><input type="checkbox" data-setting="reduceMotion"><span>Reduzir animações</span></label>
+          <div class="sim-btn-row"><button type="button" class="sim-btn" id="vx-save">Salvar configuração</button><button type="button" class="sim-btn" id="vx-load">Abrir a salva</button><button type="button" class="sim-btn" id="vx-png">Baixar imagem (PNG)</button></div>
+          <p class="sim-note">A configuração de cada aba fica salva neste navegador. Atalho: Ctrl+S.</p>
+        </div>
       </div>
+    </div>
+
+    <section class="sim-learn" aria-labelledby="sim-learn-title">
+      <div class="sim-learn-head">
+        <span class="section-kicker">INVESTIGUE</span>
+        <h2 id="sim-learn-title">O que observar</h2>
+      </div>
+      <div class="sim-learn-grid">
+        <article><h3>Módulo, direção e sentido</h3><p>Arraste a ponta de um vetor e veja o módulo (pelo teorema de Pitágoras) e o ângulo com o eixo x mudarem. Inverta o sentido: as duas componentes trocam de sinal.</p></article>
+        <article><h3>Componentes</h3><p>Ligue “Componentes x e y”: cada vetor vira a soma de uma seta horizontal (Vx = |V| cos θ) e uma vertical (Vy = |V| sen θ).</p></article>
+        <article><h3>Soma e subtração</h3><p>Na aba Operações, compare os métodos ponta com cauda e do paralelogramo. Eles dão a mesma resultante. A − B é A + (−B).</p></article>
+        <article><h3>Produtos</h3><p>O produto escalar dá um número que se anula quando os vetores são perpendiculares. O produto vetorial dá um vetor perpendicular aos dois, por isso precisa de três dimensões.</p></article>
+      </div>
+      <details class="sim-model">
+        <summary>Sobre os cálculos e seus limites</summary>
+        <p>Todos os valores vêm de cálculos com os números exibidos: componentes, módulo (√(x² + y²)), ângulo pela função arco-tangente de dois argumentos (o quadrante sai dos sinais das componentes), produto escalar e produto vetorial pelas componentes. Os valores são mostrados com duas ou três casas, mas o cálculo usa a precisão completa do computador, em qualquer zoom.</p>
+        <p>Na aba Física, a gravidade é g = 9,8 m/s², sem resistência do ar e sem atrito. As setas de força e de velocidade são desenhadas em escala (a escala aparece no canto da bancada); o desenho da mão direita é uma ilustração.</p>
+      </details>
+      <p class="sim-advanced-link"><a href="/laboratorio-vetores-avancado/">Bancada avançada (versão anterior): movimento vetorial com trajetória, torque, grandezas físicas e exportação em JSON, CSV e PNG →</a></p>
     </section>
 
-    <div class="vl-app" id="vl-app">
-      <div class="vl-toolbar" role="toolbar" aria-label="Controles principais do laboratório de vetores">
-        <div class="vl-tool-group" aria-label="Ferramenta">
-          <button type="button" class="vl-tool is-active" data-tool="select" aria-pressed="true">Selecionar</button>
-          <button type="button" class="vl-tool" data-tool="pan" aria-pressed="false">Mover vista</button>
-          <button type="button" class="vl-tool" data-tool="orbit" aria-pressed="false" hidden>Orbitar 3D</button>
-        </div>
-        <div class="vl-tool-group" aria-label="Dimensão">
-          <button type="button" class="vl-tool is-active" data-dimension="2" aria-pressed="true">2D</button>
-          <button type="button" class="vl-tool" data-dimension="3" aria-pressed="false">3D</button>
-        </div>
-        <div class="vl-vector-actions" aria-label="Gerenciar vetores">
-          <button id="vl-add" class="vl-button vl-primary" type="button">＋ Novo vetor</button>
-          <button id="vl-duplicate" class="vl-button" type="button">Duplicar</button>
-          <button id="vl-delete" class="vl-button vl-danger" type="button">Excluir</button>
-        </div>
-        <details class="vl-toolbar-menu">
-          <summary>Visualização</summary>
-          <div class="vl-toolbar-menu-body">
-            <label class="vl-view-toggle"><input id="vl-grid-toggle" type="checkbox" checked> Grade cartesiana</label>
-            <label class="vl-view-toggle"><input id="vl-components-toggle" type="checkbox"> Componentes</label>
-            <label class="vl-view-toggle"><input id="vl-angle-toggle" type="checkbox" checked> Ângulo</label>
-            <label class="vl-view-toggle"><input id="vl-snap-toggle" type="checkbox"> Encaixar na grade</label>
-          </div>
-        </details>
-        <button class="vl-button vl-advanced-toggle" id="vl-advanced-toggle" type="button" aria-pressed="false">Mais controles</button>
-        <div class="vl-toolbar-spacer"></div>
-        <button class="vl-icon-button" id="vl-undo" type="button" aria-label="Desfazer" title="Desfazer (Ctrl+Z)">↶</button>
-        <button class="vl-icon-button" id="vl-redo" type="button" aria-label="Refazer" title="Refazer (Ctrl+Shift+Z)">↷</button>
-        <button class="vl-button" id="vl-save" type="button">Salvar cena</button>
-        <button class="vl-button vl-fullscreen-only" id="vl-fullscreen-controls" type="button" aria-expanded="false" hidden>⚙ Controles</button>
-        <button class="vl-button vl-fullscreen-only" id="vl-fullscreen-readouts" type="button" aria-expanded="false" hidden>Leituras</button>
-        <button class="vl-button vl-fullscreen" id="vl-fullscreen" type="button">Tela cheia</button>
+    <dialog class="sim-dialog" id="sim-help" aria-labelledby="sim-help-title">
+      <div class="sim-dialog-head"><h2 id="sim-help-title">Como usar o laboratório</h2><button type="button" class="sim-hint-close" id="sim-help-close" aria-label="Fechar ajuda">×</button></div>
+      <div class="sim-dialog-body">
+        <h3>No plano</h3>
+        <ul>
+          <li><b>Criar:</b> com a ferramenta Desenhar, arraste num ponto vazio (da cauda até a ponta). Um clique cria um vetor padrão. Também há o botão “Novo vetor”.</li>
+          <li><b>Ponta:</b> arraste para mudar o módulo e a direção. <b>Cauda ou corpo:</b> arraste para mudar o ponto de aplicação sem mudar o vetor.</li>
+          <li><b>Vista:</b> arraste o fundo com a ferramenta Mover vista (ou com o botão direito), use a roda do mouse, os botões + e − ou dois dedos.</li>
+          <li><b>Painel:</b> digite componentes, módulo, ângulo e origem; renomeie, inverta, duplique, oculte e exclua. Os números aceitam vírgula.</li>
+          <li><b>Livre e Aprender:</b> no topo do painel. Em Aprender, as explicações, os passos e as componentes ficam à mostra.</li>
+        </ul>
+        <h3>Teclado</h3>
+        <p>Com o plano em foco: <kbd>N</kbd> seleciona o próximo vetor; setas movem a ponta (<kbd>Shift</kbd>: passo menor; <kbd>Alt</kbd>: move o vetor inteiro); <kbd>I</kbd> inverte o sentido; <kbd>D</kbd> duplica; <kbd>H</kbd> oculta; <kbd>Delete</kbd> exclui; <kbd>Ctrl</kbd>+<kbd>Z</kbd> desfaz; <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> refaz; <kbd>Ctrl</kbd>+<kbd>S</kbd> salva; <kbd>+</kbd>/<kbd>−</kbd> zoom; <kbd>0</kbd> volta à vista inicial; <kbd>Esc</kbd> tira a seleção.</p>
+        <h3>Convenções</h3>
+        <ul>
+          <li>O ângulo θ é medido a partir do eixo x positivo, no sentido anti-horário, de 0° a 360° (ou em radianos, nas configurações).</li>
+          <li>O ângulo entre dois vetores vai de 0° a 180°.</li>
+          <li>Na vista 3D, x é vermelho, y é verde e z é azul; arraste para girar.</li>
+        </ul>
       </div>
-
-      <div class="vl-main-layout">
-        <section class="vl-stage" aria-label="Área de desenho vetorial">
-          <div class="vl-stage-head">
-            <div><strong id="vl-stage-title">Espaço cartesiano</strong><span id="vl-stage-status">2D · unidades em escala consistente</span></div>
-            <div class="vl-camera-controls">
-              <button class="vl-icon-button" id="vl-zoom-out" type="button" aria-label="Diminuir zoom">−</button>
-              <output id="vl-zoom-label">100%</output>
-              <button class="vl-icon-button" id="vl-zoom-in" type="button" aria-label="Aumentar zoom">+</button>
-              <button class="vl-small-button" id="vl-center" type="button">Centralizar</button>
-              <button class="vl-small-button" id="vl-fit" type="button">Enquadrar vetores</button>
-              <select class="vl-small-button" id="vl-3d-view" aria-label="Perspectiva 3D" hidden><option value="iso">Isométrica</option><option value="front">Frontal</option><option value="top">Superior</option><option value="side">Lateral</option></select>
-              <button class="vl-small-button" id="vl-reset-camera" type="button">Restaurar vista</button>
-            </div>
-          </div>
-          <div class="vl-canvas-wrap">
-            <canvas id="vl-canvas" tabindex="0" role="img" aria-label="Plano cartesiano interativo. Use os controles numéricos ou arraste um vetor selecionado.">
-              Área interativa de vetores. Os valores também estão disponíveis nos controles numéricos.
-            </canvas>
-            <div class="vl-canvas-hint" id="vl-canvas-hint">Clique em um vetor para abrir ações · arraste a ponta para alterar · scroll para zoom</div>
-            <div class="vl-canvas-overlay" id="vl-canvas-message" aria-live="polite"></div>
-          </div>
-          <div class="vl-stage-foot">
-            <span id="vl-stage-help">Selecione um vetor para editar. Arraste a ponta para mudar suas componentes e o corpo para mover sua origem.</span>
-          </div>
-        </section>
-
-        <aside class="vl-sidebar" aria-label="Ferramentas de vetores">
-          <details class="vl-panel" open>
-            <summary><span>1</span> Vetores e edição <output class="vl-panel-count" id="vl-vector-count">3</output></summary>
-            <div class="vl-panel-body">
-              <p class="vl-help">Escolha um vetor na lista. Arraste a ponta no plano ou ajuste suas componentes abaixo.</p>
-              <div class="vl-vector-list" id="vl-vector-list" aria-label="Vetores criados"></div>
-              <section class="vl-selection-actions" id="vl-selection-actions" aria-labelledby="vl-context-title" hidden>
-                <div class="vl-selection-head">
-                  <div><span>AÇÕES DO VETOR</span><strong id="vl-context-vector-name">Vetor selecionado</strong></div>
-                  <button class="vl-icon-button" id="vl-context-close" type="button" aria-label="Fechar ações do vetor">×</button>
-                </div>
-                <h3 id="vl-context-title">Editar este vetor</h3>
-                <div class="vl-selection-buttons">
-                  <button id="vl-context-force" class="vl-button vl-primary" type="button">Definir como força</button>
-                  <button id="vl-context-delete" class="vl-button vl-danger" type="button">Excluir vetor</button>
-                </div>
-                <div class="vl-selection-locks" aria-label="Fixar extremidades do vetor">
-                  <label><input type="checkbox" id="vl-lock-origin"> Fixar base (origem)</label>
-                  <label><input type="checkbox" id="vl-lock-tip"> Fixar ponta (extremidade)</label>
-                </div>
-                <p class="vl-help">Com as duas extremidades fixadas, o vetor não pode ser arrastado.</p>
-              </section>
-              <p class="vl-editor-status" id="vl-editor-status" role="status" aria-live="polite">Editando o vetor selecionado.</p>
-              <div class="vl-form-grid">
-                <label class="vl-field">Componente x<input id="vl-vx" type="number" step="any" value="4"></label>
-                <label class="vl-field">Componente y<input id="vl-vy" type="number" step="any" value="3"></label>
-                <label class="vl-field">Origem x<input id="vl-ox" type="number" step="any" value="0"></label>
-                <label class="vl-field">Origem y<input id="vl-oy" type="number" step="any" value="0"></label>
-                <label class="vl-field vl-z-field" hidden>Componente z<input id="vl-vz" type="number" step="any" value="0"></label>
-                <label class="vl-field vl-z-field" hidden>Origem z<input id="vl-oz" type="number" step="any" value="0"></label>
-              </div>
-              <details class="vl-subpanel">
-                <summary>Nome, grandeza e cor</summary>
-                <div class="vl-form-grid vl-subpanel-body">
-                  <label class="vl-field vl-wide">Nome<input id="vl-name" type="text" value="Vetor A" maxlength="32"></label>
-                  <label class="vl-field vl-wide">Grandeza
-                    <select id="vl-quantity">
-                      <option value="abstract">Vetor abstrato</option><option value="position">Posição</option><option value="displacement">Deslocamento</option><option value="velocity">Velocidade</option><option value="acceleration">Aceleração</option><option value="force">Força</option><option value="momentum">Quantidade de movimento</option><option value="impulse">Impulso</option><option value="electric-field">Campo elétrico</option><option value="magnetic-field">Campo magnético</option><option value="torque">Torque</option><option value="angular-velocity">Velocidade angular</option><option value="angular-momentum">Momento angular</option>
-                    </select>
-                  </label>
-                  <label class="vl-field vl-wide">Cor<input id="vl-color" type="color" value="#55a4ff" aria-label="Cor do vetor"></label>
-                </div>
-              </details>
-              <details class="vl-subpanel" data-complexity="advanced">
-                <summary>Restrições, alinhamento e conexão</summary>
-                <div class="vl-panel-body">
-                  <div class="vl-locks">
-                    <label><input type="checkbox" id="vl-lock-module"> Fixar módulo</label>
-                    <label><input type="checkbox" id="vl-lock-angle"> Fixar ângulo</label>
-                    <label><input type="checkbox" id="vl-lock-vector"> Bloquear edição</label>
-                    <label class="vl-wide"><input type="checkbox" id="vl-connect-next"> Conectar próximo vetor ao fim do selecionado</label>
-                  </div>
-                  <div class="vl-actions"><button id="vl-align-x" class="vl-button" type="button">Alinhar em X</button><button id="vl-align-y" class="vl-button" type="button">Alinhar em Y</button></div>
-                </div>
-              </details>
-            </div>
-          </details>
-
-          <details class="vl-panel">
-            <summary><span>2</span> Operações e projeções</summary>
-            <div class="vl-panel-body">
-              <label class="vl-field">Operação
-                <select id="vl-operation"><option value="sum">Resultante: soma</option><option value="subtract">Subtração A − B</option><option value="scale">Multiplicação por escalar</option><option value="dot">Produto escalar A · B</option><option value="cross">Produto vetorial A × B</option><option value="projection">Projetar A sobre B</option></select>
-              </label>
-              <div id="vl-scale-row" class="vl-scalar-control" hidden><label for="vl-scale">Escalar k</label><input id="vl-scale-range" type="range" min="-5" max="5" step="0.1" value="2"><input id="vl-scale" type="number" step="any" value="2"></div>
-              <div class="vl-inline-control"><label for="vl-angle-unit">Ângulo</label><select id="vl-angle-unit"><option value="deg">Graus</option><option value="rad">Radianos</option></select></div>
-              <div class="vl-inline-control"><label for="vl-angle-convention">Convenção</label><select id="vl-angle-convention"><option value="0-360">0° a 360°</option><option value="-180-180">−180° a 180°</option></select></div>
-              <label class="vl-field" id="vl-add-method-row">Método gráfico da soma
-                <select id="vl-add-method"><option value="components">Componentes</option><option value="triangle">Triângulo</option><option value="parallelogram">Paralelogramo (dois vetores)</option><option value="polygon">Polígono (três ou mais)</option></select>
-              </label>
-              <div id="vl-properties-result" class="vl-operation-result"></div>
-              <label class="vl-check-row"><input id="vl-show-result" type="checkbox" checked> Mostrar resultado no desenho</label>
-              <div class="vl-operation-result" id="vl-operation-result" aria-live="polite"></div>
-            </div>
-          </details>
-
-          <details class="vl-panel">
-            <summary><span>3</span> Aprender e experimentar</summary>
-            <div class="vl-panel-body">
-              <label class="vl-field">Modo de aprendizagem
-                <select id="vl-learning-mode"><option value="free">Exploração livre</option><option value="guided">Aprendizagem orientada</option><option value="experiment">Experimentos</option><option value="challenge">Desafios</option></select>
-              </label>
-              <div class="vl-guided-card" id="vl-guided-card">Arraste a ponta do vetor ou altere suas componentes. Observe como o módulo e o ângulo mudam.</div>
-              <label class="vl-field">Experimento
-                <select id="vl-experiment"><option value="perpendicular">Vetores perpendiculares</option><option value="parallel">Vetores paralelos</option><option value="opposite">Vetores opostos</option><option value="equilibrium">Equilíbrio de três forças</option><option value="decompose">Decomposição de uma força</option><option value="displacement">Resultante de deslocamentos</option><option value="relative">Velocidade relativa</option><option value="torque">Torque de uma força</option><option value="cross3d">Produto vetorial em 3D</option></select>
-              </label>
-              <button id="vl-load-experiment" class="vl-button" type="button">Carregar experimento</button>
-              <div class="vl-challenge" id="vl-challenge" hidden><p id="vl-challenge-text"></p><label class="vl-field">Módulo-alvo<input id="vl-target-module" type="number" step="any" value="10"></label><button id="vl-check-challenge" class="vl-button vl-primary" type="button">Conferir desafio</button><p id="vl-challenge-feedback" aria-live="polite"></p></div>
-            </div>
-          </details>
-
-          <details class="vl-panel" data-complexity="advanced">
-            <summary><span>4</span> Forças e torque</summary>
-            <div class="vl-panel-body">
-              <p class="vl-help">O diagrama mostra as forças que você definiu. Normal, atrito e tração não são inferidos sem condições físicas especificadas.</p>
-              <label class="vl-field">Massa do corpo (kg)<input id="vl-mass" type="number" min="0.000001" step="any" value="2"></label>
-              <div class="vl-form-grid"><label class="vl-field">Corpo x (m)<input id="vl-body-x" type="number" step="any" value="0"></label><label class="vl-field">Corpo y (m)<input id="vl-body-y" type="number" step="any" value="0"></label></div>
-              <div class="vl-form-grid">
-                <label class="vl-field">Pivô x (m)<input id="vl-px" type="number" step="any" value="0"></label>
-                <label class="vl-field">Pivô y (m)<input id="vl-py" type="number" step="any" value="0"></label>
-                <label class="vl-field vl-z-field" hidden>Pivô z (m)<input id="vl-pz" type="number" step="any" value="0"></label>
-              </div>
-              <div class="vl-operation-result" id="vl-force-result" aria-live="polite"></div>
-            </div>
-          </details>
-
-          <details class="vl-panel" data-complexity="advanced">
-            <summary><span>5</span> Movimento vetorial</summary>
-            <div class="vl-panel-body">
-              <p class="vl-help">Movimento com aceleração constante: a trajetória é calculada pelas equações de posição e velocidade.</p>
-              <div class="vl-form-grid">
-                <label class="vl-field">r₀x (m)<input id="vl-r0x" type="number" step="any" value="0"></label><label class="vl-field">r₀y (m)<input id="vl-r0y" type="number" step="any" value="0"></label>
-                <label class="vl-field">v₀x (m/s)<input id="vl-v0x" type="number" step="any" value="4"></label><label class="vl-field">v₀y (m/s)<input id="vl-v0y" type="number" step="any" value="8"></label>
-                <label class="vl-field">aₓ (m/s²)<input id="vl-ax" type="number" step="any" value="0"></label><label class="vl-field">aᵧ (m/s²)<input id="vl-ay" type="number" step="any" value="-9.80665"></label>
-              </div>
-              <div class="vl-motion-buttons"><button id="vl-motion-play" class="vl-button vl-primary" type="button">Iniciar</button><button id="vl-motion-pause" class="vl-button" type="button">Pausar</button><button id="vl-motion-reset" class="vl-button" type="button">Reiniciar</button></div>
-              <label class="vl-field">Tempo <input id="vl-time" type="range" min="0" max="5" step="0.01" value="0"><output id="vl-time-output">0,00 s</output></label>
-              <label class="vl-field">Velocidade de reprodução <input id="vl-playback" type="range" min="0.25" max="2" step="0.25" value="1"><output id="vl-playback-output">1×</output></label>
-              <div class="vl-check-stack"><label><input id="vl-trajectory-toggle" type="checkbox" checked> Mostrar trajetória</label><label><input id="vl-velocity-toggle" type="checkbox" checked> Vetor velocidade</label><label><input id="vl-acceleration-toggle" type="checkbox" checked> Vetor aceleração</label></div>
-              <div class="vl-operation-result" id="vl-motion-result" aria-live="polite"></div>
-            </div>
-          </details>
-
-          <details class="vl-panel" data-complexity="advanced">
-            <summary><span>6</span> Salvar, exportar e acessibilidade</summary>
-            <div class="vl-panel-body">
-              <div class="vl-actions"><button id="vl-export-json" class="vl-button" type="button">Exportar JSON</button><button id="vl-export-csv" class="vl-button" type="button">Exportar CSV</button><button id="vl-export-png" class="vl-button" type="button">Imagem PNG</button><button id="vl-import" class="vl-button" type="button">Importar JSON</button><button id="vl-restore" class="vl-button vl-danger" type="button">Restaurar cena</button><input id="vl-import-file" type="file" accept="application/json,.json" hidden></div>
-              <div class="vl-check-stack"><label><input id="vl-contrast-toggle" type="checkbox"> Alto contraste</label><label><input id="vl-low-stimulus-toggle" type="checkbox"> Baixa estimulação visual</label><label><input id="vl-reduced-motion-toggle" type="checkbox"> Reduzir animações</label><label><input id="vl-steps-toggle" type="checkbox" checked> Mostrar etapas dos cálculos</label></div>
-              <p class="vl-help">Para teclado: selecione a área e use as setas para ajustar a ponta do vetor selecionado. Shift aplica um ajuste menor. Ctrl+Z desfaz.</p>
-            </div>
-          </details>
-        </aside>
-      </div>
-
-      <section class="vl-bottom-panel" aria-labelledby="vl-readout-title">
-        <div class="vl-bottom-head"><div><p class="vector-kicker">LEITURA MATEMÁTICA</p><h2 id="vl-readout-title">Componentes e resultante</h2></div><span class="vl-live-pill" id="vl-live-status">Atualizado</span></div>
-        <div class="vl-readout-grid">
-          <article><h3>Vetor selecionado</h3><div id="vl-selected-readout"></div></article>
-          <article><h3>Componentes</h3><div id="vl-components-readout"></div></article>
-          <article><h3>Operação</h3><div id="vl-equation-readout"></div></article>
-          <article><h3>Aplicação física</h3><div id="vl-physics-readout"></div></article>
-        </div>
-        <p class="vl-limit-note">Modelo vetorial clássico. Projeção 3D ortográfica para visualização: girar a câmera muda a perspectiva, não as componentes. Óptica geométrica, se adicionada a futuras aplicações, continua sendo uma aproximação da Óptica Física.</p>
-      </section>
-    </div>
+    </dialog>
   </main>
-  <footer class="site-footer"><div class="footer-top"><a class="brand" href="/"><img class="brand-logo" src="/assets-diario-dos-bns-logo.jpeg" alt=""><span>Diário dos <b>BNs</b></span></a><p>Modelos físicos interativos para investigar.</p><a class="back-top" href="#vector-workspace">Voltar ao início ↑</a></div><div class="footer-bottom"><span>© <span class="year"></span> Diário dos BNs</span><a href="/laboratorio/">Laboratórios ↗</a><a href="/privacidade/">Privacidade</a></div></footer>
 
+  <footer class="site-footer"><div class="footer-top"><a class="brand" href="/"><img class="brand-logo" src="assets-diario-dos-bns-logo.jpeg" alt=""><span>Diário dos <b>BNs</b></span></a><p>Modelos físicos interativos para investigar.</p><a class="back-top" href="/laboratorio-vetores/#conteudo">Voltar ao início ↑</a></div><div class="footer-bottom"><span>© <span class="year"></span> Diário dos BNs</span><span>Valores calculados com as fórmulas exibidas.</span><a href="/">Início ↗</a><a href="/laboratorio/">Laboratórios ↗</a></div></footer>
 </body>
 </html>

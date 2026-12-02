@@ -85,3 +85,63 @@ test("produto vetorial 2D retorna o componente perpendicular ao plano xy", () =>
   assert.ok(nearlyEqual(result.x, 0));
   assert.ok(nearlyEqual(result.y, 0));
 });
+
+import { degToRad, radToDeg, normalizeDeg, direction2D, quadrant, fromPolar, signedAngle2D, dotSign, parseScalar } from "./vector-core.mjs";
+
+test("2D — conversão graus ↔ radianos", () => {
+  assert.ok(nearlyEqual(degToRad(180), Math.PI));
+  assert.ok(nearlyEqual(radToDeg(Math.PI / 6), 30));
+  assert.equal(normalizeDeg(-90), 270);
+  assert.equal(normalizeDeg(720), 0);
+});
+
+test("2D — direção correta nos quatro quadrantes e nos semieixos", () => {
+  const deg = (v) => radToDeg(direction2D(v));
+  assert.ok(nearlyEqual(deg({ x: 3, y: 4 }), 53.13010235415598, 1e-9));
+  assert.ok(nearlyEqual(deg({ x: -3, y: 4 }), 126.86989764584402, 1e-9));
+  assert.ok(nearlyEqual(deg({ x: -3, y: -4 }), 233.13010235415598, 1e-9));
+  assert.ok(nearlyEqual(deg({ x: 3, y: -4 }), 306.869897645844, 1e-9));
+  assert.equal(deg({ x: 0, y: 2 }), 90);
+  assert.equal(deg({ x: -2, y: 0 }), 180);
+  assert.equal(direction2D({ x: 0, y: 0 }), null);
+  assert.deepEqual([1, 2, 3, 4].map((q) => quadrant([{ x: 1, y: 1 }, { x: -1, y: 1 }, { x: -1, y: -1 }, { x: 1, y: -1 }][q - 1])), [1, 2, 3, 4]);
+  assert.equal(quadrant({ x: 0, y: -5 }), "-y");
+  assert.equal(quadrant({ x: 0, y: 0 }), null);
+});
+
+test("2D — módulo 5 a 30° tem componentes 5cos30° e 5sen30°", () => {
+  const v = fromPolar(5, degToRad(30));
+  assert.ok(nearlyEqual(v.x, 4.330127018922194, 1e-12));
+  assert.ok(nearlyEqual(v.y, 2.5, 1e-12));
+  assert.deepEqual(fromPolar(2, degToRad(90)), { x: 0, y: 2, z: 0 });
+  assert.deepEqual(fromPolar(1, Math.PI), { x: -1, y: 0, z: 0 });
+});
+
+test("2D — ângulo orientado e sinal do produto escalar", () => {
+  assert.ok(nearlyEqual(signedAngle2D({ x: 1, y: 0 }, { x: 0, y: 1 }), Math.PI / 2));
+  assert.ok(nearlyEqual(signedAngle2D({ x: 0, y: 1 }, { x: 1, y: 0 }), -Math.PI / 2));
+  assert.equal(signedAngle2D({ x: 0, y: 0 }, { x: 1, y: 0 }), null);
+  assert.equal(dotSign({ x: 3, y: 4 }, { x: -4, y: 3 }), "zero");
+  assert.equal(dotSign({ x: 1, y: 1 }, { x: 1, y: 0 }), "positivo");
+  assert.equal(dotSign({ x: -1, y: 1 }, { x: 1, y: 0 }), "negativo");
+  assert.equal(dotSign({ x: 0, y: 0 }, { x: 1, y: 0 }), "zero");
+});
+
+test("2D — produto vetorial de vetores do plano aponta para fora do plano", () => {
+  const r = cross({ x: 3, y: 0, z: 0 }, { x: 0, y: 2, z: 0 });
+  assert.deepEqual(r, { x: 0, y: 0, z: 6 });
+  assert.deepEqual(cross({ x: 0, y: 2 }, { x: 3, y: 0 }), { x: 0, y: 0, z: -6 });
+  const p = cross({ x: 1, y: 2, z: 3 }, { x: 4, y: 5, z: 6 });
+  assert.deepEqual(p, { x: -3, y: 6, z: -3 });
+  assert.equal(dot(p, { x: 1, y: 2, z: 3 }), 0);
+  assert.equal(dot(p, { x: 4, y: 5, z: 6 }), 0);
+});
+
+test("leitura de escalares, inclusive frações", () => {
+  assert.equal(parseScalar("2"), 2);
+  assert.equal(parseScalar("-1,5"), -1.5);
+  assert.equal(parseScalar("3/4"), 0.75);
+  assert.equal(parseScalar("−2/3"), -2 / 3);
+  assert.ok(Number.isNaN(parseScalar("1/0")));
+  assert.ok(Number.isNaN(parseScalar("abc")));
+});

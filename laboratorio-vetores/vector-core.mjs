@@ -124,3 +124,63 @@ export function project3D(point, camera = {}) {
 export function nearlyEqual(a, b, tolerance = ZERO_TOLERANCE) {
   return Math.abs(Number(a) - Number(b)) <= tolerance;
 }
+
+/* ——— ferramentas 2D do laboratório (ângulos medidos a partir do eixo x positivo, sentido anti-horário) ——— */
+
+export const degToRad = (deg) => Number(deg) * Math.PI / 180;
+export const radToDeg = (rad) => Number(rad) * 180 / Math.PI;
+
+/** Ângulo em graus levado ao intervalo [0, 360). */
+export function normalizeDeg(deg) {
+  const d = ((Number(deg) % 360) + 360) % 360;
+  return d >= 360 - 1e-12 ? 0 : d;
+}
+
+/** Direção de um vetor do plano em radianos, de 0 a 2π; null para o vetor nulo. */
+export function direction2D(v, tolerance = ZERO_TOLERANCE) {
+  const x = Number(v.x), y = Number(v.y);
+  if (Math.hypot(x, y) <= tolerance) return null;
+  const a = Math.atan2(y, x);
+  return a < 0 ? a + 2 * Math.PI : a;
+}
+
+/** Quadrante (1 a 4) ou o semieixo em que o vetor está; null para o vetor nulo. */
+export function quadrant(v, tolerance = ZERO_TOLERANCE) {
+  const x = Math.abs(v.x) <= tolerance ? 0 : Math.sign(v.x);
+  const y = Math.abs(v.y) <= tolerance ? 0 : Math.sign(v.y);
+  if (!x && !y) return null;
+  if (!y) return x > 0 ? "+x" : "-x";
+  if (!x) return y > 0 ? "+y" : "-y";
+  if (x > 0) return y > 0 ? 1 : 4;
+  return y > 0 ? 2 : 3;
+}
+
+/** Componentes a partir de módulo e ângulo (radianos). Zera resíduos de arredondamento como cos(90°). */
+export function fromPolar(length, angle) {
+  length = Number(length); angle = Number(angle);
+  if (!Number.isFinite(length) || !Number.isFinite(angle)) throw new TypeError("Módulo e ângulo devem ser finitos.");
+  const clean = (n) => (Math.abs(n) < 1e-12 * Math.max(1, Math.abs(length)) ? 0 : n);
+  return { x: clean(length * Math.cos(angle)), y: clean(length * Math.sin(angle)), z: 0 };
+}
+
+/** Ângulo orientado de a para b no plano, em radianos, de −π a π; null se algum for nulo. */
+export function signedAngle2D(a, b, tolerance = ZERO_TOLERANCE) {
+  if (Math.hypot(a.x, a.y) <= tolerance || Math.hypot(b.x, b.y) <= tolerance) return null;
+  return Math.atan2(a.x * b.y - a.y * b.x, a.x * b.x + a.y * b.y);
+}
+
+/** Sinal do produto escalar com tolerância relativa: "positivo", "negativo" ou "zero". */
+export function dotSign(a, b, relTolerance = 1e-9) {
+  const d = dot(a, b), scale = magnitude(a) * magnitude(b);
+  if (scale === 0 || Math.abs(d) <= relTolerance * scale) return "zero";
+  return d > 0 ? "positivo" : "negativo";
+}
+
+/** Lê números como "2", "-1,5", "3/4" ou "-2/3". Retorna NaN se não for válido. */
+export function parseScalar(text) {
+  const s = String(text ?? "").trim().replace(/\s+/g, "").replace(",", ".").replace("−", "-");
+  if (!s) return NaN;
+  const frac = s.match(/^([+-]?\d+(?:\.\d+)?)\/([+-]?\d+(?:\.\d+)?)$/);
+  if (frac) { const d = Number(frac[2]); return d === 0 ? NaN : Number(frac[1]) / d; }
+  return /^[+-]?(\d+(\.\d*)?|\.\d+)(e[+-]?\d+)?$/i.test(s) ? Number(s) : NaN;
+}

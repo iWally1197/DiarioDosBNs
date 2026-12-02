@@ -2,7 +2,7 @@
 
 > **Leia este arquivo primeiro em toda nova sessão.** Depois analise o código atual e continue de onde parou. Não recomece do zero e preserve todas as funcionalidades existentes.
 
-Última atualização: 02/12/2026 · Etapa mais recente: **13b — Visual anterior dos ímãs e alimentação do eletroímã** (depois da **13 — Redesign da aba Laboratórios e novo laboratório de ímãs e eletroímãs**)
+Última atualização: 02/12/2026 · Etapa mais recente: **14 — Laboratório de vetores reformulado** (depois da **13b — visual anterior dos ímãs e alimentação do eletroímã**)
 
 ---
 
@@ -191,6 +191,21 @@
 - **Testes:** novo teste da fonte desligada em `laboratorio-magnetismo-fontes.test.js`; 47 testes de interação anteriores (ajustados: versão, ligar antes de medir, contato dos ímãs de 12 cm) e 25 novos no Chrome (desligado sem força nem movimento, botão da fonte, painel, tecla L, força de atração e repulsão ao religar com corrente invertida, tomada arrastável, cabo limitado, 18/36 linhas, tamanho 12 × 4,5 cm, toque no celular, desempenho de ~5 ms); repositório 129/8 (as mesmas 8 falhas) e questões 5/1.
 - **Versão de cache:** `ima-20261202-2` (páginas de ímãs, `laboratorio-simulador.css`, `laboratorio-magnetismo-sim.js`, importação de `laboratorio-magnetismo-fontes.js`).
 
+### Etapa 14 — Laboratório de vetores reformulado (pedido do proprietário: "reformulação completa do laboratório de vetores", referência PhET sem copiar)
+- **Página nova** `/laboratorio-vetores/` (só a pasta, como antes: `laboratorio-vetores/index.html`) na mesma casca dos simuladores (`laboratorio-simulador.css`) + `laboratorio-vetores/vetores-lab.css`; código em `laboratorio-vetores/vetores-sim.js`. Abas (também por `?aba=`): **Explorar · Operações · Produto escalar · Produto vetorial 3D · Física · Desafios**. `?aprender=1` abre no modo Aprender.
+- **Plano cartesiano:** eixos com setas, origem O, numeração adaptada ao zoom, grade com passo 0,5/1/2/5 e linhas maiores a cada 5, encaixe na grade, zoom (roda, botões, pinça), mover vista (ferramenta, botão direito, dois dedos), coordenadas do cursor.
+- **Vetores (até 8, A–H, cores próprias):** criar arrastando no vazio (clique cria (3, 2)), ponta muda módulo e direção, cauda/corpo mudam o ponto de aplicação; painel com componentes, módulo, ângulo (graus ou radianos), origem, renomear, inverter, duplicar, ocultar, excluir; mostrar/ocultar componentes, coordenadas, módulo e ângulo; passo a passo de Pitágoras, ângulo de referência com quadrante, conferência Vx = |V|cos θ e efeito da inversão.
+- **Operações:** soma (ponta com cauda e paralelogramo, animação passo a passo em ▶), subtração como A + (−B), k·A (aceita frações), opostos e cancelamento; desenvolvimento com substituição dos valores.
+- **Produto escalar:** pelas componentes e por |A||B|cos θ, ângulo entre os vetores, positivo/zero/negativo, marca de ângulo reto, projeção de B sobre A.
+- **Produto vetorial 3D:** eixos x (vermelho), y (verde), z (azul), giro arrastando, componentes editáveis, presets (x̂×ŷ, plano xy, geral, paralelos, trocar a ordem), paralelogramo com área |A×B|, seta curva da regra da mão direita, ilustração da mão (SVG original), conferência de perpendicularidade e explicação de por que o resultado sai do plano.
+- **Física:** força inclinada (F, θ, peso e normal), plano inclinado (P∥, P⊥, N, eixos inclinados), deslocamentos encadeados (distância × |D|), lançamento oblíquo com v(t), componentes e a = g (▶), várias forças com resultante, a = R/m e “força que equilibra”. g = 9,8 m/s², sem atrito nem ar; escalas desenhadas na bancada.
+- **Desafios** (`vetores-desafios.mjs`, gerador reprodutível): construir por módulo e ângulo, resultante, componentes de força inclinada, ângulo entre vetores, anular, ler vetor no gráfico, construir A − B, módulo e direção pelas componentes. Retorno explicativo item a item, “Nova versão”, “Ver solução” depois de tentar; resolvidos ficam marcados (`localStorage['diario-bns-vetores:v2'].solved`).
+- **Usabilidade:** desfazer/refazer por aba, limpar, reiniciar, salvar/abrir configuração por aba e baixar PNG (configurações), tela cheia, teclado (N, setas, Alt+setas, I, D, H, Delete, Ctrl+Z/Y/S, +/−, 0, Esc), toque. Gancho de testes `window.__vx`.
+- **Matemática:** funções 2D novas em `vector-core.mjs` (`direction2D`, `quadrant`, `fromPolar`, `signedAngle2D`, `dotSign`, `parseScalar`, conversões de ângulo) com testes; o antigo `vector-lab.js` continua usando o mesmo arquivo.
+- **Versão anterior preservada** em `/laboratorio-vetores-avancado/` (`noindex`, links de ida e volta): movimento vetorial com trajetória, torque, grandezas físicas, exportação JSON/CSV/PNG.
+- **Testes:** `laboratorio-vetores/*.test.mjs` 27 (rodar com `node --test laboratorio-vetores/*.test.mjs`; não entram no `*.test.js` da raiz); 79 de interação no Chrome (todas as abas, edição, teclado, desfazer, salvar, operações, produtos, física, desafios, Aprender, ajuda, tela cheia), layout sem sobreposição em 1024×768, 768×1024, 390×844, 360×740 e 1920×969, toque (arrastar ponta e desenhar), desempenho de 1 a 3 ms por quadro; repositório 129/8 e questões 5/1 (sem falhas novas).
+- **Versão de cache:** `vetores-20261202-1` (página, `vetores-sim.js`, `vetores-lab.css` e as importações de `vector-core.mjs` e `vetores-desafios.mjs`).
+
 ## 3. Arquivos modificados
 
 | Etapa | Arquivos |
@@ -267,3 +282,4 @@
 - Objetos clicáveis do laboratório antigo: no toque, a ação acontece ao soltar o dedo sem arrastar (`onPointerUp`); não volte a acionar no `pointerdown` para toque, senão deslizar para rolar abre páginas.
 - Antes de publicar, rode os testes e compare as falhas com a lista da seção 4: não pode surgir falha nova.
 - Laboratório de ímãs: a física fica só em `laboratorio-magnetismo-fontes.js` (com testes); a página não inventa valores. Ao mudar `laboratorio-magnetismo-sim.js`, `laboratorio-magnetismo-fontes.js` ou `laboratorio-simulador.css`, troque `ima-…` nas duas páginas de ímãs, na constante `VERSION` e na importação de `laboratorio-magnetismo-fontes.js`. A bancada avançada (`/laboratorio-magnetismo-completo/`) usa os arquivos antigos e não deve ser apagada sem pedido.
+- Laboratório de vetores: ao mudar `laboratorio-vetores/vetores-sim.js`, `vetores-lab.css`, `vector-core.mjs` ou `vetores-desafios.mjs`, troque `vetores-…` na página, na constante `VERSION` e nas duas importações do `vetores-sim.js`. A bancada antiga (`/laboratorio-vetores-avancado/`) usa `vector-lab.js`; não apague sem pedido.
