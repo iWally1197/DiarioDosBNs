@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <base href="/">
+  <script defer src="/clean-links.js?v=antigo-20261201-1"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08101f">
+  <meta name="description" content="Laboratórios interativos de Química: estrutura atômica, tabela periódica, ligações, soluções, pH, reações, estequiometria e cinética, cada um numa bancada própria.">
+  <title>Laboratórios de Química — Diário dos BNs</title>
+  <link rel="icon" type="image/jpeg" href="assets-diario-dos-bns-logo.jpeg">
+  <link rel="stylesheet" href="styles.css?v=sem-ia-20261130-1">
+  <link rel="stylesheet" href="laboratorio-suite.css?v=vector-lab-card-20261030-1">
+  <link rel="stylesheet" href="laboratorio-catalogo.css?v=ima-20261202-1">
+  <link rel="stylesheet" href="laboratorio-quimica.css?v=quimica-20261202-1">
+  <script src="script.js?v=menu-button-20261014-2" defer></script>
+  <script src="quick-menu.js?v=sem-ia-20261130-1" defer></script>
+  <script type="module" src="laboratorio-quimica-catalogo.js?v=quimica-20261202-1"></script>
+  <script type="module" src="src-app.js?v=sem-ia-20261130-1"></script>
+  <script defer data-diario-accessibility="true" src="accessibility.js?v=accessibility-20261013-1"></script>
+
+
+
+
+<!-- ds:start --><script>try{var d=document.documentElement;if(!d.dataset.theme){d.dataset.theme=localStorage.getItem('diario-bns-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}}catch(e){}</script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=JetBrains+Mono:wght@400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=JetBrains+Mono:wght@400;500&display=swap"></noscript><link rel="stylesheet" href="/ds.css?v=caderno-20261201-1"><script defer src="/ds.js?v=caderno-20261201-1"></script><!-- ds:end -->
+</head>
+<body>
+  <a class="skip-link" href="/laboratorio-quimica/#conteudo">Pular para o conteúdo</a>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="Diário dos BNs, página inicial"><img class="brand-logo" src="assets-diario-dos-bns-logo.jpeg" alt=""><span>Diário dos <b>BNs</b></span></a>
+    <button class="menu-toggle" aria-expanded="false" aria-controls="primary-nav"><span class="sr-only">Abrir menu</span><span></span><span></span><span></span></button>
+    <nav class="nav" id="primary-nav" aria-label="Navegação principal">
+      <a href="/">Início</a><a href="/turmas/">Turmas</a><a href="/downloads/">Downloads</a><a href="/blender/">Aprenda Blender</a><a href="/laboratorio/" aria-current="page">Laboratório</a><a href="/apoie/">Apoie o projeto</a><a class="nav-account" href="/login/">Entrar</a><a class="nav-account" href="/cadastro/">Criar conta</a>
+    </nav>
+    <button class="theme-toggle" type="button" aria-label="Ativar modo claro"><span class="theme-icon" aria-hidden="true">☼</span><span class="theme-label">Modo claro</span></button>
+  </header>
+
+  <main id="conteudo" class="section-wrap tool-page lab-hub chem-hub">
+    <nav class="breadcrumbs" aria-label="Você está em"><a href="/">Início</a><span aria-hidden="true">/</span><a href="/laboratorio/">Laboratórios</a><span aria-hidden="true">/</span><span>Química</span></nav>
+    <nav class="lab-subject-switch" aria-label="Laboratórios por disciplina"><a href="/laboratorio/">Física</a><a href="/laboratorio-quimica/" aria-current="page">Química</a></nav>
+    <section class="lab-hub-hero">
+      <div>
+        <div class="section-kicker">MISTURAR · MEDIR · EXPLICAR</div>
+        <h1>Laboratórios <span>de Química</span></h1>
+        <p>Experimentos interativos para enxergar átomos, moléculas e reações. Cada experimento terá uma bancada própria, com controles para mudar as variáveis, medidores, cálculos e a explicação do fenômeno.</p>
+        <p class="lab-hub-stats" id="lab-stats" aria-live="polite"></p>
+      </div>
+      <ol class="lab-hub-steps" aria-label="Como usar">
+        <li><b>Escolha</b><span>um experimento pelo assunto da Química.</span></li>
+        <li><b>Experimente</b><span>mudando quantidades, misturas e condições.</span></li>
+        <li><b>Investigue</b><span>com medidores, fórmulas e as perguntas de cada bancada.</span></li>
+      </ol>
+    </section>
+
+    <section class="lab-catalog" aria-labelledby="lab-catalog-title">
+      <h2 id="lab-catalog-title" class="sr-only">Experimentos de Química</h2>
+      <div class="lab-hub-toolbar">
+        <div class="lab-area-chips" id="lab-area-chips" role="group" aria-label="Filtrar por assunto da Química"></div>
+        <label class="lab-hub-search"><span class="sr-only">Buscar experimento</span><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4"/></svg><input id="lab-search" type="search" placeholder="Buscar: pH, átomo, diluição…" autocomplete="off"></label>
+      </div>
+      <div class="lab-more-filters" id="lab-more-filters">
+        <label>Nível<select id="lab-level"><option value="">Todos os níveis</option></select></label>
+        <label>Visualização<select id="lab-mode"><option value="">Todas</option></select></label>
+      </div>
+      <p id="lab-result-count" class="lab-result-count" aria-live="polite"></p>
+      <div id="lab-cards" class="lab-cards" aria-label="Lista de experimentos"></div>
+      <p id="lab-empty" class="lab-empty" hidden>Nenhum experimento corresponde à busca. <button type="button" class="lab-clear" id="lab-clear">Limpar filtros</button></p>
+      <p class="lab-hub-note">As bancadas estão sendo construídas uma a uma. Os experimentos marcados como “Em preparação” passam a abrir assim que a bancada ficar pronta.</p>
+      <p class="physics-topic-map-link"><a class="button button-outline" href="/laboratorio-digital/#quimica">Enquanto isso, visite a bancada 3D de Química do laboratório digital →</a></p>
+    </section>
+  </main>
+
+  <footer class="site-footer"><div class="footer-top"><a class="brand" href="/"><img class="brand-logo" src="assets-diario-dos-bns-logo.jpeg" alt=""><span>Diário dos <b>BNs</b></span></a><p>Modelos de Química interativos para investigar.</p><a class="back-top" href="/laboratorio-quimica/#conteudo">Voltar ao início ↑</a></div><div class="footer-bottom"><span>© <span class="year"></span> Diário dos BNs</span><span>Consulte as hipóteses de cada simulação.</span><a href="/">Início ↗</a><a href="/downloads/">Projetos Blender ↗</a></div></footer>
+</body>
+</html>
+

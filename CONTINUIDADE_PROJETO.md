@@ -2,7 +2,7 @@
 
 > **Leia este arquivo primeiro em toda nova sessão.** Depois analise o código atual e continue de onde parou. Não recomece do zero e preserve todas as funcionalidades existentes.
 
-Última atualização: 02/12/2026 · Etapa mais recente: **14 — Laboratório de vetores reformulado** (depois da **13b — visual anterior dos ímãs e alimentação do eletroímã**)
+Última atualização: 02/12/2026 · Etapa mais recente: **15 — Página de acesso aos Laboratórios de Química** (depois da **14 — laboratório de vetores reformulado**)
 
 ---
 
@@ -207,6 +207,14 @@
 - **Publicação:** commits `aecd186` (Etapa 13b) e `3b2164e` (Etapa 14) na `main` em 02/12/2026; o GitHub Pages publicou sem erro. Daqui em diante o proprietário pediu para publicar todas as alterações.
 - **Versão de cache:** `vetores-20261202-1` (página, `vetores-sim.js`, `vetores-lab.css` e as importações de `vector-core.mjs` e `vetores-desafios.mjs`).
 
+### Etapa 15 — Página de acesso aos Laboratórios de Química (pedido do proprietário: "faça apenas a página que dá acesso aos laboratórios"; as bancadas virão aos poucos)
+- **Rota** `/laboratorio-quimica/` (`laboratorio-quimica/index.html` e a cópia `laboratorio-quimica.html`, ambas com `<base href="/">`), feita a partir da página de Física `/laboratorio/` com os mesmos estilos (`laboratorio-suite.css`, `laboratorio-catalogo.css`) e a mesma marcação: abertura, passos, chips por assunto com contagem (e `?area=`), busca sem acentos, filtros de nível e de visualização (sempre visíveis), contagem e “Limpar filtros”. Estilos próprios mínimos em `laboratorio-quimica.css` (cores dos 6 assuntos, cartão “Em preparação”, alternância Física | Química no topo).
+- **Lista única** `laboratorio-quimica-lista.js` (assuntos, níveis, 12 experimentos com desenho próprio): estrutura atômica, tabela periódica, ligações, geometria molecular, separação de misturas, soluções, diluição, pH e indicadores, reações, balanceamento, estequiometria, cinética. Lógica da página em `laboratorio-quimica-catalogo.js`.
+- **Sem bancadas ainda:** todos com `available: false` → cartão informativo “Em preparação”, sem link (nada de páginas quebradas). Para ligar uma bancada: criar a página em `destination` (`/laboratorio-quimica-<id>/`) e mudar `available` para `true`; o teste confere que a página existe.
+- Link para a bancada 3D de Química existente (`/laboratorio-digital/#quimica`). A página entrou no `sitemap.xml`. **Não mexi** na página de Física nem nos menus: a ida Física → Química ainda depende de o proprietário autorizar um link/alternância em `/laboratorio/` (e, se quiser, no menu).
+- **Testes:** `laboratorio-quimica.test.js` (3: os 12 experimentos com assunto/nível/visualização; cartões sem bancada não têm link; as duas cópias carregam a biblioteca). No Chrome: 12 cartões, chips, nível, visualização, busca (inclusive sem acento), aviso de vazio, limpar, `?area=`, cópia da raiz, sem rolagem lateral em 768, 390 e 360 px.
+- **Versão de cache:** `quimica-20261202-1`.
+
 ## 3. Arquivos modificados
 
 | Etapa | Arquivos |
@@ -284,3 +292,4 @@
 - Antes de publicar, rode os testes e compare as falhas com a lista da seção 4: não pode surgir falha nova.
 - Laboratório de ímãs: a física fica só em `laboratorio-magnetismo-fontes.js` (com testes); a página não inventa valores. Ao mudar `laboratorio-magnetismo-sim.js`, `laboratorio-magnetismo-fontes.js` ou `laboratorio-simulador.css`, troque `ima-…` nas duas páginas de ímãs, na constante `VERSION` e na importação de `laboratorio-magnetismo-fontes.js`. A bancada avançada (`/laboratorio-magnetismo-completo/`) usa os arquivos antigos e não deve ser apagada sem pedido.
 - Laboratório de vetores: ao mudar `laboratorio-vetores/vetores-sim.js`, `vetores-lab.css`, `vector-core.mjs` ou `vetores-desafios.mjs`, troque `vetores-…` na página, na constante `VERSION` e nas duas importações do `vetores-sim.js`. A bancada antiga (`/laboratorio-vetores-avancado/`) usa `vector-lab.js`; não apague sem pedido.
+- Laboratórios de Química: lista única em `laboratorio-quimica-lista.js`; ao mudar a lista, o catálogo ou `laboratorio-quimica.css`, troque `quimica-…` nas duas cópias da página e na importação dentro de `laboratorio-quimica-catalogo.js`. Cada bancada nova deve ser um módulo próprio, com a página em `/laboratorio-quimica-<id>/`.

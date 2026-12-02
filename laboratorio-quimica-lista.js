@@ -1,0 +1,75 @@
+/* Diário dos BNs — lista única dos Laboratórios de Química (/laboratorio-quimica/).
+   Cada experimento terá a própria bancada. Enquanto "available" for false, o cartão aparece
+   como "Em preparação" e não leva a lugar nenhum (nada de links quebrados). Quando a bancada
+   ficar pronta, basta criar a página em "destination" e mudar "available" para true. */
+
+export const CHEM_AREAS = [
+  { key: "mat", name: "Estrutura da matéria" },
+  { key: "lig", name: "Ligações e moléculas" },
+  { key: "sol", name: "Misturas e soluções" },
+  { key: "acb", name: "Ácidos e bases" },
+  { key: "rea", name: "Reações químicas" },
+  { key: "cin", name: "Cinética química" }
+];
+
+export const CHEM_LEVELS = ["Ensino fundamental II", "Ensino médio"];
+
+export const CHEM_EXPERIMENTS = [
+  { id: "modelos-atomicos", area: "mat", title: "Estrutura atômica e modelos atômicos", level: "Ensino fundamental II", mode: "Modelo 2D interativo",
+    description: "Monte átomos com prótons, nêutrons e elétrons e veja o elemento, a carga e a massa mudarem. Compare os modelos de Dalton, Thomson, Rutherford e Bohr.",
+    keywords: "átomo próton nêutron elétron íon isótopo número atômico massa bohr rutherford thomson dalton" },
+  { id: "tabela-periodica", area: "mat", title: "Tabela periódica interativa", level: "Ensino fundamental II", mode: "Tabela interativa",
+    description: "Selecione elementos, veja suas propriedades e compare raio atômico, eletronegatividade e energia de ionização ao longo de períodos e famílias.",
+    keywords: "elemento família período grupo metal ametal gás nobre eletronegatividade raio ionização" },
+  { id: "ligacoes-quimicas", area: "lig", title: "Ligações químicas", level: "Ensino médio", mode: "Modelo 2D interativo",
+    description: "Transfira ou compartilhe elétrons entre átomos e veja a formação de ligações iônicas, covalentes e metálicas, com a regra do octeto.",
+    keywords: "ligação iônica covalente metálica octeto valência lewis elétron" },
+  { id: "geometria-molecular", area: "lig", title: "Geometria molecular", level: "Ensino médio", mode: "Modelo 3D",
+    description: "Gire moléculas em 3D, mude os pares de elétrons ligantes e não ligantes e veja a geometria e os ângulos previstos pela teoria VSEPR.",
+    keywords: "vsepr linear angular trigonal piramidal tetraédrica molécula polaridade ângulo" },
+  { id: "separacao-misturas", area: "sol", title: "Misturas e separação de misturas", level: "Ensino fundamental II", mode: "Animação de processos",
+    description: "Escolha um método — filtração, decantação, destilação, evaporação ou separação magnética — e descubra para que tipo de mistura cada um funciona.",
+    keywords: "mistura homogênea heterogênea filtração decantação destilação evaporação imã fases" },
+  { id: "solucoes", area: "sol", title: "Soluções e concentração", level: "Ensino médio", mode: "Gráficos em tempo real",
+    description: "Adicione soluto e solvente e acompanhe a concentração em g/L e mol/L, a solubilidade e o ponto de saturação.",
+    keywords: "soluto solvente concentração molaridade g/L mol/L saturação solubilidade" },
+  { id: "diluicao", area: "sol", title: "Diluição de soluções", level: "Ensino médio", mode: "Gráficos em tempo real",
+    description: "Acrescente água a uma solução e confira, com medidores de volume e de concentração, que C₁V₁ = C₂V₂.",
+    keywords: "diluição concentração volume c1v1 c2v2 água solução" },
+  { id: "ph-indicadores", area: "acb", title: "Indicadores ácido-base e escala de pH", level: "Ensino médio", mode: "Modelo 2D interativo",
+    description: "Misture ácidos, bases e água, acompanhe o pH e veja a cor de indicadores como fenolftaleína, tornassol e repolho roxo.",
+    keywords: "ph ácido base neutro indicador fenolftaleína tornassol repolho roxo h+ oh-" },
+  { id: "reacoes-quimicas", area: "rea", title: "Reações químicas", level: "Ensino fundamental II", mode: "Animação de partículas",
+    description: "Combine reagentes, observe os produtos e reconheça evidências de reação: gás, precipitado, mudança de cor e de temperatura.",
+    keywords: "reação reagente produto evidência gás precipitado combustão síntese decomposição" },
+  { id: "balanceamento", area: "rea", title: "Balanceamento de equações", level: "Ensino médio", mode: "Modelo 2D interativo",
+    description: "Ajuste os coeficientes e confira a conservação dos átomos de cada elemento, como na lei de Lavoisier.",
+    keywords: "balanceamento coeficiente equação lavoisier conservação massa átomos" },
+  { id: "estequiometria", area: "rea", title: "Estequiometria", level: "Ensino médio", mode: "Gráficos em tempo real",
+    description: "Relacione massas, mols e volumes de reagentes e produtos, encontre o reagente limitante e calcule o rendimento.",
+    keywords: "estequiometria mol massa molar reagente limitante excesso rendimento proporção" },
+  { id: "cinetica-quimica", area: "cin", title: "Cinética química", level: "Ensino médio", mode: "Gráficos em tempo real",
+    description: "Mude temperatura, concentração, superfície de contato e catalisador e veja a velocidade da reação mudar no gráfico.",
+    keywords: "velocidade reação colisão energia de ativação catalisador temperatura superfície concentração" }
+].map((item) => ({ available: false, destination: `/laboratorio-quimica-${item.id}/`, ...item }));
+
+export const areaName = (key) => CHEM_AREAS.find((a) => a.key === key)?.name || "";
+
+/* Desenhos dos cartões (linhas na cor da área, como nos cartões de Física). */
+const ART = {
+  "modelos-atomicos": '<circle cx="56" cy="49" r="7" fill="currentColor"/><ellipse cx="56" cy="49" rx="40" ry="14"/><ellipse cx="56" cy="49" rx="40" ry="14" transform="rotate(60 56 49)"/><ellipse cx="56" cy="49" rx="40" ry="14" transform="rotate(-60 56 49)"/><circle class="secondary" cx="96" cy="49" r="3.5" fill="currentColor"/><circle class="secondary" cx="36" cy="84" r="3.5" fill="currentColor"/>',
+  "tabela-periodica": '<rect x="10" y="20" width="12" height="12"/><rect x="90" y="20" width="12" height="12"/><rect x="10" y="34" width="12" height="12"/><rect x="24" y="34" width="12" height="12"/>' + [52, 66, 80].map((x) => `<rect x="${x}" y="34" width="12" height="12"/>`).join("") + '<rect x="90" y="34" width="12" height="12"/>' + [10, 24, 38, 52, 66, 80, 90].map((x, i) => `<rect x="${x}" y="48" width="12" height="12"${i === 3 ? ' fill="currentColor"' : ""}/>`).join("") + [10, 24, 38, 52, 66, 80, 90].map((x) => `<rect class="secondary" x="${x}" y="62" width="12" height="12"/>`).join("") + '<path class="secondary" d="M24 84h64"/>',
+  "ligacoes-quimicas": '<circle cx="38" cy="49" r="22"/><circle cx="74" cy="49" r="22"/><circle cx="56" cy="43" r="3" fill="currentColor"/><circle cx="56" cy="55" r="3" fill="currentColor"/><circle class="secondary" cx="22" cy="49" r="2.5" fill="currentColor"/><circle class="secondary" cx="90" cy="49" r="2.5" fill="currentColor"/><circle class="secondary" cx="38" cy="31" r="2.5" fill="currentColor"/><circle class="secondary" cx="74" cy="67" r="2.5" fill="currentColor"/>',
+  "geometria-molecular": '<circle cx="56" cy="52" r="11" fill="currentColor"/><path d="M56 41V12M47 58 20 76M65 58l27 18M60 62l6 24"/><circle cx="56" cy="12" r="7"/><circle cx="20" cy="76" r="7"/><circle cx="92" cy="76" r="7"/><circle class="secondary" cx="66" cy="88" r="6"/><path class="secondary" d="M36 30a28 28 0 0 1 40 0" stroke-dasharray="3 4"/>',
+  "separacao-misturas": '<path d="M28 14h56L62 46v10H50V46z"/><path class="secondary" d="M34 20h44"/><path d="M56 60v8"/><path d="M34 70h44v20H34z"/><path class="secondary" d="M34 80h44"/><circle cx="46" cy="28" r="2.5" fill="currentColor"/><circle cx="58" cy="32" r="2.5" fill="currentColor"/><circle cx="68" cy="26" r="2.5" fill="currentColor"/>',
+  "solucoes": '<path d="M30 14h52M36 14v62a8 8 0 0 0 8 8h24a8 8 0 0 0 8-8V14"/><path class="secondary" d="M36 44h40"/>' + [[46, 54], [58, 62], [66, 52], [52, 72], [64, 74], [44, 66]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.6" fill="currentColor"/>`).join(""),
+  "diluicao": '<path d="M12 30v46a6 6 0 0 0 6 6h18a6 6 0 0 0 6-6V30"/><path d="M70 22v54a6 6 0 0 0 6 6h18a6 6 0 0 0 6-6V22"/><path class="secondary" d="M12 54h30M70 40h30"/>' + [[22, 64], [32, 70], [27, 74], [80, 50], [92, 66], [84, 74]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.4" fill="currentColor"/>`).join("") + '<path d="M46 52h18m-5-5 5 5-5 5"/>',
+  "ph-indicadores": '<path d="M24 10v58a10 10 0 0 0 20 0V10M20 10h28"/><path class="secondary" d="M24 46h20"/><rect x="58" y="16" width="44" height="10" rx="2"/><rect x="58" y="30" width="44" height="10" rx="2" class="secondary"/><rect x="58" y="44" width="44" height="10" rx="2"/><path d="M58 70h44M66 66v8M80 66v8M94 66v8"/>',
+  "reacoes-quimicas": '<path d="M46 12h20M50 12v24L28 78a6 6 0 0 0 5 9h46a6 6 0 0 0 5-9L62 36V12"/><path class="secondary" d="M38 62h36"/><circle cx="52" cy="72" r="3"/><circle cx="64" cy="66" r="2.5"/><circle cx="58" cy="52" r="2"/><path d="M56 6v-4M68 8l3-3M44 8l-3-3"/>',
+  "balanceamento": '<path d="M56 14v66M36 86h40M22 28h68"/><path d="M22 28 10 56h24zM90 28 78 56h24z"/><path class="secondary" d="M10 56a12 6 0 0 0 24 0M78 56a12 6 0 0 0 24 0"/><circle cx="56" cy="14" r="4" fill="currentColor"/>',
+  "estequiometria": '<circle cx="18" cy="42" r="7"/><circle cx="18" cy="60" r="7"/><path d="M32 51h8M36 47v8"/><circle cx="52" cy="51" r="7" fill="currentColor"/><path d="M64 51h18m-5-5 5 5-5 5"/><circle cx="92" cy="42" r="7"/><circle cx="104" cy="42" r="7" fill="currentColor"/><circle class="secondary" cx="92" cy="62" r="7"/><circle class="secondary" cx="104" cy="62" r="7" fill="currentColor"/><path class="secondary" d="M10 82h100"/>',
+  "cinetica-quimica": '<path d="M14 10v76h88"/><path d="M18 22c16 0 22 40 40 52s30 6 40 6"/><path class="secondary" d="M18 50c20 0 30 18 46 24s24 6 34 6" stroke-dasharray="4 4"/><circle cx="30" cy="30" r="3" fill="currentColor"/>'
+};
+export function chemArtSvg(item) {
+  return `<svg viewBox="0 0 112 98" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ART[item.id] || '<circle cx="56" cy="49" r="20"/>'}</svg>`;
+}

@@ -1,0 +1,23 @@
+/* Diário dos BNs — Laboratórios de Química (/laboratorio-quimica/). Complementa laboratorio-catalogo.css. */
+.chem-hub [data-area="mat"], .chem-hub .lab-chip[data-area-key="mat"] { --area: #4f7cf0; }
+.chem-hub [data-area="lig"], .chem-hub .lab-chip[data-area-key="lig"] { --area: #7a68d8; }
+.chem-hub [data-area="sol"], .chem-hub .lab-chip[data-area-key="sol"] { --area: #3a9bd0; }
+.chem-hub [data-area="acb"], .chem-hub .lab-chip[data-area-key="acb"] { --area: #d9535a; }
+.chem-hub [data-area="rea"], .chem-hub .lab-chip[data-area-key="rea"] { --area: #2f9e8f; }
+.chem-hub [data-area="cin"], .chem-hub .lab-chip[data-area-key="cin"] { --area: #e0703a; }
+
+/* alternância Física | Química */
+.lab-subject-switch { display: inline-flex; gap: 4px; margin: 14px 0 0; padding: 4px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
+.lab-subject-switch a { padding: 7px 16px; border-radius: 999px; color: var(--muted); font-size: .9rem; font-weight: 500; text-decoration: none; }
+.lab-subject-switch a:hover { color: var(--text); background: var(--bg-soft); }
+.lab-subject-switch a[aria-current="page"] { background: var(--text); color: var(--bg); }
+.lab-subject-switch a:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+/* cartão de bancada ainda em construção: sem link, sem efeito de clique */
+html body .chem-hub .lab-card.is-soon:hover { transform: none; box-shadow: none; border-color: var(--line); }
+html body .chem-hub .lab-card.is-soon .lab-card-art { filter: saturate(.75); }
+.chem-hub .lab-card-soon {
+  display: inline-flex; align-items: center; gap: 6px; justify-self: start; margin: 6px 16px 16px; padding: 8px 12px;
+  border: 1px dashed var(--line-strong); border-radius: 999px; color: var(--muted); font-size: .84rem; font-weight: 600;
+}
+.chem-hub .lab-card-soon svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
