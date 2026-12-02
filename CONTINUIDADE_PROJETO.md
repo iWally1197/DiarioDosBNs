@@ -2,7 +2,7 @@
 
 > **Leia este arquivo primeiro em toda nova sessão.** Depois analise o código atual e continue de onde parou. Não recomece do zero e preserve todas as funcionalidades existentes.
 
-Última atualização: 01/12/2026 · Etapa mais recente: **12b — revisão rápida de bugs** (depois da **12 — Laboratório 3D de Física, reorganização dos acessos e ritmo da animação**)
+Última atualização: 02/12/2026 · Etapa mais recente: **13 — Redesign da aba Laboratórios e novo laboratório de ímãs e eletroímãs** (depois da **12b — revisão rápida de bugs**)
 
 ---
 
@@ -170,10 +170,25 @@
 - **Varredura:** 46 rotas em 1280×800 e 390×844 (e 22 delas em 360×740 e 768×1024), com o Supabase simulado: erros de página e de console, arquivos 404, rolagem lateral e os 40 links internos encontrados. Único problema: `/laboratorio-faraday/` parava ao carregar ("Cannot access 'panelPlay' before initialization"), deixando sem efeito os botões 2D/3D, "Mover vista", tela cheia, zoom e arraste.
 - **Correção:** em `physics-faraday.js`, as declarações do painel (`panelToggle`, `panel`, `panelPlay`, `syncPanelPlay`) foram para antes do primeiro uso; versão `correcao-20261201-1` nas duas páginas do Faraday. Testado local e no ar (iniciar/pausar, vista 3D, "Mover vista", sem erros no console); testes do repositório iguais à linha de base.
 
+### Etapa 13 — Redesign da aba Laboratórios e novo laboratório de ímãs e eletroímãs (pedido do proprietário: "redesign inspirado no PhET, com identidade própria; prioridade para ímãs e eletroímãs")
+- **Publicação:** feita localmente na sessão (o envio direto ao GitHub não foi autorizado); o proprietário recebeu um patch/zip para aplicar na `main`. Conferir no ar depois de aplicar.
+- **Catálogo `/laboratorio/`** (`laboratorio.html`, `laboratorio/index.html`, `laboratorio-catalogo-ui.js`, novo `laboratorio-catalogo.css`): abertura "Laboratórios de Física" com contagem real e os passos Escolha · Experimente · Investigue; chips por área com contagem (filtro também pelo endereço `?area=`), busca com lupa e "Limpar filtros"; cartões maiores com desenho colorido por área (`areaKey`), área, título, descrição, modo/nível e botão "Abrir laboratório". Com 12 ou mais laboratórios, a lista se agrupa por área. Nível e visualização só aparecem se houver mais de um nível. A lista continua vindo de `laboratorio-lista.js` e da consulta de publicação (nada mudou no banco). O início do catálogo foi movido para o fim do módulo (`initializeCatalog`), depois das constantes.
+- **Laboratório de ímãs e eletroímãs novo** (`/laboratorio-magnetismo/`: `laboratorio-magnetismo/index.html` e `laboratorio-magnetismo.html`; `laboratorio-magnetismo-sim.js`; casca reutilizável `laboratorio-simulador.css`):
+  - **Física** (`laboratorio-magnetismo-fontes.js`): ímã = cilindro uniformemente magnetizado; eletroímã = bobina; ambos como folha de corrente (K = Br/μ0 ou N·I/L), campo 3D exato pela fórmula de Derby–Olbert com `cel` de Bulirsch, dentro e fora (linhas contínuas, S→N dentro do ímã). Na bancada (plano dos eixos) Bz = 0 por simetria. Força e torque = força de Lorentz na corrente equivalente (Gauss–Legendre 14 × 16). Núcleo de ferro linear com fator de desmagnetização e saturação 1,7 MA/m. Conferido: concorda com o Biot–Savart antigo do núcleo (< 3 %), 3ª lei, atração/repulsão, limite de dipolo, div B = 0; dois ímãs de 1 T encostados puxam ~190 N (bate com B²A/2μ0).
+  - **Bancada:** 5 experimentos em abas (Ímã em barra, Atração e repulsão, Eletroímã, Ímã e eletroímã, Bancada livre; também por `?experimento=`), instrução curta por experimento, caixa "Adicionar" (ímã até 4, eletroímã até 3, bússola até 8, medidor 1), arrastar (mouse e toque), alça de giro, pan, zoom (botões, roda, pinça), ▶/pausa, passo de 1/30 s, reiniciar, tela cheia (com alternativa para iOS), configurações (densidade de linhas, atrito μ, campo da Terra, grade 5 cm, reduzir animações), ajuda com conceitos e teclado (N, setas, Q/E, F, Delete, Espaço, +/−).
+  - **Visualizações:** linhas de campo com setas, número de linhas proporcional ao fluxo de cada fonte (mínimo 2) e brilho pela intensidade; grade de bússolas; mapa de intensidade log (20 µT–50 mT) com legenda; forças magnéticas com valor em N/mN; medidor com |B|, Bx, By e ângulo; bússolas que oscilam e param na direção de B (tempo ilustrativo; paradas, apontam na hora).
+  - **Eletroímã:** corrente −5…5 A, inverter, espiras 50–600, núcleo de ferro, pilha com + e −, corrente convencional animada nas espiras e fios, polos N/S que trocam com a corrente.
+  - **Movimento:** ímãs soltos deslizam com atrito de bancada (estático e cinético) e colidem sem quicar; "Fixar na bancada"; eletroímã sempre preso.
+  - Gancho de testes `window.__ima` (`bench`, `step`, `forces`, `fieldAt`, `loadScene`…). Preferências em `localStorage['diario-bns-ima:v1']`.
+- **Bancada antiga preservada:** a página anterior (gráficos, CSV, esferas de metal, medidor de energia induzida) foi movida, sem mudar o código, para `/laboratorio-magnetismo-completo/` (`laboratorio-magnetismo-completo/index.html` e `.html`), com `noindex` e links de ida e volta. Ela continua usando `laboratorio-magnetismo.js`, `.css` e `-core.js`.
+- **Testes:** novos `laboratorio-magnetismo-fontes.test.js` (12) e `laboratorio-magnetismo-sim.test.js` (5); repositório 128 passam / 8 falham (as mesmas 8 da linha de base) e questões 5/1. No Chrome (SwiftShader): 43 testes de interação (arrastar, girar, inverter, adicionar/remover, teclado, zoom, tela cheia, configurações, ajuda, corrente/espiras/núcleo, bússolas, passo, fixar, atrito, legenda, desempenho de 2 a 10 ms por quadro, layout sem sobreposição em 1024×768, 1920×969, 768×1024, 390×844 e 360×740), toque no celular e catálogo (chips, busca, vazio, limpar, 390 px sem rolagem lateral).
+- **Versões de cache:** `ima-20261202-1` (páginas de ímãs, `laboratorio-simulador.css`, `laboratorio-magnetismo-sim.js`, `laboratorio-magnetismo-fontes.js`, `laboratorio-catalogo.css`, `laboratorio-catalogo-ui.js` nas duas páginas do catálogo).
+
 ## 3. Arquivos modificados
 
 | Etapa | Arquivos |
 |---|---|
+| Laboratórios e ímãs (Etapa 13) | novos: `laboratorio-magnetismo-fontes.js`, `laboratorio-magnetismo-sim.js`, `laboratorio-simulador.css`, `laboratorio-catalogo.css`, `laboratorio-magnetismo-fontes.test.js`, `laboratorio-magnetismo-sim.test.js`, `laboratorio-magnetismo-completo/index.html`, `laboratorio-magnetismo-completo.html` (as páginas antigas movidas); reescritos: `laboratorio-magnetismo/index.html`, `laboratorio-magnetismo.html`; alterados: `laboratorio.html`, `laboratorio/index.html`, `laboratorio-catalogo-ui.js`, `CONTINUIDADE_PROJETO.md` |
 | Redesign | `ds.css`, `ds.js`, `DESIGN-SYSTEM.md` (novos); `index.html`, `site.html`, `site/index.html` (home reescrita); as outras 75 páginas `.html` só receberam o bloco `ds:start…ds:end` |
 | Fontes | `ds.css` e o bloco `ds:` das 78 páginas `.html` |
 | Supabase | `src-supabase.js`, `account-system.js`, `animation-access.js`; importação unificada em `features.js`, `laboratorio-catalogo-ui.js`, `laboratorio-espelhos-publicacao.js`, `live-video.js`, `physics-ai.js`, `public-catalog.js`, `questoes/questoes.js`, `quick-menu.js`, `src-app.js`, `admin/questoes/admin-questoes.js`; 28 `.html` com a nova versão de `animation-access.js` e `account-system.js`; 3 migrações em `supabase/migrations/` |
@@ -199,7 +214,7 @@
    - `todos os seletores por ID do controlador existem na página`
    - `todos os seletores estáticos de ID do controlador existem na página`
    - em questões: `registra tentativas corretas e erradas sem apagar o histórico`
-2. **Laboratório "Ímãs e eletroímãs" lento:** cai para cerca de 6 quadros por segundo com a simulação rodando num processador 6 vezes mais lento. O gargalo é `laboratorio-magnetismo-core.js`, que recalcula as linhas de campo a cada quadro. Já existia antes do redesign.
+2. ~~Laboratório "Ímãs e eletroímãs" lento~~ — resolvido na Etapa 13 com o modelo de folhas de corrente (2 a 10 ms por quadro no SwiftShader); a lentidão continua só na bancada avançada (`/laboratorio-magnetismo-completo/`). Antes: cai para cerca de 6 quadros por segundo com a simulação rodando num processador 6 vezes mais lento. O gargalo é `laboratorio-magnetismo-core.js`, que recalcula as linhas de campo a cada quadro. Já existia antes do redesign.
 3. **Avisos de segurança do Supabase** (nada aplicado, porque altera o banco e precisa de aprovação):
    - Proteção contra senhas vazadas desligada (Authentication → Password security).
    - Funções `SECURITY DEFINER` executáveis por visitantes sem login: `is_admin()`, `has_active_role()` e `can_access_download()`. Outras 31 funções são executáveis por usuários logados.
@@ -214,18 +229,18 @@
 11. ~~Módulos do laboratório antigo sem versão própria~~ — resolvido na Etapa 8 com o mapa de importação.
 12. Mensagem técnica exposta ao usuário: quando o serviço falha, `admin` mostra "Failed to fetch dynamically imported module…". Vem de `src-app.js` e pode ganhar um texto mais amigável.
 13. **Laboratório de Física — desempenho numa placa real:** no navegador do proprietário (Intel UHD, 1024×768, qualidade Leve a 80% da resolução) a cena abriu e funcionou, com ~24 ms por quadro na Mecânica (`__fis.bench`, medida aproximada porque o painel do navegador estava escondido). No SwiftShader ele é mais leve que a animação principal. Falta medir em tela cheia 1920×1080 e num celular real.
+15. **Cabeçalho largo em 1920 px no teste:** no Chrome de testes sem as fontes do Google, o cabeçalho do site passa da largura em 1920×969 em todas as páginas (também nas antigas). Conferir no navegador real.
+16. O teste `a vista magnética usa a mesma câmera…` (já falhava) lê `laboratorio-magnetismo.html`, que agora é a página nova; a bancada antiga está em `laboratorio-magnetismo-completo.html`.
 14. **Ondas e termodinâmica sem laboratório virtual:** a área existe no laboratório de Física e no mapa, mas o catálogo ainda não tem laboratório publicado dessa área (o cartão avisa "em preparação"). Quando um for publicado, ele entra sozinho pela categoria (`areaOf` em `lab-fisica/scene.js`); para um modelo 3D próprio, acrescentar em `MODELS` de `lab-antigo/scene-labs.js`.
 
 ## 5. Próxima etapa (exatamente)
 
-**Etapa 13 — Ouvir o proprietário sobre o laboratório de Física, os números e o ritmo, e retomar o Laboratório Digital.**
+**Etapa 14 — Conferir no ar o novo laboratório de ímãs e o catálogo e ouvir o proprietário.**
 
-1. Pedir ao proprietário que abra https://diariodosbns.com.br/laboratorio-antigo/ com **Ctrl+F5** (notebook e celular), role até "Escolha seu laboratório" e entre em **Física**: conferir a central ao entrar, o mapa, as quatro áreas, os pedestais (clicar abre o laboratório) e o botão "Voltar". Ajustes finos: sala e instrumentos em `lab-fisica/scene.js`, percurso em `makeKeys` (`lab-fisica/app.js`), textos dos cartões em `laboratorio-fisica/index.html` (e na cópia `laboratorio-fisica.html`).
-2. Perguntar se os números da comunidade (parte 3) e o ritmo da rolagem ficaram bons. Para mudar o ritmo de uma parte: `--len` da seção nas duas páginas do laboratório antigo e as posições `u` das chaves em `KEYS` (`lab-antigo/app.js`); medir de novo com o script de ritmo (deslocamento e giro por 100 px usando `__ol.pathAt` e `__ol.scrollMax`).
-3. Medir com `__fis.bench()` e `__ol.bench()` no console do proprietário (Intel UHD) com o navegador em tela cheia, e num celular real.
-4. Quando Lançamento oblíquo ou Lente divergente forem publicados no painel, conferir as fileiras da Mecânica (4 pedestais) e da Óptica (2).
-5. Retomar o **Laboratório Digital 3D** (`lab3d/`), que o proprietário pediu para continuar depois. Para oferecê-lo na tela de escolha, basta trocar `chooser: false` por `true` no registro.
-6. Pendências antigas: apagar a Edge Function `physics-assistant` no painel do Supabase; validar com login real as telas de conta (Etapa 4); preparar (sem aplicar) a migração de segurança do Supabase.
+1. Aplicar o patch da Etapa 13 na `main` (se ainda não foi), abrir https://diariodosbns.com.br/laboratorio/ e https://diariodosbns.com.br/laboratorio-magnetismo/ com **Ctrl+F5** no notebook e no celular: conferir chips, cartões, os 5 experimentos, arrastar, girar, ▶, eletroímã, tela cheia e o link da bancada avançada. Medir `__ima.bench()` no console (Intel UHD).
+2. Perguntar ao proprietário se quer levar a mesma casca (`laboratorio-simulador.css`: título com abas, bancada ampla, caixa Adicionar, tempo, zoom, painel) para os outros laboratórios (MRU, MRUV, espelhos, vetores).
+3. Decidir se os gráficos da bancada avançada (campo × distância, CSV) entram na bancada nova; se sim, a bancada antiga pode sair.
+4. Itens anteriores ainda abertos: conferir o laboratório de Física 3D e o ritmo da animação (antiga Etapa 13), retomar o Laboratório Digital 3D, apagar a Edge Function `physics-assistant`, validar as telas com login real e preparar a migração de segurança do Supabase.
 
 ## 6. Regras para continuar com segurança
 
@@ -244,3 +259,4 @@
 - Laboratórios virtuais: a lista é uma só (`laboratorio-lista.js`) para o catálogo `/laboratorio/`, a central, o mapa, os cartões e as estações 3D do laboratório de Física. Não crie outra lista. Laboratório novo entra como hoje no catálogo (`laboratorio-catalogo.js` e `laboratorio-publicacao.js`) e aparece sozinho na central quando for publicado; para ter modelo 3D próprio, acrescente uma função com o mesmo `id` em `MODELS` de `lab-antigo/scene-labs.js` (as animações dos modelos usam `w.M`, nunca `M`). Ao mudar `laboratorio-lista.js`, troque o `?v=central-…` em `laboratorio-catalogo-ui.js`, `lab-antigo/labs.js` e nas duas páginas do catálogo.
 - Objetos clicáveis do laboratório antigo: no toque, a ação acontece ao soltar o dedo sem arrastar (`onPointerUp`); não volte a acionar no `pointerdown` para toque, senão deslizar para rolar abre páginas.
 - Antes de publicar, rode os testes e compare as falhas com a lista da seção 4: não pode surgir falha nova.
+- Laboratório de ímãs: a física fica só em `laboratorio-magnetismo-fontes.js` (com testes); a página não inventa valores. Ao mudar `laboratorio-magnetismo-sim.js`, `laboratorio-magnetismo-fontes.js` ou `laboratorio-simulador.css`, troque `ima-…` nas duas páginas de ímãs, na constante `VERSION` e na importação de `laboratorio-magnetismo-fontes.js`. A bancada avançada (`/laboratorio-magnetismo-completo/`) usa os arquivos antigos e não deve ser apagada sem pedido.

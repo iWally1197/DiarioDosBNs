@@ -6,15 +6,16 @@
   <script defer src="/clean-links.js?v=antigo-20261201-1"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#08101f">
-  <meta name="description" content="Explore laboratórios interativos de Física para o ensino médio.">
-  <title>Laboratório Virtual de Física — Diário dos BNs</title>
+  <meta name="description" content="Laboratórios interativos de Física para o ensino médio: cinemática, óptica, eletromagnetismo e vetores, cada um numa bancada própria.">
+  <title>Laboratórios de Física — Diário dos BNs</title>
   <link rel="icon" type="image/jpeg" href="assets-diario-dos-bns-logo.jpeg">
   <link rel="stylesheet" href="styles.css?v=sem-ia-20261130-1">
   <link rel="stylesheet" href="laboratorio-suite.css?v=vector-lab-card-20261030-1">
+  <link rel="stylesheet" href="laboratorio-catalogo.css?v=ima-20261202-1">
   <script src="script.js?v=menu-button-20261014-2" defer></script>
   <script src="quick-menu.js?v=sem-ia-20261130-1" defer></script>
   <script defer src="/laboratorio-fullscreen.js?v=infinite-optical-world-20261028-1"></script>
-  <script type="module" src="laboratorio-catalogo-ui.js?v=central-20261201-1"></script>
+  <script type="module" src="laboratorio-catalogo-ui.js?v=ima-20261202-1"></script>
   <script type="module" src="src-app.js?v=sem-ia-20261130-1"></script>
   <script defer data-diario-accessibility="true" src="accessibility.js?v=accessibility-20261013-1"></script>
 
@@ -34,27 +35,37 @@
     <button class="theme-toggle" type="button" aria-label="Ativar modo claro"><span class="theme-icon" aria-hidden="true">☼</span><span class="theme-label">Modo claro</span></button>
   </header>
 
-  <main id="conteudo" class="section-wrap tool-page physics-lab">
-    <nav class="breadcrumbs" aria-label="Você está em"><a href="/">Início</a><span aria-hidden="true">/</span><span>Laboratório Virtual de Física</span></nav>
-    <section class="tool-heading">
-      <div class="section-kicker">OBSERVAR · ALTERAR · COMPARAR</div>
-      <h1>Laboratório <span>Virtual de Física</span></h1>
-      <p>Encontre simulações de MRU, MRUV, lançamento oblíquo, espelhos, lente divergente, magnetismo e vetores. Cada cartão abre um experimento próprio.</p>
-      <p class="physics-topic-map-link"><a class="button button-outline" href="/biblioteca-fisica/">Consultar a biblioteca dos 480 tópicos →</a></p>
+  <main id="conteudo" class="section-wrap tool-page physics-lab lab-hub">
+    <nav class="breadcrumbs" aria-label="Você está em"><a href="/">Início</a><span aria-hidden="true">/</span><span>Laboratórios</span></nav>
+    <section class="lab-hub-hero">
+      <div>
+        <div class="section-kicker">OBSERVAR · ALTERAR · COMPARAR</div>
+        <h1>Laboratórios <span>de Física</span></h1>
+        <p>Simulações interativas para mexer, medir e testar previsões. Escolha um experimento: cada um abre numa bancada própria, com controles simples e o modelo físico explicado.</p>
+        <p class="lab-hub-stats" id="lab-stats" aria-live="polite"></p>
+      </div>
+      <ol class="lab-hub-steps" aria-label="Como usar">
+        <li><b>Escolha</b><span>um experimento pela área da Física.</span></li>
+        <li><b>Experimente</b><span>arrastando objetos e mudando os controles.</span></li>
+        <li><b>Investigue</b><span>com medidores, gráficos e as perguntas de cada bancada.</span></li>
+      </ol>
     </section>
 
     <section class="lab-catalog" aria-labelledby="lab-catalog-title">
-      <div class="lab-catalog-heading"><div><div class="section-kicker">CATÁLOGO DE EXPERIMENTOS</div><h2 id="lab-catalog-title">O que você quer investigar?</h2></div><p><strong>Funcional</strong> identifica um tópico com simulação interativa. Cada cartão abre sua própria página de experimento.</p></div>
-      <div class="lab-filters">
-        <label>Buscar experimento<input id="lab-search" type="search" placeholder="Ex.: energia, ondas, colisão" autocomplete="off"></label>
-        <label>Categoria<select id="lab-category"><option value="">Todas as categorias</option></select></label>
+      <h2 id="lab-catalog-title" class="sr-only">Experimentos disponíveis</h2>
+      <div class="lab-hub-toolbar">
+        <div class="lab-area-chips" id="lab-area-chips" role="group" aria-label="Filtrar por área da Física"></div>
+        <label class="lab-hub-search"><span class="sr-only">Buscar experimento</span><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4"/></svg><input id="lab-search" type="search" placeholder="Buscar: campo, espelho, velocidade…" autocomplete="off"></label>
+      </div>
+      <div class="lab-more-filters" id="lab-more-filters" hidden>
         <label>Nível<select id="lab-level"><option value="">Todos os níveis</option></select></label>
         <label>Visualização<select id="lab-mode"><option value="">Todas</option></select></label>
       </div>
       <p id="lab-result-count" class="lab-result-count" aria-live="polite"></p>
-      <p id="lab-publication-status" class="lab-result-count" role="status" aria-live="polite"></p>
       <div id="lab-cards" class="lab-cards" aria-label="Lista de experimentos"></div>
-      <p id="lab-empty" class="lab-empty" hidden>Nenhum experimento corresponde a esses filtros.</p>
+      <p id="lab-empty" class="lab-empty" hidden>Nenhum experimento corresponde à busca. <button type="button" class="lab-clear" id="lab-clear">Limpar filtros</button></p>
+      <p id="lab-publication-status" class="lab-hub-note" role="status" aria-live="polite"></p>
+      <p class="physics-topic-map-link"><a class="button button-outline" href="/biblioteca-fisica/">Consultar a biblioteca dos 480 tópicos →</a></p>
     </section>
   </main>
 
