@@ -220,7 +220,7 @@
 10. **Botão "Entrar no ao vivo":** leva a `/#ao-vivo`, a seção da home clássica, que só aparece quando `live_video.enabled` é `true`. Sem transmissão, a pessoa chega ao topo da home.
 11. ~~Módulos do laboratório antigo sem versão própria~~ — resolvido na Etapa 8 com o mapa de importação.
 12. Mensagem técnica exposta ao usuário: quando o serviço falha, `admin` mostra "Failed to fetch dynamically imported module…". Vem de `src-app.js` e pode ganhar um texto mais amigável.
-13. **Laboratório de Física — desempenho e aparência numa placa real:** medido só no SwiftShader (mais leve que a animação principal). Falta conferir no navegador do proprietário (Intel UHD) e num celular real com `__fis.bench()`.
+13. **Laboratório de Física — desempenho numa placa real:** no navegador do proprietário (Intel UHD, 1024×768, qualidade Leve a 80% da resolução) a cena abriu e funcionou, com ~24 ms por quadro na Mecânica (`__fis.bench`, medida aproximada porque o painel do navegador estava escondido). No SwiftShader ele é mais leve que a animação principal. Falta medir em tela cheia 1920×1080 e num celular real.
 14. **Ondas e termodinâmica sem laboratório virtual:** a área existe no laboratório de Física e no mapa, mas o catálogo ainda não tem laboratório publicado dessa área (o cartão avisa "em preparação"). Quando um for publicado, ele entra sozinho pela categoria (`areaOf` em `lab-fisica/scene.js`); para um modelo 3D próprio, acrescentar em `MODELS` de `lab-antigo/scene-labs.js`.
 
 ## 5. Próxima etapa (exatamente)
@@ -229,7 +229,7 @@
 
 1. Pedir ao proprietário que abra https://diariodosbns.com.br/laboratorio-antigo/ com **Ctrl+F5** (notebook e celular), role até "Escolha seu laboratório" e entre em **Física**: conferir a central ao entrar, o mapa, as quatro áreas, os pedestais (clicar abre o laboratório) e o botão "Voltar". Ajustes finos: sala e instrumentos em `lab-fisica/scene.js`, percurso em `makeKeys` (`lab-fisica/app.js`), textos dos cartões em `laboratorio-fisica/index.html` (e na cópia `laboratorio-fisica.html`).
 2. Perguntar se os números da comunidade (parte 3) e o ritmo da rolagem ficaram bons. Para mudar o ritmo de uma parte: `--len` da seção nas duas páginas do laboratório antigo e as posições `u` das chaves em `KEYS` (`lab-antigo/app.js`); medir de novo com o script de ritmo (deslocamento e giro por 100 px usando `__ol.pathAt` e `__ol.scrollMax`).
-3. Medir com `__fis.bench()` e `__ol.bench()` no console do proprietário (Intel UHD).
+3. Medir com `__fis.bench()` e `__ol.bench()` no console do proprietário (Intel UHD) com o navegador em tela cheia, e num celular real.
 4. Quando Lançamento oblíquo ou Lente divergente forem publicados no painel, conferir as fileiras da Mecânica (4 pedestais) e da Óptica (2).
 5. Retomar o **Laboratório Digital 3D** (`lab3d/`), que o proprietário pediu para continuar depois. Para oferecê-lo na tela de escolha, basta trocar `chooser: false` por `true` no registro.
 6. Pendências antigas: apagar a Edge Function `physics-assistant` no painel do Supabase; validar com login real as telas de conta (Etapa 4); preparar (sem aplicar) a migração de segurança do Supabase.
