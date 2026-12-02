@@ -204,6 +204,7 @@
 - **Matemática:** funções 2D novas em `vector-core.mjs` (`direction2D`, `quadrant`, `fromPolar`, `signedAngle2D`, `dotSign`, `parseScalar`, conversões de ângulo) com testes; o antigo `vector-lab.js` continua usando o mesmo arquivo.
 - **Versão anterior preservada** em `/laboratorio-vetores-avancado/` (`noindex`, links de ida e volta): movimento vetorial com trajetória, torque, grandezas físicas, exportação JSON/CSV/PNG.
 - **Testes:** `laboratorio-vetores/*.test.mjs` 27 (rodar com `node --test laboratorio-vetores/*.test.mjs`; não entram no `*.test.js` da raiz); 79 de interação no Chrome (todas as abas, edição, teclado, desfazer, salvar, operações, produtos, física, desafios, Aprender, ajuda, tela cheia), layout sem sobreposição em 1024×768, 768×1024, 390×844, 360×740 e 1920×969, toque (arrastar ponta e desenhar), desempenho de 1 a 3 ms por quadro; repositório 129/8 e questões 5/1 (sem falhas novas).
+- **Publicação:** commits `aecd186` (Etapa 13b) e `3b2164e` (Etapa 14) na `main` em 02/12/2026; o GitHub Pages publicou sem erro. Daqui em diante o proprietário pediu para publicar todas as alterações.
 - **Versão de cache:** `vetores-20261202-1` (página, `vetores-sim.js`, `vetores-lab.css` e as importações de `vector-core.mjs` e `vetores-desafios.mjs`).
 
 ## 3. Arquivos modificados
