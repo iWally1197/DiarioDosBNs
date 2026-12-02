@@ -7,13 +7,14 @@
 import {
   prepareSource, addSourceField, forceTorqueOn, cylinderInertia, sourceBox, boxOverlap,
   sourceCenterField, sourceSheetCurrent, EARTH_FIELD_T
-} from "./laboratorio-magnetismo-fontes.js?v=ima-20261202-1";
+} from "./laboratorio-magnetismo-fontes.js?v=ima-20261202-2";
 
-const VERSION = "ima-20261202-1";
+const VERSION = "ima-20261202-2";
 const STORE_KEY = "diario-bns-ima:v1";
 const G = 9.81;
 const WORLD_LIMIT = 1.0;           // a bancada vai de −1 m a +1 m
-const LINE_UNIT = 0.001;           // T·m de "fluxo no plano" por linha de campo (densidade 1×)
+const LINES_PER_MAGNET = 18;       // linhas por ímã na densidade 1×, como na bancada anterior
+const CORD_MAX = 0.4;              // comprimento máximo do cabo de força (m)
 const B_MIN = 2e-5, B_MAX = 5e-2;  // escala de intensidade (log), 20 µT a 50 mT
 const LIMITS = { magnet: 4, electromagnet: 3, compass: 8, probe: 1 };
 
@@ -56,17 +57,27 @@ function persist() {
 const NAMES = { magnet: "Ímã", electromagnet: "Eletroímã", compass: "Bússola", probe: "Medidor" };
 function make(kind, props = {}) {
   const base = { id: nextId++, kind, x: 0, y: 0, angle: 0 };
-  if (kind === "magnet") Object.assign(base, { length: 0.1, radius: 0.0125, remanence: 0.4, polarity: 1, pinned: false, vx: 0, vy: 0, w: 0 });
-  if (kind === "electromagnet") Object.assign(base, { length: 0.12, radius: 0.02, turns: 400, current: 3, core: true, pinned: true });
+  // ímã em barra de 12 cm × 4,5 cm, as proporções da bancada anterior
+  if (kind === "magnet") Object.assign(base, { length: 0.12, radius: 0.0225, remanence: 0.4, polarity: 1, pinned: false, vx: 0, vy: 0, w: 0 });
+  // o eletroímã começa desligado; liga pelo botão da fonte de alimentação
+  if (kind === "electromagnet") Object.assign(base, { length: 0.12, radius: 0.02, turns: 400, current: 3, core: true, pinned: true, powered: false });
   if (kind === "compass") Object.assign(base, { radius: 0.018, needle: Math.PI / 2, omega: 0 });
   if (kind === "probe") Object.assign(base, {});
-  return Object.assign(base, props);
+  Object.assign(base, props);
+  if (kind === "electromagnet" && !base.outlet) placeOutlet(base);
+  return base;
 }
+/** Tomada na bancada, ao lado e abaixo da fonte do eletroímã. */
+function placeOutlet(e) { e.outlet = { x: e.x + 0.13, y: e.y - 0.075 }; }
 const isSource = (o) => o.kind === "magnet" || o.kind === "electromagnet";
 const sources = () => state.objects.filter(isSource);
 const byId = (id) => state.objects.find((o) => o.id === id) || null;
 const selected = () => byId(state.selectedId);
 const label = (o) => {
+  if (o.kind === "magnet") {
+    const i = state.objects.filter((x) => x.kind === "magnet").indexOf(o);
+    return i <= 0 ? "Ímã A" : i === 1 ? "Ímã B" : `Ímã adicional ${i - 1}`;
+  }
   const same = state.objects.filter((x) => x.kind === o.kind);
   return same.length > 1 ? `${NAMES[o.kind]} ${same.indexOf(o) + 1}` : NAMES[o.kind];
 };
@@ -137,27 +148,27 @@ const SCENES = {
   barra: {
     hint: "Arraste o ímã e as bússolas. Selecione o ímã e gire-o pela alça redonda. As linhas saem do polo norte e entram no polo sul; o medidor mostra o valor de B.",
     build: () => [make("magnet", { x: 0, y: 0 }), make("compass", { x: -0.12, y: 0.075 }), make("compass", { x: 0.12, y: 0.075 }), make("compass", { x: 0, y: -0.085 }), make("probe", { x: 0.085, y: 0.03 })],
-    view: { x: 0, y: 0, w: 0.44, h: 0.26 }
+    view: { x: 0, y: 0, w: 0.56, h: 0.34 }
   },
   pares: {
     hint: "Aperte ▶ para soltar os ímãs: o norte de um encara o sul do outro e eles se atraem. Reinicie, inverta os polos de um deles e repita: polos iguais se repelem.",
     build: () => [make("magnet", { x: -0.1, y: 0, remanence: 1.0 }), make("magnet", { x: 0.1, y: 0, remanence: 1.0 })],
-    view: { x: 0, y: 0, w: 0.5, h: 0.24 }, forces: true
+    view: { x: 0, y: 0, w: 0.6, h: 0.3 }, forces: true
   },
   eletroima: {
-    hint: "Mude a corrente e o número de espiras no painel e veja o campo mudar. Inverta a corrente: os polos trocam de lugar e as bússolas giram. Desligue o núcleo de ferro para comparar.",
-    build: () => [make("electromagnet", { x: 0, y: 0 }), make("compass", { x: -0.15, y: 0.06 }), make("compass", { x: 0.15, y: 0.06 }), make("compass", { x: 0, y: 0.1 }), make("probe", { x: 0.11, y: -0.02 })],
-    view: { x: 0, y: 0.01, w: 0.46, h: 0.3 }
+    hint: "O eletroímã está desligado. Clique no botão ⏻ da fonte (ou no painel) para ligar: a corrente passa pela bobina e o campo aparece. Depois mude a corrente e as espiras, inverta a corrente e compare com e sem o núcleo de ferro.",
+    build: () => [make("electromagnet", { x: 0, y: 0, outlet: { x: -0.13, y: -0.075 } }), make("compass", { x: -0.15, y: 0.06 }), make("compass", { x: 0.15, y: 0.06 }), make("compass", { x: 0, y: 0.1 }), make("probe", { x: 0.11, y: -0.02 })],
+    view: { x: 0.01, y: 0, w: 0.48, h: 0.32 }
   },
   misto: {
-    hint: "O eletroímã está preso; o ímã está solto. Aperte ▶: o sul do ímã encara o norte do eletroímã e ele é atraído. Inverta a corrente para repelir.",
+    hint: "O eletroímã está preso e desligado; o ímã está solto. Ligue o eletroímã no botão ⏻ da fonte e aperte ▶: o sul do ímã encara o norte do eletroímã e ele é atraído. Inverta a corrente para repelir; desligue e a força some.",
     build: () => [make("electromagnet", { x: -0.09, y: 0 }), make("magnet", { x: 0.06, y: 0 })],
     view: { x: 0, y: 0, w: 0.5, h: 0.26 }, forces: true
   },
   livre: {
     hint: "Monte o seu experimento: adicione ímãs, eletroímãs, bússolas e o medidor pela caixa Adicionar. Use ▶ para soltar os ímãs.",
     build: () => [make("magnet", { x: 0, y: 0 })],
-    view: { x: 0, y: 0, w: 0.5, h: 0.3 }
+    view: { x: 0, y: 0, w: 0.6, h: 0.36 }
   }
 };
 
@@ -212,7 +223,7 @@ function zoomAt(factor, sx = (freeArea().right) / 2, sy = H / 2) {
 }
 
 /* ——————————————————— linhas de campo ——————————————————— */
-let lines = [];   // { x: Float32Array, y: Float32Array, b: Float32Array, n }
+let lines = [];   // Float32Array [x0, y0, x1, y1, …] em metros
 let lineStats = { ms: 0, count: 0, points: 0 };
 
 function viewBounds(pad = 0.25) {
@@ -221,29 +232,33 @@ function viewBounds(pad = 0.25) {
   return { x0: a.x - px, x1: b.x + px, y0: a.y - py, y1: b.y + py };
 }
 
-function traceDirection(sx, sy, dir, bounds, hBase, maxSteps, out) {
-  let x = sx, y = sy;
+/* Linhas de campo como na bancada anterior: cada fonte solta um leque de linhas
+   pela face do polo norte (18 por ímã na densidade 1×, espalhadas por 1,3 × a altura),
+   integradas por Runge–Kutta de 4ª ordem no sentido de B até entrarem num corpo
+   ou saírem da vista. A curvatura vem do campo calculado; a quantidade é fixa por fonte. */
+function traceFieldLine(sx, sy, bounds, step, maxSteps, bodies) {
+  const pts = [sx, sy];
   const B = { x: 0, y: 0, z: 0 };
-  const Lmin = 0.6 * Math.min(...prepared.map((p) => p.b * 2), 0.1);
-  let closed = false;
-  for (let k = 0; k < maxSteps; k++) {
-    // passo maior longe das fontes (a curvatura é pequena), menor perto delas
-    let dmin = Infinity;
-    for (const p of prepared) dmin = Math.min(dmin, Math.hypot(x - p.x, y - p.y) - p.b);
-    const h = hBase * clamp(dmin / Lmin, 1, 4);
-    fieldInto(x, y, B);
-    let m = Math.hypot(B.x, B.y);
-    if (m < 1e-10) break;
-    const mx = x + dir * 0.5 * h * B.x / m, my = y + dir * 0.5 * h * B.y / m;
-    fieldInto(mx, my, B);
-    m = Math.hypot(B.x, B.y);
-    if (m < 1e-10) break;
-    x += dir * h * B.x / m; y += dir * h * B.y / m;
-    out.push(x, y, m);
+  const dir = (px, py) => {
+    fieldInto(px, py, B);
+    const m = Math.hypot(B.x, B.y);
+    return m > 1e-11 ? [B.x / m, B.y / m] : null;
+  };
+  let x = sx, y = sy;
+  const probe = { x: 0, y: 0 };
+  for (let i = 0; i < maxSteps; i++) {
     if (x < bounds.x0 || x > bounds.x1 || y < bounds.y0 || y > bounds.y1) break;
-    if (k > 12 && Math.hypot(x - sx, y - sy) < h * 0.9) { out.push(sx, sy, m); closed = true; break; }
+    const k1 = dir(x, y); if (!k1) break;
+    const k2 = dir(x + k1[0] * step / 2, y + k1[1] * step / 2); if (!k2) break;
+    const k3 = dir(x + k2[0] * step / 2, y + k2[1] * step / 2); if (!k3) break;
+    const k4 = dir(x + k3[0] * step, y + k3[1] * step); if (!k4) break;
+    x += step * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]) / 6;
+    y += step * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]) / 6;
+    probe.x = x; probe.y = y;
+    if (bodies.some((o) => pointInSource(probe, o, 0.001))) break;
+    pts.push(x, y);
   }
-  return closed;
+  return pts;
 }
 
 function computeLines() {
@@ -251,49 +266,28 @@ function computeLines() {
   const t0 = performance.now();
   lines = [];
   if (!state.view.lines || !prepared.length) { lineStats = { ms: 0, count: 0, points: 0 }; return; }
-  const bounds = viewBounds(0.3);
-  const hBase = 2.6 / cam.scale;
-  const maxSteps = 5000;
-  const crossings = new Map(prepared.map((p) => [p, []]));
-  const order = [...prepared].sort((a, b) => Math.abs(sourceCenterField(b.ref)) * b.a - Math.abs(sourceCenterField(a.ref)) * a.a);
+  const v = viewBounds(0);
+  const bounds = { x0: v.x0 - 0.02, x1: v.x1 + 0.02, y0: v.y0 - 0.02, y1: v.y1 + 0.02 };
+  // passo de 4,5 mm como antes; mais fino quando a vista está ampliada, para a curva continuar lisa
+  const step = Math.min(0.0045, 4.5 / cam.scale);
+  const maxSteps = Math.ceil(240 * 0.0045 / step);
+  const bodies = sources();
   let points = 0;
-  for (const p of order) {
-    const flux = Math.abs(sourceCenterField(p.ref)) * 2 * p.a;
-    const n = clamp(Math.round(state.settings.density * flux / LINE_UNIT), 2, 28);
-    const spacing = (2 * p.a) / n;
+  for (const p of prepared) {
+    const src = p.ref, north = Math.sign(p.K);
+    const isMagnet = src.kind === "magnet";
+    const count = isMagnet ? Math.max(2, Math.round(LINES_PER_MAGNET * state.settings.density))
+      : Math.max(8, Math.floor(LINES_PER_MAGNET * state.settings.density * 0.65));
+    const spread = isMagnet ? 2 * src.radius * 1.3 : src.radius * 1.6;
+    const ahead = p.b + (isMagnet ? 0.004 : 0.006);
     const e1x = -p.uy, e1y = p.ux;
-    for (let i = 0; i < n; i++) {
-      const t = -p.a + (i + 0.5) * spacing;
-      if (crossings.get(p).some((c) => Math.abs(c - t) < 0.45 * spacing)) continue;
-      const sx = p.x + t * e1x, sy = p.y + t * e1y;
-      const fwd = [];
-      const closed = traceDirection(sx, sy, 1, bounds, hBase, maxSteps, fwd);
-      const bwd = [];
-      if (!closed) traceDirection(sx, sy, -1, bounds, hBase, maxSteps, bwd);
-      const count = fwd.length / 3 + bwd.length / 3 + 1;
-      const xs = new Float32Array(count), ys = new Float32Array(count), bs = new Float32Array(count);
-      let j = 0;
-      for (let k = bwd.length - 3; k >= 0; k -= 3) { xs[j] = bwd[k]; ys[j] = bwd[k + 1]; bs[j] = bwd[k + 2]; j++; }
-      const B0 = fieldInto(sx, sy, { x: 0, y: 0, z: 0 });
-      xs[j] = sx; ys[j] = sy; bs[j] = Math.hypot(B0.x, B0.y); j++;
-      for (let k = 0; k < fwd.length; k += 3) { xs[j] = fwd[k]; ys[j] = fwd[k + 1]; bs[j] = fwd[k + 2]; j++; }
-      // onde esta linha atravessa o plano médio de cada fonte (para não repetir linhas)
-      for (const q of prepared) {
-        const qe1x = -q.uy, qe1y = q.ux;
-        let prev = (xs[0] - q.x) * q.ux + (ys[0] - q.y) * q.uy;
-        for (let k = 1; k < count; k++) {
-          const cur = (xs[k] - q.x) * q.ux + (ys[k] - q.y) * q.uy;
-          if ((prev <= 0 && cur > 0) || (prev >= 0 && cur < 0)) {
-            const f = prev / (prev - cur);
-            const cx = xs[k - 1] + f * (xs[k] - xs[k - 1]), cy = ys[k - 1] + f * (ys[k] - ys[k - 1]);
-            const tt = (cx - q.x) * qe1x + (cy - q.y) * qe1y;
-            if (Math.abs(tt) < q.a) crossings.get(q).push(tt);
-          }
-          prev = cur;
-        }
-      }
-      lines.push({ x: xs, y: ys, b: bs, n: count, phase: (i * 0.37 + lines.length * 0.61) % 1 });
-      points += count;
+    for (let i = 0; i < count; i++) {
+      const t = ((i + 0.5) / count - 0.5) * spread;
+      const sx = p.x + p.ux * north * ahead + e1x * t, sy = p.y + p.uy * north * ahead + e1y * t;
+      const pts = traceFieldLine(sx, sy, bounds, step, maxSteps, bodies);
+      if (pts.length < 6) continue;
+      lines.push(Float32Array.from(pts));
+      points += pts.length / 2;
     }
   }
   lineStats = { ms: performance.now() - t0, count: lines.length, points };
@@ -524,58 +518,30 @@ function drawGrid() {
   ctx.stroke();
 }
 
-const BUCKETS = 6;
-function drawLines() {
-  const paths = Array.from({ length: BUCKETS }, () => new Path2D());
-  const onMap = state.view.map;
-  for (const L of lines) {
-    let prevBucket = -1, px = 0, py = 0;
-    for (let k = 0; k < L.n; k++) {
-      const sx = toScreenX(L.x[k]), sy = toScreenY(L.y[k]);
-      const bucket = Math.min(BUCKETS - 1, Math.floor(intensity(L.b[k]) * BUCKETS));
-      if (k > 0) {
-        const path = paths[Math.max(bucket, prevBucket)];
-        path.moveTo(px, py); path.lineTo(sx, sy);
-      }
-      px = sx; py = sy; prevBucket = bucket;
-    }
-  }
-  ctx.lineCap = "round";
-  for (let i = 0; i < BUCKETS; i++) {
-    const t = (i + 0.5) / BUCKETS;
-    ctx.strokeStyle = onMap ? `rgba(255,255,255,${0.35 + 0.55 * t})` : `rgba(${Math.round(150 + 90 * t)},${Math.round(185 + 55 * t)},255,${0.28 + 0.67 * t})`;
-    ctx.lineWidth = 1 + 1.1 * t;
-    ctx.stroke(paths[i]);
-  }
-  if (state.view.arrows) drawLineArrows();
+function drawArrow(x1, y1, x2, y2, color, width = 1.4, head = 5) {
+  const angle = Math.atan2(y2 - y1, x2 - x1);
+  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = width;
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x2, y2); ctx.lineTo(x2 - head * Math.cos(angle - 0.48), y2 - head * Math.sin(angle - 0.48)); ctx.lineTo(x2 - head * Math.cos(angle + 0.48), y2 - head * Math.sin(angle + 0.48)); ctx.closePath(); ctx.fill();
 }
 
-function drawLineArrows() {
-  const spacing = 125;
-  ctx.fillStyle = state.view.map ? "rgba(255,255,255,0.92)" : "#e7eeff";
+/* traço dourado fino e uma seta de sentido a 62% de cada linha, como na bancada anterior */
+function drawLines() {
+  ctx.save();
+  ctx.strokeStyle = "rgba(238,199,111,.78)"; ctx.lineWidth = 1.2; ctx.lineCap = "butt"; ctx.lineJoin = "miter";
+  ctx.beginPath();
   for (const L of lines) {
-    let acc = -spacing * (0.35 + 0.5 * L.phase);
-    let px = toScreenX(L.x[0]), py = toScreenY(L.y[0]);
-    for (let k = 1; k < L.n; k++) {
-      const sx = toScreenX(L.x[k]), sy = toScreenY(L.y[k]);
-      const seg = Math.hypot(sx - px, sy - py);
-      acc += seg;
-      if (acc >= spacing && seg > 0) {
-        acc = 0;
-        if (sx > -10 && sx < W + 10 && sy > -10 && sy < H + 10 && !sources().some((s) => pointInSource(toWorld(sx, sy), s, 0))) {
-          const ang = Math.atan2(sy - py, sx - px);
-          const t = intensity(L.b[k]);
-          const size = 5 + 2.5 * t;
-          ctx.globalAlpha = 0.45 + 0.55 * t;
-          ctx.save(); ctx.translate(sx, sy); ctx.rotate(ang);
-          ctx.beginPath(); ctx.moveTo(size, 0); ctx.lineTo(-size * 0.8, -size * 0.7); ctx.lineTo(-size * 0.35, 0); ctx.lineTo(-size * 0.8, size * 0.7); ctx.closePath(); ctx.fill();
-          ctx.restore();
-        }
-      }
-      px = sx; py = sy;
+    ctx.moveTo(toScreenX(L[0]), toScreenY(L[1]));
+    for (let k = 2; k < L.length; k += 2) ctx.lineTo(toScreenX(L[k]), toScreenY(L[k + 1]));
+  }
+  ctx.stroke();
+  if (state.view.arrows) {
+    for (const L of lines) {
+      const n = L.length / 2, i = Math.floor(n * 0.62);
+      if (i > 1 && i + 1 < n) drawArrow(toScreenX(L[2 * i]), toScreenY(L[2 * i + 1]), toScreenX(L[2 * i + 2]), toScreenY(L[2 * i + 3]), "#f5d788", 1, 4);
     }
   }
-  ctx.globalAlpha = 1;
+  ctx.restore();
 }
 
 function drawNeedles() {
@@ -612,57 +578,150 @@ function poleLetter(o, lx, letter, color, alpha = 1, size = 16) {
   ctx.globalAlpha = 1;
 }
 
+/* ímã permanente com o desenho da bancada anterior: metades azul (S) e vermelha (N),
+   contorno claro, letras brancas, seta interna S → N e o nome embaixo */
 function drawMagnet(m) {
-  const s = cam.scale, hl = m.length / 2 * s, hw = m.radius * s;
-  const north = m.polarity >= 0 ? 1 : -1;
+  const width = m.length * cam.scale, height = 2 * m.radius * cam.scale;
+  const northOnRight = m.polarity >= 0;
   localFrame(m);
-  ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = 14; ctx.shadowOffsetY = 4;
-  roundRect(-hl, -hw, 2 * hl, 2 * hw, Math.min(4, hw * 0.4));
-  ctx.fillStyle = "#000"; ctx.fill();
-  ctx.shadowColor = "transparent";
-  ctx.save(); ctx.clip();
-  const nCol = "#d9474a", sCol = "#3b6fd6";
-  ctx.fillStyle = north > 0 ? sCol : nCol; ctx.fillRect(-hl, -hw, hl, 2 * hw);
-  ctx.fillStyle = north > 0 ? nCol : sCol; ctx.fillRect(0, -hw, hl, 2 * hw);
-  const gloss = ctx.createLinearGradient(0, -hw, 0, hw);
-  gloss.addColorStop(0, "rgba(255,255,255,.28)"); gloss.addColorStop(0.45, "rgba(255,255,255,.04)"); gloss.addColorStop(1, "rgba(0,0,0,.25)");
-  ctx.fillStyle = gloss; ctx.fillRect(-hl, -hw, 2 * hl, 2 * hw);
+  ctx.shadowColor = "rgba(0,0,0,.35)"; ctx.shadowBlur = 9; ctx.shadowOffsetY = 3;
+  ctx.fillStyle = northOnRight ? "#4d73dc" : "#df5e58"; ctx.fillRect(-width / 2, -height / 2, width / 2, height);
+  ctx.fillStyle = northOnRight ? "#df5e58" : "#4d73dc"; ctx.fillRect(0, -height / 2, width / 2, height);
+  ctx.shadowColor = "transparent"; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+  ctx.strokeStyle = "#e9eff8"; ctx.lineWidth = 1.5; ctx.strokeRect(-width / 2, -height / 2, width, height);
+  ctx.fillStyle = "#fff"; ctx.font = `700 ${Math.max(12, Math.min(18, height * 0.48))}px system-ui`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(northOnRight ? "S" : "N", -width / 4, 0); ctx.fillText(northOnRight ? "N" : "S", width / 4, 0);
+  const start = northOnRight ? -width * 0.31 : width * 0.31, end = -start;
+  drawArrow(start, 0, end, 0, "rgba(255,255,255,.75)", 1.1, 4);
+  if (m.id === state.selectedId) {
+    ctx.setLineDash([5, 4]); ctx.strokeStyle = "#f0cd85"; ctx.lineWidth = 1.5;
+    ctx.strokeRect(-width / 2 - 4, -height / 2 - 4, width + 8, height + 8); ctx.setLineDash([]);
+  }
+  if (m.pinned) { ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.beginPath(); ctx.arc(0, height / 2 - 5, 2.5, 0, Math.PI * 2); ctx.fill(); }
   ctx.restore();
-  const isSel = m.id === state.selectedId;
-  roundRect(-hl, -hw, 2 * hl, 2 * hw, Math.min(4, hw * 0.4));
-  ctx.lineWidth = isSel ? 2.5 : 1; ctx.strokeStyle = isSel ? "#f0cd85" : "rgba(255,255,255,.35)"; ctx.stroke();
-  if (m.pinned) { ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.beginPath(); ctx.arc(0, 0, Math.max(2.5, hw * 0.18), 0, Math.PI * 2); ctx.fill(); }
+  ctx.fillStyle = "#d8e2f3"; ctx.font = "11px system-ui"; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+  ctx.fillText(label(m), toScreenX(m.x), toScreenY(m.y + m.radius + 0.023));
+}
+
+/* Geometria do conjunto do eletroímã em pixels, no referencial da bobina (x ao longo do eixo,
+   y para baixo na tela): bobina, fonte de alimentação com botão, saída do cabo e a tomada. */
+function emGeometry(e) {
+  const s = cam.scale, hl = e.length / 2 * s, hw = e.radius * s;
+  const bw = Math.max(78, 0.07 * s), bh = Math.max(26, 0.028 * s);
+  const by = hw + Math.max(16, 0.02 * s) + bh / 2;
+  const btnR = bh * 0.3;
+  const btn = localToScreen(e, bw / 2 - bh * 0.48, by);
+  const outlet = { x: toScreenX(e.outlet.x), y: toScreenY(e.outlet.y) };
+  // o cabo sai pelo canto de baixo da fonte do lado da tomada, para não cruzar o rótulo
+  const side = screenToLocal(e, outlet.x, outlet.y).lx >= 0 ? 1 : -1;
+  const cord = localToScreen(e, side * (bw / 2 - 8), by + bh / 2);
+  return { s, hl, hw, bw, bh, by, btnR, btn, cord, outlet, side };
+}
+const OUTLET_W = 46, OUTLET_H = 62;
+function screenToLocal(o, sx, sy) {
+  const c = Math.cos(o.angle), sn = Math.sin(o.angle);
+  const dx = sx - toScreenX(o.x), dy = sy - toScreenY(o.y);
+  return { lx: dx * c - dy * sn, ly: dx * sn + dy * c };
+}
+/** Ponto de saída do cabo na fonte, em metros. */
+function cordStartWorld(e) { const g = emGeometry(e); return toWorld(g.cord.x, g.cord.y); }
+/** O cabo tem comprimento limitado: se o eletroímã se afasta demais, a tomada vem junto. */
+function keepOutletInReach(e) {
+  const c = cordStartWorld(e);
+  const dx = e.outlet.x - c.x, dy = e.outlet.y - c.y, d = Math.hypot(dx, dy);
+  if (d > CORD_MAX) { e.outlet.x = c.x + dx / d * CORD_MAX; e.outlet.y = c.y + dy / d * CORD_MAX; }
+  e.outlet.x = clamp(e.outlet.x, -WORLD_LIMIT, WORLD_LIMIT); e.outlet.y = clamp(e.outlet.y, -WORLD_LIMIT, WORLD_LIMIT);
+}
+
+/* tomada de parede sobre a bancada, cabo de força com plugue e o cabo até a fonte */
+function drawPowerCord(e, g) {
+  const on = e.powered;
+  const o = g.outlet, start = g.cord;
+  // tomada
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,.38)"; ctx.shadowBlur = 12; ctx.shadowOffsetY = 5;
+  ctx.fillStyle = "#dbe4ee"; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.5;
+  roundRect(o.x - OUTLET_W / 2, o.y - OUTLET_H / 2, OUTLET_W, OUTLET_H, 9); ctx.fill(); ctx.stroke();
+  ctx.shadowColor = "transparent"; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+  ctx.fillStyle = "#bbc7d6"; ctx.beginPath(); ctx.arc(o.x, o.y - 5, 15, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#29384b";
+  ctx.beginPath(); ctx.arc(o.x - 6, o.y - 5, 2.6, 0, Math.PI * 2); ctx.arc(o.x + 6, o.y - 5, 2.6, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(o.x, o.y + 3, 2.4, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#58687d"; ctx.font = "700 8px system-ui"; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+  ctx.fillText("TOMADA", o.x, o.y + OUTLET_H / 2 - 7);
+  // o plugue fica virado para o lado de onde vem o cabo (dir = 1: cabo pela esquerda)
+  const dir = start.x <= o.x ? 1 : -1;
+  const plug = { x: o.x - 4 * dir, y: o.y - 5 };
+  const end = { x: plug.x - 22 * dir, y: plug.y };
+  // cabo: curva com folga para baixo, como um fio apoiado na bancada
+  const dist = Math.hypot(end.x - start.x, end.y - start.y);
+  const sag = Math.min(50, Math.max(12, dist * 0.16)), cy = Math.max(start.y, end.y) + sag;
+  const curve = (dy = 0) => { ctx.beginPath(); ctx.moveTo(start.x, start.y + dy); ctx.bezierCurveTo(start.x + (end.x - start.x) * 0.28, cy + dy, start.x + (end.x - start.x) * 0.72, cy + dy, end.x, end.y + dy); };
+  ctx.lineCap = "round";
+  curve(); ctx.strokeStyle = "rgba(0,0,0,.42)"; ctx.lineWidth = 9; ctx.stroke();
+  curve(); ctx.strokeStyle = on ? "#c78b45" : "#59687b"; ctx.lineWidth = 5; ctx.stroke();
+  curve(-1); ctx.strokeStyle = on ? "#ffe0a0" : "#99a8b9"; ctx.lineWidth = 1.2; ctx.stroke();
+  // plugue encaixado na tomada: capa do cabo, corpo e os pinos entrando nos furos
+  ctx.save(); ctx.translate(plug.x, plug.y); ctx.scale(dir, 1);
+  ctx.fillStyle = "#3a4558"; roundRect(-28, -5, 10, 10, 3); ctx.fill();
+  ctx.fillStyle = "#9baabd"; ctx.strokeStyle = "#e7edf5"; ctx.lineWidth = 1.2;
+  roundRect(-20, -11, 22, 22, 6); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#303d50"; roundRect(-15, -7, 9, 14, 3); ctx.fill();
+  ctx.strokeStyle = "#dfe6ee"; ctx.lineWidth = 2.6;
+  ctx.beginPath(); ctx.moveTo(2, -5); ctx.lineTo(7, -5); ctx.moveTo(2, 5); ctx.lineTo(7, 5); ctx.stroke();
   ctx.restore();
-  const size = clamp(hw * 1.15, 10, 26);
-  poleLetter(m, hl / 2 * north, "N", "#fff", 1, size);
-  poleLetter(m, -hl / 2 * north, "S", "#fff", 1, size);
+  ctx.fillStyle = "#e6b877"; ctx.beginPath(); ctx.arc(start.x, start.y, 3.5, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
 }
 
 function drawElectromagnet(e) {
-  const s = cam.scale, hl = e.length / 2 * s, hw = e.radius * s;
+  const g = emGeometry(e);
+  const { s, hl, hw, bw, bh, by } = g;
   const K = sourceSheetCurrent(e);
-  const I = e.current;
+  const I = e.current, on = e.powered;
   const nVis = clamp(Math.round(e.turns / 25), 4, 24);
   const pitch = (2 * hl) / nVis;
   const slant = pitch * 0.32;
   const copper = "#d58a3c", copperDark = "#7b4a1c";
   const isSel = e.id === state.selectedId;
+  drawPowerCord(e, g);
   localFrame(e);
-  // fios e pilha
-  const by = hw + 0.034 * s, bw = 0.05 * s, bh = Math.max(10, 0.017 * s);
+  // fios da bobina até os bornes da fonte
   const wirePath = [[-hl + pitch * 0.2, hw], [-hl + pitch * 0.2, by], [-bw / 2, by]];
   const wirePath2 = [[hl - pitch * 0.2, hw], [hl - pitch * 0.2, by], [bw / 2, by]];
   ctx.lineWidth = Math.max(2, 0.0022 * s); ctx.strokeStyle = "#c9d1df"; ctx.lineJoin = "round";
   for (const path of [wirePath, wirePath2]) { ctx.beginPath(); path.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke(); }
-  // pilha: + do lado por onde a corrente sai para a bobina
+  // fonte de alimentação: o + fica do lado por onde a corrente sai para a bobina
   const plusLeft = I >= 0;
-  roundRect(-bw / 2, by - bh / 2, bw, bh, 3);
-  const cell = ctx.createLinearGradient(0, by - bh / 2, 0, by + bh / 2);
-  cell.addColorStop(0, "#3a4458"); cell.addColorStop(1, "#1d2433");
-  ctx.fillStyle = cell; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.stroke();
-  ctx.fillStyle = "#e3b65e"; const capW = bw * 0.28;
-  ctx.fillRect(plusLeft ? -bw / 2 : bw / 2 - capW, by - bh / 2, capW, bh);
-  ctx.fillStyle = "#c9d1df"; ctx.fillRect(plusLeft ? -bw / 2 - 3 : bw / 2, by - bh * 0.22, 3, bh * 0.44);
+  ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = 10; ctx.shadowOffsetY = 3;
+  roundRect(-bw / 2, by - bh / 2, bw, bh, 5);
+  const body = ctx.createLinearGradient(0, by - bh / 2, 0, by + bh / 2);
+  body.addColorStop(0, "#2c3549"); body.addColorStop(1, "#171d2a");
+  ctx.fillStyle = body; ctx.fill();
+  ctx.shadowColor = "transparent"; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+  ctx.lineWidth = 1.2; ctx.strokeStyle = on ? "rgba(240,205,133,.85)" : "rgba(255,255,255,.3)"; ctx.stroke();
+  // bornes
+  for (const side of [-1, 1]) {
+    const isPlus = (side < 0) === plusLeft;
+    ctx.fillStyle = isPlus ? "#d9474a" : "#1f2531"; ctx.strokeStyle = "#c9d1df"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(side * bw / 2, by, 3.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  }
+  // visor
+  const dispX = -bw / 2 + 7, dispW = bw - bh * 0.96 - 12, dispH = bh - 10;
+  roundRect(dispX, by - dispH / 2, dispW, dispH, 3);
+  ctx.fillStyle = on ? "#0b1f17" : "#0a0e16"; ctx.fill();
+  // botão liga/desliga com luz
+  const bx = bw / 2 - bh * 0.48, r = g.btnR;
+  if (on) { ctx.shadowColor = "rgba(240,205,133,.9)"; ctx.shadowBlur = 12; }
+  ctx.beginPath(); ctx.arc(bx, by, r, 0, Math.PI * 2);
+  ctx.fillStyle = on ? "#f0cd85" : "#3a4458"; ctx.fill();
+  ctx.shadowColor = "transparent"; ctx.shadowBlur = 0;
+  ctx.lineWidth = 1.2; ctx.strokeStyle = on ? "#fff3d6" : "#8792a6"; ctx.stroke();
+  ctx.strokeStyle = on ? "#2b2210" : "#c9d1df"; ctx.lineWidth = 1.6; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.arc(bx, by + 0.5, r * 0.5, -Math.PI * 0.32, Math.PI * 1.32); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(bx, by - r * 0.68); ctx.lineTo(bx, by - r * 0.05); ctx.stroke();
+  ctx.beginPath(); ctx.arc(bx - r - 5, by - bh / 2 + 5, 2.2, 0, Math.PI * 2);
+  ctx.fillStyle = on ? "#66e4a3" : "#5b2a30"; ctx.fill();
   // espiras de trás (atrás do núcleo)
   ctx.lineCap = "round";
   ctx.lineWidth = Math.max(1.6, pitch * 0.42); ctx.strokeStyle = copperDark;
@@ -673,9 +732,9 @@ function drawElectromagnet(e) {
   // núcleo de ferro ou carretel vazio
   if (e.core) {
     roundRect(-hl - 0.006 * s, -hw * 0.78, 2 * hl + 0.012 * s, hw * 1.56, 3);
-    const g = ctx.createLinearGradient(0, -hw, 0, hw);
-    g.addColorStop(0, "#b7bfcc"); g.addColorStop(0.5, "#7c8596"); g.addColorStop(1, "#4b5260");
-    ctx.fillStyle = g; ctx.fill();
+    const gr = ctx.createLinearGradient(0, -hw, 0, hw);
+    gr.addColorStop(0, "#b7bfcc"); gr.addColorStop(0.5, "#7c8596"); gr.addColorStop(1, "#4b5260");
+    ctx.fillStyle = gr; ctx.fill();
   } else {
     roundRect(-hl, -hw * 0.78, 2 * hl, hw * 1.56, 3);
     ctx.fillStyle = "rgba(200,170,120,.16)"; ctx.fill();
@@ -690,23 +749,21 @@ function drawElectromagnet(e) {
     ctx.strokeStyle = grad;
     ctx.beginPath(); ctx.moveTo(x + slant, -hw - 1); ctx.lineTo(x - slant, hw + 1); ctx.stroke();
   }
-  // corrente convencional: na frente da bobina desce (local +y) quando K > 0
-  if (Math.abs(I) > 1e-6) {
+  // corrente convencional (só com a fonte ligada): na frente da bobina desce (local +y) quando K > 0
+  if (on && Math.abs(I) > 1e-6) {
     const dir = Math.sign(K);
     ctx.fillStyle = "#ffd36b";
     const speed = state.settings.reduceMotion ? 0 : 0.35 * Math.sqrt(Math.abs(I));
     const phase = (state.time * speed) % 1;
-    const r = clamp(pitch * 0.18, 1.6, 3.2);
+    const rr = clamp(pitch * 0.18, 1.6, 3.2);
     for (let i = 0; i < nVis; i++) {
       const x = -hl + (i + 0.5) * pitch;
       for (let d = 0; d < 2; d++) {
         const u = ((d * 0.5 + phase * dir) % 1 + 1) % 1;
-        const yy = -hw + u * 2 * hw;
-        const xx = x + slant - u * 2 * slant;
-        ctx.beginPath(); ctx.arc(xx, yy, r, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(x + slant - u * 2 * slant, -hw + u * 2 * hw, rr, 0, Math.PI * 2); ctx.fill();
       }
     }
-    // pontos ao longo dos fios (da pilha para a bobina pelo +)
+    // pontos ao longo dos fios (da fonte para a bobina pelo +)
     const wires = plusLeft ? [wirePath.slice().reverse(), wirePath2] : [wirePath2.slice().reverse(), wirePath];
     const flowSpeed = speed * 0.6;
     wires.forEach((path) => {
@@ -728,13 +785,19 @@ function drawElectromagnet(e) {
     ctx.lineWidth = 2; ctx.setLineDash([6, 4]); ctx.strokeStyle = "#f0cd85"; ctx.stroke(); ctx.setLineDash([]);
   }
   ctx.restore();
-  // rótulos (sempre na horizontal)
-  const bp = localToScreen(e, 0, by + bh / 2 + 12);
-  ctx.font = `600 12px "JetBrains Mono", ui-monospace, monospace`;
-  ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "#ffe2a6";
-  ctx.fillText(`I = ${fmt(I, 1, 1)} A`, bp.x, bp.y);
+  // textos sempre na horizontal
+  const dp = localToScreen(e, dispX + dispW / 2, by);
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.font = `600 ${bh > 30 ? 12 : 11}px "JetBrains Mono", ui-monospace, monospace`;
+  ctx.fillStyle = on ? "#7be0a6" : "#5b6578";
+  ctx.fillText(on ? `${fmt(I, 1, 1)} A` : "– – –", dp.x, dp.y + 0.5);
+  const bp = localToScreen(e, -g.side * bw * 0.18, by + bh / 2 + 12);
+  ctx.font = `700 11px "DM Sans", system-ui, sans-serif`;
+  ctx.fillStyle = on ? "#f0cd85" : "#9aa6b8";
+  ctx.fillText(on ? "LIGADO" : "DESLIGADO", bp.x, bp.y);
+  ctx.font = `700 13px "DM Sans", system-ui, sans-serif`;
   const pl = localToScreen(e, (plusLeft ? -bw / 2 - 11 : bw / 2 + 11), by);
-  ctx.fillStyle = "#e3b65e"; ctx.font = `700 13px "DM Sans", system-ui, sans-serif`; ctx.fillText("+", pl.x, pl.y);
+  ctx.fillStyle = "#e3b65e"; ctx.fillText("+", pl.x, pl.y);
   const mi = localToScreen(e, (plusLeft ? bw / 2 + 11 : -bw / 2 - 11), by);
   ctx.fillStyle = "#c9d1df"; ctx.fillText("−", mi.x, mi.y);
   if (K) {
@@ -887,11 +950,34 @@ function hitTest(sx, sy) {
   for (const o of objs) if (o.kind === "magnet" && pointInSource(w, o, tol)) return o;
   for (const o of objs) if (o.kind === "electromagnet") {
     if (pointInSource(w, o, tol)) return o;
-    const c = Math.cos(o.angle), s = Math.sin(o.angle), dx = w.x - o.x, dy = w.y - o.y;
-    const lx = dx * c + dy * s, ly = -dx * s + dy * c;
-    if (Math.abs(lx) < 0.035 + tol && ly < -o.radius && ly > -(o.radius + 0.05 + tol)) return o; // pilha e fios
+    const g = emGeometry(o), l = screenToLocal(o, sx, sy);
+    if (Math.abs(l.lx) <= g.bw / 2 + 6 && l.ly >= g.hw && l.ly <= g.by + g.bh / 2 + 6) return o; // fios e fonte
   }
   return null;
+}
+/** Botão ⏻ da fonte de algum eletroímã sob o ponteiro. */
+function powerButtonAt(sx, sy, touch = false) {
+  for (const o of [...state.objects].reverse()) {
+    if (o.kind !== "electromagnet") continue;
+    const g = emGeometry(o);
+    if (Math.hypot(sx - g.btn.x, sy - g.btn.y) <= Math.max(g.btnR + 3, touch ? 20 : 13)) return o;
+  }
+  return null;
+}
+function outletAt(sx, sy) {
+  for (const o of [...state.objects].reverse()) {
+    if (o.kind !== "electromagnet") continue;
+    const p = emGeometry(o).outlet;
+    if (Math.abs(sx - p.x) <= OUTLET_W / 2 + 4 && Math.abs(sy - p.y) <= OUTLET_H / 2 + 4) return o;
+  }
+  return null;
+}
+function togglePower(o) {
+  if (o?.kind !== "electromagnet") return;
+  o.powered = !o.powered;
+  if (!state.playing) snapCompasses();
+  changed(); renderPanel(); scheduleSummary();
+  announce(o.powered ? `${label(o)} ligado: há corrente na bobina.` : `${label(o)} desligado: sem corrente, sem campo da bobina.`);
 }
 
 const pointers = new Map();
@@ -922,6 +1008,21 @@ canvas.addEventListener("pointerdown", (e) => {
       return;
     }
   }
+  const btnHit = powerButtonAt(p.x, p.y, e.pointerType === "touch");
+  if (btnHit) {
+    select(btnHit.id);
+    togglePower(btnHit);
+    gesture = { type: "button" };
+    return;
+  }
+  const plugHit = outletAt(p.x, p.y);
+  if (plugHit) {
+    select(plugHit.id);
+    const w = toWorld(p.x, p.y);
+    gesture = { type: "outlet", id: plugHit.id, dx: plugHit.outlet.x - w.x, dy: plugHit.outlet.y - w.y };
+    canvas.classList.add("is-grabbing");
+    return;
+  }
   const hit = hitTest(p.x, p.y);
   if (hit) {
     select(hit.id);
@@ -940,6 +1041,7 @@ canvas.addEventListener("pointermove", (e) => {
   const p = stagePoint(e);
   if (pointers.has(e.pointerId)) pointers.set(e.pointerId, p);
   if (!gesture) { hoverCursor(p); return; }
+  if (gesture.type === "button") return;
   if (gesture.type === "pinch" && pointers.size >= 2) {
     const [a, b] = [...pointers.values()];
     const d = Math.hypot(a.x - b.x, a.y - b.y);
@@ -958,11 +1060,19 @@ canvas.addEventListener("pointermove", (e) => {
     return;
   }
   const o = byId(gesture.id); if (!o) return;
+  if (gesture.type === "outlet") {
+    const w = toWorld(p.x, p.y);
+    o.outlet.x = w.x + gesture.dx; o.outlet.y = w.y + gesture.dy;
+    const c = cordStartWorld(o), d = Math.hypot(o.outlet.x - c.x, o.outlet.y - c.y);
+    if (d > CORD_MAX) { o.outlet.x = c.x + (o.outlet.x - c.x) / d * CORD_MAX; o.outlet.y = c.y + (o.outlet.y - c.y) / d * CORD_MAX; }
+    needsDraw = true;
+    return;
+  }
   if (gesture.type === "drag") {
     if (Math.hypot(p.x - gesture.start.x, p.y - gesture.start.y) > 2) gesture.moved = true;
     const w = toWorld(p.x, p.y);
     o.x = clamp(w.x + gesture.dx, -WORLD_LIMIT, WORLD_LIMIT); o.y = clamp(w.y + gesture.dy, -WORLD_LIMIT, WORLD_LIMIT);
-    if (isSource(o)) { pushOut(o, sources()); changed(); syncPanelValues(); }
+    if (isSource(o)) { pushOut(o, sources()); if (o.kind === "electromagnet") keepOutletInReach(o); changed(); syncPanelValues(); }
     else { if (!state.playing || state.settings.reduceMotion) snapCompasses(); needsDraw = true; syncPanelValues(); }
   } else if (gesture.type === "rotate") {
     const c = { x: toScreenX(o.x), y: toScreenY(o.y) };
@@ -975,6 +1085,7 @@ canvas.addEventListener("pointermove", (e) => {
     o.angle = ang;
     if (isSource(o)) { pushOut(o, sources()); if (sources().some((s) => s !== o && boxOverlap(boxOf(o), boxOf(s)))) o.angle = old; }
     if (o.kind === "magnet") o.w = 0;
+    if (o.kind === "electromagnet") keepOutletInReach(o);
     changed(); syncPanelValues();
   }
 });
@@ -999,7 +1110,8 @@ canvas.addEventListener("lostpointercapture", (e) => { if (pointers.has(e.pointe
 function hoverCursor(p) {
   const sel = selected();
   if (sel && isSource(sel)) { const h = handlePos(sel); if (Math.hypot(p.x - h.x, p.y - h.y) < 15) { canvas.className = "is-rotate"; return; } }
-  canvas.className = hitTest(p.x, p.y) ? "is-grab" : "";
+  if (powerButtonAt(p.x, p.y)) { canvas.className = "is-button"; return; }
+  canvas.className = hitTest(p.x, p.y) || outletAt(p.x, p.y) ? "is-grab" : "";
 }
 
 canvas.addEventListener("wheel", (e) => {
@@ -1015,7 +1127,7 @@ canvas.addEventListener("keydown", (e) => {
   if (move && o) {
     e.preventDefault();
     o.x = clamp(o.x + move[0], -WORLD_LIMIT, WORLD_LIMIT); o.y = clamp(o.y + move[1], -WORLD_LIMIT, WORLD_LIMIT);
-    if (isSource(o)) { pushOut(o, sources()); changed(); } else { snapCompasses(); needsDraw = true; }
+    if (isSource(o)) { pushOut(o, sources()); if (o.kind === "electromagnet") keepOutletInReach(o); changed(); } else { snapCompasses(); needsDraw = true; }
     syncPanelValues(); scheduleSummary();
     return;
   }
@@ -1025,6 +1137,7 @@ canvas.addEventListener("keydown", (e) => {
     o.angle += (key === "q" ? 1 : -1) * (e.shiftKey ? Math.PI / 180 : Math.PI / 12);
     pushOut(o, sources()); changed(); syncPanelValues(); scheduleSummary();
   } else if (key === "f" && o) { e.preventDefault(); flip(o); }
+  else if (key === "l" && o?.kind === "electromagnet") { e.preventDefault(); togglePower(o); }
   else if ((e.key === "Delete" || e.key === "Backspace") && o) { e.preventDefault(); remove(o); }
   else if (key === "n") {
     e.preventDefault();
@@ -1074,6 +1187,7 @@ function add(kind) {
       if (!clash) break outer;
     }
   }
+  if (o.kind === "electromagnet") placeOutlet(o);
   state.objects.push(o);
   state.selectedId = o.id;
   if (!state.playing || o.kind === "compass") snapCompasses();
@@ -1120,7 +1234,12 @@ function renderPanel() {
       <p class="sim-note">Solto, o ímã se move com ▶ quando a força vence o atrito.</p>`;
   } else if (o.kind === "electromagnet") {
     panelBody.innerHTML = `
-      ${rangeRow("current", "Corrente", -5, 5, 0.1, o.current, `${fmt(o.current, 1, 1)} A`)}
+      <button type="button" class="sim-power${o.powered ? " is-on" : ""}" data-act="power" aria-pressed="${o.powered}">
+        <span class="sim-power-icon" aria-hidden="true">⏻</span>
+        <span class="sim-power-text"><b>${o.powered ? "Ligado" : "Desligado"}</b><small>${o.powered ? "Clique para desligar a fonte" : "Clique para ligar a fonte"}</small></span>
+        <span class="sim-power-led" aria-hidden="true"></span>
+      </button>
+      ${rangeRow("current", "Corrente da fonte", -5, 5, 0.1, o.current, `${fmt(o.current, 1, 1)} A`)}
       <div class="sim-btn-row"><button type="button" class="sim-btn" data-act="flip">⇄ Inverter corrente</button><button type="button" class="sim-btn is-danger" data-act="remove">Remover</button></div>
       ${rangeRow("turns", "Número de espiras", 50, 600, 10, o.turns, `${o.turns}`)}
       <label class="sim-switch"><input type="checkbox" data-p="core" ${o.core ? "checked" : ""}><span>Núcleo de ferro</span></label>
@@ -1152,8 +1271,8 @@ function syncPanelValues() {
     setOut("bc", formatField(sourceCenterField(o)));
   } else if (o.kind === "electromagnet") {
     setOut("bc", formatField(Math.abs(sourceCenterField(o))));
-    setOut("ni", `${fmt(Math.abs(o.turns * o.current / o.length), 0)} A/m`);
-    setOut("poles", Math.abs(o.current) < 1e-6 ? "Sem corrente: a bobina não tem polos." : `Regra da mão direita: com a corrente ${o.current > 0 ? "descendo" : "subindo"} pela frente das espiras, o norte fica no lado marcado N.`);
+    setOut("ni", `${fmt(o.powered ? Math.abs(o.turns * o.current / o.length) : 0, 0)} A/m`);
+    setOut("poles", !o.powered ? "Desligado: não passa corrente pela bobina, então ela não produz campo nem tem polos. Ligue no botão ⏻ (aqui, na fonte ou com a tecla L)." : Math.abs(o.current) < 1e-6 ? "Sem corrente: a bobina não tem polos." : `Regra da mão direita: com a corrente ${o.current > 0 ? "descendo" : "subindo"} pela frente das espiras, o norte fica no lado marcado N.`);
   } else if (o.kind === "compass") {
     const B = fieldAt(o.x, o.y);
     setOut("cb", formatField(B.magnitude)); setOut("cdir", B.magnitude > 1e-9 ? `${fmt(deg(Math.atan2(B.y, B.x)), 0)}°` : "indefinida");
@@ -1182,6 +1301,7 @@ panelBody.addEventListener("change", (e) => {
 panelBody.addEventListener("click", (e) => {
   const act = e.target.closest("[data-act]")?.dataset.act; const o = selected(); if (!act || !o) return;
   if (act === "flip") flip(o);
+  if (act === "power") { togglePower(o); panelBody.querySelector('[data-act="power"]')?.focus(); }
   if (act === "remove") remove(o);
 });
 
@@ -1287,7 +1407,7 @@ function scheduleSummary() {
       text += ` Selecionado: ${label(o)}`;
       if (isSource(o)) {
         const north = o.kind === "magnet" ? (o.polarity >= 0 ? o.angle : o.angle + Math.PI) : (o.current >= 0 ? o.angle : o.angle + Math.PI);
-        text += o.kind === "electromagnet" && Math.abs(o.current) < 1e-6 ? ", sem corrente" : `, norte apontando para ${Math.round(deg(north))} graus`;
+        text += o.kind === "electromagnet" && !o.powered ? ", desligado" : o.kind === "electromagnet" && Math.abs(o.current) < 1e-6 ? ", sem corrente" : `, norte apontando para ${Math.round(deg(north))} graus`;
       }
       text += ".";
     }
@@ -1333,6 +1453,8 @@ window.__ima = {
   forces: () => { computeForces(); return Object.fromEntries(forces); },
   step: (n = 1, dt = 1 / 60) => { for (let i = 0; i < n; i++) stepPhysics(dt); needsDraw = true; },
   toScreen: (x, y) => ({ x: toScreenX(x), y: toScreenY(y) }),
-  loadScene, add, select, setPlaying,
+  loadScene, add, select, setPlaying, togglePower,
+  powerButton: (id) => { const o = byId(id); return o ? emGeometry(o).btn : null; },
+  outletScreen: (id) => { const o = byId(id); return o ? emGeometry(o).outlet : null; },
   bench(n = 20) { const t = []; for (let i = 0; i < n; i++) { dirty.lines = dirty.map = dirty.needles = true; const t0 = performance.now(); draw(); t.push(performance.now() - t0); } t.sort((a, b) => a - b); return { median: t[t.length >> 1], max: t[t.length - 1] }; }
 };

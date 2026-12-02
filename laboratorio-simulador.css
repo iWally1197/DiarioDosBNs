@@ -217,6 +217,25 @@
 }
 .sim-page .sim-btn:hover { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.28); }
 .sim-page .sim-btn.is-danger:hover { border-color: #ff8a8a; color: #ffd2d2; }
+.sim-page .sim-stage canvas.is-button { cursor: pointer; }
+/* botão liga/desliga do eletroímã */
+.sim-page .sim-power {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; margin: 2px 0 10px; padding: 8px 12px;
+  border: 1px solid var(--sim-glass-line); border-radius: 10px; background: rgba(255,255,255,.04);
+  color: var(--sim-ink); text-align: left; cursor: pointer; transition: background .15s, border-color .15s;
+}
+.sim-page .sim-power:hover { background: rgba(255,255,255,.09); border-color: rgba(255,255,255,.28); }
+.sim-page .sim-power-icon {
+  display: grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: 50%;
+  background: #3a4458; color: #c9d1df; font-size: 1.05rem; line-height: 1;
+}
+.sim-page .sim-power-text { display: grid; flex: 1; line-height: 1.2; }
+.sim-page .sim-power-text b { font-size: .9rem; }
+.sim-page .sim-power-text small { font-size: .72rem; color: var(--sim-ink-dim); }
+.sim-page .sim-power-led { width: 9px; height: 9px; flex: none; border-radius: 50%; background: #5b2a30; }
+.sim-page .sim-power.is-on { border-color: rgba(240,205,133,.7); background: rgba(240,205,133,.1); }
+.sim-page .sim-power.is-on .sim-power-icon { background: #f0cd85; color: #2b2210; box-shadow: 0 0 12px rgba(240,205,133,.7); }
+.sim-page .sim-power.is-on .sim-power-led { background: #66e4a3; box-shadow: 0 0 8px rgba(102,228,163,.8); }
 .sim-page .sim-readouts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0 0; }
 .sim-page .sim-readouts div { padding: 6px 8px; border-radius: 8px; background: rgba(255,255,255,.05); }
 .sim-page .sim-readouts dt { font-size: .7rem; color: var(--sim-ink-dim); }

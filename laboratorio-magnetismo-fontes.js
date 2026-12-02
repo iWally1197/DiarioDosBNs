@@ -110,6 +110,7 @@ export function sourceSheetCurrent(source) {
   if (source.kind === "magnet") {
     return (source.remanence / MU0) * (source.polarity < 0 ? -1 : 1);
   }
+  if (source.powered === false) return 0; // fonte desligada: sem corrente, sem campo (núcleo linear, sem magnetismo residual)
   const nI = (source.turns * source.current) / source.length;
   if (!source.core || !nI) return nI;
   const chiEff = IRON_SUSCEPTIBILITY / (1 + demagnetizingFactor(source.length, source.radius) * IRON_SUSCEPTIBILITY);

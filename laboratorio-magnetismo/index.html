@@ -10,10 +10,10 @@
   <title>Ímãs e eletroímãs — Laboratórios do Diário dos BNs</title>
   <link rel="icon" type="image/jpeg" href="assets-diario-dos-bns-logo.jpeg">
   <link rel="stylesheet" href="styles.css?v=sem-ia-20261130-1">
-  <link rel="stylesheet" href="laboratorio-simulador.css?v=ima-20261202-1">
+  <link rel="stylesheet" href="laboratorio-simulador.css?v=ima-20261202-2">
   <script src="script.js?v=menu-button-20261014-2" defer></script>
   <script src="quick-menu.js?v=sem-ia-20261130-1" defer></script>
-  <script type="module" src="laboratorio-magnetismo-sim.js?v=ima-20261202-1"></script>
+  <script type="module" src="laboratorio-magnetismo-sim.js?v=ima-20261202-2"></script>
   <script defer data-diario-accessibility="true" src="accessibility.js?v=accessibility-20261013-1"></script>
 <!-- ds:start --><script>try{var d=document.documentElement;if(!d.dataset.theme){d.dataset.theme=localStorage.getItem('diario-bns-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}}catch(e){}</script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=JetBrains+Mono:wght@400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=JetBrains+Mono:wght@400;500&display=swap"></noscript><link rel="stylesheet" href="/ds.css?v=caderno-20261201-1"><script defer src="/ds.js?v=caderno-20261201-1"></script><!-- ds:end -->
 </head>
@@ -139,7 +139,7 @@
         <summary>Sobre o modelo físico e seus limites</summary>
         <p>Cada ímã é um cilindro uniformemente magnetizado e cada eletroímã é uma bobina cilíndrica. As duas fontes têm o mesmo campo de uma folha de corrente (K = M no ímã; K = N·I/L na bobina), calculado em três dimensões pela fórmula exata de Derby e Olbert. A bancada é o plano que contém os eixos de todas as fontes; nesse plano o campo não tem componente perpendicular, então o desenho mostra o campo completo, não uma projeção.</p>
         <p>As forças e os torques são a força de Lorentz sobre essas correntes equivalentes, somada sobre a superfície de cada ímã. Os ímãs soltos deslizam com atrito de bancada (ajustável) e colidem sem quicar. O eletroímã fica preso à bancada.</p>
-        <p><strong>Aproximações:</strong> a magnetização dos ímãs é rígida e uniforme; o núcleo de ferro é linear até saturar (1,7 MA/m), sem histerese; a densidade de linhas é proporcional ao fluxo de cada fonte no plano (com no mínimo duas linhas por fonte ativa), por isso serve para comparar, mas o valor exato vem do medidor; o campo da Terra é simplificado como uniforme. O tempo de oscilação das bússolas é ilustrativo: a direção em que elas param é a do campo calculado.</p>
+        <p><strong>Aproximações:</strong> a magnetização dos ímãs é rígida e uniforme; o núcleo de ferro é linear até saturar (1,7 MA/m), sem histerese; as linhas de campo seguem o desenho da bancada anterior: um número fixo de linhas sai da face norte de cada fonte (18 por ímã na densidade 1×) e é traçado pelo campo calculado, por isso a forma das linhas é a do campo, mas a quantidade é só ilustrativa e o valor de B vem do medidor; no eletroímã desligado não há corrente e, como o núcleo é linear, o campo da bobina desaparece por completo (um ferro real guardaria um pouco de magnetismo residual); o campo da Terra é simplificado como uniforme. O tempo de oscilação das bússolas é ilustrativo: a direção em que elas param é a do campo calculado.</p>
       </details>
       <p class="sim-advanced-link"><a href="/laboratorio-magnetismo-completo/">Bancada avançada (versão anterior): gráficos, exportação CSV, esferas de metal e medidor de energia induzida →</a></p>
     </section>
@@ -151,14 +151,15 @@
         <ul>
           <li><b>Arraste</b> ímãs, eletroímãs, bússolas e o medidor. Toque em um objeto para ver os ajustes dele no painel.</li>
           <li><b>Gire</b> um ímã ou eletroímã pela alça redonda que aparece ao lado do polo norte quando ele está selecionado.</li>
+          <li><b>Eletroímã:</b> ele vem ligado à tomada pela fonte de alimentação e começa <b>desligado</b>. Clique no botão ⏻ da fonte (ou no painel) para ligar e desligar. A tomada pode ser arrastada; o cabo acompanha o eletroímã.</li>
           <li><b>Arraste o fundo</b> para mover a vista; use a roda do mouse, os botões + e − ou dois dedos para o zoom.</li>
           <li><b>▶ Iniciar</b> solta os ímãs para que as forças magnéticas os movam. <b>⟲</b> volta o experimento ao começo.</li>
         </ul>
         <h3>Teclado</h3>
-        <p>Com a bancada em foco: <kbd>N</kbd> seleciona o próximo objeto, setas movem (com <kbd>Shift</kbd>, 1 mm), <kbd>Q</kbd>/<kbd>E</kbd> giram 15°, <kbd>F</kbd> inverte polos ou corrente, <kbd>Delete</kbd> remove, <kbd>Espaço</kbd> inicia ou pausa, <kbd>+</kbd>/<kbd>−</kbd> fazem zoom.</p>
+        <p>Com a bancada em foco: <kbd>N</kbd> seleciona o próximo objeto, setas movem (com <kbd>Shift</kbd>, 1 mm), <kbd>Q</kbd>/<kbd>E</kbd> giram 15°, <kbd>F</kbd> inverte polos ou corrente, <kbd>L</kbd> liga ou desliga o eletroímã selecionado, <kbd>Delete</kbd> remove, <kbd>Espaço</kbd> inicia ou pausa, <kbd>+</kbd>/<kbd>−</kbd> fazem zoom.</p>
         <h3>Visualizações</h3>
         <ul>
-          <li><b>Linhas de campo:</b> a direção de B em cada ponto; as setas indicam o sentido. Linhas mais juntas e mais claras indicam campo mais intenso.</li>
+          <li><b>Linhas de campo:</b> saem do polo norte e mostram a direção de B em cada ponto; a seta indica o sentido. Linhas mais juntas indicam campo mais intenso; o valor exato vem do medidor.</li>
           <li><b>Grade de bússolas:</b> agulhas pequenas apontam como B; ficam mais visíveis onde o campo é mais forte.</li>
           <li><b>Mapa de intensidade:</b> cor proporcional ao logaritmo de |B|, de 20 µT a 50 mT.</li>
           <li><b>Forças:</b> seta da força magnética resultante sobre cada ímã solto, com o valor em newtons.</li>

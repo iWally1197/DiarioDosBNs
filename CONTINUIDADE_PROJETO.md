@@ -2,7 +2,7 @@
 
 > **Leia este arquivo primeiro em toda nova sessão.** Depois analise o código atual e continue de onde parou. Não recomece do zero e preserve todas as funcionalidades existentes.
 
-Última atualização: 02/12/2026 · Etapa mais recente: **13 — Redesign da aba Laboratórios e novo laboratório de ímãs e eletroímãs** (depois da **12b — revisão rápida de bugs**)
+Última atualização: 02/12/2026 · Etapa mais recente: **13b — Visual anterior dos ímãs e alimentação do eletroímã** (depois da **13 — Redesign da aba Laboratórios e novo laboratório de ímãs e eletroímãs**)
 
 ---
 
@@ -183,6 +183,13 @@
 - **Bancada antiga preservada:** a página anterior (gráficos, CSV, esferas de metal, medidor de energia induzida) foi movida, sem mudar o código, para `/laboratorio-magnetismo-completo/` (`laboratorio-magnetismo-completo/index.html` e `.html`), com `noindex` e links de ida e volta. Ela continua usando `laboratorio-magnetismo.js`, `.css` e `-core.js`.
 - **Testes:** novos `laboratorio-magnetismo-fontes.test.js` (12) e `laboratorio-magnetismo-sim.test.js` (5); repositório 128 passam / 8 falham (as mesmas 8 da linha de base) e questões 5/1. No Chrome (SwiftShader): 43 testes de interação (arrastar, girar, inverter, adicionar/remover, teclado, zoom, tela cheia, configurações, ajuda, corrente/espiras/núcleo, bússolas, passo, fixar, atrito, legenda, desempenho de 2 a 10 ms por quadro, layout sem sobreposição em 1024×768, 1920×969, 768×1024, 390×844 e 360×740), toque no celular e catálogo (chips, busca, vazio, limpar, 390 px sem rolagem lateral).
 - **Versões de cache:** `ima-20261202-1` (páginas de ímãs, `laboratorio-simulador.css`, `laboratorio-magnetismo-sim.js`, `laboratorio-magnetismo-fontes.js`, `laboratorio-catalogo.css`, `laboratorio-catalogo-ui.js` nas duas páginas do catálogo).
+
+### Etapa 13b — Visual anterior dos ímãs e alimentação do eletroímã (pedido do proprietário: "restaurar visual dos ímãs e implementar alimentação do eletroímã")
+- **Ímãs permanentes com o visual da bancada anterior** (copiado de `drawMagnet` e `drawFieldLines` de `laboratorio-magnetismo.js`): barra de 12 cm × 4,5 cm, metades azul `#4d73dc` (S) e vermelha `#df5e58` (N), contorno `#e9eff8`, letras brancas, seta interna S → N, nome "Ímã A", "Ímã B", "Ímã adicional n" acima do ímã. Seleção: contorno tracejado dourado por fora (o ímã não muda).
+- **Linhas de campo como antes:** 18 linhas por ímã (densidade 1×; o ajuste de densidade multiplica), saindo da face norte espalhadas por 1,3 × a altura, Runge–Kutta 4 com passo de 4,5 mm (mais fino com zoom), param ao entrar num corpo ou sair da vista; traço dourado `rgba(238,199,111,.78)` de 1,2 px e uma seta `#f5d788` a 62% de cada linha. O eletroímã ligado solta 11 linhas (máx(8, 0,65 × 18)), como a bobina antiga. A forma vem do campo calculado pelo modelo novo; a quantidade é fixa (texto "Sobre o modelo" atualizado).
+- **Eletroímã com alimentação:** a pilha virou uma fonte de alimentação com visor (corrente quando ligada, "– – –" desligada), luz e botão ⏻; cabo de força com plugue até uma tomada sobre a bancada (desenho da tomada e do plugue reaproveitado da bancada anterior). **Começa desligado** (`powered: false`). Liga e desliga pelo botão ⏻ da fonte (clique ou toque), pelo botão "Ligado/Desligado" no painel (`aria-pressed`) ou pela tecla L. Desligado: K = 0 em `sourceSheetCurrent` (sem campo, sem polos, sem força, sem linhas, sem animação de corrente); a corrente ajustada fica guardada. O cabo é uma curva com folga que acompanha o eletroímã; a tomada pode ser arrastada e, se o eletroímã se afastar mais de 40 cm, ela vem junto. Experimentos "Eletroímã" e "Ímã e eletroímã": instruções falam em ligar primeiro.
+- **Testes:** novo teste da fonte desligada em `laboratorio-magnetismo-fontes.test.js`; 47 testes de interação anteriores (ajustados: versão, ligar antes de medir, contato dos ímãs de 12 cm) e 25 novos no Chrome (desligado sem força nem movimento, botão da fonte, painel, tecla L, força de atração e repulsão ao religar com corrente invertida, tomada arrastável, cabo limitado, 18/36 linhas, tamanho 12 × 4,5 cm, toque no celular, desempenho de ~5 ms); repositório 129/8 (as mesmas 8 falhas) e questões 5/1.
+- **Versão de cache:** `ima-20261202-2` (páginas de ímãs, `laboratorio-simulador.css`, `laboratorio-magnetismo-sim.js`, importação de `laboratorio-magnetismo-fontes.js`).
 
 ## 3. Arquivos modificados
 

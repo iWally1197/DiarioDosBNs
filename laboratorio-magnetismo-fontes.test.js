@@ -109,3 +109,15 @@ test("caixas orientadas detectam sobreposição", () => {
   assert.ok(boxOverlap({ x: 0, y: 0, angle: 0, hx: 0.05, hy: 0.01 }, { x: 0.09, y: 0, angle: 0, hx: 0.05, hy: 0.01 }));
   assert.equal(boxOverlap({ x: 0, y: 0, angle: 0, hx: 0.05, hy: 0.01 }, { x: 0.11, y: 0, angle: 0, hx: 0.05, hy: 0.01 }), null);
 });
+
+test("eletroímã desligado não tem corrente nem campo, e volta igual ao ligar", async () => {
+  const { sourceSheetCurrent, makeSourceField } = await import("./laboratorio-magnetismo-fontes.js");
+  const em = { kind: "electromagnet", x: 0, y: 0, angle: 0, length: 0.12, radius: 0.02, turns: 400, current: 3, core: true };
+  const on = makeSourceField([{ ...em, powered: true }]).at(0.1, 0.02);
+  assert.equal(sourceSheetCurrent({ ...em, powered: false }), 0);
+  const off = makeSourceField([{ ...em, powered: false }]).at(0.1, 0.02);
+  assert.equal(Math.hypot(off.x, off.y), 0);
+  assert.ok(Math.hypot(on.x, on.y) > 1e-4);
+  const legacy = makeSourceField([em]).at(0.1, 0.02); // sem o campo "powered" vale como ligado
+  assert.equal(legacy.x, on.x); assert.equal(legacy.y, on.y);
+});
