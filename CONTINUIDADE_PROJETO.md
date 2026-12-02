@@ -2,7 +2,7 @@
 
 > **Leia este arquivo primeiro em toda nova sessão.** Depois analise o código atual e continue de onde parou. Não recomece do zero e preserve todas as funcionalidades existentes.
 
-Última atualização: 01/12/2026 · Etapa mais recente: **12 — Laboratório 3D de Física, reorganização dos acessos e ritmo da animação**
+Última atualização: 01/12/2026 · Etapa mais recente: **12b — revisão rápida de bugs** (depois da **12 — Laboratório 3D de Física, reorganização dos acessos e ritmo da animação**)
 
 ---
 
@@ -165,6 +165,10 @@
 - **Publicação:** commit `d59cdac` na `main`.
 - **Conferido no ar (01/12/2026, navegador do proprietário, Intel UHD, 1024×768, qualidade Leve):** animação principal na versão `-6`, sem central e sem rótulos, parte 6 de volta como galeria e os novos comprimentos das partes; painel Nixie terminando a contagem em 11 · 2 · 0 (valores lidos do banco) e números do cartão em ~34 px; na bancada, o botão "Entrar no laboratório de Física" abriu `/laboratorio-fisica/` (versão `fisica-20261201-1`, `noindex`), com a central aberta ao entrar e os 5 laboratórios publicados lidos do banco; mapa com Mecânica (3), Óptica (1), Eletricidade e magnetismo (1) e Ondas e termodinâmica (0); entrada com a placa e o pêndulo; na Mecânica, rótulos MRU, MRUV e Vetores; o cursor sobre o pedestal do MRU o destacou e o clique abriu `/laboratorio-mru/`; ao voltar pelo histórico, o laboratório de Física recarregou funcionando; console sem erros. Durante um dos cliques, o painel do navegador avisou que a página escreveu na área de transferência; nenhum script carregado nessas páginas tem código de cópia (procurado no repositório), então não foi possível identificar a origem.
 - **Versões de cache:** `antigo-20261201-6` (laboratório antigo: página, `lab.css`, `app.js`, mapa de importação e `VERSION`) e `fisica-20261201-1` (laboratório de Física: `app.js`, `fisica.css`, `lab-fisica/scene.js`, `labs.js`, `scene-labs.js` e `lab-tags.js`; os módulos compartilhados usam no mapa de importação a mesma versão `antigo-…` da animação principal, para o navegador reaproveitar o cache).
+
+### Etapa 12b — Revisão rápida de bugs (commit `c2f1531`, pedido do proprietário: "correção rápida de bugs")
+- **Varredura:** 46 rotas em 1280×800 e 390×844 (e 22 delas em 360×740 e 768×1024), com o Supabase simulado: erros de página e de console, arquivos 404, rolagem lateral e os 40 links internos encontrados. Único problema: `/laboratorio-faraday/` parava ao carregar ("Cannot access 'panelPlay' before initialization"), deixando sem efeito os botões 2D/3D, "Mover vista", tela cheia, zoom e arraste.
+- **Correção:** em `physics-faraday.js`, as declarações do painel (`panelToggle`, `panel`, `panelPlay`, `syncPanelPlay`) foram para antes do primeiro uso; versão `correcao-20261201-1` nas duas páginas do Faraday. Testado local e no ar (iniciar/pausar, vista 3D, "Mover vista", sem erros no console); testes do repositório iguais à linha de base.
 
 ## 3. Arquivos modificados
 
