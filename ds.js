@@ -477,12 +477,78 @@
   };
 
   /* ---------- Inicialização ---------- */
+  /* ---------- Seletor de laboratório (Física | Química) ----------
+     O botão "Laboratório" do cabeçalho abre duas opções em vez de ir direto
+     para a Física. Sem JavaScript, o link continua levando a /laboratorio/. */
+  const LAB_CHOICES = [
+    { key: 'fisica', href: '/laboratorio/', title: 'Laboratório de Física', text: 'Simuladores de movimento, ímãs, vetores, óptica e mais.',
+      icon: '<svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="24" rx="18" ry="7" fill="none" stroke="currentColor" stroke-width="2"/><ellipse cx="24" cy="24" rx="18" ry="7" fill="none" stroke="currentColor" stroke-width="2" transform="rotate(60 24 24)"/><ellipse cx="24" cy="24" rx="18" ry="7" fill="none" stroke="currentColor" stroke-width="2" transform="rotate(120 24 24)"/><circle cx="24" cy="24" r="3.2" fill="currentColor"/></svg>' },
+    { key: 'quimica', href: '/laboratorio-quimica/', title: 'Laboratório de Química', text: 'Reações, soluções, pH, gases e átomos em bancadas virtuais.',
+      icon: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M19 6h10M21 6v13L9 40a3 3 0 0 0 2.7 4.4h24.6A3 3 0 0 0 39 40L27 19V6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M13.5 32h21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="21" cy="37" r="1.7" fill="currentColor"/><circle cx="28" cy="35" r="1.3" fill="currentColor"/></svg>' }
+  ];
+  const enhanceLabPicker = () => {
+    if (document.querySelector('.ds-lab-picker')) return;
+    const picker = document.createElement('div');
+    picker.className = 'ds-lab-picker';
+    picker.hidden = true;
+    picker.innerHTML = '<div class="ds-lab-picker__backdrop" data-close></div>'
+      + '<div class="ds-lab-picker__panel" role="dialog" aria-modal="true" aria-labelledby="ds-lab-picker-title">'
+      + '<button type="button" class="ds-lab-picker__close" data-close aria-label="Fechar">×</button>'
+      + '<p class="ds-lab-picker__kicker">Laboratórios</p>'
+      + '<h2 id="ds-lab-picker-title">Qual laboratório você quer abrir?</h2>'
+      + '<div class="ds-lab-picker__grid">'
+      + LAB_CHOICES.map((c) => `<a class="ds-lab-picker__card" data-lab="${c.key}" href="${c.href}"><span class="ds-lab-picker__icon">${c.icon}</span><strong>${c.title}</strong><span>${c.text}</span><em>Abrir →</em></a>`).join('')
+      + '</div></div>';
+    document.body.append(picker);
+    const panel = picker.querySelector('.ds-lab-picker__panel');
+    let opener = null;
+    const focusables = () => [...panel.querySelectorAll('a[href], button')];
+    const close = () => {
+      if (picker.hidden) return;
+      picker.hidden = true;
+      root.classList.remove('ds-lab-picker-open');
+      if (opener && document.contains(opener)) opener.focus();
+      opener = null;
+    };
+    const open = (from) => {
+      opener = from || null;
+      picker.hidden = false;
+      root.classList.add('ds-lab-picker-open');
+      picker.querySelector('.ds-lab-picker__card')?.focus();
+    };
+    picker.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) close(); });
+    document.addEventListener('keydown', (e) => {
+      if (picker.hidden) return;
+      if (e.key === 'Escape') { e.preventDefault(); close(); return; }
+      if (e.key !== 'Tab') return;
+      const items = focusables();
+      const first = items[0], last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
+    // Intercepta só os links "Laboratório" do cabeçalho (barra principal e menu), preservando ctrl/⌘/botão do meio.
+    document.addEventListener('click', (e) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const link = e.target.closest?.('header.site-header a[href="/laboratorio/"]');
+      if (!link) return;
+      e.preventDefault();
+      header_close_menus();
+      open(link);
+    });
+    const header_close_menus = () => {
+      document.querySelectorAll('header.site-header .nav.is-open, header.site-header .quick-access-panel.is-open').forEach((el) => el.classList.remove('is-open'));
+      document.querySelector('header.site-header .menu-toggle')?.setAttribute('aria-expanded', 'false');
+    };
+    window.__diarioLabPicker = { open, close, isOpen: () => !picker.hidden };
+  };
+
   ready(() => {
     document.body.append(progress);
     addEventListener('scroll', updateScroll, { passive: true });
     addEventListener('resize', updateScroll, { passive: true });
     updateScroll();
     enhanceHeader();
+    enhanceLabPicker();
     bindNavigationFeedback();
     watchStatus();
     heroFigure();
