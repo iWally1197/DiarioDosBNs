@@ -138,6 +138,11 @@ if(shell&&scene&&chart){
   }
   function start(){if(playing)return;playing=true;lastFrame=0;shell.querySelector("[data-play]").textContent="Pausar";syncPanelPlay();raf=requestAnimationFrame(frame);}
   function pause(){playing=false;lastFrame=0;cancelAnimationFrame(raf);shell.querySelector("[data-play]").textContent="Continuar";syncPanelPlay();}
+  // painel de controles em tela cheia: declarado antes do primeiro uso (antes ficava depois e o script parava aqui)
+  const panelToggle=shell.querySelector("#faraday-panel-toggle");
+  const panel=shell.querySelector("#faraday-controls");
+  const panelPlay=shell.querySelector("#faraday-panel-play");
+  const syncPanelPlay=()=>{if(panelPlay){panelPlay.textContent=shell.querySelector("[data-play]").textContent;panelPlay.setAttribute("aria-pressed",String(playing));}};
   controls.forEach((input)=>{
     input.addEventListener("input",()=>{
       const key=input.dataset.param;parameters[key]=Number(input.value);
@@ -169,10 +174,6 @@ if(shell&&scene&&chart){
     sceneZoom=Math.max(.65,Math.min(2.5,sceneZoom*Math.exp(-dy*.002)));
     draw();
   },{passive:false});
-  const panelToggle=shell.querySelector("#faraday-panel-toggle");
-  const panel=shell.querySelector("#faraday-controls");
-  const panelPlay=shell.querySelector("#faraday-panel-play");
-  const syncPanelPlay=()=>{if(panelPlay){panelPlay.textContent=shell.querySelector("[data-play]").textContent;panelPlay.setAttribute("aria-pressed",String(playing));}};
   fullscreen.addEventListener("click",async()=>{
     try{if(!document.fullscreenElement)await shell.requestFullscreen();else await document.exitFullscreen();}
     catch{shell.querySelector("#faraday-help").textContent="A tela cheia não está disponível neste navegador. A simulação continua funcionando nesta página.";}
