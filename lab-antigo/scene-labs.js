@@ -1,20 +1,14 @@
-/* Diário dos BNs — Laboratório Antigo: central dos laboratórios virtuais (ala B, sala B1).
+/* Diário dos BNs — estações dos laboratórios virtuais (hoje dentro do laboratório 3D de Física).
    Uma estação por laboratório da lista única (laboratorio-lista.js): pedestal, modelo 3D leve e
    reconhecível, placa com o nome. Clicar (ou tocar) no objeto abre direto a página do laboratório.
-   As posições saem de stationLayout(), a mesma função usada pelo mapa dos laboratórios. */
+   Quem monta a sala decide onde fica cada estação (place); o mapa da central usa as mesmas posições. */
 import * as G from './geometry.js';
 import { MAT, M, TAU } from './world.js';
 import { m4 } from '../cosmos/engine.js';
 import { FY } from './scene-b.js';
 
-export const LAB_ROOM = { x0: 62, x1: 78, z0: -52, z1: -36 };
 const TOP = FY + 0.945; // tampo de latão dos pedestais
 
-/* posições das estações no mundo (x, z): fileira centrada na sala, à frente das vitrines históricas */
-export function stationLayout(n) {
-  const span = Math.min(13.4, Math.max(0, (n - 1) * 2.7)), x0 = 70.1 - span / 2;
-  return Array.from({ length: n }, (_, i) => ({ x: n > 1 ? x0 + (i * span) / (n - 1) : 70.1, z: -44.6 }));
-}
 
 const tri = (u) => 1 - Math.abs((((u % 2) + 2) % 2) - 1);
 export const MODEL_SCALE = 1.5;
@@ -179,9 +173,9 @@ function generic(w, x, z, lab, assets) {
 }
 
 /* ---------- estações ---------- */
-export function buildLabStations(w, assets, labs) {
-  w.at('B1');
-  const pos = stationLayout(labs.length), anim = [], rings = [], K = MODEL_SCALE;
+/* place(lab, i) devolve a posição { x, z } de cada estação no mundo (piso em y = FY) */
+export function buildLabStations(w, assets, labs, { place }) {
+  const pos = labs.map((lab, i) => place(lab, i)), anim = [], rings = [], K = MODEL_SCALE;
   // coluna torneada que se abre num tampo largo (o modelo ampliado cabe nele)
   const pedestal = [[0, 0], [0.36, 0], [0.36, 0.06], [0.29, 0.1], [0.24, 0.14], [0.2, 0.74], [0.26, 0.8], [0.42, 0.86], [0.5, 0.89], [0.5, 0.92], [0, 0.92]];
   labs.forEach((lab, i) => {
@@ -198,7 +192,6 @@ export function buildLabStations(w, assets, labs) {
     w.pick('lab-' + lab.id, { center: [x, TOP + 0.24, z], radius: 0.62, label: `${lab.short}: abrir o laboratório`, alwaysLabel: true, click: () => assets.go(lab.url, 'lab-' + lab.id, lab.title) });
   });
   // luz quente sobre a fileira (poucas luzes: a cena escolhe as mais próximas)
-  for (const lx of [66.2, 74]) w.light([lx, FY + 3.1, -43.8], 6.5, [1.0, 0.78, 0.52].map((c) => c * 7), { prio: 3 });
   let t = 0, tagHover = null;
   w.onUpdate((st) => {
     t += st.dt * (st.motion > 0 ? Math.max(0.3, st.motion) : 0);

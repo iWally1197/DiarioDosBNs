@@ -43,14 +43,14 @@ export function buildShellB(w) {
 }
 
 /* bico de Bunsen com chama azul */
-function bunsen(w, x, y, z) {
+export function bunsen(w, x, y, z) {
   w.lathe(MAT.brass, [[0.0, 0], [0.06, 0], [0.06, 0.015], [0.018, 0.03], [0.014, 0.16], [0.016, 0.17], [0.0, 0.17]], [x, y, z]);
   w.cyl(MAT.iron, [x + 0.03, y + 0.06, z], 0.008, 0.05, [0, 0, Math.PI / 2]);
   w.part(2, 160, { a: [x, y + 0.17, z], p: [0.012, 0.09, 1, 0], scalable: false });
   w.light([x, y + 0.28, z], 1.6, [0.4, 0.55, 1.0]);
 }
 /* suporte universal com balão de fundo redondo */
-function retort(w, x, y, z, liquid = [0.15, 0.5, 0.35]) {
+export function retort(w, x, y, z, liquid = [0.15, 0.5, 0.35]) {
   w.bbox(MAT.iron, [x, y + 0.01, z], [0.22, 0.02, 0.32], 0.005);
   w.cyl(MAT.iron, [x - 0.07, y + 0.33, z - 0.1], 0.008, 0.64);
   w.cyl(MAT.iron, [x - 0.03, y + 0.36, z - 0.1], 0.006, 0.09, [0, 0, Math.PI / 2]);
@@ -60,23 +60,23 @@ function retort(w, x, y, z, liquid = [0.15, 0.5, 0.35]) {
   bunsen(w, x, y, z);
 }
 /* tubo de ensaio com líquido */
-function testTube(w, x, y, z, color, fill = 0.5, h = 0.16, r = 0.014) {
+export function testTube(w, x, y, z, color, fill = 0.5, h = 0.16, r = 0.014) {
   w.lathe({ ...MAT.glass, alpha: 0.16 }, [[0.0, 0], [r * 0.6, 0.002], [r, r], [r, h], [r * 1.15, h + 0.004]], [x, y, z], [0, 0, 0], 1, {}, 12);
   w.lathe({ pat: 7, color, emit: color.map((c) => c * 0.12), ps: 1 / (h * fill) }, [[0.0, 0.002], [r * 0.85, r], [r * 0.85, h * fill], [0.0, h * fill]], [x, y, z], [0, 0, 0], 1, {}, 10);
 }
 /* erlenmeyer, béquer e proveta */
-function erlenmeyer(w, x, y, z, s = 1, color = [0.1, 0.4, 0.5], fill = 0.45) {
+export function erlenmeyer(w, x, y, z, s = 1, color = [0.1, 0.4, 0.5], fill = 0.45) {
   const P = [[0.0, 0], [0.08, 0], [0.085, 0.01], [0.03, 0.15], [0.022, 0.2], [0.025, 0.21]].map(([a, b]) => [a * s, b * s]);
   w.lathe({ ...MAT.glass, alpha: 0.16 }, P, [x, y, z], [0, 0, 0], 1, {}, 22);
   const hf = 0.15 * fill * s, rt = (0.08 - 0.05 * fill) * s;
   w.lathe({ pat: 7, color, emit: color.map((c) => c * 0.12), ps: 1 / hf }, [[0.0, 0.003], [0.076 * s, 0.006], [rt, hf], [0.0, hf]], [x, y, z], [0, 0, 0], 1, {}, 18);
 }
-function beaker(w, x, y, z, r = 0.05, h = 0.12, color = [0.6, 0.3, 0.05], fill = 0.5) {
+export function beaker(w, x, y, z, r = 0.05, h = 0.12, color = [0.6, 0.3, 0.05], fill = 0.5) {
   w.lathe({ ...MAT.glass, alpha: 0.14 }, [[0.0, 0], [r, 0], [r, h], [r * 1.08, h + 0.006]], [x, y, z], [0, 0, 0], 1, {}, 20);
   w.lathe({ pat: 7, color, emit: color.map((c) => c * 0.1), ps: 1 / (h * fill) }, [[0.0, 0.003], [r * 0.94, 0.003], [r * 0.94, h * fill], [0.0, h * fill]], [x, y, z], [0, 0, 0], 1, {}, 16);
 }
 /* balança de precisão sob redoma de vidro */
-function balance(w, x, y, z) {
+export function balance(w, x, y, z) {
   w.bbox(MAT.woodRed, [x, y + 0.03, z], [0.5, 0.06, 0.3], 0.01);
   w.cyl(MAT.brass, [x, y + 0.2, z], 0.012, 0.3);
   w.box(MAT.brassClean, [x, y + 0.36, z], [0.36, 0.012, 0.012]);
@@ -86,7 +86,7 @@ function balance(w, x, y, z) {
   w.shadow(x, y, z, 0.3, 0.2, 0.5);
 }
 /* bobina de cobre e ímã em ferradura */
-function coilMagnet(w, x, y, z) {
+export function coilMagnet(w, x, y, z) {
   w.bbox(MAT.woodRed, [x, y + 0.02, z], [0.5, 0.04, 0.26], 0.01);
   w.add(G.tube(G.helix(0.06, 9, 0.24, 18).map(([a, b, c]) => [x - 0.12 + b, y + 0.1 + a, z + c]), 0.009, 6), MAT.copper);
   w.cyl(MAT.woodDark, [x - 0.0, y + 0.1, z], 0.045, 0.27, [0, 0, Math.PI / 2]);
@@ -94,7 +94,7 @@ function coilMagnet(w, x, y, z) {
   for (const sz of [-0.07, 0.07]) w.box({ color: [0.7, 0.7, 0.72], metal: 1, rough: 0.25 }, [x + 0.18, y + 0.12, z + sz], [0.045, 0.045, 0.03]);
 }
 /* galvanômetro com ponteiro */
-function galvanometer(w, x, y, z) {
+export function galvanometer(w, x, y, z) {
   w.lathe(MAT.woodRed, [[0.0, 0], [0.12, 0], [0.12, 0.08], [0.0, 0.08]], [x, y, z], [0, 0, 0], 1, {}, 24);
   w.lathe(MAT.brass, [[0.11, 0.08], [0.11, 0.1], [0.0, 0.1]], [x, y, z], [0, 0, 0], 1, {}, 24);
   w.add(G.plane(), { color: [0.85, 0.8, 0.68], rough: 0.7 }, [x, y + 0.082, z], [-Math.PI / 2, 0, 0], [0.19, 0.19, 1]);
@@ -102,7 +102,7 @@ function galvanometer(w, x, y, z) {
   return (t, k) => { needle.model = M([x + Math.sin(Math.sin(t * k) * 0.8) * 0.04, y + 0.086, z + Math.cos(Math.sin(t * k) * 0.8) * 0.04 - 0.0], [0, Math.sin(t * k) * 0.8, 0], [0.004, 0.002, 0.08]); };
 }
 /* tabuleiro com circuito: chave-faca, lâmpada e pilha */
-function circuit(w, x, y, z) {
+export function circuit(w, x, y, z) {
   w.bbox(MAT.wood, [x, y + 0.02, z], [0.6, 0.04, 0.34], 0.01);
   w.lathe({ ...MAT.glass, alpha: 0.2 }, [[0.0, 0], [0.05, 0], [0.05, 0.16], [0.0, 0.16]], [x - 0.2, y + 0.04, z], [0, 0, 0], 1, {}, 16);
   w.cyl(MAT.copper, [x - 0.2, y + 0.12, z], 0.035, 0.12);
@@ -242,7 +242,7 @@ export function buildB0(w, assets, links) {
   w.onUpdate((st) => {
     const u = st.reduce ? (st.u[4] > 0.05 ? 1 : 0) * 1 : st.u[4];
     // mecanismo: tampas abrem, painel sobe, persianas recolhem, painel avança
-    const lid = seg(u, 0.2, 0.3), rise = seg(u, 0.24, 0.44), open = seg(u, 0.4, 0.5), fwd = seg(u, 0.46, 0.58);
+    const lid = seg(u, 0.32, 0.39), rise = seg(u, 0.35, 0.5), open = seg(u, 0.47, 0.55), fwd = seg(u, 0.52, 0.6); // depois de a bancada estar enquadrada (0,31)
     const R = st.reduce;
     const L = R ? (u > 0 ? 1 : 0) : 1;
     const lidA = (R ? L : lid) * 1.75;
@@ -257,7 +257,7 @@ export function buildB0(w, assets, links) {
     P.m = M([51, py, pz], [-pitch, 0, 0]);
     const spin = (rr * 6 + oo * 3 + ff * 4);
     for (const g of gears) { const k = g.dir * (spin / g.r * 0.5 + st.time * 0.15 * (st.hover?.startsWith('lab-') ? 3 : 1)); g.m = m4.multiply(P.m, m4.multiply(g.loc, M([0, 0, 0], [0, 0, k]))); }
-    steam.amt = st.calm ? 0 : clamp(1 - Math.abs(u - 0.45) / 0.05, 0, 1) * 1.2;
+    steam.amt = st.calm ? 0 : clamp(1 - Math.abs(u - 0.49) / 0.05, 0, 1) * 1.2;
     steam.a = [51, top + 0.05, bz - 0.4];
     for (const o of opts) {
       const hov = st.hover === 'lab-' + o.id || st.focusLab === o.id;

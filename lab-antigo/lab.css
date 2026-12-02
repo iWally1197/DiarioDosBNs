@@ -46,6 +46,11 @@ html.ol-page, .ol-body { background: var(--ol-bg); color: var(--ol-ink); }
 .ol-counts div { border: 1px solid rgba(210, 164, 87, 0.35); border-radius: 4px; padding: 0.35rem 0.5rem; text-align: center; }
 .ol-counts dt { font-size: calc(0.8rem * var(--ol-scale)); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ol-ink-soft); }
 .ol-counts dd { margin: 0; font-family: "JetBrains Mono", monospace; font-weight: 600; font-size: calc(1.5rem * var(--ol-scale)); color: #ffc070; }
+/* totais da comunidade: número grande e claro, nome em cima, sem quebrar palavras */
+#ol-counts div { min-width: 0; border-color: rgba(210, 164, 87, 0.45); border-radius: 6px; padding: 0.45rem 0.3rem 0.4rem; background: rgba(255, 200, 120, 0.06); }
+#ol-counts dt { font-size: calc(0.74rem * var(--ol-scale)); font-weight: 700; letter-spacing: 0.02em; color: #f3e2c0; }
+#ol-counts dd { margin-top: 0.1rem; font-weight: 700; font-size: calc(2.15rem * var(--ol-scale)); line-height: 1.1; font-variant-numeric: tabular-nums; color: #ffd690; text-shadow: 0 0 14px rgba(255, 150, 60, 0.35); overflow-wrap: anywhere; }
+.ol-contrast #ol-counts dd { color: #fff; text-shadow: none; }
 .ol-counts--launch dt { text-transform: none; letter-spacing: 0; font-size: calc(0.84rem * var(--ol-scale)); white-space: nowrap; }
 .ol-counts--launch dd { font-size: calc(1.15rem * var(--ol-scale)); color: #fff1d2; white-space: nowrap; }
 .ol-live { font-family: "DM Sans", system-ui, sans-serif; font-size: calc(0.95rem * var(--ol-scale)); color: var(--ol-ink); }
@@ -204,15 +209,21 @@ html.ol-page, .ol-body { background: var(--ol-bg); color: var(--ol-ink); }
 .ol-map-part.is-labs { border-color: #e8c27b; background: rgba(232, 194, 123, 0.16); color: #ffe2a8; }
 .ol-map-part.is-here { box-shadow: 0 0 0 2px #7fd1ff; }
 .ol-map-part.is-here::after { content: "você está aqui"; margin-left: 0.15rem; font-size: 0.78rem; color: #9bdcff; }
-.ol-map-room { position: relative; min-height: clamp(16rem, 36vh, 22rem); border: 2px solid rgba(210, 164, 87, 0.55); border-radius: 8px; background: repeating-linear-gradient(90deg, rgba(255, 230, 180, 0.035) 0 1px, transparent 1px 2.4rem), #120c07; }
+.ol-map-room { position: relative; display: flex; align-items: flex-start; padding: 2.7rem 0.45rem 3.1rem; min-height: clamp(16rem, 36vh, 22rem); border: 2px solid rgba(210, 164, 87, 0.55); border-radius: 8px; background: repeating-linear-gradient(90deg, rgba(255, 230, 180, 0.035) 0 1px, transparent 1px 2.4rem), #120c07; }
 .ol-map-wall { position: absolute; left: 6%; right: 6%; top: 0.6rem; padding: 0.3rem; text-align: center; font: 600 0.78rem/1.2 "DM Sans", system-ui, sans-serif; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ol-ink-soft); border: 1px dashed rgba(210, 164, 87, 0.38); border-radius: 4px; }
 .ol-map-door { position: absolute; bottom: 0.55rem; font-size: 0.84rem; color: var(--ol-ink-soft); }
 .ol-map-door--in { left: 0.75rem; } .ol-map-door--out { right: 0.75rem; }
-.ol-map-station { position: absolute; left: var(--x); top: var(--y); transform: translate(-50%, -50%); width: 7.6rem; display: grid; justify-items: center; gap: 0.35rem; text-decoration: none; color: var(--ol-ink); }
-.ol-map-icon { display: grid; place-items: center; width: 4.2rem; height: 4.2rem; border-radius: 50%; background: #0e0a06; border: 2px solid #c9a052; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5); transition: transform 0.2s, border-color 0.2s; }
-.ol-map-name { padding: 0.18rem 0.5rem; border-radius: 4px; background: rgba(13, 9, 6, 0.88); font: 700 0.92rem/1.2 "DM Sans", system-ui, sans-serif; text-align: center; }
+.ol-map-area { flex: 1 1 var(--w); min-width: 0; box-sizing: border-box; margin: 0 0.18rem; padding: 0.55rem 0.35rem 0.6rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(5.3rem, 1fr)); align-content: start; justify-items: center; gap: 0.7rem 0.25rem; border: 1px dashed rgba(210, 164, 87, 0.42); border-radius: 6px; background: rgba(255, 230, 180, 0.03); }
+.ol-map-area.is-here { border: 2px solid #7fd1ff; background: rgba(127, 209, 255, 0.07); }
+.ol-map-area-name, .ol-map-note, .ol-map-area .ol-map-here { grid-column: 1 / -1; text-align: center; }
+.ol-map-area .ol-map-here { white-space: normal; line-height: 1.25; }
+.ol-map-area-name { font: 700 0.82rem/1.2 "DM Sans", system-ui, sans-serif; letter-spacing: 0.05em; text-transform: uppercase; color: #ffe2a8; }
+.ol-map-note { font-size: 0.86rem; line-height: 1.35; color: var(--ol-ink-soft); }
+.ol-map-station { position: relative; width: 100%; max-width: 7.6rem; display: grid; justify-items: center; gap: 0.35rem; text-decoration: none; color: var(--ol-ink); }
+.ol-map-icon { display: grid; place-items: center; width: 3.3rem; height: 3.3rem; border-radius: 50%; background: #0e0a06; border: 2px solid #c9a052; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5); transition: transform 0.2s, border-color 0.2s; }
+.ol-map-name { max-width: 100%; padding: 0.18rem 0.4rem; border-radius: 4px; background: rgba(13, 9, 6, 0.88); font: 700 0.88rem/1.2 "DM Sans", system-ui, sans-serif; text-align: center; overflow-wrap: anywhere; }
 .ol-map-station:hover .ol-map-icon { transform: scale(1.08); border-color: #ffe2a8; }
-.ol-map-here { position: absolute; left: 50%; bottom: 2.3rem; transform: translateX(-50%); font: 700 0.84rem/1 "DM Sans", system-ui, sans-serif; color: #9bdcff; white-space: nowrap; }
+.ol-map-here { font: 700 0.84rem/1 "DM Sans", system-ui, sans-serif; color: #9bdcff; white-space: nowrap; }
 .ol-map-here::before { content: ""; display: inline-block; width: 0.6rem; height: 0.6rem; margin-right: 0.4rem; border-radius: 50%; background: #7fd1ff; box-shadow: 0 0 0 4px rgba(127, 209, 255, 0.25); }
 .ol-icon--labs { border-color: #e8c27b; color: #ffe2a8; }
 .ol-contrast .ol-hub-panel { background: #000; border-width: 2px; }
@@ -224,9 +235,10 @@ html.ol-page, .ol-body { background: var(--ol-bg); color: var(--ol-ink); }
   .ol-lab-card { grid-template-columns: 3.4rem 1fr; padding: 0.65rem 0.75rem; }
   .ol-lab-desc { display: none; }
   .ol-map-room { display: grid; gap: 0.5rem; padding: 2.8rem 0.7rem 2.6rem; min-height: 0; }
-  .ol-map-station { position: static; transform: none; width: auto; grid-template-columns: 3rem 1fr; justify-items: start; align-items: center; gap: 0.7rem; }
+  .ol-map-area { margin: 0; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); justify-items: stretch; }
+  .ol-map-station { max-width: none; grid-template-columns: 3rem 1fr; justify-items: start; align-items: center; gap: 0.7rem; }
   .ol-map-icon { width: 3rem; height: 3rem; }
-  .ol-map-here { bottom: 0.55rem; left: auto; right: 0.75rem; transform: none; }
+  .ol-map-name { text-align: left; }
   .ol-map-door--out { display: none; }
   .ol-hub-foot .ol-btn { width: 100%; }
   .ol-hub-foot { padding-right: 3.9rem; }
@@ -234,7 +246,7 @@ html.ol-page, .ol-body { background: var(--ol-bg); color: var(--ol-ink); }
 @media (min-width: 721px) and (max-width: 760px) { .ol-hub-foot { padding-right: 11rem; } }
 @media (prefers-reduced-motion: reduce) { .ol-hub, .ol-lab-card, .ol-map-icon { transition: none; } }
 
-/* ---------- rótulos presos às estações 3D da central (parte 6) ---------- */
+/* ---------- rótulos presos às estações 3D (laboratório de Física) ---------- */
 .ol-ch[data-ch="5"] .ol-card { z-index: 6; }
 .ol-lab-tags { position: fixed; inset: 0; z-index: 3; pointer-events: none; opacity: 0; transition: opacity 0.3s ease; }
 .ol-lab-tags.is-on { opacity: 1; }
@@ -249,10 +261,10 @@ html.ol-page, .ol-body { background: var(--ol-bg); color: var(--ol-ink); }
 .ol-lab-tags.is-compact .ol-lab-tag { padding: 0.24rem 0.5rem 0.26rem; }
 .ol-lab-tags.is-compact .ol-lab-tag span { display: none; }
 .ol-lab-tags.is-compact .ol-lab-tag b { font-size: 0.84rem; }
-.ol-lab-tags.is-stagger .ol-lab-tag:nth-child(even) { --lift: 2.1rem; }
+.ol-lab-tags.is-stagger .ol-lab-tag.is-up { --lift: 2.1rem; }
 .ol-contrast .ol-lab-tag { background: #000; border-width: 2px; }
 @media (prefers-reduced-motion: reduce) { .ol-lab-tags, .ol-lab-tag { transition: none; } }
-/* celular: a lista da parte 6 vira etiquetas curtas (só o nome) para o cartão caber sem rolagem interna */
+/* celular: as listas de laboratórios dos cartões viram etiquetas curtas (só o nome) para o cartão caber sem rolagem interna */
 @media (max-width: 760px) {
   .ol-labs-list { display: flex; flex-wrap: wrap; gap: 0.35rem; }
   .ol-labs-list a { display: inline-block; padding: 0.42rem 0.65rem; border: 1px solid rgba(210, 164, 87, 0.45); border-left-width: 3px; border-radius: 4px; }

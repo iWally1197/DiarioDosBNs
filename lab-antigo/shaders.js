@@ -393,7 +393,7 @@ void main(){
     float d=uP.x; vec2 cuv=vec2((min(d,10.0)+uv.x)/11.0,uv.y);
     vec4 t=texture(uTex,cuv); vec4 wires=texture(uTex,vec2((10.0+uv.x)/11.0,uv.y));
     float lit=t.r*step(d,9.5)*uP.y;
-    col=vec3(1.0,0.38,0.08)*lit*2.6+vec3(1.0,0.62,0.3)*t.g*uP.y*0.9+vec3(0.20,0.16,0.12)*wires.b*0.35;
+    col=vec3(1.0,0.42,0.1)*lit*2.9+vec3(1.0,0.62,0.3)*t.g*uP.y*0.9+vec3(0.20,0.16,0.12)*wires.b*(uP.z>0.0?uP.z:0.35); // uP.z: brilho dos catodos apagados
     a=1.0;
   } else if(uMode==2){ // tela de projeção do auditório
     vec3 t=texture(uTex,uv).rgb;

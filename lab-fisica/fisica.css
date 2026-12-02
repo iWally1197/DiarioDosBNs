@@ -1,0 +1,12 @@
+/* Diário dos BNs — laboratório 3D de Física: ajustes próprios da página (o resto vem de /lab-antigo/lab.css). */
+.ol-page--fisica a.ol-icon { text-decoration: none; }
+.ol-page--fisica .ol-card h1 { font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: calc(1.75rem * var(--ol-scale)); line-height: 1.12; margin: 0.2rem 0 0.55rem; color: #fbf1dc; }
+.ol-page--fisica .ol-card h1:focus { outline: none; }
+.ol-page--fisica .ol-card h3 { margin-top: 0.75rem; }
+.ol-page--fisica .ol-labs-list--all { grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
+.ol-page--fisica [data-area-empty] { font-style: italic; }
+@media (max-width: 760px) {
+  .ol-page--fisica .ol-card h1 { font-size: calc(1.4rem * var(--ol-scale)); }
+}
+/* já estamos no modo interativo: sem o atalho "Modo interativo" que o cabeçalho do site acrescenta (ds.js) */
+html.ol-page--fisica .ds-primary-links a.ds-space-link, html.ol-page--fisica .nav a[href="/?modo=interativo"], html.ol-page--fisica .quick-access-panel a[href="/?modo=interativo"] { display: none; }

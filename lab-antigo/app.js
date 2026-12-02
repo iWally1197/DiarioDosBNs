@@ -4,7 +4,6 @@
    dados reais do site. Não toca em autenticação nem grava nada no banco. */
 import { Engine, Camera, v3 } from '../cosmos/engine.js';
 import { World, smooth, clamp, lerp } from './world.js';
-import * as S from './shaders.js';
 import * as G from './geometry.js';
 import { buildPhrase, bakeBoard, headAt, paintFallback } from './chalk.js';
 import { buildGlyphAtlas } from './letters.js';
@@ -13,17 +12,13 @@ import * as SA from './scene-a.js';
 import * as SB from './scene-b.js';
 import * as SB2 from './scene-b2.js';
 import { LaunchSim, Scope, nixieAtlas, drawLiveScreen } from './screens.js';
-import * as SL from './scene-labs.js';
-import { loadLabs, createLabHub } from './labs.js';
+import { keyCam, sampleKeys, measureLayout as measureFree } from './camera.js';
+import { createPointer } from './pointer.js';
+import { QUALITY, autoQuality, createPost, makeTargets, renderPost } from './post.js';
 
-/* lista dos laboratórios virtuais (a mesma da página /laboratorio/): pedida já no início */
-const labsPromise = loadLabs();
-const LABS_PART = 5, HUB_KEY = 'diario-bns-antigo:central';
-let hub = null, hubAtEntry = false;
-
-const VERSION = 'antigo-20261201-5';
+const VERSION = 'antigo-20261201-6';
 /* destinos reais dos botões (um único lugar para mudar) */
-const LINKS = { live: '/#ao-vivo', fisica: '/laboratorio/', quimica: '/laboratorio-digital/#quimica' };
+const LINKS = { live: '/#ao-vivo', fisica: '/laboratorio-fisica/', quimica: '/laboratorio-digital/#quimica' };
 const SETTINGS_KEY = 'diario-bns-antigo:v1';
 const root = document.documentElement, body = document.body;
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
@@ -36,28 +31,13 @@ try { settings = { ...defaults, ...JSON.parse(localStorage.getItem(SETTINGS_KEY)
 const save = () => { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch {} };
 try { window.DiarioExperiences ? window.DiarioExperiences.remember('interativo') : localStorage.setItem('diario-bns-experiencia', 'interativo'); } catch {}
 
-const QUALITY = {
-  alta: { scale: 1, maxPx: 2, lights: 8, scatter: 16, particles: 1, bloom: true, letterSteps: 56 },
-  equilibrada: { scale: 0.9, maxPx: 1.5, lights: 7, scatter: 10, particles: 0.7, bloom: true, letterSteps: 44 },
-  leve: { scale: 0.8, maxPx: 1, lights: 5, scatter: 5, particles: 0.4, bloom: false, letterSteps: 32 }
-};
-function gpuName() {
-  try { const gl = document.createElement('canvas').getContext('webgl2'); const ext = gl?.getExtension('WEBGL_debug_renderer_info'); const n = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : (gl?.getParameter(gl.RENDERER) || ''); gl?.getExtension('WEBGL_lose_context')?.loseContext(); return String(n); } catch { return ''; }
-}
-function autoQuality() {
-  const mobile = matchMedia('(pointer: coarse)').matches || innerWidth < 760, gpu = gpuName();
-  if (mobile || /swiftshader|llvmpipe|software|mali|adreno|powervr|intel.*(uhd|hd) graphics/i.test(gpu)) return 'leve';
-  if (/nvidia|geforce|rtx|gtx|radeon rx|quadro|apple m\d (pro|max|ultra)/i.test(gpu)) return 'alta';
-  return 'equilibrada';
-}
-
 /* ---------------- elementos ---------------- */
 const canvas = $('#ol-canvas');
 const sections = $$('[data-ch]');
 const NCH = sections.length;
 const statusLive = $('#ol-status');
 function announce(t) { if (!statusLive) return; statusLive.textContent = ''; requestAnimationFrame(() => { statusLive.textContent = t; }); }
-const CHAPTERS = ['Quadro de giz', 'Diário dos BNs', 'Telas de pesquisa', 'Auditório ao vivo', 'Escolha seu laboratório', 'Laboratórios virtuais', 'Biblioteca científica', 'Simulações físicas', 'Espaço de descobertas', 'Diário científico', 'Acessibilidade e saída'];
+const CHAPTERS = ['Quadro de giz', 'Diário dos BNs', 'Telas de pesquisa', 'Auditório ao vivo', 'Escolha seu laboratório', 'Galeria de experimentos', 'Biblioteca científica', 'Simulações físicas', 'Espaço de descobertas', 'Diário científico', 'Acessibilidade e saída'];
 
 /* ---------------- carregamento ---------------- */
 const loader = $('#ol-loader');
@@ -77,13 +57,13 @@ async function fontsReady() {
 let engine, world, cam = new Camera(), targets = {}, post = {}, quality, qualityName, renderScale = 1;
 let assets = {}, scene = {}, phrase = null;
 let raf = 0, running = false, last = performance.now(), simTime = 0, realT0 = performance.now();
-let progressTarget = 0, progressSmooth = 0, activeCh = -1, mouse = [0, 0], mouseS = [0, 0];
+let progressTarget = 0, progressSmooth = 0, activeCh = -1, mouseS = [0, 0];
 let readyAt = 0, writeStart = 0, writeP = 0, forceWritten = false, introFade = 0, frameTimes = [], lastAdapt = 0;
-let hovered = null, dragging = null, audio = null, focusLab = null, leaving = false;
+let audio = null, focusLab = null, leaving = false;
 const env = { up: [0.032, 0.025, 0.018], dn: [0.012, 0.009, 0.006], haze: [0.028, 0.02, 0.014, 0.013], exposure: 1.0, sun: 1 };
 const params = { angle: 45, speed: 14, launchT0: 0, simLen: 0.8, simRamp: 20, simMass: 0.6 };
 const data = { counts: null, countsState: 'loading', live: null, topics: null };
-let benchFocus = null, labsFocus = 'labs';
+let benchFocus = null;
 
 /* ---------------- GSAP + ScrollTrigger ----------------
    gsap.min.js e ScrollTrigger.min.js (3.15.1, /vendor/gsap/) são carregados antes deste módulo.
@@ -102,54 +82,49 @@ let timeline = null, stepTween = null;
    - uma posição e um alvo explícitos (trechos de passagem por portas e arcos). */
 const KEYS = [
   { c: 0, u: 0, tgt: [0, 2.42, -7.9], dir: [0, -0.07, 1], fit: [9.4, 4.4], fov: 46, min: 9.2, max: 13.4 },
-  { c: 0, u: 0.75, tgt: [0.3, 2.45, -7.9], dir: [-0.04, -0.06, 1], fit: [9.0, 4.3], fov: 46, min: 9.0, max: 12.6 },
+  { c: 0, u: 0.45, tgt: [0.3, 2.45, -7.9], dir: [-0.04, -0.06, 1], fit: [9.0, 4.3], fov: 46, min: 9.0, max: 12.6 },
   { c: 1, u: 0.05, pos: [8.2, 2.3, 5.4], tgt: [12.5, 2.5, -4.5], fov: 52 },
   { c: 1, u: 0.3, tgt: [16.5, 2.55, -3.0], dir: [0, 0.02, 1], fit: [11.4, 4.0], fov: 48, max: 12.5, card: true },
   { c: 1, u: 0.46, tgt: [16.5, 2.5, -3.0], dir: [0.02, 0.05, 1], fit: [11.0, 3.9], fov: 48, max: 12.5, card: true },
   { c: 1, u: 0.8, tgt: [16.8, 0.9, -3.0], dir: [-0.18, 0.42, 1], fit: [10.5, 5.5], fov: 52, max: 11, card: true },
-  { c: 2, u: 0.08, pos: [24.0, 2.4, 4.6], tgt: [28.0, 1.5, -6.2], fov: 52 },
-  { c: 2, u: 0.24, tgt: [27.45, 1.58, -6.35], dir: [0.03, 0.06, 1], fit: [1.08, 0.86], fov: 40, max: 4, card: true },
-  { c: 2, u: 0.48, tgt: [27.45, 1.58, -6.35], dir: [0.02, 0.06, 1], fit: [1.08, 0.86], fov: 40, max: 4, card: true },
-  { c: 2, u: 0.66, tgt: [31.35, 1.5, -6.4], dir: [-0.04, 0.14, 1], fit: [3.45, 1.0], fov: 40, max: 6, card: true },
-  { c: 2, u: 0.86, tgt: [31.35, 1.5, -6.4], dir: [-0.06, 0.15, 1], fit: [3.4, 1.0], fov: 40, max: 6, card: true },
+  { c: 2, u: 0.1, pos: [24.0, 2.4, 4.6], tgt: [28.0, 1.5, -6.2], fov: 52 },
+  { c: 2, u: 0.3, tgt: [27.45, 1.58, -6.35], dir: [0.03, 0.06, 1], fit: [1.08, 0.86], fov: 40, max: 4, card: true },
+  { c: 2, u: 0.5, tgt: [27.45, 1.58, -6.35], dir: [0.02, 0.06, 1], fit: [1.08, 0.86], fov: 40, max: 4, card: true },
+  { c: 2, u: 0.66, tgt: [31.35, 1.6, -6.5], dir: [-0.03, 0.1, 1], fit: [3.42, 1.2], fov: 40, max: 6, card: true, rail: true },
+  { c: 2, u: 0.9, tgt: [31.35, 1.6, -6.5], dir: [-0.05, 0.11, 1], fit: [3.38, 1.2], fov: 40, max: 6, card: true, rail: true },
   { c: 3, u: 0.0, pos: [30, 3.0, -2.6], tgt: [30, 3.2, -14], fov: 54 },
-  { c: 3, u: 0.14, pos: [30, 4.4, -9.5], tgt: [30, 2.6, -30], fov: 56 },
-  { c: 3, u: 0.4, pos: [30, 3.4, -17.5], tgt: [30, 2.2, -47.6], fov: 54 },
-  { c: 3, u: 0.55, tgt: [30, 3.0, -47.6], dir: [0, 0.06, 1], fit: [15.4, 11.0], fov: 50, max: 30, card: true },
-  { c: 3, u: 0.86, tgt: [30, 3.0, -47.6], dir: [0, 0.06, 1], fit: [15.3, 10.9], fov: 50, max: 30, card: true },
-  { c: 4, u: 0.0, pos: [33.0, -0.6, -31.5], tgt: [41.5, -2.3, -38.5], fov: 56 },
-  { c: 4, u: 0.1, pos: [39.6, -2.1, -38.4], tgt: [48, -2.4, -41.5], fov: 58 },
-  { c: 4, u: 0.22, tgt: [51, -2.9, -46.4], dir: [0, 0.32, 1], fit: [12.5, 3.4], fov: 52, max: 13.5 },
-  { c: 4, u: 0.55, tgt: [51, -1.75, -44.6], dir: [0, 0.06, 1], fit: [4.3, 2.75], fov: 46, max: 8, card: true },
-  { c: 4, u: 0.9, tgt: [51, -1.75, -44.6], dir: [0, 0.05, 1], fit: [4.25, 2.7], fov: 46, max: 8, card: true },
-  // central dos laboratórios virtuais: a fileira inteira e depois as estações de perto
-  // parte 6: primeiro a fileira de laboratórios virtuais (paradas ajustadas por tuneLabKeys), depois as
-  // vitrines históricas ao fundo, duas a duas, como na galeria original
-  { c: 5, u: 0.07, labs: true, rail: true, tgt: [70.1, -3.05, -44.8], dir: [0, 0.42, 1], fit: [12.6, 2.2], fov: 46, max: 14, card: true },
-  { c: 5, u: 0.25, labs: true, rail: true, tgt: [67.4, -3.05, -44.6], dir: [0.06, 0.36, 1], fit: [6.4, 1.6], fov: 44, max: 9, card: true },
-  { c: 5, u: 0.43, labs: true, rail: true, tgt: [72.8, -3.05, -44.6], dir: [-0.06, 0.36, 1], fit: [6.4, 1.6], fov: 44, max: 9, card: true },
-  { c: 5, u: 0.63, tgt: [68.4, -2.65, -48.6], dir: [-0.22, 0.2, 1], fit: [8.6, 2.4], fov: 48, max: 13, card: true },
-  { c: 5, u: 0.8, tgt: [66.6, -2.8, -48.6], dir: [0.12, 0.22, 1], fit: [4.2, 1.5], fov: 44, max: 7, card: true },
-  { c: 5, u: 0.95, tgt: [73.8, -2.8, -48.6], dir: [-0.12, 0.22, 1], fit: [4.2, 1.5], fov: 44, max: 7, card: true },
+  { c: 3, u: 0.12, pos: [30, 4.4, -9.5], tgt: [30, 2.6, -30], fov: 56 },
+  { c: 3, u: 0.3, pos: [30, 3.4, -17.5], tgt: [30, 2.2, -47.6], fov: 54 },
+  { c: 3, u: 0.62, tgt: [30, 3.0, -47.6], dir: [0, 0.06, 1], fit: [15.4, 11.0], fov: 50, max: 30, card: true },
+  { c: 3, u: 0.8, tgt: [30, 3.0, -47.6], dir: [0, 0.06, 1], fit: [15.3, 10.9], fov: 50, max: 30, card: true },
+  { c: 4, u: 0.02, pos: [33.0, -0.6, -31.5], tgt: [41.5, -2.3, -38.5], fov: 56 },
+  { c: 4, u: 0.16, pos: [39.6, -2.1, -38.4], tgt: [48, -2.4, -41.5], fov: 58 },
+  { c: 4, u: 0.31, tgt: [51, -2.9, -46.4], dir: [0, 0.32, 1], fit: [12.5, 3.4], fov: 52, max: 13.5 },
+  { c: 4, u: 0.6, tgt: [51, -1.75, -44.6], dir: [0, 0.06, 1], fit: [4.3, 2.75], fov: 46, max: 8, card: true },
+  { c: 4, u: 0.86, tgt: [51, -1.75, -44.6], dir: [0, 0.05, 1], fit: [4.25, 2.7], fov: 46, max: 8, card: true },
+  // galeria: as quatro vitrines e depois duas a duas
+  { c: 5, u: 0.24, tgt: [68.4, -2.65, -48.6], dir: [-0.22, 0.2, 1], fit: [8.6, 2.4], fov: 48, max: 13, card: true },
+  { c: 5, u: 0.5, tgt: [66.6, -2.8, -48.6], dir: [0.12, 0.22, 1], fit: [4.2, 1.5], fov: 44, max: 7, card: true },
+  { c: 5, u: 0.76, tgt: [73.8, -2.8, -48.6], dir: [-0.12, 0.22, 1], fit: [4.2, 1.5], fov: 44, max: 7, card: true },
   // biblioteca: estantes, a mesa com o livro aberto e a escada
   { c: 6, u: 0.1, tgt: [86.2, -1.5, -50.5], dir: [-0.1, 0.1, 1], fit: [10.5, 5.6], fov: 52, max: 15, card: true },
-  { c: 6, u: 0.42, tgt: [86.25, -3.28, -46.4], dir: [0.25, 0.8, 1], fit: [2.5, 1.2], fov: 46, max: 5, card: true },
-  { c: 6, u: 0.74, tgt: [89.0, -0.7, -50.8], dir: [-0.45, -0.22, 1], fit: [4.4, 5.0], fov: 54, max: 9, card: true },
+  { c: 6, u: 0.36, tgt: [86.25, -3.28, -46.4], dir: [0.25, 0.8, 1], fit: [2.5, 1.2], fov: 46, max: 5, card: true },
+  { c: 6, u: 0.78, tgt: [89.0, -0.7, -50.8], dir: [-0.45, -0.22, 1], fit: [4.4, 5.0], fov: 54, max: 9, card: true },
   // simulações: as três redomas, depois de perto
-  { c: 7, u: 0.12, tgt: [101, -2.6, -47.2], dir: [0, 0.18, 1], fit: [8.4, 2.3], fov: 46, max: 14, card: true },
-  { c: 7, u: 0.36, tgt: [97.9, -2.6, -47.2], dir: [0.1, 0.16, 1], fit: [1.5, 1.5], fov: 42, max: 4.5, card: true },
-  { c: 7, u: 0.58, tgt: [101, -2.6, -47.2], dir: [0, 0.16, 1], fit: [1.5, 1.5], fov: 42, max: 4.5, card: true },
-  { c: 7, u: 0.8, tgt: [104.1, -2.6, -47.2], dir: [-0.1, 0.16, 1], fit: [1.5, 1.5], fov: 42, max: 4.5, card: true },
+  { c: 7, u: 0.16, tgt: [101, -2.6, -47.2], dir: [0, 0.18, 1], fit: [8.4, 2.3], fov: 46, max: 14, card: true },
+  { c: 7, u: 0.38, tgt: [97.9, -2.6, -47.2], dir: [0.1, 0.16, 1], fit: [1.5, 1.5], fov: 42, max: 4.5, card: true },
+  { c: 7, u: 0.6, tgt: [101, -2.6, -47.2], dir: [0, 0.16, 1], fit: [1.5, 1.5], fov: 42, max: 4.5, card: true },
+  { c: 7, u: 0.82, tgt: [104.1, -2.6, -47.2], dir: [-0.1, 0.16, 1], fit: [1.5, 1.5], fov: 42, max: 4.5, card: true },
   // cúpula: olhar para o céu estrelado, o planetário e o buraco negro
-  { c: 8, u: 0.1, pos: [113.4, -2.7, -35.8], tgt: [116.2, 1.6, -43.5], fov: 62 },
-  { c: 8, u: 0.38, tgt: [115.4, -3.0, -45.4], dir: [0.15, 0.42, 1], fit: [3.1, 1.75], fov: 46, max: 6, card: true },
-  { c: 8, u: 0.68, tgt: [121.4, -2.9, -46.6], dir: [-0.2, 0.14, 1], fit: [2.0, 1.8], fov: 42, max: 5, card: true },
+  { c: 8, u: 0.2, pos: [113.4, -2.7, -35.8], tgt: [116.2, 1.6, -43.5], fov: 62 },
+  { c: 8, u: 0.46, tgt: [115.4, -3.0, -45.4], dir: [0.15, 0.42, 1], fit: [3.1, 1.75], fov: 46, max: 6, card: true },
+  { c: 8, u: 0.74, tgt: [121.4, -2.9, -46.6], dir: [-0.2, 0.14, 1], fit: [2.0, 1.8], fov: 42, max: 5, card: true },
   // diário: o mural com os assuntos publicados e o jornal na tribuna
   { c: 9, u: 0.12, tgt: [130, -1.6, -49.2], dir: [0, 0.1, 1], fit: [7.4, 3.8], fov: 50, max: 13, card: true },
-  { c: 9, u: 0.42, tgt: [130, -0.8, -51.9], dir: [0, -0.02, 1], fit: [3.6, 2.6], fov: 46, max: 7, card: true },
-  { c: 9, u: 0.7, tgt: [127.6, -3.0, -45.6], dir: [0.15, 1.1, 1], fit: [1.15, 0.75], fov: 42, max: 3, card: true },
+  { c: 9, u: 0.36, tgt: [130, -0.8, -51.9], dir: [0, -0.02, 1], fit: [3.6, 2.6], fov: 46, max: 7, card: true },
+  { c: 9, u: 0.66, tgt: [127.6, -3.0, -45.6], dir: [0.15, 1.1, 1], fit: [1.15, 0.75], fov: 42, max: 3, card: true },
   { c: 9, u: 0.94, tgt: [133.7, -3.15, -46.6], dir: [-0.35, 0.3, 1], fit: [2.7, 1.9], fov: 46, max: 6.5, card: true },
-  { c: 10, u: 0.5, tgt: [142.2, -2.85, -47.0], dir: [0.02, 0.32, 1], fit: [4.0, 1.5], fov: 50, max: 10, card: 'wide' },
+  { c: 10, u: 0.44, tgt: [142.2, -2.85, -47.0], dir: [0.02, 0.32, 1], fit: [4.0, 1.5], fov: 50, max: 10, card: 'wide' },
   { c: 10, u: 1, tgt: [147.3, -2.35, -41], dir: [-1, 0.14, 0.2], fit: [4.4, 4.1], fov: 52, max: 9.5 }
 ];
 let chStarts = sections.map((_, i) => i / NCH).concat([1]);
@@ -194,72 +169,16 @@ function snapNow() {
 const globalP = (c, u) => chStarts[c] + u * (chStarts[c + 1] - chStarts[c]);
 const chapterAt = (p) => { let c = 0; for (let i = 0; i < NCH; i++) if (p >= chStarts[i] - 1e-4) c = i; return c; };
 const localU = (p, c) => clamp((p - chStarts[c]) / Math.max(1e-6, chStarts[c + 1] - chStarts[c]), 0, 1);
-/* espaço livre da tela, medido na página: o cartão ocupa a esquerda (paisagem) ou a base (retrato/largo)
-   e o cabeçalho com os botões ocupa o alto. Atualizado no carregamento e quando a janela muda. */
-const layout = { side: 0.36, top: 0.13, bottom: 0.48, wideBottom: 0.46 };
-function measureLayout() {
-  const cards = $$('.ol-card:not(.ol-card--ghost)');
-  const normal = cards.find((c) => !c.classList.contains('ol-card--wide')), wide = cards.find((c) => c.classList.contains('ol-card--wide'));
-  if (normal) {
-    const r = normal.getBoundingClientRect();
-    layout.side = clamp((r.left + r.width + 14) / innerWidth, 0.16, 0.5);
-    const mh = parseFloat(getComputedStyle(normal).maxHeight);
-    if (Number.isFinite(mh)) layout.bottom = clamp(1 - mh / innerHeight - 0.03, 0.4, 0.75);
-  }
-  if (wide) layout.wideBottom = clamp(1 - (wide.scrollHeight + 24) / innerHeight, 0.35, 0.8);
-  const dock = $('.ol-dock'); layout.top = dock ? clamp((dock.getBoundingClientRect().bottom + 6) / innerHeight, 0.06, 0.22) : 0.13;
-  // trilho de partes à direita: as paradas marcadas com rail: true deixam esse espaço livre
-  const rail = $('#ol-rail')?.getBoundingClientRect();
-  layout.rail = rail && rail.width ? clamp((innerWidth - rail.left + 10) / innerWidth, 0, 0.12) : 0;
-}
-function keyCam(k, aspect) {
-  if (k.pos) return { pos: k.pos, tgt: k.tgt, fov: k.fov };
-  const land = aspect >= 1.15, mobile = innerWidth < 760;
-  if (k.portrait && !(land && !mobile)) k = { ...k, ...k.portrait }; // enquadramento próprio para tela em pé
-  // com cartão de texto, o assunto ocupa o espaço livre (à direita do cartão no paisagem, entre o
-  // cabeçalho e o cartão no retrato); sem cartão, só se desconta o cabeçalho
-  const side = k.card && k.card !== 'wide' && land && !mobile;
-  const band = side || !k.card ? [layout.top, 1] : [layout.top, k.card === 'wide' && land && !mobile ? layout.wideBottom : layout.bottom];
-  const rail = side && k.rail ? layout.rail || 0 : 0;
-  const fw = side ? k.fit[0] / (1 - layout.side - rail) : k.fit[0], fh = k.fit[1] / (band[1] - band[0]);
-  let fov = k.fov * Math.PI / 180;
-  const need = (f) => { const th = Math.tan(f / 2); return Math.max(fh / 2 / th, fw / 2 / (th * aspect)) * 1.06; };
-  let d = need(fov);
-  while (d > k.max && fov < 1.35) { fov += 0.02; d = need(fov); }
-  d = Math.min(Math.max(d, k.min || 0), k.max);
-  const l = Math.hypot(...k.dir); const dir = k.dir.map((x) => x / l);
-  let pos = v3.add(k.tgt, v3.scale(dir, d)), tgt = k.tgt;
-  {
-    const fwd = v3.scale(dir, -1), right = v3.norm(v3.cross(fwd, [0, 1, 0])), up = v3.cross(right, fwd);
-    const th = Math.tan(fov / 2);
-    // o assunto vai para o centro da faixa livre: na vertical a câmera só inclina (mover a câmera
-    // podia levá-la para baixo do chão no celular); na horizontal ela desliza para o lado do cartão
-    tgt = v3.add(tgt, v3.scale(up, d * th * ((band[0] + band[1]) - 1)));
-    if (side) { const off = v3.scale(right, -d * th * aspect * (layout.side - rail)); pos = v3.add(pos, off); tgt = v3.add(tgt, off); }
-  }
-  return { pos, tgt, fov: fov * 180 / Math.PI };
-}
-/* Hermite com tangentes proporcionais aos trechos: duas chaves iguais = câmera parada (sem "escorregar") */
-function catmull(p0, p1, p2, p3, t) {
-  const d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
-  const l01 = d(p0, p1), l12 = d(p1, p2), l23 = d(p2, p3);
-  const k1 = l12 / Math.max(1e-6, l01 + l12), k2 = l12 / Math.max(1e-6, l12 + l23);
-  const t2 = t * t, t3 = t2 * t, h00 = 2 * t3 - 3 * t2 + 1, h10 = t3 - 2 * t2 + t, h01 = -2 * t3 + 3 * t2, h11 = t3 - t2;
-  return [0, 1, 2].map((i) => h00 * p1[i] + h10 * (p2[i] - p0[i]) * k1 + h01 * p2[i] + h11 * (p3[i] - p1[i]) * k2);
-}
+/* espaço livre da tela, medido na página (ver camera.js); atualizado no carregamento e ao redimensionar */
+const layout = { side: 0.36, top: 0.13, bottom: 0.48, wideBottom: 0.46, rail: 0 };
+const measureLayout = () => measureFree(layout, $, $$);
 let keyCache = null, keyAspect = 0;
 function pathAt(p) {
   const aspect = cam.aspect;
   if (!keyCache || keyAspect !== aspect || keyCache.starts !== chStarts) {
-    keyCache = KEYS.map((k) => ({ p: globalP(k.c, k.u), ...keyCam(k, aspect) })); keyCache.starts = chStarts; keyAspect = aspect;
+    keyCache = KEYS.map((k) => ({ p: globalP(k.c, k.u), ...keyCam(k, aspect, layout) })); keyCache.starts = chStarts; keyAspect = aspect;
   }
-  const K = keyCache;
-  const i = K.findIndex((k) => k.p >= p);
-  if (i <= 0) return i === 0 ? K[0] : K[K.length - 1];
-  const a = K[i - 1], b = K[i], t = clamp((p - a.p) / Math.max(1e-6, b.p - a.p), 0, 1);
-  const e = t * t * (3 - 2 * t) * 0.5 + t * 0.5;
-  const k0 = K[Math.max(0, i - 2)], k3 = K[Math.min(K.length - 1, i + 1)];
-  return { pos: catmull(k0.pos, a.pos, b.pos, k3.pos, e), tgt: catmull(k0.tgt, a.tgt, b.tgt, k3.tgt, e), fov: lerp(a.fov, b.fov, e) };
+  return sampleKeys(keyCache, p);
 }
 
 /* ---------------- construção ---------------- */
@@ -293,8 +212,8 @@ async function makeWorld() {
   const P = (t, o) => world.texture(T.plaque(t, o));
   assets.plaques = {
     launch: P('LANÇAMENTO', { w: 512, h: 128, size: 60 }), angle: P('ÂNGULO', { w: 512, h: 128, size: 66 }), speed: P('VELOCIDADE', { w: 512, h: 128, size: 60 }), launchBtn: P('LANÇAR', { w: 512, h: 128, size: 70 }),
-    students: P('ALUNOS', { w: 768, h: 192, size: 96 }), teachers: P('PROFESSORES', { w: 768, h: 192, size: 88 }), schools: P('ESCOLAS', { w: 768, h: 192, size: 96 }),
-    community: P('COMUNIDADE DO DIÁRIO DOS BNs', { w: 1536, h: 240, size: 92, sub: 'totais reais · banco de dados', subSize: 44, dark: true })
+    students: P('ALUNOS', { w: 1024, h: 238, size: 120, dark: true, font: T.SANS }), teachers: P('PROFESSORES', { w: 1024, h: 238, size: 120, dark: true, font: T.SANS }), schools: P('ESCOLAS', { w: 1024, h: 238, size: 120, dark: true, font: T.SANS }),
+    community: P('COMUNIDADE DO DIÁRIO DOS BNs', { w: 2048, h: 236, size: 104, sub: 'totais reais · banco de dados', subSize: 46, dark: true })
   };
   assets.posterOptics = world.texture(T.chartPoster('optica'));
   assets.choice = {
@@ -332,18 +251,14 @@ async function makeWorld() {
   await step('Erguendo o painel dos laboratórios', 86);
   SB.buildShellB(world);
   scene.b0 = SB.buildB0(world, assets, LINKS);
-  await step('Arrumando os laboratórios virtuais, a biblioteca e a cúpula', 90);
-  const labsInfo = await labsPromise; assets.labs = labsInfo.labs;
-  assets.labPlaque = (t) => world.texture(T.plaque(t, { w: 1024, h: 288, size: 124, dark: true, font: T.SANS }));
-  assets.labSymbol = (t) => world.texture(T.plaque(t, { w: 512, h: 512, size: 300, dark: true }));
-  SB2.buildB1(world, assets); scene.labs = SL.buildLabStations(world, assets, assets.labs); tuneLabKeys(scene.labs.stations); setupLabTags();
+  await step('Arrumando a galeria, a biblioteca e a cúpula', 90);
+  SB2.buildB1(world, assets);
   SB2.buildB2(world, assets); SB2.buildB3(world, assets, params); SB2.buildB4(world, assets);
   scene.b5 = SB2.buildB5(world, assets); SB2.buildB6(world, assets, () => settings);
   world.pick('exit-door', { zone: 'B6', center: [147.8, -2.6, -41], radius: 1.6, label: 'Ir para o site clássico', alwaysLabel: true, click: () => { try { window.DiarioExperiences ? window.DiarioExperiences.remember('classico') : localStorage.setItem('diario-bns-experiencia', 'classico'); } catch {} location.assign('/?modo=classico'); } });
   await step('Enviando para a placa de vídeo', 92);
   world.finalize();
-  post.copy = engine.program(S.post.vs, S.post.copy); post.bright = engine.program(S.post.vs, S.post.bright);
-  post.blur = engine.program(S.post.vs, S.post.blur); post.composite = engine.program(S.post.vs, S.post.composite);
+  post = createPost(engine);
   resize(true);
 }
 async function rebuild() {
@@ -377,9 +292,8 @@ function resize(force = false) {
   if (!force && targets.scene && targets.scene.w === w && targets.scene.h === h) return;
   canvas.width = Math.round(innerWidth * dpr); canvas.height = Math.round(innerHeight * dpr);
   Object.values(targets).forEach((t) => engine.release(t));
-  targets = { scene: engine.target(w, h, { depth: true }), half: engine.target(Math.max(2, w >> 1), Math.max(2, h >> 1)), q1: engine.target(Math.max(2, w >> 2), Math.max(2, h >> 2)), q2: engine.target(Math.max(2, w >> 2), Math.max(2, h >> 2)) };
+  targets = makeTargets(engine, w, h);
   cam.aspect = innerWidth / innerHeight; keyCache = null;
-  if (labTags) { labTags.edge = 0; labTags.widths = false; }
   measure();
 }
 
@@ -409,6 +323,7 @@ function frame(now) {
     progressSmooth += (progressTarget - progressSmooth) * (1 - Math.exp(-dt * follow));
     if (Math.abs(progressTarget - progressSmooth) < 1e-5) progressSmooth = progressTarget;
   }
+  const mouse = pointer.st.mouse;
   mouseS[0] += (mouse[0] - mouseS[0]) * (1 - Math.exp(-dt * 3)); mouseS[1] += (mouse[1] - mouseS[1]) * (1 - Math.exp(-dt * 3));
   // câmera
   const path = pathAt(progressSmooth);
@@ -428,11 +343,10 @@ function frame(now) {
   if (ch !== activeCh) { activeCh = ch; onChapter(ch); }
   const u = sections.map((_, i) => localU(progressSmooth, i));
   if (ch === 2) { const f = u[2] < 0.57 ? 'launch' : 'community'; if (f !== benchFocus) { benchFocus = f; $('#ol-block-launch')?.classList.toggle('is-muted', f !== 'launch'); $('#ol-block-community')?.classList.toggle('is-muted', f !== 'community'); } }
-  if (ch === LABS_PART) { const f = u[LABS_PART] < 0.53 ? 'labs' : 'gallery'; if (f !== labsFocus) { labsFocus = f; $('#ol-block-labs')?.classList.toggle('is-muted', f !== 'labs'); $('#ol-block-gallery')?.classList.toggle('is-muted', f !== 'gallery'); } }
   if (!hasGsap || settings.nav === 'steps') $('#ol-progress-fill').style.transform = `scaleX(${progressSmooth.toFixed(4)})`;
   // escrita do giz
   if (forceWritten) writeP = 1; else if (writeStart) writeP = settings.reduce ? 1 : clamp((real - writeStart) / 7.2, 0, 1);
-  const st = { vis: vis.set, focusLab, time: simTime, real, dt, motion, reduce: settings.reduce, calm: settings.calm, flicker: !settings.calm, p: progressSmooth, u, ch, hover: hovered?.id || null, params, data, writeP, cam: pos, quality };
+  const st = { vis: vis.set, focusLab, time: simTime, real, dt, motion, reduce: settings.reduce, calm: settings.calm, flicker: !settings.calm, p: progressSmooth, u, ch, hover: pointer.st.hovered?.id || null, params, data, writeP, cam: pos, quality };
   updateChalk(st);
   updateLetters(st);
   world.update(st);
@@ -450,24 +364,11 @@ function render(vis) {
   gl.depthMask(true); gl.clearColor(0.01, 0.008, 0.006, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   const focal = targets.scene.h / (2 * Math.tan(cam.fov / 2));
   world.render({ cam, time: simTime, focal, vis, partAmt: settings.calm ? 0.45 : 1 });
-  const src = targets.scene;
-  const bloom = quality.bloom;
-  if (bloom) {
-    const D = { depthTest: false, depthWrite: false, cull: 'none' };
-    engine.bind(targets.half); engine.draw(engine.quad, post.bright, { uTex: src.tex, uTexel: [1 / src.w, 1 / src.h], uThreshold: 3.0 }, D);
-    engine.bind(targets.q1); engine.draw(engine.quad, post.copy, { uTex: targets.half.tex }, D);
-    for (let i = 0; i < 2; i++) {
-      engine.bind(targets.q2); engine.draw(engine.quad, post.blur, { uTex: targets.q1.tex, uDir: [1.5 / targets.q1.w, 0] }, D);
-      engine.bind(targets.q1); engine.draw(engine.quad, post.blur, { uTex: targets.q2.tex, uDir: [0, 1.5 / targets.q1.h] }, D);
-    }
-  }
-  engine.bind(null);
   const hc = settings.contrast === 'alto';
-  engine.draw(engine.quad, post.composite, {
-    uTex: src.tex, uBloom: bloom ? targets.q1.tex : src.tex, uBloomGain: bloom ? (settings.calm ? 0.18 : 0.34) : 0,
-    uExposure: env.exposure * (hc ? 1.25 : 1), uTime: simTime, uFade: introFade, uGrain: settings.calm ? 0.006 : 0.014,
-    uSat: hc ? 1.05 : 0.96, uVig: hc ? 0.18 : 0.34, uCA: 0, uContrast: hc ? 1.12 : 1.04
-  }, { depthTest: false, depthWrite: false, cull: 'none' });
+  renderPost(engine, post, targets, {
+    bloom: quality.bloom, bloomGain: settings.calm ? 0.18 : 0.34, exposure: env.exposure * (hc ? 1.25 : 1), time: simTime, fade: introFade,
+    grain: settings.calm ? 0.006 : 0.014, sat: hc ? 1.05 : 0.96, vig: hc ? 0.18 : 0.34, contrast: hc ? 1.12 : 1.04
+  });
 }
 
 function loop() {
@@ -575,7 +476,6 @@ function goTo(i) {
   sections[i]?.querySelector('h1, h2')?.focus({ preventScroll: true });
 }
 function onChapter(c) {
-  hub?.setPart(c);
   $$('#ol-rail button').forEach((b, i) => b.setAttribute('aria-current', i === c ? 'step' : 'false'));
   sections.forEach((s, i) => s.querySelector('.ol-card')?.classList.toggle('is-in', i === c));
   announce(`Parte ${c + 1} de ${NCH}: ${CHAPTERS[c]}`);
@@ -590,95 +490,6 @@ function positionOverlays() {
   if (activeCh === 3 && world.visibleZones(cam.position).id === 'AU') scene.au?.overlay?.(cam, positionQuad);
   else if (live && live.style.visibility !== 'hidden') live.style.visibility = 'hidden';
   positionCrt();
-  positionLabTags();
-}
-/* rótulos dos laboratórios presos às estações 3D: texto nítido em HTML, sempre legível; clicar no
-   rótulo ou no objeto abre direto o laboratório. Para teclado e leitores de tela, os mesmos links estão
-   no cartão da parte e na central, por isso os rótulos ficam fora da ordem de tabulação. */
-let labTags = null;
-function setupLabTags() {
-  const host = document.querySelector('.ol-ch[data-ch="5"]');
-  if (labTags || !host || !scene.labs?.stations?.length) return;
-  const byId = new Map((assets.labs || []).map((l) => [l.id, l]));
-  const box = document.createElement('div'); box.className = 'ol-lab-tags'; box.setAttribute('aria-hidden', 'true');
-  const items = scene.labs.stations.map((st, i) => {
-    const lab = byId.get(st.id), a = document.createElement('a');
-    a.className = 'ol-lab-tag'; a.href = lab.url; a.tabIndex = -1; a.dataset.lab = st.id; a.style.visibility = 'hidden';
-    const b = document.createElement('b'); b.textContent = lab.short;
-    const sp = document.createElement('span'); sp.textContent = 'Abrir';
-    a.append(b, sp);
-    a.addEventListener('pointerenter', () => scene.labs.setTagHover(st.id));
-    a.addEventListener('pointerleave', () => scene.labs.setTagHover(null));
-    a.addEventListener('click', (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; e.preventDefault(); goLab(lab.url, 'lab-' + st.id, lab.title); });
-    box.append(a);
-    return { a, st, i, on: false, hot: false, in: false, x: 0, y: 0, w: 0, wFull: 0, wCompact: 0, px: 0 };
-  });
-  host.append(box);
-  labTags = { box, items, shown: false, mode: null, edge: 0, widths: false };
-  document.fonts?.ready?.then(() => { if (labTags) labTags.widths = false; });
-}
-function positionLabTags() {
-  if (!labTags) return;
-  const show = activeCh === LABS_PART && labsFocus === 'labs' && !settings.reading && world.visibleZones(cam.position).id === 'B1';
-  if (show !== labTags.shown) { labTags.shown = show; labTags.box.classList.toggle('is-on', show); }
-  if (!show) return;
-  const W = innerWidth, H = innerHeight, hov = hovered?.id || null, items = labTags.items;
-  // larguras dos rótulos nos dois tamanhos (medidas uma vez e de novo após redimensionar)
-  if (!labTags.widths) {
-    const box = labTags.box, keep = labTags.mode || '';
-    box.classList.remove('is-compact', 'is-stagger'); items.forEach((it) => { it.wFull = it.a.offsetWidth; });
-    box.classList.add('is-compact'); items.forEach((it) => { it.wCompact = it.a.offsetWidth; });
-    box.classList.remove('is-compact'); if (keep) box.classList.add(...keep.split(' '));
-    labTags.widths = true;
-  }
-  if (!labTags.edge) { const r = $('#ol-rail')?.getBoundingClientRect(); labTags.edge = r && r.width ? r.left - 4 : W - 6; }
-  const edge = labTags.edge, vis = [];
-  for (const it of items) {
-    const p = cam.project(it.st.anchor);
-    it.x = (p.x * 0.5 + 0.5) * W; it.y = (0.5 - p.y * 0.5) * H;
-    // estação na tela: rótulo visível; estação saindo de quadro ou atrás do trilho de partes: some
-    // (margens diferentes para mostrar e esconder evitam o pisca-pisca na borda)
-    const m = it.on ? 4 : 14, on = !p.behind && it.y > 64 && it.y < H - 8 && it.x > m && it.x < edge - m;
-    if (on !== it.on) { it.on = on; it.a.style.visibility = on ? '' : 'hidden'; }
-    if (on) vis.push(it);
-  }
-  // o rótulo desliza para dentro da tela (a haste continua apontando para o objeto); o tamanho é
-  // escolhido pelas posições finais: normal, compacto ou compacto em duas alturas alternadas
-  const cxOf = (it, w) => clamp(it.x, w / 2 + 4, edge - w / 2);
-  const fits = (key, pad) => vis.every((it, i) => i === 0 || cxOf(it, it[key]) - cxOf(vis[i - 1], vis[i - 1][key]) >= (it[key] + vis[i - 1][key]) / 2 + pad);
-  const mode = fits('wFull', 12) ? '' : fits('wCompact', 8) ? 'is-compact' : 'is-compact is-stagger';
-  if (mode !== labTags.mode) {
-    labTags.box.classList.remove('is-compact', 'is-stagger'); if (mode) labTags.box.classList.add(...mode.split(' '));
-    labTags.mode = mode;
-  }
-  for (const it of items) {
-    it.w = mode ? it.wCompact : it.wFull;
-    if (it.on) {
-      const cx = cxOf(it, it.w), px = Math.round(clamp(it.x - cx, 8 - it.w / 2, it.w / 2 - 8));
-      if (px !== it.px) { it.px = px; it.a.style.setProperty('--px', px + 'px'); }
-      it.a.style.transform = `translate(${cx.toFixed(1)}px, ${it.y.toFixed(1)}px)`;
-    }
-    const hot = hov === 'lab-' + it.st.id;
-    if (hot !== it.hot) { it.hot = hot; it.a.classList.toggle('is-hot', hot); }
-  }
-}
-/* paradas da parte 6 ajustadas à fileira real (o número de laboratórios publicados muda com o tempo):
-   visão geral de toda a fileira e duas aproximações, metade esquerda e metade direita */
-function tuneLabKeys(stations) {
-  const xs = (stations || []).map((s) => s.x).sort((a, b) => a - b), n = xs.length;
-  if (!n) return;
-  const ks = KEYS.filter((k) => k.c === LABS_PART && k.labs), h = Math.ceil(n / 2);
-  const fitTo = (k, a, b, margin, min) => { if (!k) return; k.tgt = [(a + b) / 2, k.tgt[1], k.tgt[2]]; k.fit = [Math.max(min, b - a + margin), k.fit[1]]; };
-  fitTo(ks[0], xs[0], xs[n - 1], 3.4, 6); // folga maior: o rótulo da última estação não encosta no trilho de partes
-  fitTo(ks[1], xs[0], xs[h - 1], 2.6, 4.4);
-  fitTo(ks[2], xs[n - h], xs[n - 1], 2.6, 4.4);
-  // tela em pé (celular): a fileira não cabe inteira; a visão geral mostra o meio e as aproximações
-  // vão até as pontas, para que toda estação apareça grande ao menos uma vez durante a rolagem
-  const off = n > 1 ? Math.min(0.6, (xs[1] - xs[0]) / 4) : 0, mid = (xs[0] + xs[n - 1]) / 2;
-  if (ks[0]) ks[0].portrait = { tgt: [mid, ks[0].tgt[1], ks[0].tgt[2]], fit: [Math.min(xs[n - 1] - xs[0] + 2.6, 7.4), 2.2] };
-  if (ks[1]) ks[1].portrait = { tgt: [xs[0] + off, ks[1].tgt[1], ks[1].tgt[2]], fit: [3.8, 1.6] };
-  if (ks[2]) ks[2].portrait = { tgt: [xs[n - 1] - off, ks[2].tgt[1], ks[2].tgt[2]], fit: [3.8, 1.6] };
-  keyCache = null;
 }
 /* monitor do lançamento: versão nítida desenhada em HTML na resolução da tela, presa à tela 3D */
 let crt = null;
@@ -722,50 +533,8 @@ function solve(A, b) {
   return M.map((r, i) => r[n] / r[i]);
 }
 
-/* ---------------- cursor, toque e objetos clicáveis ---------------- */
-const ndc = (e) => [(e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1];
-function pickAt(e) {
-  if (!world) return null;
-  const ray = cam.ray(...ndc(e)); const vis = world.visibleZones(cam.position);
-  let best = null, bt = Infinity;
-  for (const p of world.picks) {
-    if (!vis.set.has(p.zone) || (p.enabled && !p.enabled())) continue;
-    const t = p.hit ? p.hit(ray) : sphereHit(ray, typeof p.center === 'function' ? p.center() : p.center, p.radius);
-    if (t >= 0 && t < bt) { bt = t; best = p; }
-  }
-  return best;
-}
-function sphereHit(ray, c, r) { const oc = v3.sub(ray.origin, c); const b = v3.dot(oc, ray.dir), cc = v3.dot(oc, oc) - r * r; const h = b * b - cc; if (h < 0) return -1; const t = -b - Math.sqrt(h); return t > 0 ? t : -1; }
-const tooltip = $('#ol-tooltip');
-function onPointerMove(e) {
-  mouse = ndc(e);
-  if (dragging) { dragging.drag?.(e.movementX || 0, e.movementY || 0); return; }
-  if (e.pointerType !== 'mouse' || !world) return;
-  const hit = e.target === canvas ? pickAt(e) : null;
-  if (hit !== hovered) { hovered = hit; canvas.style.cursor = hit ? (hit.drag ? 'grab' : 'pointer') : ''; }
-  if (tooltip) {
-    const show = Boolean(hit && (settings.labels || hit.alwaysLabel) && hit.label);
-    tooltip.hidden = !show;
-    if (show) { tooltip.textContent = hit.label; tooltip.style.transform = `translate(${e.clientX + 16}px, ${e.clientY + 14}px)`; }
-  }
-}
-let tapHit = null;
-function onPointerDown(e) {
-  if (e.target !== canvas) return;
-  const hit = pickAt(e);
-  if (hit?.drag) { dragging = hit; canvas.setPointerCapture?.(e.pointerId); canvas.style.cursor = 'grabbing'; e.preventDefault(); }
-  else if (hit?.click) {
-    // no toque, o objeto só é acionado se o dedo sair sem arrastar: deslizar por cima de um objeto
-    // é rolar a página (antes, começar a rolagem sobre um laboratório já abria o laboratório)
-    if (e.pointerType === 'mouse') hit.click();
-    else tapHit = { hit, id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() };
-  }
-}
-function onPointerUp(e) {
-  if (dragging) { dragging = null; canvas.style.cursor = hovered ? 'grab' : ''; }
-  const tap = tapHit; tapHit = null;
-  if (tap && e?.type === 'pointerup' && e.pointerId === tap.id && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 12 && performance.now() - tap.t < 700) tap.hit.click();
-}
+/* ---------------- cursor, toque e objetos clicáveis (pointer.js) ---------------- */
+const pointer = createPointer({ canvas, tooltip: $('#ol-tooltip'), getWorld: () => world, getCam: () => cam, showLabels: () => settings.labels });
 
 /* ---------------- qualidade adaptativa ---------------- */
 function trackFrame(dt) {
@@ -887,9 +656,7 @@ function bind() {
     let t = 0;
     new ResizeObserver(() => { clearTimeout(t); t = setTimeout(() => { if (hasGsap && timeline) ScrollTrigger.refresh(); else { measure(); onScroll(); } }, 160); }).observe($('#conteudo'));
   }
-  addEventListener('pointermove', onPointerMove, { passive: true });
-  addEventListener('pointerdown', onPointerDown);
-  addEventListener('pointerup', onPointerUp); addEventListener('pointercancel', onPointerUp);
+  pointer.bind();
   addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && !form.hidden) { closeSettings(); return; }
     if (settings.nav === 'steps' && !e.target.closest?.('input, select, textarea')) {
@@ -959,29 +726,9 @@ function goLab(url, id, title) {
   setTimeout(() => { leaving = false; body.classList.remove('ol-leaving'); }, 4000);
 }
 
-/* ---------------- central dos laboratórios (lista, mapa e atalho permanente) ---------------- */
-async function setupHub() {
-  if (hub) return hub;
-  const { labs, state } = await labsPromise;
-  hub = createLabHub({
-    labs, state, parts: CHAPTERS, labsPart: LABS_PART, startupKey: HUB_KEY,
-    onPart: (i) => goTo(i),
-    onExplore: () => {},
-    onClose: () => { if (hubAtEntry && !writeStart) { hubAtEntry = false; writeStart = (performance.now() - realT0) / 1000; } }
-  });
-  hub.setPart(Math.max(0, activeCh));
-  const ul = $('#ol-labs-list');
-  if (ul) ul.replaceChildren(...labs.map((l) => { const li = document.createElement('li'); const a = document.createElement('a'); a.href = l.url; a.append(l.short); const sp = document.createElement('span'); sp.textContent = l.category; a.append(sp); li.append(a); return li; }));
-  $$('[data-open-labs]').forEach((b) => b.addEventListener('click', () => hub.open(b.dataset.openLabs || 'map', b)));
-  // tela inicial: a central aparece ao entrar (a pessoa pode desligar na própria central)
-  if (hub.startup && !settings.reading) { hubAtEntry = true; hub.open('list', $('#t0') || document.body); }
-  return hub;
-}
-
 /* ---------------- falhas e encerramento ---------------- */
 function fail(err) {
   running = false; body.classList.add('ol-nogl'); loader?.classList.add('is-done');
-  setupHub().catch(() => {});
   $('#ol-fallback').hidden = false;
   try { // a frase do quadro também aparece sem WebGL, desenhada em 2D
     const art = $('#ol-fallback-art'); const c = $('#ol-fallback-board');
@@ -1007,8 +754,10 @@ async function start() {
     body.classList.add('ol-ready');
     loader.classList.add('is-done');
     running = true; last = performance.now(); readyAt = last; loop();
-    await setupHub();
-    if (!hubAtEntry) setTimeout(() => { writeStart = (performance.now() - realT0) / 1000; }, settings.reduce ? 0 : 900);
+    setTimeout(() => { writeStart = (performance.now() - realT0) / 1000; }, settings.reduce ? 0 : 900);
+    // endereço com a parte (ex.: /laboratorio-antigo/#parte-5, usado pelo "Voltar" do laboratório de Física)
+    const part = /^#parte-(\d+)$/.exec(location.hash);
+    if (part) { forceWritten = true; requestAnimationFrame(() => goTo(Number(part[1]) - 1)); }
   } catch (err) { console.error('[laboratório antigo]', err); fail(err); }
 }
 start();
@@ -1017,15 +766,15 @@ start();
 window.__ol = {
   VERSION,
   get letters() { return { a1: scene.a1?.letters?.tau ?? null, au: scene.au?.letters?.tau ?? null }; },
-  get state() { return { progress: +progressSmooth.toFixed(4), ch: activeCh, starts: chStarts.map((x) => +x.toFixed(3)), quality: qualityName, scale: renderScale, writeP: +writeP.toFixed(3), resources: engine?.resources.size, cam: cam.position.map((x) => +x.toFixed(2)), zone: world?.visibleZones(cam.position).id, hovered: hovered?.id || null, data: { counts: data.countsState, live: data.live ? (data.live.enabled ? 'live' : 'off') : null }, params: { ...params, onChange: undefined } }; },
+  get state() { return { progress: +progressSmooth.toFixed(4), ch: activeCh, starts: chStarts.map((x) => +x.toFixed(3)), quality: qualityName, scale: renderScale, writeP: +writeP.toFixed(3), resources: engine?.resources.size, cam: cam.position.map((x) => +x.toFixed(2)), zone: world?.visibleZones(cam.position).id, hovered: pointer.st.hovered?.id || null, data: { counts: data.countsState, live: data.live ? (data.live.enabled ? 'live' : 'off') : null }, params: { ...params, onChange: undefined } }; },
   snap() { snapNow(); },
-  get labs() { return { list: (assets.labs || []).map((l) => ({ id: l.id, url: l.url, short: l.short })), stations: scene.labs?.stations || [], hub: hub ? { open: hub.isOpen, startup: hub.startup } : null }; },
-  openHub(view) { hub?.open(view); }, closeHub() { hub?.close(); },
+  pathAt(p) { const r = pathAt(p); return { pos: r.pos, tgt: r.tgt, fov: r.fov }; },
+  get scrollMax() { return root.scrollHeight - innerHeight; },
+  get hovered() { return pointer.st.hovered?.id || null; },
   get gsap() { return { version: gsap?.version || null, active: !!timeline, scrub: timeline?.scrollTrigger?.vars.scrub ?? null, labels: timeline ? Object.fromEntries(Object.entries(timeline.labels).map(([k, v]) => [k, +v.toFixed(3)])) : null, enabled: timeline ? timeline.scrollTrigger.enabled : null }; },
   finishWriting() { forceWritten = true; },
   scrollToLocal(c, u) { const max = root.scrollHeight - innerHeight; scrollTo({ top: globalP(c, u) * max, behavior: 'instant' }); snapNow(); },
   picks: () => world.picks.map((p) => ({ id: p.id, zone: p.zone })),
-  get labTags() { return labTags ? { shown: labTags.shown, mode: labTags.mode, tags: labTags.items.map((it) => { const r = it.a.getBoundingClientRect(); return { id: it.st.id, href: it.a.getAttribute('href'), on: it.on, x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2), w: Math.round(r.width), h: Math.round(r.height) }; }) } : null; },
   projectPick(id) { const p = world.picks.find((x) => x.id === id); if (!p) return null; const c = typeof p.center === 'function' ? p.center() : p.center; const s = cam.project(c); return { x: (s.x * 0.5 + 0.5) * innerWidth, y: (0.5 - s.y * 0.5) * innerHeight, behind: s.behind }; },
   bench(n = 20) { const gl = engine.gl, px = new Uint8Array(4); const sync = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); frame(performance.now()); sync(); const t0 = performance.now(); for (let i = 0; i < n; i++) { frame(performance.now()); sync(); } return +((performance.now() - t0) / n).toFixed(1); },
   setQuality(q) { apply('quality', q); },

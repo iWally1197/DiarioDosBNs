@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="pt-BR" class="ol-page ol-page--fisica" data-theme="dark">
+<head>
+  <base href="/">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d0906">
+  <title>Laboratório de Física · Diário dos BNs</title>
+  <meta name="description" content="Laboratório 3D de Física do Diário dos BNs: bancadas de Mecânica, Óptica, Eletricidade e magnetismo, Ondas e termodinâmica, com a entrada para os laboratórios virtuais.">
+  <!-- entrada única: a opção Física de "Escolha seu laboratório", no modo interativo; fora dos buscadores e dos menus -->
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/favicon.ico" sizes="48x48" type="image/x-icon">
+  <script defer src="/clean-links.js?v=antigo-20261201-1"></script>
+  <link rel="stylesheet" href="/styles.css?v=sem-ia-20261130-1">
+  <script defer src="/quick-menu.js?v=sem-ia-20261130-1"></script>
+  <script defer data-diario-accessibility="true" src="/accessibility.js?v=accessibility-20261013-1"></script>
+  <script src="/experiences/registry.js?v=escolha-20261201-1"></script>
+  <link rel="stylesheet" href="/lab-antigo/lab.css?v=antigo-20261201-6">
+  <link rel="stylesheet" href="/lab-fisica/fisica.css?v=fisica-20261201-1">
+  <!-- módulos compartilhados com o laboratório antigo usam a mesma versão de cache da página dele (antigo-…);
+       ao mudar um módulo compartilhado, trocar a versão nas duas páginas -->
+  <script type="importmap">{"imports": {"/lab-antigo/geometry.js": "/lab-antigo/geometry.js?v=antigo-20261201-6", "/lab-antigo/letters.js": "/lab-antigo/letters.js?v=antigo-20261201-6", "/lab-antigo/scene-a.js": "/lab-antigo/scene-a.js?v=antigo-20261201-6", "/lab-antigo/scene-b.js": "/lab-antigo/scene-b.js?v=antigo-20261201-6", "/lab-antigo/shaders.js": "/lab-antigo/shaders.js?v=antigo-20261201-6", "/lab-antigo/textures.js": "/lab-antigo/textures.js?v=antigo-20261201-6", "/lab-antigo/world.js": "/lab-antigo/world.js?v=antigo-20261201-6", "/lab-antigo/camera.js": "/lab-antigo/camera.js?v=antigo-20261201-6", "/lab-antigo/pointer.js": "/lab-antigo/pointer.js?v=antigo-20261201-6", "/lab-antigo/post.js": "/lab-antigo/post.js?v=antigo-20261201-6", "/cosmos/engine.js": "/cosmos/engine.js?v=antigo-20261201-6", "/cosmos/shaders.js": "/cosmos/shaders.js?v=antigo-20261201-6", "/supabase-config.js": "/supabase-config.js?v=antigo-20261201-6", "/lab-antigo/scene-labs.js": "/lab-antigo/scene-labs.js?v=fisica-20261201-1", "/lab-antigo/labs.js": "/lab-antigo/labs.js?v=fisica-20261201-1", "/lab-antigo/lab-tags.js": "/lab-antigo/lab-tags.js?v=fisica-20261201-1", "/lab-fisica/scene.js": "/lab-fisica/scene.js?v=fisica-20261201-1"}}</script>
+  <script defer src="/vendor/gsap/gsap.min.js?v=3.15.1"></script>
+  <script defer src="/vendor/gsap/ScrollTrigger.min.js?v=3.15.1"></script>
+  <script type="module" src="/lab-fisica/app.js?v=fisica-20261201-1"></script>
+
+<!-- ds:start --><script>try{var d=document.documentElement;if(!d.dataset.theme){d.dataset.theme=localStorage.getItem('diario-bns-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}}catch(e){}</script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=JetBrains+Mono:wght@400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=JetBrains+Mono:wght@400;500&display=swap"></noscript><link rel="stylesheet" href="/ds.css?v=caderno-20261201-1"><script defer src="/ds.js?v=caderno-20261201-1"></script><!-- ds:end -->
+</head>
+<body class="ol-body">
+  <a class="skip-link" href="/laboratorio-fisica/#conteudo">Pular para o conteúdo</a>
+  <canvas id="ol-canvas" aria-hidden="true"></canvas>
+
+  <header class="site-header">
+    <a class="brand" href="/laboratorio-antigo/" aria-label="Diário dos BNs, voltar ao laboratório antigo"><img class="brand-logo" src="/assets-diario-dos-bns-logo.jpeg" alt=""><span>Diário dos <b>BNs</b></span></a>
+    <button class="menu-toggle" aria-expanded="false" aria-controls="primary-nav"><span class="sr-only">Abrir menu</span><span></span><span></span><span></span></button>
+    <nav class="nav" id="primary-nav" aria-label="Navegação principal"><a href="/laboratorio-antigo/#parte-5">Laboratório antigo</a><a href="/?modo=classico" data-classic-mode>Site clássico</a><a href="/?modo=escolher">Trocar de experiência</a><a href="/laboratorio/">Laboratório</a><a href="/questoes/">Questões</a><a class="nav-account" href="/login/">Entrar</a><a class="nav-account" href="/cadastro/">Criar conta</a></nav>
+  </header>
+
+  <div class="ol-loader" id="ol-loader" role="status" aria-live="polite">
+    <div class="ol-loader-gauge" aria-hidden="true"><span class="ol-needle" id="ol-needle"></span></div>
+    <p class="ol-loader-title">Acendendo as luzes do laboratório de Física…</p>
+    <p class="ol-loader-step" id="ol-loader-step">Preparando</p>
+    <div class="ol-loader-bar" aria-hidden="true"><span id="ol-loader-fill"></span></div>
+    <a class="ol-loader-skip" href="/laboratorio/">Prefiro a lista de laboratórios</a>
+  </div>
+
+  <div class="ol-hud">
+    <div class="ol-progress" role="presentation"><span id="ol-progress-fill"></span></div>
+    <nav class="ol-rail" id="ol-rail" aria-label="Partes do laboratório de Física">
+      <button type="button" data-go="0"><span>Entrada</span></button>
+      <button type="button" data-go="1"><span>Mecânica</span></button>
+      <button type="button" data-go="2"><span>Óptica</span></button>
+      <button type="button" data-go="3"><span>Eletricidade</span></button>
+      <button type="button" data-go="4"><span>Ondas e calor</span></button>
+      <button type="button" data-go="5"><span>Todos</span></button>
+    </nav>
+    <p class="ol-scroll-hint" id="ol-scroll-hint" aria-hidden="true"><span>Desça para percorrer as bancadas</span><i></i></p>
+  </div>
+
+  <main id="conteudo" class="ol-main">
+    <section class="ol-ch" data-ch="0" style="--len:220" aria-labelledby="t0">
+      <div class="ol-card">
+        <p class="ol-kicker">Diário dos BNs</p>
+        <h1 id="t0" tabindex="-1">Laboratório de Física</h1>
+        <p>Um salão de experimentos com quatro áreas: Mecânica, Óptica, Eletricidade e magnetismo, Ondas e termodinâmica. Desça para percorrer as bancadas. Os pedestais de cada área abrem os laboratórios virtuais do site.</p>
+        <p class="ol-small">Na entrada, o pêndulo de Foucault: o plano em que ele oscila gira devagar, acompanhando a rotação da Terra.</p>
+        <div class="ol-actions"><button type="button" class="ol-btn ol-btn--primary" data-open-labs="list">Todos os laboratórios</button><button type="button" class="ol-btn" data-open-labs="map">Mapa do laboratório</button></div>
+      </div>
+    </section>
+
+    <section class="ol-ch" data-ch="1" style="--len:230" aria-labelledby="t1">
+      <div class="ol-card">
+        <p class="ol-kicker">Área 1</p>
+        <h2 id="t1" tabindex="-1">Mecânica</h2>
+        <p>Forças e movimento na bancada: o pêndulo de Newton passa a energia de uma esfera para outra, a massa na polia puxa o carrinho pelo plano inclinado, a mola do dinamômetro oscila e o giroscópio mantém o eixo. Ao lado, a máquina de Atwood.</p>
+        <p class="ol-hint">Clique no pêndulo de Newton, no plano inclinado ou na máquina de Atwood para soltar de novo.</p>
+        <h3>Laboratórios desta área</h3>
+        <ul class="ol-news ol-labs-list" data-area-labs="mec" aria-label="Laboratórios de Mecânica"></ul>
+        <p class="ol-small" data-area-empty hidden>Os laboratórios virtuais desta área estão em preparação.</p>
+      </div>
+    </section>
+
+    <section class="ol-ch" data-ch="2" style="--len:200" aria-labelledby="t2">
+      <div class="ol-card">
+        <p class="ol-kicker">Área 2</p>
+        <h2 id="t2" tabindex="-1">Óptica</h2>
+        <p>Luz e imagens: no banco óptico, a lente convergente junta os raios e forma a imagem no anteparo; o prisma separa as cores da luz branca e o espelho côncavo leva os raios até o foco. Perto da janela, a luneta.</p>
+        <h3>Laboratórios desta área</h3>
+        <ul class="ol-news ol-labs-list" data-area-labs="opt" aria-label="Laboratórios de Óptica"></ul>
+        <p class="ol-small" data-area-empty hidden>Os laboratórios virtuais desta área estão em preparação.</p>
+      </div>
+    </section>
+
+    <section class="ol-ch" data-ch="3" style="--len:210" aria-labelledby="t3">
+      <div class="ol-card">
+        <p class="ol-kicker">Área 3</p>
+        <h2 id="t3" tabindex="-1">Eletricidade e magnetismo</h2>
+        <p>Cargas, correntes e campos: o circuito acende a lâmpada, o galvanômetro e o voltímetro acompanham a corrente, a limalha de ferro desenha o campo do ímã e as bússolas se alinham com ele. Perto da janela, o gerador de Van de Graaff solta faíscas.</p>
+        <p class="ol-hint">Clique no circuito para ligar e desligar a lâmpada, e no gerador para ver as faíscas.</p>
+        <h3>Laboratórios desta área</h3>
+        <ul class="ol-news ol-labs-list" data-area-labs="em" aria-label="Laboratórios de Eletricidade e magnetismo"></ul>
+        <p class="ol-small" data-area-empty hidden>Os laboratórios virtuais desta área estão em preparação.</p>
+      </div>
+    </section>
+
+    <section class="ol-ch" data-ch="4" style="--len:190" aria-labelledby="t4">
+      <div class="ol-card">
+        <p class="ol-kicker">Área 4</p>
+        <h2 id="t4" tabindex="-1">Ondas e termodinâmica</h2>
+        <p>A máquina de ondas mostra o pulso passando de haste em haste, os diapasões vibram em frequências diferentes e a máquina térmica transforma o calor da chama em movimento do volante. O termômetro grande acompanha a temperatura da sala.</p>
+        <h3>Laboratórios desta área</h3>
+        <ul class="ol-news ol-labs-list" data-area-labs="ond" aria-label="Laboratórios de Ondas e termodinâmica"></ul>
+        <p class="ol-small" data-area-empty hidden>Os laboratórios virtuais desta área estão em preparação. Por enquanto, os instrumentos da bancada funcionam como demonstração.</p>
+      </div>
+    </section>
+
+    <section class="ol-ch ol-ch--final" data-ch="5" style="--len:130" aria-labelledby="t5">
+      <div class="ol-card ol-card--wide">
+        <p class="ol-kicker">Laboratório de Física</p>
+        <h2 id="t5" tabindex="-1">Todos os laboratórios</h2>
+        <ul class="ol-news ol-labs-list ol-labs-list--all" data-area-labs="all" aria-label="Todos os laboratórios virtuais de Física"></ul>
+        <div class="ol-actions">
+          <button type="button" class="ol-btn ol-btn--primary" data-open-labs="map">Mapa do laboratório</button>
+          <button type="button" class="ol-btn" data-go="0">Voltar à entrada ↑</button>
+          <a class="ol-btn" href="/laboratorio-antigo/#parte-5">Voltar ao laboratório antigo</a>
+          <a class="ol-btn" href="/?modo=classico" data-classic-mode>Ir para o site clássico</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="ol-dock" id="ol-dock">
+    <a class="ol-icon" href="/laboratorio-antigo/#parte-5"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M11.5 4.5 6 10l5.5 5.5M6.5 10H17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Voltar</span></a>
+    <button type="button" class="ol-icon" data-toggle-pause aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4v12M13 4v12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Pausar movimento</span></button>
+    <button type="button" class="ol-icon ol-icon--labs" data-open-labs="map" aria-haspopup="dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 5.2 7.5 3l5 2.2 5-2.2v11.8l-5 2.2-5-2.2-5 2.2z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M7.5 3v11.8M12.5 5.2V17" stroke="currentColor" stroke-width="1.5"/></svg><span>Mapa do laboratório</span></button>
+    <button type="button" class="ol-icon" data-open-settings aria-expanded="false" aria-controls="ol-settings"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="4.2" r="1.7" fill="currentColor"/><path d="M4 7.5h12M10 7.5v4.5M10 12l-3 5M10 12l3 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" fill="none"/></svg><span>Ajustes</span></button>
+  </div>
+
+  <form class="ol-settings" id="ol-settings" hidden aria-labelledby="ol-settings-title" onsubmit="return false">
+    <div class="ol-settings-head"><h2 id="ol-settings-title">Acessibilidade e ajustes</h2><button type="button" class="ol-close" data-close-settings aria-label="Fechar o painel">×</button></div>
+    <fieldset><legend>Movimento</legend>
+      <label class="ol-check"><input type="checkbox" name="reduce"> Reduzir movimentos (câmera direta, sem balanço)</label>
+      <label class="ol-check"><input type="checkbox" name="paused"> Pausar as animações dos instrumentos</label>
+      <label class="ol-check"><input type="checkbox" name="calm"> Evitar sobrecarga de estímulos (sem cintilação, menos partículas e brilho)</label>
+    </fieldset>
+    <fieldset><legend>Leitura</legend>
+      <label>Contraste <select name="contrast"><option value="normal">Normal</option><option value="alto">Alto</option></select></label>
+      <label>Tamanho do texto <select name="text"><option value="0.9">Menor</option><option value="1">Padrão</option><option value="1.15">Maior</option><option value="1.3">Muito maior</option></select></label>
+      <label class="ol-check"><input type="checkbox" name="labels"> Mostrar o nome dos objetos ao passar o cursor</label>
+    </fieldset>
+    <fieldset><legend>Gráficos</legend>
+      <label>Qualidade gráfica <select name="quality"><option value="auto">Automática</option><option value="alta">Alta</option><option value="equilibrada">Equilibrada</option><option value="leve">Leve (computadores mais simples)</option></select></label>
+    </fieldset>
+    <div class="ol-actions"><a class="ol-btn" href="/laboratorio-antigo/#parte-5">Voltar ao laboratório antigo</a><a class="ol-btn" href="/?modo=classico" data-classic-mode>Site clássico</a></div>
+  </form>
+
+  <div class="ol-tooltip" id="ol-tooltip" hidden></div>
+  <p class="sr-only" id="ol-status" role="status" aria-live="polite"></p>
+  <div class="ol-fallback" id="ol-fallback" hidden>
+    <p><strong>A cena 3D não pôde ser iniciada neste aparelho.</strong> Os laboratórios de Física continuam disponíveis na lista abaixo e na <a href="/laboratorio/">página do Laboratório</a>.</p>
+  </div>
+</body>
+</html>

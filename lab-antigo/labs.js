@@ -1,10 +1,9 @@
-/* Diário dos BNs — Laboratório Antigo: central dos laboratórios virtuais.
+/* Diário dos BNs — central dos laboratórios virtuais (usada no laboratório de Física).
    Lista (tela de acesso rápido), mapa e objetos 3D usam a mesma lista e os mesmos endereços:
    os laboratórios da página /laboratorio/ (laboratorio-lista.js), filtrados pela mesma consulta
    de publicação do catálogo. Somente leitura: nada é gravado no banco. */
 import { allowedExperiments, isPublishedCatalogExperiment, labUrl, labDiagramSvg, laboratoryPublicationSlugs } from '../laboratorio-lista.js?v=central-20261201-1';
 import { supabaseConfig } from '../supabase-config.js';
-import { stationLayout, LAB_ROOM } from './scene-labs.js';
 
 const SHORT = { mru: 'MRU', muv: 'MRUV', projectile: 'Lançamento oblíquo', 'optics-mirrors': 'Espelhos', 'lens-diverging': 'Lente divergente', 'lab-magnetic-field': 'Ímãs e eletroímãs', 'lab-vectors': 'Vetores' };
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -30,9 +29,11 @@ export async function loadLabs(timeout = 3500) {
   }
 }
 
-/* janela da central: aba "Todos os laboratórios" e aba "Mapa dos laboratórios" */
-export function createLabHub({ labs, state, parts, labsPart, onPart, onExplore, onClose, startupKey }) {
-  const pos = stationLayout(labs.length), W = LAB_ROOM.x1 - LAB_ROOM.x0, D = LAB_ROOM.z1 - LAB_ROOM.z0;
+/* janela da central: aba "Todos os laboratórios" e aba "Mapa do laboratório".
+   plan descreve a sala vista de cima: limites (x0..x1, z0 = parede do fundo, z1 = frente), áreas com
+   seus laboratórios (as mesmas estações 3D) e a área de cada parte do percurso (partArea). */
+export function createLabHub({ labs, state, parts = [], plan, onPart, onExplore, onClose, startupKey, kicker = 'Central científica', subtitle = '', exploreLabel = 'Explorar o laboratório 3D', mapLabel = 'Mapa do laboratório' }) {
+  const byId = new Map(labs.map((l) => [l.id, l]));
   const root = document.createElement('div');
   root.className = 'ol-hub'; root.id = 'ol-hub'; root.hidden = true;
   root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-labelledby', 'ol-hub-title');
@@ -40,18 +41,24 @@ export function createLabHub({ labs, state, parts, labsPart, onPart, onExplore, 
       <span class="ol-lab-art">${l.svg}</span>
       <span class="ol-lab-text"><b>${esc(l.short)}</b><span class="ol-lab-cat">${esc(l.category)}</span><span class="ol-lab-desc">${esc(l.description)}</span></span>
       <span class="ol-lab-go">Abrir laboratório <span aria-hidden="true">→</span></span></a></li>`).join('');
-  const stations = labs.map((l, i) => `<a class="ol-map-station" href="${esc(l.url)}" data-lab="${esc(l.id)}" style="--x:${(((pos[i].x - LAB_ROOM.x0) / W) * 100).toFixed(1)}%;--y:${(((pos[i].z - LAB_ROOM.z0) / D) * 100).toFixed(1)}%" aria-label="Abrir o laboratório: ${esc(l.title)}">
-      <span class="ol-map-icon">${l.svg}</span><span class="ol-map-name">${esc(l.short)}</span></a>`).join('');
-  const route = parts.map((p, i) => `<li><button type="button" class="ol-map-part${i === labsPart ? ' is-labs' : ''}" data-part="${i}"><span class="ol-map-num">${i + 1}</span>${esc(p)}</button></li>`).join('');
+  const W = plan.x1 - plan.x0, D = plan.z1 - plan.z0, pc = (v) => (v * 100).toFixed(2) + '%';
+  const areas = plan.areas.map((a, i) => {
+    const st = (a.labs || []).map((id) => byId.get(id)).filter(Boolean).map((l) => `<a class="ol-map-station" href="${esc(l.url)}" data-lab="${esc(l.id)}" aria-label="Abrir o laboratório: ${esc(l.title)}">
+        <span class="ol-map-icon">${l.svg}</span><span class="ol-map-name">${esc(l.short)}</span></a>`).join('');
+    return `<div class="ol-map-area${st ? '' : ' is-empty'}" data-area="${i}" style="--x:${pc((a.x0 - plan.x0) / W)};--y:${pc((a.z0 - plan.z0) / D)};--w:${pc((a.x1 - a.x0) / W)};--h:${pc((a.z1 - a.z0) / D)}">
+        <span class="ol-map-area-name">${esc(a.name)}</span>${st || `<span class="ol-map-note">${esc(a.note || 'Equipamentos de demonstração')}</span>`}
+        <span class="ol-map-here" hidden>você está aqui</span></div>`;
+  }).join('');
+  const route = parts.map((p, i) => `<li><button type="button" class="ol-map-part${plan.partArea?.[i] >= 0 && plan.areas[plan.partArea[i]]?.labs?.length ? ' is-labs' : ''}" data-part="${i}"><span class="ol-map-num">${i + 1}</span>${esc(p)}</button></li>`).join('');
   root.innerHTML = `<div class="ol-hub-panel">
     <div class="ol-hub-head">
-      <div><p class="ol-kicker">Central científica</p><h2 id="ol-hub-title" tabindex="-1">Laboratórios virtuais</h2>
-      <p class="ol-hub-sub">Escolha um laboratório para abrir a simulação. Os mesmos laboratórios estão no laboratório 3D, na sala da central: clique nos objetos para entrar.</p></div>
+      <div><p class="ol-kicker">${esc(kicker)}</p><h2 id="ol-hub-title" tabindex="-1">Laboratórios virtuais</h2>
+      <p class="ol-hub-sub">${esc(subtitle)}</p></div>
       <button type="button" class="ol-close" data-hub-close aria-label="Fechar a central dos laboratórios">×</button>
     </div>
     <div class="ol-hub-tabs" role="tablist" aria-label="Formas de ver os laboratórios">
       <button type="button" role="tab" id="ol-hub-tab-list" aria-controls="ol-hub-list" aria-selected="true">Todos os laboratórios</button>
-      <button type="button" role="tab" id="ol-hub-tab-map" aria-controls="ol-hub-map" aria-selected="false" tabindex="-1">Mapa dos laboratórios</button>
+      <button type="button" role="tab" id="ol-hub-tab-map" aria-controls="ol-hub-map" aria-selected="false" tabindex="-1">${esc(mapLabel)}</button>
     </div>
     <div class="ol-hub-body">
       <div role="tabpanel" id="ol-hub-list" aria-labelledby="ol-hub-tab-list">
@@ -59,19 +66,17 @@ export function createLabHub({ labs, state, parts, labsPart, onPart, onExplore, 
         ${state === 'fallback' ? '<p class="ol-small">Não foi possível confirmar agora quais laboratórios estão publicados; a lista mostra todos os liberados no catálogo.</p>' : ''}
       </div>
       <div role="tabpanel" id="ol-hub-map" aria-labelledby="ol-hub-tab-map" hidden>
-        <p class="ol-small">O caminho do laboratório 3D, parte por parte. Clique numa parte para ir até ela, ou num laboratório para abrir a simulação.</p>
+        <p class="ol-small">O percurso do laboratório, parte por parte. Clique numa parte para ir até ela, ou num laboratório para abrir a simulação.</p>
         <ol class="ol-map-route">${route}</ol>
-        <div class="ol-map-room" role="group" aria-label="Sala da central dos laboratórios (vista de cima)">
-          <span class="ol-map-wall">vitrines históricas</span>
-          <span class="ol-map-door ol-map-door--in">← vem da bancada experimental</span>
-          <span class="ol-map-door ol-map-door--out">segue para a biblioteca →</span>
-          ${stations}
-          <span class="ol-map-here" hidden>você está aqui</span>
+        <div class="ol-map-room" role="group" aria-label="${esc(plan.label || 'Planta do laboratório (vista de cima)')}" style="--aspect:${(W / D).toFixed(3)}">
+          ${plan.top ? `<span class="ol-map-wall">${esc(plan.top)}</span>` : ''}
+          ${plan.entry ? `<span class="ol-map-door ol-map-door--in">${esc(plan.entry)}</span>` : ''}
+          ${areas}
         </div>
       </div>
     </div>
     <div class="ol-hub-foot">
-      <button type="button" class="ol-btn ol-btn--primary" data-hub-explore>Explorar o laboratório 3D</button>
+      <button type="button" class="ol-btn ol-btn--primary" data-hub-explore>${esc(exploreLabel)}</button>
       <label class="ol-hub-check"><input type="checkbox" data-hub-startup> Mostrar esta central ao entrar</label>
     </div>
   </div>`;
@@ -106,7 +111,8 @@ export function createLabHub({ labs, state, parts, labsPart, onPart, onExplore, 
     setPart(i) {
       if (i === part) return; part = i;
       root.querySelectorAll('.ol-map-part').forEach((b) => { const on = +b.dataset.part === i; b.classList.toggle('is-here', on); if (on) b.setAttribute('aria-current', 'location'); else b.removeAttribute('aria-current'); });
-      $('.ol-map-here').hidden = i !== labsPart;
+      const area = plan.partArea?.[i] ?? -1;
+      root.querySelectorAll('.ol-map-area').forEach((a) => { const on = +a.dataset.area === area; a.classList.toggle('is-here', on); a.querySelector('.ol-map-here').hidden = !on; });
     }
   };
   $('[data-hub-close]').addEventListener('click', () => api.close());

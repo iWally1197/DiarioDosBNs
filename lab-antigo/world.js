@@ -150,6 +150,7 @@ export class World {
   }
 
   visibleZones(cam) {
+    if (this.zoneResolver) return this.zoneResolver(cam); // outras salas (ex.: laboratório de Física) definem suas zonas
     const [x, y, z] = cam;
     let id;
     if (x >= 41.3 && z < -27) {

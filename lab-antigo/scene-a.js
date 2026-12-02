@@ -356,30 +356,34 @@ export function buildA2(w, assets, params) {
   w.halo([cx + 0.55, cyB + 1.0, cz + 0.45], 0.06, [0.4, 1, 0.5], 0.8);
   const crtLight = w.light([cx, cyB + 0.7, cz + 0.9], 4, [0.55, 0.62, 0.58], { flicker: 0.01 });
   // ---- painel Nixie da comunidade ----
+  // válvulas maiores diante de um fundo preto (contraste e nada de outros objetos atrás dos números),
+  // título no alto do próprio painel e nomes em placas escuras com letras claras, logo abaixo de cada grupo
   const nx = 31.35, ny = top, nz = -6.7;
   w.bbox(MAT.woodRed, [nx, ny + 0.24, nz], [3.3, 0.48, 0.7], 0.025);
   w.bbox(MAT.black, [nx, ny + 0.25, nz + 0.352], [3.14, 0.36, 0.01], 0.006);
   w.bbox(MAT.brass, [nx, ny + 0.49, nz], [3.34, 0.025, 0.74], 0.008);
-  const groups = [['students', -1.12], ['teachers', 0], ['schools', 1.12]];
+  w.bbox(MAT.woodRed, [nx, ny + 0.86, nz - 0.27], [3.34, 0.76, 0.06], 0.015);
+  w.box({ color: [0.012, 0.01, 0.009], rough: 0.9 }, [nx, ny + 0.81, nz - 0.236], [3.2, 0.6, 0.004]);
+  w.bbox(MAT.brass, [nx, ny + 1.245, nz - 0.27], [3.38, 0.025, 0.09], 0.006);
+  w.sign(assets.plaques.community, [nx, ny + 1.08, nz - 0.232], [0, 0, 0], [1.9, 0.22]);
+  const groups = [['students', -1.1], ['teachers', 0], ['schools', 1.1]];
   const tubes = [];
-  const tubeProfile = [[0.0, 0], [0.072, 0], [0.072, 0.25], [0.055, 0.285], [0.02, 0.3], [0.0, 0.302]];
+  const tubeProfile = [[0.0, 0], [0.084, 0], [0.084, 0.3], [0.064, 0.34], [0.024, 0.358], [0.0, 0.36]];
   groups.forEach(([key, gx], gi) => {
     for (let k = 0; k < 5; k++) {
-      const x = nx + gx + (k - 2) * 0.158, y = ny + 0.505;
-      w.cyl(MAT.black, [x, y + 0.02, nz], 0.07, 0.04);
+      const x = nx + gx + (k - 2) * 0.186, y = ny + 0.505;
+      w.cyl(MAT.black, [x, y + 0.02, nz], 0.082, 0.04);
       w.lathe({ ...MAT.glass, alpha: 0.06, color: [1.0, 0.8, 0.55], emit: [0.05, 0.02, 0.005] }, tubeProfile, [x, y + 0.03, nz], [0, 0, 0], 1, {}, 20);
-      const sc = w.addScreen({ mesh: w.unit.plane, mode: 1, tex: assets.nixieTex, local: M([x, y + 0.165, nz + 0.005], [0, 0, 0], [0.125, 0.19, 1]), p: [10, 1, 0, 0], blend: 'add', i: 1.15 });
-      const halo = w.halo([x, y + 0.165, nz + 0.02], 0.16, [1.0, 0.45, 0.12], 0);
+      const sc = w.addScreen({ mesh: w.unit.plane, mode: 1, tex: assets.nixieTex, local: M([x, y + 0.2, nz + 0.005], [0, 0, 0], [0.15, 0.228, 1]), p: [10, 1, 0.07, 0], blend: 'add', i: 1.25 });
+      const halo = w.halo([x, y + 0.2, nz + 0.02], 0.19, [1.0, 0.45, 0.12], 0);
       tubes.push({ sc, key, k, gi, halo });
     }
-    w.sign(assets.plaques[key], [nx + gx, ny + 0.25, nz + 0.36], [0, 0, 0], [0.74, 0.185]);
-    const l = w.light([nx + gx, ny + 0.68, nz + 0.25], 3.2, [1.0, 0.4, 0.1], { flicker: 0.03 });
+    w.sign(assets.plaques[key], [nx + gx, ny + 0.25, nz + 0.36], [0, 0, 0], [0.86, 0.2]);
+    const l = w.light([nx + gx, ny + 0.72, nz + 0.28], 3.2, [1.0, 0.4, 0.1], { flicker: 0.03 });
     tubes.push({ light: l, gi });
   });
-  w.sign(assets.plaques.community, [nx, ny + 0.98, nz - 0.25], [0, 0, 0], [1.7, 0.27]);
-  for (const sx of [-0.8, 0.8]) w.cyl(MAT.brass, [nx + sx, ny + 0.72, nz - 0.26], 0.008, 0.46);
-  const status = w.ball({ color: [0.8, 0.5, 0.1], emit: [1.4, 0.8, 0.1] }, [nx + 1.48, ny + 0.4, nz + 0.36], 0.016, { dyn: true });
-  w.halo([nx + 1.48, ny + 0.4, nz + 0.37], 0.06, [1, 0.6, 0.2], 0.7);
+  const status = w.ball({ color: [0.8, 0.5, 0.1], emit: [1.4, 0.8, 0.1] }, [nx + 1.56, ny + 0.4, nz + 0.36], 0.016, { dyn: true });
+  w.halo([nx + 1.56, ny + 0.4, nz + 0.37], 0.06, [1, 0.6, 0.2], 0.7);
   // ---- osciloscópio ----
   const ox = 34.45;
   w.bbox(MAT.iron, [ox, top + 0.3, -6.85], [0.62, 0.6, 0.6], 0.02);
@@ -436,7 +440,9 @@ export function buildA2(w, assets, params) {
     crt.i = 1.3 + Math.sin(st.time * 60) * 0.02;
     // contagem dos totais
     const D = st.data;
-    if (D.countsState === 'ready' && counting.start < 0 && (st.ch === 2 || st.ch === 1) && visible) counting.start = st.time;
+    const atPanel = st.ch === 2 && (st.u?.[2] ?? 1) >= 0.56;
+    if (D.countsState === 'ready' && counting.start < 0 && atPanel && visible) counting.start = st.time;
+    else if (counting.start >= 0 && !atPanel && st.time - counting.start > 2) counting.start = -1; // fora do painel: conta de novo na próxima visita
     for (const t of tubes) {
       if (t.light) { t.light.k = D.countsState === 'ready' ? 1 : D.countsState === 'loading' ? 0.4 : 0.05; continue; }
       let digit = 10, bright = 1;
@@ -447,10 +453,10 @@ export function buildA2(w, assets, params) {
         const s = String(Math.min(99999, v)).padStart(5, ' ');
         const ch = s[t.k];
         digit = ch === ' ' ? 10 : Number(ch);
-        if (k < 1 && ch !== ' ' && Math.random() < 0.15) bright = 0.7;
       } else if (D.countsState === 'loading') { digit = Math.floor(st.time * 9 + t.k * 3 + t.gi) % 10; bright = 0.25; }
       else { digit = 10; bright = 0; }
-      t.sc.p = [digit, bright * (st.flicker ? 0.94 + Math.random() * 0.06 : 1), 0, 0];
+      // válvula apagada: catodos quase invisíveis (sem os "8" sobrepostos atrás do número)
+      t.sc.p = [digit, bright * (st.flicker ? 0.96 + Math.random() * 0.04 : 1), digit < 10 ? 0.14 : 0.06, 0];
       t.halo.i = digit < 10 ? bright * 0.45 : 0;
     }
     status.mat.emit = D.countsState === 'ready' ? [0.2, 1.6, 0.4] : D.countsState === 'loading' ? [1.4, 0.8, 0.1] : [1.6, 0.1, 0.05];
