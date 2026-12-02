@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <base href="/">
+  <script defer src="/clean-links.js?v=antigo-20261201-1"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#08101f">
+  <meta name="description" content="Tabela periódica interativa com os 118 elementos: passe o mouse para conhecer cada um e clique para ver o átomo em 3D, com prótons, nêutrons, camadas, elétrons animados, orbitais e distribuição eletrônica.">
+  <title>Tabela periódica 3D — Laboratórios de Química do Diário dos BNs</title>
+  <link rel="icon" type="image/jpeg" href="assets-diario-dos-bns-logo.jpeg">
+  <link rel="stylesheet" href="styles.css?v=sem-ia-20261130-1">
+  <link rel="stylesheet" href="laboratorio-quimica-tabela-periodica/tabela.css?v=tabela-20261202-1">
+  <script src="script.js?v=menu-button-20261014-2" defer></script>
+  <script src="quick-menu.js?v=sem-ia-20261130-1" defer></script>
+  <script type="module" src="laboratorio-quimica-tabela-periodica/tabela.js?v=tabela-20261202-1"></script>
+  <script type="module" src="src-app.js?v=sem-ia-20261130-1"></script>
+  <script defer data-diario-accessibility="true" src="accessibility.js?v=accessibility-20261013-1"></script>
+<!-- ds:start --><script>try{var d=document.documentElement;if(!d.dataset.theme){d.dataset.theme=localStorage.getItem('diario-bns-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}}catch(e){}</script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=JetBrains+Mono:wght@400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=JetBrains+Mono:wght@400;500&display=swap"></noscript><link rel="stylesheet" href="/ds.css?v=caderno-20261202-1"><script defer src="/ds.js?v=caderno-20261202-1"></script><!-- ds:end -->
+</head>
+<body class="pt-body">
+  <a class="skip-link" href="/laboratorio-quimica-tabela-periodica/#pt-grid">Pular para a tabela periódica</a>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="Diário dos BNs, página inicial"><img class="brand-logo" src="assets-diario-dos-bns-logo.jpeg" alt=""><span>Diário dos <b>BNs</b></span></a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav"><span class="sr-only">Abrir menu</span><span></span><span></span><span></span></button>
+    <nav class="nav" id="primary-nav" aria-label="Navegação principal">
+      <a href="/">Início</a><a href="/turmas/">Turmas</a><a href="/downloads/">Downloads</a><a href="/blender/">Aprenda Blender</a><a href="/laboratorio/" aria-current="page">Laboratório</a><a href="/apoie/">Apoie o projeto</a><a class="nav-account" href="/login/">Entrar</a><a class="nav-account" href="/cadastro/">Criar conta</a>
+    </nav>
+    <button class="theme-toggle" type="button" aria-label="Ativar modo claro"><span class="theme-icon" aria-hidden="true">☼</span><span class="theme-label">Modo claro</span></button>
+  </header>
+
+  <main id="conteudo" class="pt-page" data-view="table">
+    <div class="pt-head">
+      <nav class="breadcrumbs" aria-label="Você está em"><a href="/">Início</a><span aria-hidden="true">/</span><a href="/laboratorio/">Laboratórios</a><span aria-hidden="true">/</span><a href="/laboratorio-quimica/">Química</a><span aria-hidden="true">/</span><span>Tabela periódica 3D</span></nav>
+      <div class="pt-hero">
+        <div>
+          <div class="section-kicker">ESTRUTURA DA MATÉRIA · MODELO 3D</div>
+          <h1>Tabela periódica <span>3D</span></h1>
+          <p class="pt-lede">Passe o mouse sobre um elemento para conhecê-lo e clique para abrir o átomo em 3D: núcleo com prótons e nêutrons, camadas eletrônicas, elétrons em movimento e orbitais.</p>
+        </div>
+        <form class="pt-finder" id="pt-finder" role="search" autocomplete="off">
+          <label class="pt-search"><span class="sr-only">Buscar elemento por nome, símbolo ou número atômico</span><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4"/></svg><input id="pt-search" type="search" list="pt-list" placeholder="Nome, símbolo ou número atômico"></label>
+          <label class="pt-znum"><span aria-hidden="true">Z</span><input id="pt-z" type="number" min="1" max="118" inputmode="numeric" placeholder="26" aria-label="Número atômico (1 a 118)"></label>
+          <button class="pt-go" type="submit">Abrir átomo</button>
+          <datalist id="pt-list"></datalist>
+          <p class="pt-finder-msg" id="pt-finder-msg" aria-live="polite"></p>
+        </form>
+      </div>
+    </div>
+
+    <section class="pt-table-view" id="pt-table-view" aria-labelledby="pt-table-title">
+      <h2 id="pt-table-title" class="sr-only">Tabela periódica dos 118 elementos</h2>
+      <div class="pt-legend" id="pt-legend" role="group" aria-label="Famílias químicas: passe o mouse, toque ou use o teclado para destacar uma família"></div>
+      <div class="pt-scroll" id="pt-scroll">
+        <div class="pt-grid" id="pt-grid" role="group" aria-label="Elementos químicos. Use as setas para andar pela tabela e Enter para abrir o átomo."></div>
+      </div>
+      <p class="pt-hint" id="pt-hint">Passe o mouse sobre um elemento para ver os detalhes; clique para abrir o átomo em 3D. No celular, toque no elemento — e deslize a tabela para o lado para ver todas as colunas.</p>
+    </section>
+
+    <section class="pt-atom-view" id="pt-atom-view" hidden aria-labelledby="pt-atom-title">
+      <div class="pt-bar">
+        <button type="button" class="pt-btn" id="pt-back"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6"/></svg><span>Tabela</span></button>
+        <div class="pt-nav">
+          <button type="button" class="pt-btn pt-step" id="pt-prev" aria-label="Elemento anterior"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6"/></svg><span id="pt-prev-label"></span></button>
+          <h2 class="pt-atom-title" id="pt-atom-title" tabindex="-1"><span class="pt-title-badge" id="pt-title-badge"><b id="pt-title-sym"></b></span><span class="pt-title-text"><span id="pt-title-name"></span><small id="pt-title-z"></small></span></h2>
+          <button type="button" class="pt-btn pt-step" id="pt-next" aria-label="Próximo elemento"><span id="pt-next-label"></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7.5 4 6 6-6 6"/></svg></button>
+        </div>
+        <form class="pt-mini-finder" id="pt-mini-finder" role="search" autocomplete="off">
+          <label><span class="sr-only">Ir para outro elemento (nome, símbolo ou número atômico)</span><input id="pt-search2" type="search" list="pt-list" placeholder="Ir para… (nome, símbolo ou Z)"></label>
+          <button type="submit" class="pt-btn">Ir</button>
+        </form>
+        <button type="button" class="pt-btn pt-btn-accent" id="pt-compare-open"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="4" width="6.5" height="12" rx="1.5"/><rect x="11" y="4" width="6.5" height="12" rx="1.5"/></svg><span>Comparar</span></button>
+      </div>
+
+      <div class="pt-atom-layout">
+        <div class="pt-stage" id="pt-stage">
+          <canvas id="pt-canvas" tabindex="0" aria-describedby="pt-stage-summary" aria-label="Modelo 3D do átomo. Arraste para girar, use a roda do mouse ou dois dedos para aproximar; clique numa órbita para destacar a camada. Com o foco aqui: setas giram, + e − aproximam, 0 recentraliza."></canvas>
+          <p class="sr-only" id="pt-stage-summary" aria-live="polite"></p>
+          <div class="pt-stage-top">
+            <div class="pt-shells" id="pt-shells" role="group" aria-label="Camadas eletrônicas: escolha uma para destacar"></div>
+            <div class="pt-modes" id="pt-modes" role="group" aria-label="Representação do átomo">
+              <button type="button" data-mode="camadas" aria-pressed="true">Camadas</button>
+              <button type="button" data-mode="nuvem" aria-pressed="false">Nuvem eletrônica</button>
+              <button type="button" data-mode="orbital" aria-pressed="false">Orbitais</button>
+            </div>
+          </div>
+          <div class="pt-orbital-pick" id="pt-orbital-pick" hidden></div>
+          <div class="pt-key" id="pt-key" aria-hidden="true"></div>
+          <div class="pt-axis-labels" id="pt-axis-labels" hidden aria-hidden="true"><span data-ax="x">x</span><span data-ax="y">y</span><span data-ax="z">z</span></div>
+          <div class="pt-tip" id="pt-tip" hidden></div>
+          <div class="pt-stage-bottom">
+            <button type="button" class="pt-ctl" id="pt-play" aria-pressed="true" aria-label="Pausar a animação"><svg class="i-pause" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4.5v11M13 4.5v11"/></svg><svg class="i-play" viewBox="0 0 20 20" aria-hidden="true"><path d="M6.5 4.5v11l9-5.5z"/></svg></button>
+            <label class="pt-speed"><span>Velocidade</span><input id="pt-speed" type="range" min="0.25" max="3" step="0.25" value="1"><output id="pt-speed-out" for="pt-speed">1×</output></label>
+            <label class="pt-toggle" id="pt-valence-wrap"><input type="checkbox" id="pt-valence" checked><span>Destacar valência</span></label>
+            <label class="pt-toggle" id="pt-subcolors-wrap"><input type="checkbox" id="pt-subcolors"><span>Cores por subnível</span></label>
+            <button type="button" class="pt-ctl" id="pt-reset" aria-label="Recentralizar o modelo" title="Recentralizar (duplo clique)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10a6 6 0 1 0 1.8-4.3M4 3.5v3.2h3.2"/></svg></button>
+            <button type="button" class="pt-ctl" id="pt-full" aria-pressed="false" aria-label="Tela cheia" title="Tela cheia"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 7.5v-4h4M12.5 3.5h4v4M16.5 12.5v4h-4M7.5 16.5h-4v-4"/></svg></button>
+          </div>
+          <p class="pt-model-note" id="pt-model-note"></p>
+          <div class="pt-nogl" id="pt-nogl" hidden><p><b>Não foi possível iniciar o modelo 3D.</b> Seu navegador ou dispositivo não oferece WebGL 2. Todas as informações do elemento continuam disponíveis ao lado.</p></div>
+        </div>
+        <aside class="pt-info" id="pt-info" aria-label="Informações do elemento"></aside>
+      </div>
+    </section>
+
+    <section class="pt-compare-view" id="pt-compare-view" hidden aria-labelledby="pt-cmp-title">
+      <div class="pt-bar">
+        <button type="button" class="pt-btn" id="pt-cmp-back"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6"/></svg><span>Voltar ao átomo</span></button>
+        <h2 class="pt-cmp-title" id="pt-cmp-title" tabindex="-1">Comparar elementos</h2>
+        <div class="pt-cmp-controls">
+          <div class="pt-modes pt-modes-light" id="pt-cmp-modes" role="group" aria-label="Representação dos dois átomos">
+            <button type="button" data-mode="camadas" aria-pressed="true">Camadas</button>
+            <button type="button" data-mode="nuvem" aria-pressed="false">Nuvem eletrônica</button>
+          </div>
+          <button type="button" class="pt-btn" id="pt-cmp-play" aria-pressed="true">Pausar</button>
+          <button type="button" class="pt-btn" id="pt-cmp-table-btn">Tabela</button>
+        </div>
+      </div>
+      <div class="pt-cmp-grid" id="pt-cmp-grid">
+        <div class="pt-cmp-col" data-slot="0">
+          <form class="pt-cmp-pick" data-slot="0" role="search" autocomplete="off"><label><span class="sr-only">Primeiro elemento</span><input type="search" list="pt-list" placeholder="Elemento A (nome, símbolo ou Z)"></label><button type="submit" class="pt-btn">Trocar</button></form>
+          <div class="pt-cmp-head"></div>
+          <div class="pt-stage pt-stage-cmp"><canvas tabindex="0" aria-label="Modelo 3D do primeiro elemento. Arraste para girar e use a roda do mouse para aproximar."></canvas><div class="pt-tip" hidden></div></div>
+        </div>
+        <div class="pt-cmp-col" data-slot="1">
+          <form class="pt-cmp-pick" data-slot="1" role="search" autocomplete="off"><label><span class="sr-only">Segundo elemento</span><input type="search" list="pt-list" placeholder="Elemento B (nome, símbolo ou Z)"></label><button type="submit" class="pt-btn">Trocar</button></form>
+          <div class="pt-cmp-head"></div>
+          <div class="pt-stage pt-stage-cmp"><canvas tabindex="0" aria-label="Modelo 3D do segundo elemento. Arraste para girar e use a roda do mouse para aproximar."></canvas><div class="pt-tip" hidden></div></div>
+        </div>
+      </div>
+      <p class="pt-cmp-insight" id="pt-cmp-insight"></p>
+      <div class="pt-cmp-table-wrap"><table class="pt-cmp-table" id="pt-cmp-table"><caption class="sr-only">Comparação entre os dois elementos</caption></table></div>
+      <p class="pt-cmp-note">Os dois modelos usam a mesma escala: a diferença de tamanho entre eles mostra a diferença no número de camadas ocupadas (no modelo de camadas) ou no alcance da nuvem eletrônica.</p>
+    </section>
+
+    <section class="pt-about" aria-labelledby="pt-about-title">
+      <h2 id="pt-about-title">Sobre o modelo e os dados</h2>
+      <div class="pt-about-grid">
+        <div>
+          <h3>Camada não é orbital, órbita não é orbital</h3>
+          <p>As <b>camadas</b> (K, L, M…) agrupam os elétrons pelo número quântico principal <i>n</i>; cada camada comporta no máximo 2<i>n</i>² elétrons e se divide em <b>subníveis</b> (s, p, d, f). Cada subnível tem <b>orbitais</b>: 1 no s, 3 no p, 5 no d e 7 no f, com até 2 elétrons cada.</p>
+          <p>As <b>órbitas</b> circulares do modo “Camadas” são o modelo didático de Bohr: ajudam a contar e organizar os elétrons, mas os elétrons não percorrem trajetórias definidas. No modelo quântico atual, um orbital é uma região de probabilidade — é o que mostram os modos “Nuvem eletrônica” e “Orbitais”.</p>
+        </div>
+        <div>
+          <h3>Fora de escala</h3>
+          <p>O núcleo real é cerca de 100 000 vezes menor que o átomo; se fosse desenhado em escala, seria invisível. Os prótons e nêutrons aparecem como esferas empacotadas apenas para que possam ser contados. A nuvem eletrônica usa uma aproximação hidrogenoide com a carga nuclear efetiva das regras de Slater: mostra bem a forma e a ordem de tamanho, não valores exatos.</p>
+          <p>Os elétrons de valência ficam em destaque (dourado). Nos metais de transição e nas séries f, a contagem de valência é uma convenção, explicada em cada elemento.</p>
+        </div>
+        <div>
+          <h3>De onde vêm os dados</h3>
+          <p><b>Massa atômica relativa:</b> valores-padrão abreviados da IUPAC (sem unidade; equivalem à massa molar em g/mol). Elementos sem composição isotópica natural característica não têm massa atômica-padrão: mostramos entre colchetes o número de massa do isótopo de referência.</p>
+          <p><b>Distribuição eletrônica:</b> regra de Madelung (diagrama de Linus Pauling) com as exceções medidas, como Cr, Cu, Pd, Ag, Pt, Au, La, Ce, Gd, Th e U; a partir do laurêncio, configurações previstas por cálculos. <b>Nêutrons:</b> isótopo estável mais abundante ou, sem isótopo estável, o de meia-vida mais longa. <b>Eletronegatividade:</b> escala de Pauling. <b>Estado físico:</b> a 25 °C e 1 atm.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer"><div class="footer-top"><a class="brand" href="/"><img class="brand-logo" src="assets-diario-dos-bns-logo.jpeg" alt=""><span>Diário dos <b>BNs</b></span></a><p>Modelos de Química interativos para investigar.</p><a class="back-top" href="/laboratorio-quimica-tabela-periodica/#conteudo">Voltar ao início ↑</a></div><div class="footer-bottom"><span>© <span class="year"></span> Diário dos BNs</span><span>Modelos didáticos: consulte as hipóteses de cada representação.</span><a href="/laboratorio-quimica/">Laboratórios de Química ↗</a><a href="/laboratorio/">Laboratórios de Física ↗</a></div></footer>
+</body>
+</html>

@@ -29,7 +29,7 @@ test("cartões sem bancada não viram links quebrados; com bancada pronta, abrem
 test("as duas cópias da página carregam a biblioteca e os filtros", async () => {
   for (const p of ["./laboratorio-quimica/index.html", "./laboratorio-quimica.html"]) {
     const html = await read(p);
-    assert.match(html, /laboratorio-quimica-catalogo\.js\?v=quimica-20261202-1/);
+    assert.match(html, /laboratorio-quimica-catalogo\.js\?v=quimica-20261202-2/);
     assert.match(html, /laboratorio-quimica\.css\?v=quimica-20261202-1/);
     for (const id of ["lab-area-chips", "lab-search", "lab-level", "lab-mode", "lab-cards", "lab-empty", "lab-clear", "lab-stats", "lab-result-count"]) assert.match(html, new RegExp(`id="${id}"`), id);
     assert.match(html, /href="\/laboratorio\/"/);
