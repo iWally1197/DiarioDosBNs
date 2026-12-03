@@ -839,21 +839,31 @@ function encaixar(A, dt) {
       if (ux === uh || !livres(ux)) continue;
       if ((A.unidades[ux].eletrons.info.get(x.id)?.L || 0) < 1) continue;
       const dist = v.len(v.sub(x.p, h.p));
-      if (dist < 1.6 || dist > 3.3) continue;
+      if (dist < 1.6 || dist > 4.2) continue;
       const dir = v.norm(v.sub(h.p, D.p));
-      const cosAng = v.dot(dir, v.norm(v.sub(x.p, h.p)));
-      if (cosAng < 0.35) continue;
       const k = `${Math.min(uh, ux)}-${Math.max(uh, ux)}`;
-      if (!melhor.has(k) || melhor.get(k).dist > dist) melhor.set(k, { dist, h, x, dir, uh, ux });
+      if (!melhor.has(k) || melhor.get(k).dist > dist) melhor.set(k, { dist, h, x, D, dir, uh, ux });
     }
   }
   for (const m of melhor.values()) {
-    const alvo = v.add(m.h.p, v.sc(m.dir, 1.9));
-    const delta = v.sub(alvo, m.x.p);
-    if (v.len(delta) < 0.01) continue;
     const ph = presos(m.uh), px = presos(m.ux);
     if (ph && px) continue;
     const k = Math.min(1, dt * 3) * 0.5;
+    // a molécula doadora gira (em torno do N, O ou F) até o H apontar para o átomo aceptor
+    const alvoDir = v.norm(v.sub(m.x.p, m.D.p));
+    const ang = Math.acos(Math.max(-1, Math.min(1, v.dot(m.dir, alvoDir))));
+    if (!ph && ang > 0.03) {
+      const eixo = v.cross(m.dir, alvoDir);
+      if (v.len(eixo) > 1e-4) {
+        const R = rotEixo(v.norm(eixo), ang * k);
+        for (const id of A.unidades[m.uh].ids) { const a = b.atomo(id); a.p = v.add(m.D.p, aplicarR(R, v.sub(a.p, m.D.p))); }
+        mov += ang * k;
+      }
+    }
+    const dirAtual = v.norm(v.sub(m.h.p, m.D.p));
+    const alvo = v.add(m.h.p, v.sc(dirAtual, 1.9));
+    const delta = v.sub(alvo, m.x.p);
+    if (v.len(delta) < 0.01) continue;
     const [wh, wx] = ph ? [0, 1] : px ? [1, 0] : [0.5, 0.5];
     for (const id of A.unidades[m.ux].ids) { const a = b.atomo(id); a.p = v.add(a.p, v.sc(delta, k * wx)); }
     for (const id of A.unidades[m.uh].ids) { const a = b.atomo(id); a.p = v.add(a.p, v.sc(delta, -k * wh)); }
@@ -1195,6 +1205,7 @@ alternar('#cm-t-pares', 'mostrarPares');
 alternar('#cm-t-simbolos', 'mostrarSimbolos');
 alternar('#cm-t-eletrons', 'mostrarEletrons');
 alternar('#cm-t-nuvens', 'nuvens');
+alternar('#cm-t-encaixe', 'encaixe');
 $('#cm-estilo').addEventListener('click', () => {
   S.estilo = S.estilo === 'bolas' ? 'preenchimento' : 'bolas';
   $('#cm-estilo').setAttribute('aria-pressed', String(S.estilo === 'preenchimento'));

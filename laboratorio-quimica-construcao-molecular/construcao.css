@@ -101,8 +101,8 @@ html body .cm-page .cm-el-rapido { width: 40px; min-height: 40px !important; asp
 .cm-exibir button[aria-pressed="false"] { opacity: .62; }
 .cm-exibir #cm-estilo[aria-pressed] { opacity: 1; }
 .cm-exibir #cm-vista[aria-pressed="true"] { background: rgba(245, 195, 92, .18); color: #ffe3a3; opacity: 1; }
-.cm-so-pol { display: none !important; }
-.cm-lab[data-modo="polaridade"] .cm-so-pol { display: inline-flex !important; }
+.cm-so-pol, .cm-so-forcas { display: none !important; }
+.cm-lab[data-modo="polaridade"] .cm-so-pol, .cm-lab[data-modo="forcas"] .cm-so-forcas { display: inline-flex !important; }
 .cm-ic { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 9px; background: transparent; color: #c9d1df; cursor: pointer; }
 .cm-ic:hover:not(:disabled) { background: rgba(255, 255, 255, .08); color: #fff; }
 .cm-ic:disabled { opacity: .3; cursor: default; }

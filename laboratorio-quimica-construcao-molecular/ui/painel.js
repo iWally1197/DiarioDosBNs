@@ -1,6 +1,6 @@
 /* Diário dos BNs — Construção Molecular 3D: painel de informações (átomo, ligação, molécula, composto iônico,
    cristal, metal). Gera HTML; os botões usam data-acao e são tratados pelo controlador. */
-import { byZ, categoryOf, corHex, en, eletronsValencia, cargasIon, estruturaMetal, RETICULOS, pontoFusao, comprimentoLigacao, raioIonico, raioAtomico } from '../quimica/dados.js?v=construcao-20261203-1';
+import { byZ, categoryOf, corHex, en, eletronsValencia, cargasIon, estruturaMetal, RETICULOS, pontoFusao, comprimentoLigacao, raioIonico, raioAtomico, raioMetalico, classe } from '../quimica/dados.js?v=construcao-20261203-1';
 import { supCarga, IONICOS } from '../quimica/biblioteca.js?v=construcao-20261203-1';
 import { geometriaDoAtomo, angulosDistintos } from '../quimica/geometria.js?v=construcao-20261203-1';
 import { polaridadeLigacao, explicarLigacao, opcoesLigacao, deltaEN } from '../quimica/regras.js?v=construcao-20261203-1';
@@ -47,17 +47,19 @@ export function painelAtomo(c, id) {
   else if (x.d < 0) estado = 'Tem elétron(s) além do octeto: pode cedê-lo(s) numa ligação iônica.';
   const ions = !nb && a.grupo == null && cargasIon(a.z).length > 1 && !a.carga
     ? `<div class="cm-p-escolha"><span>Íon que vai formar:</span>${cargasIon(a.z).map((q) => btn('ion', `${el.symbol}${supCarga(q)}`, `data-q="${q}" aria-pressed="${(a.ionAlvo ?? c.ionPadrao(a.z)) === q}"`, 'is-chip')).join('')}</div>` : '';
-  const raio = a.carga ? `${num(raioIonico(a.z, a.carga), 0)} pm (íon) · ${num(raioAtomico(a.z), 0)} pm (átomo neutro)` : `${num(raioAtomico(a.z), 0)} pm`;
+  const metal = classe(a.z) === 'metal';
+  const noMetal = a.grupo != null && b.grupos.get(a.grupo)?.tipo === 'metal';
+  const raio = noMetal ? `${num(raioMetalico(a.z), 0)} pm (raio metálico)` : a.carga ? `${num(raioIonico(a.z, a.carga), 0)} pm (íon) · ${num(raioAtomico(a.z), 0)} pm (átomo neutro)` : `${num(raioAtomico(a.z), 0)} pm`;
   return `<section class="cm-p-sec" aria-label="Átomo selecionado">
     <header class="cm-p-cab">${bola(a.z)}<div><h3>${el.name}${a.carga ? ` <span class="cm-p-ion">${el.symbol}${supCarga(a.carga)}</span>` : ''}</h3><p>${categoryOf(el.category).one}</p></div></header>
     <dl class="cm-p-dados">
       ${dado('Número atômico', el.z)}
       ${dado('Massa atômica', `${massaTexto(el)} u`)}
-      ${dado('Elétrons de valência', el.superheavy ? '—' : eletronsValencia(a.z))}
+      ${dado('Elétrons de valência', el.superheavy ? '—' : eletronsValencia(a.z), el.group >= 3 && el.group <= 12 ? 'Nos metais de transição contamos os elétrons s da camada mais externa; os elétrons d também podem participar das ligações' : '')}
       ${dado('Eletronegatividade', el.en != null ? num(el.en, 2) : '—', 'Escala de Pauling')}
       ${dado('Nº de oxidação', nox != null && u.estado !== 'incompleta' && u.estado !== 'excesso' ? sinal(nox) : '—', 'Calculado nesta estrutura: os elétrons de cada ligação são contados para o átomo mais eletronegativo')}
       ${nb ? dado('Ligações', `${nb} (${x.S} ${x.S === 1 ? 'par compartilhado' : 'pares compartilhados'})`) : ''}
-      ${nb || x.L ? dado('Pares isolados', x.L) : ''}
+      ${!metal && (nb || x.L) ? dado('Pares isolados', x.L) : ''}
       ${u.eletrons.fechada && x.f ? dado('Carga formal', sinal(x.f), 'Carga formal = elétrons de valência − elétrons não ligantes − ligações') : ''}
       ${dado('Raio', raio)}
     </dl>
