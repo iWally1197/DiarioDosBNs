@@ -7,7 +7,7 @@
      distorções típicas causadas pelos pares isolados (gangorra, forma de T, pirâmide quadrada…). A simples
      repulsão de pontos não acerta onde ficam os pares isolados nesses casos.
    O relaxador move os átomos aos poucos até os comprimentos de ligação e as direções previstas. */
-import { comprimentoLigacao, raioIonico, raioVdW, massa, raioCovalente } from './dados.js';
+import { comprimentoLigacao, raioIonico, raioVdW, massa, raioCovalente } from './dados.js?v=construcao-20261203-1';
 
 const v = {
   add: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
@@ -229,6 +229,7 @@ export class Geometria {
       for (let i = 0; i < cov.length; i++) for (let j = i + 1; j < cov.length; j++) this.perto.add(chave(cov[i].id, cov[j].id));
     }
     this.chave = chave;
+    this.ionLig = new Set([...b.ligacoes.values()].filter((l) => l.tipo !== 'covalente').map((l) => chave(l.a, l.b)));
     this.unidadeDe = A.porAtomo;
     this.zs = new Map([...b.atomos.values()].map((a) => [a.id, a.z]));
     this.aromaticas = aneisAromaticos(b, this.viz);
@@ -408,6 +409,10 @@ export class Geometria {
   afastar(b, lista, pos, inv) {
     let total = 0;
     const n = lista.length;
+    // entre estruturas diferentes o empurrão desloca a molécula inteira (não deforma a geometria)
+    const desl = new Map(), presa = new Set();
+    for (const a of lista) if (!inv.get(a.id)) presa.add(this.unidadeDe.get(a.id));
+    const somar = (u, d) => { const x = desl.get(u); if (x) { x[0] += d[0]; x[1] += d[1]; x[2] += d[2]; x[3]++; } else desl.set(u, [d[0], d[1], d[2], 1]); };
     for (let i = 0; i < n; i++) {
       const a = lista[i];
       for (let j = i + 1; j < n; j++) {
@@ -418,19 +423,38 @@ export class Geometria {
         if (this.perto.has(this.chave(a.id, c.id))) continue;
         const d = v.sub(c.p, a.p);
         const L2 = v.dot(d, d);
-        const mesma = this.unidadeDe.get(a.id) === this.unidadeDe.get(c.id);
+        const ua = this.unidadeDe.get(a.id), uc = this.unidadeDe.get(c.id);
+        const mesma = ua === uc;
         let min;
         if (a.carga && c.carga && Math.sign(a.carga) === Math.sign(c.carga)) min = (raioIonico(a.z, a.carga) + raioIonico(c.z, c.carga)) / 100 * 1.9;
         else if (mesma) min = (raioVdW(a.z) + raioVdW(c.z)) / 100 * 0.78;
         else min = this.contato(a, c);
         if (L2 >= min * min) continue;
         const L = Math.sqrt(L2) || 1e-4;
-        const f = (min - L) / L * (mesma ? 0.08 : 0.35);
         const dd = L2 < 1e-8 ? [0.01, 0.02, 0] : d;
-        const w = wa + wc;
-        const p1 = pos.get(a.id), p2 = pos.get(c.id);
-        for (let k = 0; k < 3; k++) { p1[k] -= dd[k] * f * wa / w; p2[k] += dd[k] * f * wc / w; }
-        total += (min - L) * f;
+        const ligados = this.ionLig?.has(this.chave(a.id, c.id));
+        if (mesma || ligados) {
+          const f = (min - L) / L * 0.08, w = wa + wc;
+          const p1 = pos.get(a.id), p2 = pos.get(c.id);
+          for (let k = 0; k < 3; k++) { p1[k] -= dd[k] * f * wa / w; p2[k] += dd[k] * f * wc / w; }
+          total += (min - L) * f;
+        } else {
+          const f = (min - L) / L * 0.3;
+          const pa = presa.has(ua) || !wa, pc = presa.has(uc) || !wc;
+          if (pa && pc) continue;
+          const [ka, kc] = pa ? [0, 1] : pc ? [1, 0] : [0.5, 0.5];
+          somar(ua, [-dd[0] * f * ka, -dd[1] * f * ka, -dd[2] * f * ka]);
+          somar(uc, [dd[0] * f * kc, dd[1] * f * kc, dd[2] * f * kc]);
+          total += (min - L) * f;
+        }
+      }
+    }
+    if (desl.size) {
+      const porU = new Map();
+      for (const a of lista) { const u = this.unidadeDe.get(a.id); if (desl.has(u) && inv.get(a.id)) { if (!porU.has(u)) porU.set(u, []); porU.get(u).push(a); } }
+      for (const [u, d] of desl) {
+        const k = 1 / Math.max(1, Math.sqrt(d[3]));
+        for (const a of porU.get(u) || []) { const p = pos.get(a.id); p[0] += d[0] * k; p[1] += d[1] * k; p[2] += d[2] * k; }
       }
     }
     return total;
@@ -443,36 +467,33 @@ export class Geometria {
     return (raioVdW(a.z) + raioVdW(c.z)) / 100 * 0.74;
   }
 
-  /* desvio da geometria atual em relação à prevista (para avisar depois de um arraste) */
+  /* desvio da geometria atual em relação à prevista (para avisar depois de um arraste).
+     Compara os ângulos atuais e os previstos pelo modelo, ambos em ordem crescente. */
   desvio(b, ids) {
     this.preparar(b, this.A);
     let pior = null;
     for (const id of ids) {
       const a = b.atomo(id);
       const cov = (this.viz.get(id) || []).filter((n) => n.lig.tipo === 'covalente');
-      if (cov.length < 2 || !this.info.get(id)) continue;
-      const alvo = this.alvosSemMover(b, id, cov);
+      const x = this.info.get(id);
+      if (cov.length < 2 || !x) continue;
+      const ordens = cov.map((n) => (this.aromaticas?.has(n.lig.id) ? 1.5 : n.lig.ordem)).sort();
+      const prev = angulosPrevistos(ordens, x.L, x.vagas, x.livre ? 1 : 0).map((q) => q.a).sort((p, q) => p - q);
       const nb = cov.map((n) => v.sub(b.atomo(n.id).p, a.p));
-      for (let i = 0; i < cov.length; i++) for (let j = i + 1; j < cov.length; j++) {
-        const atual = angulo(nb[i], nb[j]), prev = angulo(alvo[i], alvo[j]);
-        const d = Math.abs(atual - prev);
-        if (!pior || d > pior.d) pior = { d, centro: id, i: cov[i].id, j: cov[j].id, atual, prev };
-      }
+      const atuais = [];
+      for (let i = 0; i < cov.length; i++) for (let j = i + 1; j < cov.length; j++) atuais.push({ a: angulo(nb[i], nb[j]), i: cov[i].id, j: cov[j].id });
+      atuais.sort((p, q) => p.a - q.a);
+      atuais.forEach((q, k) => {
+        if (prev[k] == null) return;
+        const d = Math.abs(q.a - prev[k]);
+        if (!pior || d > pior.d) pior = { d, centro: id, i: q.i, j: q.j, atual: q.a, prev: prev[k] };
+      });
       for (const l of cov) {
         const r0 = this.comprimento(a, b.atomo(l.id), l.lig), r = v.len(v.sub(b.atomo(l.id).p, a.p));
         if (Math.abs(r - r0) > 0.25 && (!pior || pior.d < 8)) pior = { d: 99, centro: id, comprimento: true, r, r0, i: l.id };
       }
     }
     return pior;
-  }
-  alvosSemMover(b, id, cov) {
-    const salvo = this.doms.get(id) ? { k: this.doms.get(id).k, lista: this.doms.get(id).lista.map((d) => ({ ...d, u: [...d.u] })) } : null;
-    const at = this.atr.get(id);
-    let alvo;
-    for (let i = 0; i < 40; i++) alvo = this.alvos(b, id, cov);
-    if (salvo) this.doms.set(id, salvo);
-    if (at) this.atr.set(id, at);
-    return alvo;
   }
 
   /* domínios não ligantes no mundo (para desenhar pares isolados e vagas) */

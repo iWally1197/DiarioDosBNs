@@ -6,8 +6,8 @@
    • O momento dipolar da molécula é a SOMA VETORIAL desses dipolos: ligações polares podem se cancelar
      pela simetria (CO₂, BF₃, CH₄, CCl₄ são apolares).
    As grandezas são relativas (unidade arbitrária), não valores em debye. */
-import { en, byZ } from './dados.js';
-import { vet as v } from './geometria.js';
+import { en, byZ } from './dados.js?v=construcao-20261203-1';
+import { vet as v } from './geometria.js?v=construcao-20261203-1';
 
 const KQ = 0.16; // carga parcial por unidade de ΔEN (escala qualitativa)
 export const LIMIAR_POLAR = 0.22;

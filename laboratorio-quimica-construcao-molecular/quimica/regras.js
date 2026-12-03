@@ -3,9 +3,9 @@
    eletronegatividade, as valências (valencia.js) e a contabilidade de elétrons (analise.js).
    Devolve só as opções possíveis e, à parte, as impossíveis com o motivo — para o estudante entender
    por que uma combinação não forma uma substância estável. */
-import { byZ, en, classe, ehMetal, cargasIon, cargaAnion, estruturaMetal } from './dados.js';
-import { valencia, checarValencia, ordemMaxPar, motivoOrdem, PARCEIROS_METAL_COV } from './valencia.js';
-import { analisarBancada, capacidadeIonica } from './analise.js';
+import { byZ, en, classe, ehMetal, cargasIon, cargaAnion, estruturaMetal } from './dados.js?v=construcao-20261203-1';
+import { valencia, checarValencia, ordemMaxPar, motivoOrdem, PARCEIROS_METAL_COV } from './valencia.js?v=construcao-20261203-1';
+import { analisarBancada, capacidadeIonica } from './analise.js?v=construcao-20261203-1';
 
 const nome = (z) => byZ(z).name.toLowerCase();
 const fmt = (x) => Number(x).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
