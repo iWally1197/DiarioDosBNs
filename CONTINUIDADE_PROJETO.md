@@ -2,7 +2,7 @@
 
 > **Leia este arquivo primeiro em toda nova sessão.** Depois analise o código atual e continue de onde parou. Não recomece do zero e preserve todas as funcionalidades existentes.
 
-Última atualização: 03/12/2026 · Etapa mais recente: **19 — Laboratório de Construção Molecular 3D** (antes: **18 — Modelos Atômicos 3D**, **17 — Tabela periódica 3D**, **16 — seletor Física | Química**)
+Última atualização: 03/12/2026 · Etapa mais recente: **21 — Laboratório único de construção e análise molecular** (antes: **20 — Reorganização da navegação**, **19 — Construção Molecular 3D**, **18 — Modelos Atômicos 3D**)
 
 ---
 
@@ -271,7 +271,7 @@
 
 ## 5. Próxima etapa (exatamente)
 
-**Etapa 20 — Conferir no ar a Construção Molecular 3D e ouvir o proprietário.** Abrir https://diariodosbns.com.br/laboratorio-quimica-construcao-molecular/ com Ctrl+F5 no notebook e no celular; conferir arrastar da tabela, ligações, polaridade, forças, NaCl, metal e os 6 experimentos. Próximas bancadas de Química no catálogo: separação de misturas, soluções, diluição, pH, reações, balanceamento, estequiometria e cinética.
+**Etapa 22 — Conferir no ar a navegação nova e o laboratório unificado e ouvir o proprietário.** Abrir o site com Ctrl+F5 no notebook e no celular: menus e gaveta, busca (/), páginas Aprender e Laboratórios; em https://diariodosbns.com.br/laboratorio-quimica-construcao-molecular/ conferir a tabela à esquerda (recolher), a coluna direita, a tela cheia (também no celular) e os 6 experimentos. Próximas bancadas de Química no catálogo: separação de misturas, soluções, diluição, pH, reações, balanceamento, estequiometria e cinética.
 
 (Pendências anteriores, ainda válidas:) **Etapa 14 — Conferir no ar o novo laboratório de ímãs e o catálogo e ouvir o proprietário.**
 
