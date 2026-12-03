@@ -2,7 +2,7 @@
 
 > **Leia este arquivo primeiro em toda nova sessão.** Depois analise o código atual e continue de onde parou. Não recomece do zero e preserve todas as funcionalidades existentes.
 
-Última atualização: 03/12/2026 · Etapa mais recente: **21 — Laboratório único de construção e análise molecular** (antes: **20 — Reorganização da navegação**, **19 — Construção Molecular 3D**, **18 — Modelos Atômicos 3D**)
+Última atualização: 03/12/2026 · Etapa mais recente: **22 — Biblioteca no menu principal e revisão final da navegação** (antes: **21 — Laboratório único de construção e análise molecular**, **20 — Reorganização da navegação**)
 
 ---
 
@@ -271,7 +271,7 @@
 
 ## 5. Próxima etapa (exatamente)
 
-**Etapa 22 — Conferir no ar a navegação nova e o laboratório unificado e ouvir o proprietário.** Abrir o site com Ctrl+F5 no notebook e no celular: menus e gaveta, busca (/), páginas Aprender e Laboratórios; em https://diariodosbns.com.br/laboratorio-quimica-construcao-molecular/ conferir a tabela à esquerda (recolher), a coluna direita, a tela cheia (também no celular) e os 6 experimentos. Próximas bancadas de Química no catálogo: separação de misturas, soluções, diluição, pH, reações, balanceamento, estequiometria e cinética.
+**Etapa 23 — Conferir no ar a navegação nova e o laboratório unificado e ouvir o proprietário.** Abrir o site com Ctrl+F5 no notebook e no celular: menus e gaveta, busca (/), páginas Aprender e Laboratórios; em https://diariodosbns.com.br/laboratorio-quimica-construcao-molecular/ conferir a tabela à esquerda (recolher), a coluna direita, a tela cheia (também no celular) e os 6 experimentos. Perguntar se o proprietário quer uma seção real de "mais acessados": hoje o banco não registra visitas, e isso exigiria uma tabela nova de contagem (mudança no banco, só com aprovação). Próximas bancadas de Química no catálogo: separação de misturas, soluções, diluição, pH, reações, balanceamento, estequiometria e cinética.
 
 (Pendências anteriores, ainda válidas:) **Etapa 14 — Conferir no ar o novo laboratório de ímãs e o catálogo e ouvir o proprietário.**
 
@@ -349,3 +349,10 @@
 - **Tela cheia:** botão no topo do laboratório (e Shift+F); usa a API do navegador e, sem ela (iPhone), o mesmo efeito só com CSS; Esc ou "Sair da tela cheia" voltam. O átomo arrastado (`#cm-fantasma`) fica dentro do laboratório para aparecer em tela cheia.
 - **Correção:** clicar em qualquer lugar do laboratório repetia o aviso do modo (a seção também tem `data-modo`); os ouvintes agora são só das abas.
 - **Testado:** `pagina.test.mjs` (6, novo teste do layout) e no navegador em 1440×900, 900×1100 e 390×844: nada sobre a bancada, tela cheia (API e só CSS), tabela recolhe/expande em tela cheia, arrastar da tabela em tela cheia, montar H₂O pelo botão do cartão, painel com geometria/ângulo/polaridade, abas, ferramentas, 2D, menus. Repositório 217 ok / 9 falhas (as mesmas).
+
+## Etapa 22 — Biblioteca no menu principal e revisão final da navegação (continuação do pedido "Reorganização completa da navegação e arquitetura")
+- **Menu:** Início · Aprender ▾ · Laboratórios ▾ · **Biblioteca ▾** · Turmas · Sobre ▾. Aprender: Animações 3D por tópico, Questões de Física, Aprenda Blender e os 17 assuntos de Física como atalhos (`/topico/?topico=`; grupo `assuntos: true` no `MENU`, lido de `topicos.js` pelo gerador). Biblioteca: Biblioteca de Física, Downloads de cenas e, só para professores, Materiais para professores. Essas três páginas passaram para a seção `biblioteca` (cor própria `#d9789a` em `AREAS`), com migalhas "Início › …". Rodapé em 5 colunas (Aprender, Biblioteca, Laboratórios, Turmas e conta, Sobre). "Simulações" não virou categoria à parte: as simulações interativas são os próprios laboratórios (o painel de Laboratórios diz isso e a busca acha "simulação").
+- **Página Aprender:** seções Estudar por assunto, Praticar, Aprenda Blender e "Consultar e baixar" (cartões da Biblioteca).
+- **Títulos:** o rótulo "Laboratório Digital" das páginas de Queda livre e Indução eletromagnética virou "Laboratório virtual" (o nome "Laboratório Digital 3D" fica só para `/laboratorio-digital/`); Biblioteca de Física com rótulo "BIBLIOTECA DE FÍSICA" e descrição clara; Materiais para professores com rótulo próprio. `<title>` e descrições para buscadores não mudaram.
+- **Mais acessados:** o banco (27 tabelas) não guarda visitas nem contagens de acesso, então nada foi inventado: ficam "Continue de onde parou" (visitas no próprio navegador) e os atalhos escolhidos.
+- **Verificado:** 7 898 links internos das 103 páginas (corpo, cabeçalho e rodapé) sem nenhum quebrado; as 53 páginas do mapa em 1366×800 e 390×844 sem rolagem lateral e com o cabeçalho inteiro (única falha: `/professor/` sem conexão com o Supabase, vinda de `src-app.js`, igual a antes); cabeçalho de 1081 a 1920 px sem sobreposição; menus, busca e gaveta (16 testes); repositório 217 ok / 9 falhas (as mesmas). Versão `nav-20261203-2`.

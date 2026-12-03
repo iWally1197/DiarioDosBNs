@@ -52,6 +52,8 @@ html body .site-header[data-nav="2"] .nav2-gaveta-busca { display: none; }
   }
   html body .site-header[data-nav="2"] .nav2-painel:has(.nav2-g2) { width: min(640px, calc(100vw - 32px)); }
   html body .site-header[data-nav="2"] .nav2-painel:has(.nav2-g3) { width: min(860px, calc(100vw - 32px)); }
+  html body .site-header[data-nav="2"] .nav2-painel:has(.nav2-grupo-assuntos) { width: min(900px, calc(100vw - 32px)); }
+  html body .site-header[data-nav="2"] .nav2-grupos:has(.nav2-grupo-assuntos) { grid-template-columns: minmax(250px, 1fr) minmax(0, 1.75fr); }
   html body .site-header[data-nav="2"] .nav2-li.is-aberto > .nav2-painel { display: block; animation: nav2-surge var(--t-med) var(--ease-out); }
   html body .site-header[data-nav="2"] .nav2-grupos { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px 18px; }
 }
@@ -82,6 +84,13 @@ html body .site-header[data-nav="2"] .nav2-ic {
 html body .site-header[data-nav="2"] .nav2-txt { display: grid; min-width: 0; }
 html body .site-header[data-nav="2"] .nav2-txt b { font: 600 .92rem/1.25 var(--font); color: var(--text); }
 html body .site-header[data-nav="2"] .nav2-txt small { margin-top: 1px; color: var(--muted) !important; font-size: .78rem; line-height: 1.3; }
+/* atalhos para os assuntos (painel Aprender) */
+html body .site-header[data-nav="2"] .nav2-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 2px 6px 0; }
+html body .site-header[data-nav="2"] .nav2 .nav2-chips a {
+  display: inline-flex; align-items: center; min-height: 34px; padding: 0 12px !important; border: 1px solid var(--line-strong) !important; border-radius: 999px;
+  color: var(--text) !important; font-size: .84rem; text-decoration: none; white-space: nowrap; transition: border-color var(--t-fast), color var(--t-fast);
+}
+html body .site-header[data-nav="2"] .nav2 .nav2-chips a:hover, html body .site-header[data-nav="2"] .nav2 .nav2-chips a:focus-visible { border-color: var(--gold) !important; color: var(--gold) !important; }
 html body .site-header[data-nav="2"] .nav2-todos-grupo a {
   display: inline-flex !important; gap: 4px; padding: 6px 10px !important; color: color-mix(in srgb, var(--area, var(--gold)) 72%, var(--text)) !important;
   font-size: .82rem; font-weight: 600; text-decoration: none;
@@ -194,6 +203,9 @@ html body .nav2-busca kbd {
   html body .site-header[data-nav="2"] .nav2-busca-rotulo,
   html body .site-header[data-nav="2"] .nav2-busca-botao kbd { display: none; }
 }
+@media (max-width: 1080px) {
+  html body .site-header[data-nav="2"] .nav2 .nav2-chips a { min-height: 42px; padding: 0 14px !important; font-size: .9rem; }
+}
 @media (min-width: 640px) and (max-width: 1080px) {
   html body .site-header[data-nav="2"] .nav2-grupos { grid-template-columns: 1fr 1fr; gap: 10px 18px; }
 }
@@ -211,13 +223,14 @@ html body .nav2-migalhas span[aria-hidden] { color: var(--gold); opacity: .7; }
 
 /* ---------- rodapé ---------- */
 html body .nav2-rodape .nav2-mapa {
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin: 34px 0 30px; padding: 26px 0 0; border-top: 1px solid var(--line);
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px; margin: 30px 0; padding: 0;
 }
 html body .nav2-rodape .nav2-mapa p { margin: 0 0 10px; color: var(--gold); font: 600 .72rem var(--mono); letter-spacing: .08em; text-transform: uppercase; }
 html body .nav2-rodape .nav2-mapa ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
 html body .nav2-rodape .nav2-mapa a { color: var(--muted); font-size: .9rem; text-decoration: none; }
 html body .nav2-rodape .nav2-mapa a:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
-@media (max-width: 760px) { html body .nav2-rodape .nav2-mapa { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 980px) { html body .nav2-rodape .nav2-mapa { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 620px) { html body .nav2-rodape .nav2-mapa { grid-template-columns: 1fr 1fr; } }
 html body .nav2-rel { margin: 0 0 34px; }
 html body .nav2-rel h2 { margin: 0 0 14px; font-size: clamp(1.3rem, 2.4vw, 1.7rem); }
 html body .nav2-rodape .footer-bottom { flex-wrap: wrap; gap: 8px 20px; }

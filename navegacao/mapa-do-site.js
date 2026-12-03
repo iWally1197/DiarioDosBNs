@@ -11,6 +11,7 @@ export const AREAS = {
   fisica: { nome: 'Física', cor: '#5b9cf0' },
   quimica: { nome: 'Química', cor: '#3fbf9b' },
   exp3d: { nome: 'Experiências 3D', cor: '#a585f0' },
+  biblioteca: { nome: 'Biblioteca', cor: '#d9789a' },
   turmas: { nome: 'Turmas', cor: '#e8875a' },
   sobre: { nome: 'Sobre', cor: '#8f97a8' },
   conta: { nome: 'Conta', cor: '#8f97a8' }
@@ -63,7 +64,7 @@ export const PAGINAS = {
   animacoes: { url: '/#animacoes', titulo: 'Animações 3D por tópico', curta: 'Cenas 3D por assunto (com conta)', secao: 'aprender', pai: 'aprender', virtual: true, icone: 'play', area: 'aprender', busca: true,
     descricao: 'Cenas 3D de Física organizadas por assunto, para assistir e abrir no Blender (com conta gratuita).',
     palavras: 'animação animações vídeo cena 3d tópicos assuntos cinemática dinâmica ondas óptica eletricidade física moderna' },
-  biblioteca: { url: '/biblioteca-fisica/', titulo: 'Biblioteca de Física', curta: '480 tópicos organizados por área', tituloLongo: 'Biblioteca de Física — 480 tópicos', secao: 'aprender', pai: 'aprender', gerar: 'completo', icone: 'livro', area: 'aprender', busca: true,
+  biblioteca: { url: '/biblioteca-fisica/', titulo: 'Biblioteca de Física', curta: '480 tópicos organizados por área', tituloLongo: 'Biblioteca de Física — 480 tópicos', secao: 'biblioteca', pai: 'inicio', gerar: 'completo', icone: 'livro', area: 'biblioteca', busca: true,
     descricao: 'Os 480 tópicos de Física organizados por área, com o experimento relacionado quando já existe.',
     palavras: 'biblioteca tópicos 480 conteúdos assuntos mapa programa currículo mecânica termodinâmica ondas eletromagnetismo moderna', relacionados: ['questoes', 'lab-fisica', 'animacoes'] },
   questoes: { url: '/questoes/', titulo: 'Questões de Física', curta: 'Vestibulares com correção imediata', secao: 'aprender', pai: 'aprender', gerar: 'completo', icone: 'questao', area: 'aprender', busca: true,
@@ -72,10 +73,10 @@ export const PAGINAS = {
   blender: { url: '/blender/', titulo: 'Aprenda Blender', curta: 'Guia para abrir e explorar as cenas', secao: 'aprender', pai: 'aprender', gerar: 'completo', icone: 'cubo', area: 'aprender', busca: true,
     descricao: 'Guia em etapas para abrir, navegar e reproduzir as cenas 3D no Blender.',
     palavras: 'blender tutorial 3d como abrir cena animação modelagem câmera navegar iniciante', relacionados: ['downloads', 'animacoes'] },
-  downloads: { url: '/downloads/', titulo: 'Downloads de cenas', curta: 'Arquivos .blend para baixar', tituloLongo: 'Downloads de cenas 3D (.blend)', secao: 'aprender', pai: 'aprender', gerar: 'completo', icone: 'download', area: 'aprender', busca: true,
+  downloads: { url: '/downloads/', titulo: 'Downloads de cenas', curta: 'Arquivos .blend para baixar', tituloLongo: 'Downloads de cenas 3D (.blend)', secao: 'biblioteca', pai: 'inicio', gerar: 'completo', icone: 'download', area: 'biblioteca', busca: true,
     descricao: 'Projetos do Blender (.blend) para baixar, abrir e editar, organizados por área da Física.',
     palavras: 'downloads baixar arquivos .blend projetos cenas materiais blender', relacionados: ['blender', 'animacoes'] },
-  professores: { url: '/professores/', titulo: 'Materiais para professores', curta: 'Roteiros e propostas de aula', secao: 'aprender', pai: 'aprender', gerar: 'completo', icone: 'professor', area: 'aprender', apenasProfessor: true, busca: false,
+  professores: { url: '/professores/', titulo: 'Materiais para professores', curta: 'Roteiros e propostas de aula', secao: 'biblioteca', pai: 'inicio', gerar: 'completo', icone: 'professor', area: 'biblioteca', apenasProfessor: true, busca: false,
     descricao: 'Roteiros, propostas de aula e orientações para usar o Diário com as turmas.',
     palavras: 'professor professores roteiro plano de aula atividades' },
 
@@ -167,21 +168,24 @@ export const PAGINAS = {
 /* Menu principal. Cada grupo vira uma coluna no painel do desktop e uma seção na gaveta do celular. */
 export const MENU = [
   { id: 'inicio', rotulo: 'Início', url: '/' },
-  { id: 'aprender', rotulo: 'Aprender', url: '/aprender/', resumo: 'Estude por assunto, pratique e explore cenas 3D.',
+  { id: 'aprender', rotulo: 'Aprender', url: '/aprender/', resumo: 'Estude Física por assunto, pratique com questões de vestibular e aprenda a usar o Blender.',
     grupos: [
-      { titulo: 'Estudar por assunto', itens: ['animacoes', 'biblioteca'] },
-      { titulo: 'Praticar', itens: ['questoes'] },
-      { titulo: 'Criar no Blender', itens: ['blender', 'downloads'] },
-      { titulo: 'Para professores', itens: ['professores'], apenasProfessor: true }
+      { titulo: 'Estudar e praticar', itens: ['animacoes', 'questoes', 'blender'] },
+      { titulo: 'Assuntos de Física', assuntos: true }
     ],
     todos: 'Ver tudo em Aprender' },
-  { id: 'laboratorios', rotulo: 'Laboratórios', url: '/laboratorios/', resumo: 'Simulações para experimentar, medir e comparar.',
+  { id: 'laboratorios', rotulo: 'Laboratórios', url: '/laboratorios/', resumo: 'Simulações interativas para experimentar, medir e comparar.',
     grupos: [
       { titulo: 'Física', area: 'fisica', url: '/laboratorio/', todos: 'Todos os de Física', itens: ['vetores'], dinamico: 'fisica' },
       { titulo: 'Química', area: 'quimica', url: '/laboratorio-quimica/', todos: 'Todos os de Química', itens: ['tabela-periodica', 'modelos-atomicos', 'construcao-molecular'] },
       { titulo: 'Experiências 3D', area: 'exp3d', itens: ['lab-antigo', 'lab-digital'] }
     ],
     todos: 'Ver todos os laboratórios' },
+  { id: 'biblioteca', rotulo: 'Biblioteca', resumo: 'Materiais para consultar, baixar e usar em aula.',
+    grupos: [
+      { titulo: 'Consultar e baixar', area: 'biblioteca', itens: ['biblioteca', 'downloads'] },
+      { titulo: 'Para professores', area: 'biblioteca', itens: ['professores'], apenasProfessor: true }
+    ] },
   { id: 'turmas', rotulo: 'Turmas', url: '/turmas/' },
   { id: 'sobre', rotulo: 'Sobre', resumo: 'O projeto, como apoiar e como falar conosco.',
     grupos: [
@@ -190,10 +194,12 @@ export const MENU = [
     ] }
 ];
 
+
 /* rodapé: mapa do site em colunas */
 export const RODAPE = [
-  { titulo: 'Aprender', itens: ['animacoes', 'biblioteca', 'questoes', 'blender', 'downloads'] },
-  { titulo: 'Laboratórios', itens: ['lab-fisica', 'lab-quimica', 'tabela-periodica', 'modelos-atomicos', 'construcao-molecular', 'lab-antigo'] },
+  { titulo: 'Aprender', itens: ['aprender', 'animacoes', 'questoes', 'blender'] },
+  { titulo: 'Biblioteca', itens: ['biblioteca', 'downloads'] },
+  { titulo: 'Laboratórios', itens: ['laboratorios', 'lab-fisica', 'lab-quimica', 'tabela-periodica', 'modelos-atomicos', 'construcao-molecular', 'lab-antigo'] },
   { titulo: 'Turmas e conta', itens: ['turmas', 'login', 'cadastro'] },
   { titulo: 'Sobre', itens: ['pesquisa', 'apoie', 'contato', 'privacidade', 'termos'] }
 ];

@@ -20,7 +20,7 @@ test('todas as páginas do mapa existem e as migalhas chegam ao Início', () => 
     assert.ok(existe(p.url), `${id}: ${p.url}`);
     if (p.pai) assert.equal(trilha(id)[0], 'inicio', id);
   }
-  for (const m of MENU) for (const g of m.grupos || []) for (const i of g.itens) assert.ok(PAGINAS[i], `${m.id} → ${i}`);
+  for (const m of MENU) for (const g of m.grupos || []) for (const i of g.itens || []) assert.ok(PAGINAS[i], `${m.id} → ${i}`);
   for (const c of RODAPE) for (const i of c.itens) assert.ok(PAGINAS[i], i);
   assert.equal(paginaDoCaminho('/laboratorio-mru.html'), 'mru');
   assert.equal(paginaDoCaminho('/admin/questoes/'), 'admin-questoes');

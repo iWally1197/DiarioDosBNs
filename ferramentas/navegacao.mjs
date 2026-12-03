@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const VERSAO = 'nav-20261203-1';
+const VERSAO = 'nav-20261203-2';
 const DS_ANTIGA = /caderno-20261202-1/g, DS_NOVA = 'caderno-20261203-1';
 const M = await import(path.join(RAIZ, 'navegacao/mapa-do-site.js'));
 const { PAGINAS, MENU, RODAPE, ICONES, AREAS, NOVIDADES, trilha } = M;
@@ -17,6 +17,8 @@ const svg = (nome, cls = 'nav2-svg') => `<svg class="${cls}" viewBox="0 0 24 24"
 const SETA = '<svg class="nav2-seta" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="m3 4.5 3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const cor = (p) => AREAS[p.area]?.cor || '#8f97a8';
 const secaoDe = (id) => PAGINAS[id]?.secao;
+/* assuntos com animações (topicos.js define window.DIARIO_TOPICS) */
+const ASSUNTOS = (() => { const g = { window: {} }; new Function('window', readFileSync(path.join(RAIZ, 'topicos.js'), 'utf8'))(g.window); return g.window.DIARIO_TOPICS || []; })();
 
 /* ---------- blocos ---------- */
 function itemMenu(id, atual) {
@@ -34,6 +36,10 @@ export function cabecalho(atual) {
       return `<li class="nav2-li"><a class="nav2-topo${ativo ? ' is-atual' : ''}" href="${m.url}"${cur}>${esc(m.rotulo)}</a></li>`;
     }
     const grupos = m.grupos.map((g) => {
+      if (g.assuntos) {
+        // atalhos diretos para os assuntos com animações (topicos.js)
+        return `<div class="nav2-grupo nav2-grupo-assuntos"><p class="nav2-grupo-titulo">${esc(g.titulo)}</p><ul class="nav2-chips" role="list">${ASSUNTOS.map((t) => `<li><a href="/topico/?topico=${encodeURIComponent(t.id)}">${esc(t.name)}</a></li>`).join('')}</ul></div>`;
+      }
       const prof = g.apenasProfessor ? ' data-teacher-only hidden' : '';
       const area = g.area ? ` style="--area:${AREAS[g.area].cor}"` : '';
       const titulo = g.url ? `<a class="nav2-grupo-titulo" href="${g.url}"${PAGINAS[atual]?.url === g.url ? ' aria-current="page"' : ''}>${esc(g.titulo)}</a>` : `<p class="nav2-grupo-titulo">${esc(g.titulo)}</p>`;
@@ -147,15 +153,13 @@ async function indice() {
     itens.push({ t: p.tituloLongo || p.titulo, u: p.url, c: cat, d: p.descricao || '', k: p.palavras || '', i: p.icone || 'livro', a: p.area || 'sobre' });
   }
   // assuntos com animações (topicos.js define window.DIARIO_TOPICS)
-  const g = { window: {} };
-  new Function('window', readFileSync(path.join(RAIZ, 'topicos.js'), 'utf8'))(g.window);
-  for (const t of g.window.DIARIO_TOPICS || []) {
+  for (const t of ASSUNTOS) {
     itens.push({ t: t.name, u: `/topico/?topico=${encodeURIComponent(t.id)}`, c: 'assunto', d: `Animações 3D de ${t.name.toLowerCase()} para assistir e abrir no Blender (com conta).`, k: t.animations.map((a) => a[0]).join(' · '), i: 'play', a: 'aprender' });
   }
   // 480 tópicos da biblioteca
   const topicos = JSON.parse(readFileSync(path.join(RAIZ, 'physics-topics.json'), 'utf8'));
   for (const t of topicos) {
-    itens.push({ t: t.title, u: `/biblioteca-fisica/?busca=${encodeURIComponent(t.title)}`, c: 'topico', d: `Tópico ${t.number} · ${t.category}${t.subcategory ? ' · ' + t.subcategory : ''}${t.linkedExperimentId ? ' · tem experimento' : ''}`, k: '', i: 'livro', a: 'aprender' });
+    itens.push({ t: t.title, u: `/biblioteca-fisica/?busca=${encodeURIComponent(t.title)}`, c: 'topico', d: `Tópico ${t.number} · ${t.category}${t.subcategory ? ' · ' + t.subcategory : ''}${t.linkedExperimentId ? ' · tem experimento' : ''}`, k: '', i: 'livro', a: 'biblioteca' });
   }
   // elementos e moléculas (dos laboratórios de Química)
   const { ELEMENTS, categoryOf } = await import(path.join(RAIZ, 'laboratorio-quimica-tabela-periodica/elementos.js'));

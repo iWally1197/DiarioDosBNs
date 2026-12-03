@@ -6,9 +6,9 @@
    · lista de laboratórios de Física publicada (a mesma consulta do catálogo /laboratorio/);
    · busca geral (janela com sugestões, caixa da página inicial e a página /busca/);
    · visitas recentes (“Continue de onde parou”, guardadas só neste navegador). */
-import { PAGINAS, ICONES, AREAS, ATALHOS, paginaDoCaminho } from './mapa-do-site.js?v=nav-20261203-1';
+import { PAGINAS, ICONES, AREAS, ATALHOS, paginaDoCaminho } from './mapa-do-site.js?v=nav-20261203-2';
 
-const VERSAO = 'nav-20261203-1';
+const VERSAO = 'nav-20261203-2';
 const root = document.documentElement;
 const header = document.querySelector('header.site-header[data-nav="2"]');
 const celular = matchMedia('(max-width: 1080px)');
@@ -244,7 +244,7 @@ export function cartao({ u, t, d, i, a, meta }) {
 
 /* ------------------------------------------------------------------ visitas recentes */
 const CHAVE_RECENTES = 'diario-bns-recentes';
-const AREAS_REGISTRADAS = new Set(['aprender', 'fisica', 'quimica', 'exp3d', 'turmas']);
+const AREAS_REGISTRADAS = new Set(['aprender', 'biblioteca', 'fisica', 'quimica', 'exp3d', 'turmas']);
 export function recentes() {
   try { const lista = JSON.parse(localStorage.getItem(CHAVE_RECENTES) || '[]'); return Array.isArray(lista) ? lista.filter((x) => x && x.u && x.t) : []; } catch { return []; }
 }
@@ -309,7 +309,7 @@ function marcar(texto, termos) {
 }
 const NOME_CAT = { pagina: 'Página', laboratorio: 'Laboratório', assunto: 'Assunto', topico: 'Biblioteca', elemento: 'Elemento', molecula: 'Molécula', conta: 'Conta', acao: 'Busca' };
 function itemResultado(x, termos, n) {
-  const area = x.a || (x.c === 'elemento' || x.c === 'molecula' ? 'quimica' : x.c === 'topico' || x.c === 'assunto' ? 'aprender' : 'sobre');
+  const area = x.a || (x.c === 'elemento' || x.c === 'molecula' ? 'quimica' : x.c === 'topico' ? 'biblioteca' : x.c === 'assunto' ? 'aprender' : 'sobre');
   return `<a class="nav2-r" role="option" id="nav2-op-${n}" href="${esc(x.u)}" style="--area:${cor(area)}" aria-selected="false"><span class="nav2-r-ic">${icone(x.i || ICONE_CAT[x.c])}</span><span class="nav2-r-txt"><b>${marcar(x.t, termos)}</b>${x.d ? `<small>${esc(x.d)}</small>` : ''}</span><em class="nav2-r-cat">${NOME_CAT[x.c] || ''}</em></a>`;
 }
 function listaAtalhos(n0 = 0) {
