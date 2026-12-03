@@ -1,14 +1,21 @@
 # Diário dos BNs
 
-> Plataforma educacional de Física com questões, laboratórios virtuais, materiais de estudo e projetos para Blender.
+> Plataforma educacional de Física e Química com questões, laboratórios virtuais, materiais de estudo e projetos para Blender.
 
 O site reúne conteúdos de Física para estudantes e professores. Use os links abaixo para encontrar as áreas públicas. As áreas de conta, turma e administração exigem autenticação; não tente acessar nem expor conteúdo dessas áreas.
 
 ## Áreas públicas
 
 - [Página inicial](https://diariodosbns.com.br/): apresentação do projeto e caminhos para começar.
+- [Aprender Física](https://diariodosbns.com.br/aprender/): guia dos materiais de estudo (animações por tópico, biblioteca, questões e Blender).
+- [Laboratórios virtuais](https://diariodosbns.com.br/laboratorios/): guia de todos os laboratórios de Física e Química e das experiências 3D.
+- [Busca](https://diariodosbns.com.br/busca/): busca em páginas, laboratórios, tópicos de Física, elementos químicos e moléculas.
 - [Questões de Física](https://diariodosbns.com.br/questoes/): banco de questões para praticar.
-- [Laboratório Virtual de Física](https://diariodosbns.com.br/laboratorio/): catálogo de simulações interativas.
+- [Laboratórios de Física](https://diariodosbns.com.br/laboratorio/): catálogo de simulações interativas de Física.
+- [Laboratórios de Química](https://diariodosbns.com.br/laboratorio-quimica/): catálogo dos laboratórios de Química.
+- [Tabela periódica 3D](https://diariodosbns.com.br/laboratorio-quimica-tabela-periodica/): os 118 elementos, com o átomo de cada um em 3D.
+- [Modelos atômicos 3D](https://diariodosbns.com.br/laboratorio-quimica-modelos-atomicos/): de Dalton ao modelo quântico.
+- [Construção molecular 3D](https://diariodosbns.com.br/laboratorio-quimica-construcao-molecular/): monte moléculas, íons e metais; geometria, polaridade e forças intermoleculares.
 - [Experiência interativa: laboratório antigo em 3D](https://diariodosbns.com.br/laboratorio-antigo/): quadro de giz, telas de pesquisa, auditório ao vivo e escolha entre os laboratórios de Física e Química.
 - [Laboratórios de espelhos](https://diariodosbns.com.br/laboratorio-espelhos/): área de espelhos publicados, com disponibilidade atualizada pelo site.
 - [Biblioteca de Física](https://diariodosbns.com.br/biblioteca-fisica/): mapa de tópicos e conteúdos de Física.

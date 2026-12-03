@@ -51,6 +51,13 @@
   };
   void checkTeacherAccess();
 
+  // Páginas com o cabeçalho novo (navegacao/navegacao.js): o menu e a gaveta são montados lá; aqui fica
+  // só a verificação de acesso de professor (acima), que continua valendo para os itens data-teacher-only.
+  if (document.querySelector('header.site-header[data-nav="2"]')) {
+    try { localStorage.removeItem('diario-bnz-widget-visible:v1'); localStorage.removeItem('diario-bnz-widget-pinned:v1'); } catch {}
+    return;
+  }
+
   const essentials = [
     ['Início', '/'],
     ['Física', '/#animacoes'],

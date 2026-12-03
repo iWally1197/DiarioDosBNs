@@ -55,6 +55,8 @@ async function initializePhysicsTopicCatalog(root) {
       count.textContent=`${filtered.length} de ${topics.length} tópicos exibidos.`;
       empty.hidden=filtered.length>0;
     };
+    const pedido=new URLSearchParams(globalThis.location?.search||"").get("busca");
+    if(pedido)search.value=pedido; /* vindo da busca geral do site */
     search.addEventListener("input",draw);
     categorySelect.addEventListener("change",draw);
     statusSelect.addEventListener("change",draw);

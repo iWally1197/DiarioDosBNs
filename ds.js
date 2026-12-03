@@ -98,6 +98,8 @@
     const onScroll = () => header.classList.toggle('is-scrolled', scrollY > 8);
     addEventListener('scroll', onScroll, { passive: true });
     onScroll();
+    // cabeçalho novo (navegacao/navegacao.js): menu, busca e conta já vêm prontos — aqui só o efeito de rolagem
+    if (header.dataset.nav === '2') return;
 
     const here = location.pathname.replace(/index\.html$/, '');
     const primary = [
@@ -529,7 +531,8 @@
     // Intercepta só os links "Laboratório" do cabeçalho (barra principal e menu), preservando ctrl/⌘/botão do meio.
     document.addEventListener('click', (e) => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      const link = e.target.closest?.('header.site-header a[href="/laboratorio/"]');
+      // no cabeçalho novo (data-nav="2") o painel "Laboratórios" já mostra Física e Química lado a lado
+      const link = e.target.closest?.('header.site-header:not([data-nav="2"]) a[href="/laboratorio/"]');
       if (!link) return;
       e.preventDefault();
       header_close_menus();
