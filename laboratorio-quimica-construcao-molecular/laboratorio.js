@@ -1,20 +1,20 @@
 /* Diário dos BNs — Laboratório de Construção Molecular 3D: controlador da página.
    Liga a tabela periódica, a bancada (estado químico), o palco 3D e o painel. A química fica em ./quimica/,
    o desenho em ./render/ e as partes da interface em ./ui/. */
-import { Bancada, rotEixo, multR, aplicarR } from './quimica/bancada.js?v=construcao-20261203-1';
-import { analisarBancada } from './quimica/analise.js?v=construcao-20261203-1';
-import { opcoesLigacao, podeFormarMetal } from './quimica/regras.js?v=construcao-20261203-1';
-import { Geometria, posicoesIniciais, raioBola, vet as v } from './quimica/geometria.js?v=construcao-20261203-1';
-import { dipolos, cargasParciais } from './quimica/polaridade.js?v=construcao-20261203-1';
-import { interacoes } from './quimica/intermolecular.js?v=construcao-20261203-1';
-import { sitiosMetal, cristalIonico, tipoCristal } from './quimica/cristais.js?v=construcao-20261203-1';
-import { MOLECULAS, IONICOS, lerSpec, molecula, supCarga } from './quimica/biblioteca.js?v=construcao-20261203-1';
-import { byZ, zOf, cor, corHex, raioVdW, raioIonico, raioMetalico, raioAtomico, estruturaMetal, cargaIonPadrao, eletronsDeslocalizados, comprimentoLigacao, en } from './quimica/dados.js?v=construcao-20261203-1';
-import { Palco } from './render/palco.js?v=construcao-20261203-1';
-import { TabelaLateral } from './ui/tabela.js?v=construcao-20261203-1';
-import { painelAtomo, painelLigacao, painelEstrutura, painelForcas, painelGeral, painelExperimento } from './ui/painel.js?v=construcao-20261203-1';
-import { svgEstrutural } from './ui/estrutural.js?v=construcao-20261203-1';
-import { EXPERIMENTOS, experimento } from './ui/experimentos.js?v=construcao-20261203-1';
+import { Bancada, rotEixo, multR, aplicarR } from './quimica/bancada.js?v=construcao-20261203-2';
+import { analisarBancada } from './quimica/analise.js?v=construcao-20261203-2';
+import { opcoesLigacao, podeFormarMetal } from './quimica/regras.js?v=construcao-20261203-2';
+import { Geometria, posicoesIniciais, raioBola, vet as v } from './quimica/geometria.js?v=construcao-20261203-2';
+import { dipolos, cargasParciais } from './quimica/polaridade.js?v=construcao-20261203-2';
+import { interacoes } from './quimica/intermolecular.js?v=construcao-20261203-2';
+import { sitiosMetal, cristalIonico, tipoCristal } from './quimica/cristais.js?v=construcao-20261203-2';
+import { MOLECULAS, IONICOS, lerSpec, molecula, supCarga } from './quimica/biblioteca.js?v=construcao-20261203-2';
+import { byZ, zOf, cor, corHex, raioVdW, raioIonico, raioMetalico, raioAtomico, estruturaMetal, cargaIonPadrao, eletronsDeslocalizados, comprimentoLigacao, en } from './quimica/dados.js?v=construcao-20261203-2';
+import { Palco } from './render/palco.js?v=construcao-20261203-2';
+import { TabelaLateral } from './ui/tabela.js?v=construcao-20261203-2';
+import { painelAtomo, painelLigacao, painelEstrutura, painelForcas, painelGeral, painelExperimento } from './ui/painel.js?v=construcao-20261203-2';
+import { svgEstrutural } from './ui/estrutural.js?v=construcao-20261203-2';
+import { EXPERIMENTOS, experimento } from './ui/experimentos.js?v=construcao-20261203-2';
 
 const $ = (s) => document.querySelector(s);
 const Y0 = 1.8; // altura do plano onde os átomos são colocados (Å acima da bancada)
@@ -41,7 +41,7 @@ const S = {
 const cv = $('#cm-canvas');
 const palco = new Palco(cv, $('#cm-rotulos'));
 if (!palco.ok) { $('#cm-nogl').hidden = false; }
-const tabela = new TabelaLateral($('#cm-tabela-painel'), { onPressionar: pressionarElemento });
+const tabela = new TabelaLateral($('#cm-tabela-painel'), { onPressionar: pressionarElemento, onAdicionar: (z) => { pressionarElemento(z, null); toast(`${byZ(z).name} adicionado à bancada.${S.sel.size === 1 ? '' : ' Clique nele e depois em outro átomo para ligá-los.'}`); } });
 const painel = $('#cm-painel-corpo');
 const toastEl = $('#cm-toast');
 const pop = $('#cm-pop');
@@ -362,7 +362,7 @@ function atualizarFantasma(z, x, y) {
 }
 function pegar(z, ev) {
   S.pegando = z;
-  if (mqEstreito.matches) $('#cm-palco').scrollIntoView({ behavior: reduzido() ? 'auto' : 'smooth', block: 'center' });
+  if (mqCompacto.matches && !labEl.classList.contains('is-tela-cheia')) $('#cm-palco').scrollIntoView({ behavior: reduzido() ? 'auto' : 'smooth', block: 'center' });
   tabela.destacar(z);
   document.body.classList.add('cm-pegando');
   const el = byZ(z);
@@ -728,8 +728,7 @@ function reorganizar(ids = null) {
   palco.kick();
 }
 function enquadrarTudo() {
-  const painelEl = $('#cm-painel');
-  palco.margemDireita = !mqEstreito.matches && !painelEl.classList.contains('is-fechado') ? painelEl.offsetWidth + 24 : 0;
+  palco.margemDireita = 0; // os painéis ficam nas laterais, fora da bancada
   const pts = [...b.atomos.values()].map((a) => { const tw = S.tweens.get(a.id); return tw ? (typeof tw.para === 'function' ? tw.para() : tw.para) : a.p; });
   palco.enquadrar(pts);
 }
@@ -1036,7 +1035,8 @@ function contexto(A) {
 function atualizarPainel(A) {
   S.ultimoPainelT = performance.now();
   if (!S.painelSujo && painel.contains(document.activeElement) && document.activeElement.tagName === 'SELECT') return;
-  if (S.modo !== 'construir' && !S.pol.size) calcularPolaridade(A);
+  // geometria e polaridade aparecem juntas no painel e acompanham cada mudança na construção
+  if (S.painelSujo || !S.pol.size) calcularPolaridade(A);
   const c = contexto(A);
   let html = '';
   if (S.exp) html += painelExperimento(experimento(S.exp), S.feitos);
@@ -1076,6 +1076,7 @@ painel.addEventListener('click', (e) => {
     case 'ordem': { const l = b.ligacao(Number(bt.dataset.l)); if (l) aplicarOpcao(l.a, l.b, { tipo: 'covalente', ordem: Number(bt.dataset.o) }); break; }
     case 'remover-ligacao': { const l = b.ligacao(Number(bt.dataset.l)); if (l) aplicarOpcao(l.a, l.b, { tipo: l.tipo === 'ionica' ? 'desfazer-ionica' : 'remover' }); break; }
     case 'reorganizar': reorganizar(); break;
+    case 'ver-polaridade': definirModo('polaridade'); break;
     case 'selecionar-estrutura': selecionarEstrutura(Number(bt.dataset.id)); break;
     case 'duplicar': duplicar(); break;
     case 'excluir': excluir(); break;
@@ -1164,17 +1165,18 @@ $('#cm-vista').addEventListener('click', () => ($('#cm-2d').hidden ? abrir2D() :
 /* ---------- modos, barra e menus ---------- */
 function definirModo(m) {
   S.modo = m;
-  for (const t of document.querySelectorAll('[data-modo]')) t.setAttribute('aria-selected', String(t.dataset.modo === m));
+  for (const t of document.querySelectorAll('.cm-modos [data-modo]')) t.setAttribute('aria-selected', String(t.dataset.modo === m));
   document.querySelector('.cm-lab').dataset.modo = m;
   calcularPolaridade(analisar());
   S.imf = m === 'forcas' ? interacoes(b, S.A, S.pol) : [];
   S.painelSujo = true;
   S.anunciar = true;
-  const dica = { construir: 'Modo Construir: monte moléculas, compostos iônicos e metais.', polaridade: 'Modo Polaridade: cargas parciais (δ), nuvens de densidade eletrônica e vetores de dipolo. A seta vai do polo positivo para o negativo.', forcas: 'Modo Forças intermoleculares: duplique moléculas e aproxime-as. As linhas tracejadas são atrações entre moléculas, não ligações.' }[m];
+  const dica = { construir: 'Geometria: monte moléculas, compostos iônicos e metais; ângulos, geometria e polaridade aparecem no painel de propriedades.', polaridade: 'Polaridade na bancada: cargas parciais (δ), nuvens de densidade eletrônica e vetores de dipolo. A seta vai do polo positivo para o negativo.', forcas: 'Forças intermoleculares: duplique moléculas e aproxime-as. As linhas tracejadas são atrações entre moléculas, não ligações.' }[m];
   toast(dica);
   palco.kick();
 }
-for (const t of document.querySelectorAll('[data-modo]')) t.addEventListener('click', () => definirModo(t.dataset.modo));
+// só as abas (a seção do laboratório também tem data-modo, para o CSS)
+for (const t of document.querySelectorAll('.cm-modos [data-modo]')) t.addEventListener('click', () => definirModo(t.dataset.modo));
 for (const t of document.querySelectorAll('[data-arrasto]')) t.addEventListener('click', () => {
   S.arrasto = t.dataset.arrasto;
   for (const x of document.querySelectorAll('[data-arrasto]')) x.setAttribute('aria-pressed', String(x === t));
@@ -1242,15 +1244,58 @@ function menu(botao, caixa, aoEscolher) {
 menu('#cm-bt-ex', '#cm-menu-ex', (x) => inserirExemplo(x.dataset.ex));
 menu('#cm-bt-exp', '#cm-menu-exp', (x) => iniciarExperimento(x.dataset.exp));
 
-/* em telas estreitas o painel sai de cima da bancada e vai para baixo dela */
-const mqEstreito = matchMedia('(max-width: 1100px)');
-function posicionarPainel() {
-  const p = $('#cm-painel');
-  if (mqEstreito.matches) { if (p.parentElement !== $('#cm-lab')) $('#cm-lab').append(p); }
-  else if (p.parentElement !== $('#cm-palco')) $('#cm-palco').append(p);
+/* tabela periódica lateral: expandir e recolher (a escolha fica guardada neste navegador) */
+const labEl = $('#cm-lab');
+const mqCompacto = matchMedia('(max-width: 1100px)');
+function definirTabela(aberta, guardar = true) {
+  labEl.dataset.tabela = aberta ? 'aberta' : 'recolhida';
+  const bt = $('#cm-tabela-toggle');
+  bt.setAttribute('aria-expanded', String(aberta));
+  const t = aberta ? 'Recolher a tabela periódica' : 'Expandir a tabela periódica';
+  bt.setAttribute('aria-label', t); bt.title = t;
+  if (guardar) { try { localStorage.setItem('cm-tabela', aberta ? 'aberta' : 'recolhida'); } catch {} }
+  palco.kick();
 }
-mqEstreito.addEventListener?.('change', posicionarPainel);
-posicionarPainel();
+$('#cm-tabela-toggle').addEventListener('click', () => definirTabela(labEl.dataset.tabela !== 'aberta'));
+{
+  let guardada = null;
+  try { guardada = localStorage.getItem('cm-tabela'); } catch {}
+  definirTabela(guardada ? guardada === 'aberta' : !mqCompacto.matches, false);
+}
+
+/* tela cheia: o laboratório ocupa a tela; sem a API (ex.: iPhone), o mesmo efeito só com CSS */
+const btTela = $('#cm-tela-cheia');
+const telaCheiaNativa = () => (document.fullscreenElement || document.webkitFullscreenElement) === labEl;
+function marcarTela(on) {
+  document.documentElement.classList.toggle('cm-tela-cheia', on);
+  labEl.classList.toggle('is-tela-cheia', on);
+  btTela.setAttribute('aria-pressed', String(on));
+  btTela.querySelector('span').textContent = on ? 'Sair da tela cheia' : 'Tela cheia';
+  btTela.title = on ? 'Sair da tela cheia (Esc)' : 'Tela cheia (atalho: Shift+F)';
+  palco.kick();
+  setTimeout(() => palco.kick(), 120);
+}
+async function alternarTelaCheia() {
+  const on = !labEl.classList.contains('is-tela-cheia');
+  if (on) {
+    marcarTela(true);
+    const pedir = labEl.requestFullscreen || labEl.webkitRequestFullscreen;
+    try { if (pedir) await pedir.call(labEl, { navigationUI: 'hide' }); } catch { /* segue no modo só com CSS */ }
+  } else {
+    marcarTela(false);
+    if (telaCheiaNativa()) { try { await (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch {} }
+  }
+}
+btTela.addEventListener('click', alternarTelaCheia);
+for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, () => {
+  if (!telaCheiaNativa() && labEl.classList.contains('is-tela-cheia') && !document.fullscreenElement) marcarTela(false);
+});
+document.addEventListener('keydown', (e) => {
+  const digitando = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName || '');
+  if (e.key === 'F' && e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && !digitando) { e.preventDefault(); alternarTelaCheia(); return; }
+  // modo só com CSS: Esc também sai (com a API, o navegador cuida do Esc)
+  if (e.key === 'Escape' && labEl.classList.contains('is-tela-cheia') && !telaCheiaNativa() && !e.defaultPrevented && pop.hidden && !S.pegando) marcarTela(false);
+});
 
 /* ---------- início ---------- */
 palco.estado = estadoDesenho;

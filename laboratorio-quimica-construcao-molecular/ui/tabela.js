@@ -1,10 +1,10 @@
 /* Diário dos BNs — Construção Molecular 3D: tabela periódica lateral (fonte dos átomos).
    Passar o mouse (ou o foco) mostra os dados do elemento; pressionar e arrastar leva a esfera até a bancada;
    um clique simples “pega” o átomo, que fica preso ao cursor até um clique na bancada. */
-import { ELEMENTS, CATEGORIES, byZ, categoryOf } from '../quimica/dados.js?v=construcao-20261203-1';
-import { corHex, classe, cargasIon, cargaAnion, estruturaMetal, eletronsValencia, RETICULOS } from '../quimica/dados.js?v=construcao-20261203-1';
-import { valencia } from '../quimica/valencia.js?v=construcao-20261203-1';
-import { supCarga } from '../quimica/biblioteca.js?v=construcao-20261203-1';
+import { ELEMENTS, CATEGORIES, byZ, categoryOf } from '../quimica/dados.js?v=construcao-20261203-2';
+import { corHex, classe, cargasIon, cargaAnion, estruturaMetal, eletronsValencia, RETICULOS } from '../quimica/dados.js?v=construcao-20261203-2';
+import { valencia } from '../quimica/valencia.js?v=construcao-20261203-2';
+import { supCarga } from '../quimica/biblioteca.js?v=construcao-20261203-2';
 
 const fmt = (x, d = 2) => Number(x).toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: d });
 const fold = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -40,9 +40,10 @@ export function comportamento(z) {
 }
 
 export class TabelaLateral {
-  constructor(raiz, { onPressionar, onFoco }) {
+  constructor(raiz, { onPressionar, onFoco, onAdicionar }) {
     this.raiz = raiz;
     this.onPressionar = onPressionar;
+    this.onAdicionar = onAdicionar;
     this.onFoco = onFoco;
     this.grade = raiz.querySelector('#cm-tabela');
     this.info = raiz.querySelector('#cm-info-el');
@@ -82,11 +83,14 @@ export class TabelaLateral {
         const b = alvoEl(e);
         if (!b || e.button > 0) return;
         e.preventDefault();
-        this.mostrar(Number(b.dataset.z));
+        this.fixo = Number(b.dataset.z);
+        this.mostrar(this.fixo);
         this.onPressionar(Number(b.dataset.z), e, b);
       });
       box.addEventListener('pointerover', (e) => { const b = alvoEl(e); if (b) this.mostrar(Number(b.dataset.z)); });
-      box.addEventListener('focusin', (e) => { const b = alvoEl(e); if (b) this.mostrar(Number(b.dataset.z)); });
+      box.addEventListener('focusin', (e) => { const b = alvoEl(e); if (b) { this.fixo = Number(b.dataset.z); this.mostrar(this.fixo); } });
+      // ao sair da tabela, o cartão volta ao último elemento escolhido (para o botão “Adicionar” continuar à mão)
+      box.addEventListener('pointerleave', () => { if (this.fixo) this.mostrar(this.fixo); });
       box.addEventListener('keydown', (e) => {
         const b = alvoEl(e);
         if (!b) return;
@@ -100,6 +104,8 @@ export class TabelaLateral {
         if (alvo) { e.preventDefault(); this.grade.querySelector(`[data-z="${alvo.z}"]`).focus(); }
       });
     }
+    // botão “Adicionar à bancada” do cartão do elemento (útil no celular e no teclado)
+    this.info.addEventListener('click', (e) => { const b = e.target.closest('[data-adicionar]'); if (b) this.onAdicionar?.(Number(b.dataset.adicionar)); });
     this.busca.addEventListener('input', () => this.filtrar());
     this.familia.addEventListener('change', () => this.filtrar());
     this.mostrar(null);
@@ -130,7 +136,8 @@ export class TabelaLateral {
         <div><dt>Eletronegatividade</dt><dd>${el.en != null ? fmt(el.en) : '—'}</dd></div>
         <div><dt>Elétrons de valência</dt><dd>${el.superheavy ? '—' : val}</dd></div>
       </dl>
-      <p class="cm-info-comp">${comportamento(z)}</p>`;
+      <p class="cm-info-comp">${comportamento(z)}</p>
+      ${this.onAdicionar && !el.superheavy ? `<button type="button" class="cm-pbtn is-destaque cm-info-add" data-adicionar="${z}">+ Adicionar ${el.symbol} à bancada</button>` : ''}`;
     this.onFoco?.(z);
   }
   destacar(z) { for (const b of this.raiz.querySelectorAll('.cm-el')) b.classList.toggle('is-pego', Number(b.dataset.z) === z); }

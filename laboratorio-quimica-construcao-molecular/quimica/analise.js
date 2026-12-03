@@ -8,9 +8,9 @@
    • Se os elétrons fecham todas as camadas, a estrutura está completa: daí saem os pares isolados e as
      cargas formais (f = V − elétrons não ligantes − ligações). Se faltam elétrons, há ligações por fazer;
      se o total é ímpar, sobra um elétron desemparelhado (radical). */
-import { byZ, sym, massa, en, classe, ehMetal, cargasIon, cargaIonPadrao, cargaAnion } from './dados.js?v=construcao-20261203-1';
-import { valencia } from './valencia.js?v=construcao-20261203-1';
-import { porAssinatura, assinatura, contagem, IONS, ANIONS, RADICAIS, sub, supCarga } from './biblioteca.js?v=construcao-20261203-1';
+import { byZ, sym, massa, en, classe, ehMetal, cargasIon, cargaIonPadrao, cargaAnion } from './dados.js?v=construcao-20261203-2';
+import { valencia } from './valencia.js?v=construcao-20261203-2';
+import { porAssinatura, assinatura, contagem, IONS, ANIONS, RADICAIS, sub, supCarga } from './biblioteca.js?v=construcao-20261203-2';
 
 /* elétrons de valência para as estruturas de Lewis (nos metais de transição, s + d) */
 export function valenciaLewis(z) {

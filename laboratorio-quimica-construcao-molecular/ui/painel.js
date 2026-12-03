@@ -1,14 +1,14 @@
 /* Diário dos BNs — Construção Molecular 3D: painel de informações (átomo, ligação, molécula, composto iônico,
    cristal, metal). Gera HTML; os botões usam data-acao e são tratados pelo controlador. */
-import { byZ, categoryOf, corHex, en, eletronsValencia, cargasIon, estruturaMetal, RETICULOS, pontoFusao, comprimentoLigacao, raioIonico, raioAtomico, raioMetalico, classe } from '../quimica/dados.js?v=construcao-20261203-1';
-import { supCarga, IONICOS } from '../quimica/biblioteca.js?v=construcao-20261203-1';
-import { geometriaDoAtomo, angulosDistintos } from '../quimica/geometria.js?v=construcao-20261203-1';
-import { polaridadeLigacao, explicarLigacao, opcoesLigacao, deltaEN } from '../quimica/regras.js?v=construcao-20261203-1';
-import { textoPolaridade } from '../quimica/polaridade.js?v=construcao-20261203-1';
-import { forcaPredominante, TIPOS_IMF, eletronsTotais } from '../quimica/intermolecular.js?v=construcao-20261203-1';
-import { tipoCristal, TIPOS_CRISTAL } from '../quimica/cristais.js?v=construcao-20261203-1';
-import { comportamento, massaTexto } from './tabela.js?v=construcao-20261203-1';
-import { svgEstrutural } from './estrutural.js?v=construcao-20261203-1';
+import { byZ, categoryOf, corHex, en, eletronsValencia, cargasIon, estruturaMetal, RETICULOS, pontoFusao, comprimentoLigacao, raioIonico, raioAtomico, raioMetalico, classe } from '../quimica/dados.js?v=construcao-20261203-2';
+import { supCarga, IONICOS } from '../quimica/biblioteca.js?v=construcao-20261203-2';
+import { geometriaDoAtomo, angulosDistintos } from '../quimica/geometria.js?v=construcao-20261203-2';
+import { polaridadeLigacao, explicarLigacao, opcoesLigacao, deltaEN } from '../quimica/regras.js?v=construcao-20261203-2';
+import { textoPolaridade } from '../quimica/polaridade.js?v=construcao-20261203-2';
+import { forcaPredominante, TIPOS_IMF, eletronsTotais } from '../quimica/intermolecular.js?v=construcao-20261203-2';
+import { tipoCristal, TIPOS_CRISTAL } from '../quimica/cristais.js?v=construcao-20261203-2';
+import { comportamento, massaTexto } from './tabela.js?v=construcao-20261203-2';
+import { svgEstrutural } from './estrutural.js?v=construcao-20261203-2';
 
 const esc = (t) => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const num = (x, d = 1) => Number(x).toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: d });
@@ -147,7 +147,7 @@ function painelMolecula(c, e) {
       ${pe ? dado('Ebulição (1 atm)', pe, 'Valor medido') : ''}
     </dl>
     ${geo ? `<h4 class="cm-p-sub">Geometria (modelo VSEPR)</h4><ul class="cm-p-geos">${geo}</ul><p class="cm-p-nota">Os ângulos previstos são aproximados: os valores reais variam de molécula para molécula, e o VSEPR não explica todos os casos.</p>` : ''}
-    ${pol && c.modo === 'polaridade' ? `<p class="cm-p-nota">${pol.texto}</p>` : ''}
+    ${pol ? `<h4 class="cm-p-sub">Polaridade</h4><p class="cm-p-nota">${pol.texto}</p>${c.modo !== 'polaridade' ? '<p class="cm-p-nota"><button type="button" class="cm-pbtn" data-acao="ver-polaridade">Ver dipolos e cargas na bancada</button></p>' : ''}` : ''}
     ${lib?.nota ? `<p class="cm-p-nota cm-p-nota-lib">${lib.nota}</p>` : ''}
     <div class="cm-p-acoes">${manual ? btn('reorganizar', 'Reorganizar geometria', '', 'is-destaque') : ''}${btn('selecionar-estrutura', 'Selecionar molécula', `data-id="${u.ids[0]}"`)}${btn('duplicar', 'Duplicar')}</div>
   </section>`;

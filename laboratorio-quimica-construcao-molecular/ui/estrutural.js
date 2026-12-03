@@ -1,8 +1,8 @@
 /* Diário dos BNs — Construção Molecular 3D: fórmula estrutural 2D (SVG) de uma estrutura da bancada.
    A molécula é projetada no plano que melhor a contém (análise de componentes principais). Ligações que
    saem do plano aparecem como cunha (para a frente) ou tracejado (para trás); pares isolados como dois pontos. */
-import { byZ, corHex } from '../quimica/dados.js?v=construcao-20261203-1';
-import { supCarga } from '../quimica/biblioteca.js?v=construcao-20261203-1';
+import { byZ, corHex } from '../quimica/dados.js?v=construcao-20261203-2';
+import { supCarga } from '../quimica/biblioteca.js?v=construcao-20261203-2';
 
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];

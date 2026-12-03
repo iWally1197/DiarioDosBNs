@@ -6,10 +6,11 @@ import { chemCardHtml } from "./laboratorio-quimica-catalogo.js";
 
 const read = (p) => readFile(new URL(p, import.meta.url), "utf8");
 
-test("a biblioteca de Química tem os 12 experimentos pedidos, com assunto, nível e visualização", () => {
+test("a biblioteca de Química tem os experimentos pedidos (construção, geometria e polaridade num laboratório só), com assunto, nível e visualização", () => {
   const ids = CHEM_EXPERIMENTS.map((e) => e.id);
-  for (const id of ["modelos-atomicos", "tabela-periodica", "ligacoes-quimicas", "geometria-molecular", "separacao-misturas", "solucoes", "diluicao", "ph-indicadores", "reacoes-quimicas", "balanceamento", "estequiometria", "cinetica-quimica"]) assert.ok(ids.includes(id), id);
+  for (const id of ["modelos-atomicos", "tabela-periodica", "ligacoes-quimicas", "separacao-misturas", "solucoes", "diluicao", "ph-indicadores", "reacoes-quimicas", "balanceamento", "estequiometria", "cinetica-quimica"]) assert.ok(ids.includes(id), id);
   assert.equal(new Set(ids).size, ids.length);
+  assert.ok(!ids.includes("geometria-molecular"), "geometria e polaridade fazem parte do laboratório de construção molecular");
   for (const e of CHEM_EXPERIMENTS) {
     assert.ok(CHEM_AREAS.some((a) => a.key === e.area), e.id);
     assert.ok(CHEM_LEVELS.includes(e.level), e.id);
@@ -29,7 +30,7 @@ test("cartões sem bancada não viram links quebrados; com bancada pronta, abrem
 test("as duas cópias da página carregam a biblioteca e os filtros", async () => {
   for (const p of ["./laboratorio-quimica/index.html", "./laboratorio-quimica.html"]) {
     const html = await read(p);
-    assert.match(html, /laboratorio-quimica-catalogo\.js\?v=quimica-20261203-1/);
+    assert.match(html, /laboratorio-quimica-catalogo\.js\?v=quimica-20261203-2/);
     assert.match(html, /laboratorio-quimica\.css\?v=quimica-20261202-1/);
     for (const id of ["lab-area-chips", "lab-search", "lab-level", "lab-mode", "lab-cards", "lab-empty", "lab-clear", "lab-stats", "lab-result-count"]) assert.match(html, new RegExp(`id="${id}"`), id);
     assert.match(html, /href="\/laboratorio\/"/);

@@ -8,7 +8,7 @@ import { EXPERIMENTOS } from './ui/experimentos.js';
 import { MOLECULAS } from './quimica/biblioteca.js';
 
 const read = (p) => readFile(new URL(p, import.meta.url), 'utf8');
-const VERSION = 'construcao-20261203-1';
+const VERSION = 'construcao-20261203-2';
 
 test('as duas cópias da página são iguais e carregam o laboratório com a mesma versão', async () => {
   const a = await read('./index.html'), b = await read('../laboratorio-quimica-construcao-molecular.html');
@@ -17,6 +17,20 @@ test('as duas cópias da página são iguais e carregam o laboratório com a mes
   assert.match(a, new RegExp(`construcao\\.css\\?v=${VERSION}`));
   assert.match(a, /href="\/laboratorio-quimica\/"/);
   assert.doesNotMatch(a, /laboratorio-fisica/);
+});
+
+test('laboratório integrado: tabela à esquerda, bancada livre no centro, controles à direita e tela cheia', async () => {
+  const html = await read('./index.html');
+  const lab = html.slice(html.indexOf('<section class="cm-lab"'), html.indexOf('<section class="cm-sobre"'));
+  const palco = lab.slice(lab.indexOf('<div class="cm-palco"'), lab.indexOf('<aside class="cm-lateral"'));
+  for (const c of ['cm-seg', 'cm-icones', 'cm-exibir', 'cm-camera', 'cm-painel', 'cm-modos', 'cm-top-acoes']) assert.doesNotMatch(palco, new RegExp(`class="${c}`), `${c} fora da bancada`);
+  assert.ok(lab.indexOf('cm-tabela-painel') < lab.indexOf('cm-palco') && lab.indexOf('cm-palco') < lab.indexOf('cm-lateral'));
+  assert.match(lab, /id="cm-tela-cheia"/);
+  assert.match(lab, /id="cm-tabela-toggle"[^>]*aria-expanded/);
+  assert.match(lab, /id="cm-fantasma"/); // o átomo arrastado continua visível em tela cheia
+  const css = await read('./construcao.css');
+  assert.match(css, /\.cm-lab\.is-tela-cheia/);
+  assert.match(css, /:fullscreen/);
 });
 
 test('todos os seletores por ID usados pela interface existem na página', async () => {
@@ -43,9 +57,11 @@ test('importações internas com a mesma versão', async () => {
   }
 });
 
-test('o catálogo de Química abre a bancada de construção molecular', async () => {
-  for (const id of ['ligacoes-quimicas', 'geometria-molecular']) {
+test('o catálogo de Química tem um cartão só para construção, geometria e polaridade', async () => {
+  assert.equal(CHEM_EXPERIMENTS.filter((x) => x.destination === '/laboratorio-quimica-construcao-molecular/').length, 1);
+  for (const id of ['ligacoes-quimicas']) {
     const e = CHEM_EXPERIMENTS.find((x) => x.id === id);
+    assert.match(e.title, /análise molecular/);
     assert.equal(e.available, true);
     assert.equal(e.destination, '/laboratorio-quimica-construcao-molecular/');
     assert.match(chemCardHtml(e), /href="\/laboratorio-quimica-construcao-molecular\/"/);
