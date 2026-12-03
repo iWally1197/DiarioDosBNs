@@ -15,9 +15,9 @@ export const CHEM_AREAS = [
 export const CHEM_LEVELS = ["Ensino fundamental II", "Ensino médio"];
 
 export const CHEM_EXPERIMENTS = [
-  { id: "modelos-atomicos", area: "mat", title: "Estrutura atômica e modelos atômicos", level: "Ensino fundamental II", mode: "Modelo 2D interativo",
-    description: "Monte átomos com prótons, nêutrons e elétrons e veja o elemento, a carga e a massa mudarem. Compare os modelos de Dalton, Thomson, Rutherford e Bohr.",
-    keywords: "átomo próton nêutron elétron íon isótopo número atômico massa bohr rutherford thomson dalton" },
+  { id: "modelos-atomicos", area: "mat", title: "Modelos atômicos 3D", level: "Ensino médio", mode: "Modelo 3D", available: true,
+    description: "Explore em 3D os modelos de Dalton, Thomson, Rutherford, Bohr, Sommerfeld e o modelo quântico: faça transições eletrônicas, repita a lâmina de ouro, veja orbitais e compare modelos ao longo da linha do tempo.",
+    keywords: "átomo modelo atômico dalton thomson rutherford bohr sommerfeld quântico orbital órbita próton nêutron elétron núcleo lâmina de ouro espectro fóton transição nível de energia schrödinger" },
   { id: "tabela-periodica", area: "mat", title: "Tabela periódica 3D", level: "Ensino médio", mode: "Modelo 3D", available: true,
     description: "Explore os 118 elementos: passe o mouse para conhecer cada um e abra o átomo em 3D, com prótons, nêutrons, camadas, elétrons animados, orbitais e a distribuição eletrônica. Compare dois elementos lado a lado.",
     keywords: "elemento família período grupo metal ametal gás nobre eletronegatividade átomo 3d próton nêutron elétron camada subnível orbital distribuição eletrônica valência linus pauling isótopo" },

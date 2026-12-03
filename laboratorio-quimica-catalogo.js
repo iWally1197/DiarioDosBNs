@@ -1,7 +1,7 @@
 /* Diário dos BNs — biblioteca dos Laboratórios de Química (/laboratorio-quimica/).
    Mesma marcação e mesmos estilos da página de Física (laboratorio-catalogo.css): chips por assunto,
    busca, filtros de nível e de visualização, e cartões. Os dados vêm de laboratorio-quimica-lista.js. */
-import { CHEM_AREAS, CHEM_EXPERIMENTS, CHEM_LEVELS, areaName, chemArtSvg } from "./laboratorio-quimica-lista.js?v=quimica-20261202-2";
+import { CHEM_AREAS, CHEM_EXPERIMENTS, CHEM_LEVELS, areaName, chemArtSvg } from "./laboratorio-quimica-lista.js?v=quimica-20261202-3";
 
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const fold = (t) => String(t ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();

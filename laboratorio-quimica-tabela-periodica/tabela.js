@@ -1,10 +1,10 @@
 /* Diário dos BNs — Tabela Periódica 3D: controlador da página.
    Tabela (hover, legenda, busca, teclado) → átomo 3D (painel, camadas, navegação) → comparação.
    O estado vai na URL (?z=26, ?comparar=26-29), então o botão Voltar do navegador funciona. */
-import { ELEMENTS, CATEGORIES, byZ, categoryOf, massText, groupText, phaseText, oxText, enText, isotopeText, searchElements, oldGroup } from './elementos.js?v=tabela-20261202-1';
-import { analyze, shellInfo, hundBoxes, subLabel, sup, SHELL_LETTERS, unpairedIn, orbitalsIn, slaterZeff } from './eletrosfera.js?v=tabela-20261202-1';
-import { ORBITALS, nodes } from './orbitais.js?v=tabela-20261202-1';
-import { AtomView, COLORS } from './atomo-3d.js?v=tabela-20261202-1';
+import { ELEMENTS, CATEGORIES, byZ, categoryOf, massText, groupText, phaseText, oxText, enText, isotopeText, searchElements, oldGroup } from './elementos.js?v=tabela-20261202-2';
+import { analyze, shellInfo, hundBoxes, subLabel, sup, SHELL_LETTERS, unpairedIn, orbitalsIn, slaterZeff } from './eletrosfera.js?v=tabela-20261202-2';
+import { ORBITALS, nodes } from './orbitais.js?v=tabela-20261202-2';
+import { AtomView, COLORS } from './atomo-3d.js?v=tabela-20261202-2';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <base href="/">
+  <script defer src="/clean-links.js?v=antigo-20261201-1"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#08101f">
+  <meta name="description" content="Laboratório 3D de modelos atômicos: explore os modelos de Dalton, Thomson, Rutherford, Bohr, Sommerfeld e o modelo quântico, faça transições eletrônicas, repita a lâmina de ouro, veja orbitais e compare modelos ao longo da história.">
+  <title>Modelos atômicos 3D — Laboratórios de Química do Diário dos BNs</title>
+  <link rel="icon" type="image/jpeg" href="assets-diario-dos-bns-logo.jpeg">
+  <link rel="stylesheet" href="styles.css?v=sem-ia-20261130-1">
+  <link rel="stylesheet" href="laboratorio-quimica-modelos-atomicos/modelos.css?v=modelos-20261202-1">
+  <script src="script.js?v=menu-button-20261014-2" defer></script>
+  <script src="quick-menu.js?v=sem-ia-20261130-1" defer></script>
+  <script type="module" src="laboratorio-quimica-modelos-atomicos/laboratorio.js?v=modelos-20261202-1"></script>
+  <script type="module" src="src-app.js?v=sem-ia-20261130-1"></script>
+  <script defer data-diario-accessibility="true" src="accessibility.js?v=accessibility-20261013-1"></script>
+<!-- ds:start --><script>try{var d=document.documentElement;if(!d.dataset.theme){d.dataset.theme=localStorage.getItem('diario-bns-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}}catch(e){}</script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=JetBrains+Mono:wght@400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=JetBrains+Mono:wght@400;500&display=swap"></noscript><link rel="stylesheet" href="/ds.css?v=caderno-20261202-1"><script defer src="/ds.js?v=caderno-20261202-1"></script><!-- ds:end -->
+</head>
+<body class="ma-body">
+  <a class="skip-link" href="/laboratorio-quimica-modelos-atomicos/#ma-canvas">Pular para o modelo 3D</a>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="Diário dos BNs, página inicial"><img class="brand-logo" src="assets-diario-dos-bns-logo.jpeg" alt=""><span>Diário dos <b>BNs</b></span></a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav"><span class="sr-only">Abrir menu</span><span></span><span></span><span></span></button>
+    <nav class="nav" id="primary-nav" aria-label="Navegação principal">
+      <a href="/">Início</a><a href="/turmas/">Turmas</a><a href="/downloads/">Downloads</a><a href="/blender/">Aprenda Blender</a><a href="/laboratorio/" aria-current="page">Laboratório</a><a href="/apoie/">Apoie o projeto</a><a class="nav-account" href="/login/">Entrar</a><a class="nav-account" href="/cadastro/">Criar conta</a>
+    </nav>
+    <button class="theme-toggle" type="button" aria-label="Ativar modo claro"><span class="theme-icon" aria-hidden="true">☼</span><span class="theme-label">Modo claro</span></button>
+  </header>
+
+  <main id="conteudo" class="ma-page" data-view="lab">
+    <nav class="breadcrumbs" aria-label="Você está em"><a href="/">Início</a><span aria-hidden="true">/</span><a href="/laboratorio/">Laboratórios</a><span aria-hidden="true">/</span><a href="/laboratorio-quimica/">Química</a><span aria-hidden="true">/</span><span>Modelos atômicos 3D</span></nav>
+
+    <div class="ma-top">
+      <h1 class="ma-title">Modelos <span>atômicos</span></h1>
+      <ol class="ma-timeline" id="ma-timeline" aria-label="Linha do tempo dos modelos atômicos"></ol>
+      <div class="ma-top-actions">
+        <div class="ma-menu-wrap">
+          <button type="button" class="ma-btn" id="ma-exp-open" aria-expanded="false" aria-controls="ma-exp-menu"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 3h4M9 3v5l-4.5 7.5A1.5 1.5 0 0 0 5.8 18h8.4a1.5 1.5 0 0 0 1.3-2.5L11 8V3"/></svg><span>Experiências</span></button>
+          <div class="ma-menu" id="ma-exp-menu" hidden></div>
+        </div>
+        <button type="button" class="ma-btn ma-btn-accent" id="ma-compare-open"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="4" width="6.5" height="12" rx="1.5"/><rect x="11" y="4" width="6.5" height="12" rx="1.5"/></svg><span>Comparar</span></button>
+      </div>
+    </div>
+
+    <section class="ma-lab" id="ma-lab" aria-labelledby="ma-model-name">
+      <div class="ma-stage" id="ma-stage">
+        <canvas id="ma-canvas" tabindex="0" aria-describedby="ma-summary" aria-label="Modelo atômico em 3D. Arraste para girar, use a roda do mouse ou dois dedos para aproximar e clique numa parte para ver a explicação. Com o foco aqui: setas giram, + e − aproximam, 0 recentraliza."></canvas>
+        <p class="sr-only" id="ma-summary" aria-live="polite"></p>
+        <div class="ma-labels" id="ma-labels" aria-hidden="true"></div>
+        <div class="ma-stage-head">
+          <div><h2 id="ma-model-name"></h2><p id="ma-model-sub"></p></div>
+          <span class="ma-badge" id="ma-badge">Representação didática</span>
+        </div>
+        <div class="ma-readout" id="ma-readout" hidden aria-live="polite"></div>
+        <div class="ma-part" id="ma-part" hidden role="status"><button type="button" class="ma-part-close" id="ma-part-close" aria-label="Fechar explicação">×</button><b id="ma-part-title"></b><p id="ma-part-text"></p></div>
+        <div class="ma-tip" id="ma-tip" hidden></div>
+        <div class="ma-bar">
+          <button type="button" class="ma-ctl" id="ma-prev" aria-label="Modelo anterior"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6"/></svg></button>
+          <button type="button" class="ma-ctl" id="ma-play" aria-pressed="true" aria-label="Pausar a animação"><svg class="i-pause" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4.5v11M13 4.5v11"/></svg><svg class="i-play" viewBox="0 0 20 20" aria-hidden="true"><path d="M6.5 4.5v11l9-5.5z"/></svg></button>
+          <label class="ma-speed"><span>Velocidade</span><input id="ma-speed" type="range" min="0.25" max="3" step="0.25" value="1"><output id="ma-speed-out" for="ma-speed">1×</output></label>
+          <span class="ma-bar-gap"></span>
+          <button type="button" class="ma-ctl" id="ma-reset" aria-label="Recentralizar o modelo" title="Recentralizar (duplo clique)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10a6 6 0 1 0 1.8-4.3M4 3.5v3.2h3.2"/></svg></button>
+          <button type="button" class="ma-ctl" id="ma-full" aria-pressed="false" aria-label="Tela cheia" title="Tela cheia"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 7.5v-4h4M12.5 3.5h4v4M16.5 12.5v4h-4M7.5 16.5h-4v-4"/></svg></button>
+          <button type="button" class="ma-ctl" id="ma-next" aria-label="Próximo modelo"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7.5 4 6 6-6 6"/></svg></button>
+        </div>
+        <div class="ma-nogl" id="ma-nogl" hidden><p><b>Não foi possível iniciar o 3D.</b> Seu navegador ou dispositivo não oferece WebGL 2. A história e as explicações continuam disponíveis ao lado.</p></div>
+      </div>
+
+      <aside class="ma-panel" id="ma-panel" aria-label="Controles e informações do modelo">
+        <section class="ma-card ma-exp" id="ma-exp" hidden aria-live="polite"></section>
+        <section class="ma-card" id="ma-explore"><h3>Explorar</h3><div id="ma-controls"></div><div id="ma-components"></div></section>
+        <section class="ma-card" id="ma-extra" hidden></section>
+        <section class="ma-card ma-history" id="ma-history"></section>
+      </aside>
+    </section>
+
+    <section class="ma-compare" id="ma-compare" hidden aria-labelledby="ma-cmp-title">
+      <div class="ma-cmp-bar">
+        <button type="button" class="ma-btn" id="ma-cmp-back"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6"/></svg><span>Voltar ao laboratório</span></button>
+        <h2 id="ma-cmp-title" tabindex="-1">Comparar modelos</h2>
+        <div class="ma-pairs" id="ma-pairs" role="group" aria-label="Pares sugeridos"></div>
+        <button type="button" class="ma-btn" id="ma-cmp-swap"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7h11l-3-3M16 13H5l3 3"/></svg><span>Trocar lados</span></button>
+        <button type="button" class="ma-btn" id="ma-cmp-play" aria-pressed="true">Pausar</button>
+      </div>
+      <div class="ma-cmp-grid">
+        <div class="ma-cmp-col" data-slot="0">
+          <label class="ma-cmp-pick"><span>Modelo A</span><select></select></label>
+          <div class="ma-stage ma-stage-cmp"><canvas tabindex="0" aria-label="Primeiro modelo em 3D: arraste para girar e use a roda do mouse para aproximar."></canvas><div class="ma-labels"></div><div class="ma-part" hidden role="status"><b></b><p></p></div><button type="button" class="ma-ctl ma-cmp-open" aria-label="Abrir este modelo no laboratório"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4H4v12h12v-4M11 3h6v6M17 3l-8 8"/></svg></button></div>
+        </div>
+        <div class="ma-cmp-col" data-slot="1">
+          <label class="ma-cmp-pick"><span>Modelo B</span><select></select></label>
+          <div class="ma-stage ma-stage-cmp"><canvas tabindex="0" aria-label="Segundo modelo em 3D: arraste para girar e use a roda do mouse para aproximar."></canvas><div class="ma-labels"></div><div class="ma-part" hidden role="status"><b></b><p></p></div><button type="button" class="ma-ctl ma-cmp-open" aria-label="Abrir este modelo no laboratório"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4H4v12h12v-4M11 3h6v6M17 3l-8 8"/></svg></button></div>
+        </div>
+      </div>
+      <p class="ma-cmp-change" id="ma-cmp-change" aria-live="polite"></p>
+      <div class="ma-cmp-table-wrap"><table class="ma-cmp-table" id="ma-cmp-table"></table></div>
+    </section>
+  </main>
+
+  <footer class="site-footer"><div class="footer-top"><a class="brand" href="/"><img class="brand-logo" src="assets-diario-dos-bns-logo.jpeg" alt=""><span>Diário dos <b>BNs</b></span></a><p>Modelos de Química interativos para investigar.</p><a class="back-top" href="/laboratorio-quimica-modelos-atomicos/#conteudo">Voltar ao início ↑</a></div><div class="footer-bottom"><span>© <span class="year"></span> Diário dos BNs</span><span>Modelos didáticos: consulte as simplificações de cada representação.</span><a href="/laboratorio-quimica/">Laboratórios de Química ↗</a><a href="/laboratorio-quimica-tabela-periodica/">Tabela periódica 3D ↗</a></div></footer>
+</body>
+</html>
