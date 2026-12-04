@@ -34,3 +34,14 @@ Guia de bolso do proprietário. O plano completo está no relatório de seguran�
 3. **Investigar**: `select * from seguranca.auditoria order by ocorrido_em desc limit 200;`.
 4. **Corrigir e comunicar**: corrija a causa, rode `npm run seguranca` e, se houver dado pessoal exposto,
    avalie a comunicação à ANPD e aos titulares (LGPD, art. 48).
+
+## 5. Perdi o aplicativo autenticador (verificação em duas etapas)
+Sem o código de 6 dígitos, a senha sozinha não libera a administração: o site pede o código e o banco não
+reconhece os poderes de administrador numa sessão sem o segundo fator. Para recuperar:
+1. Se você guardou a chave secreta mostrada na ativação, cadastre-a de novo num aplicativo autenticador e pronto.
+2. Se não guardou: no painel do Supabase, abra o SQL Editor e apague só o fator da sua conta
+   (troque o e-mail; não mexa em outras linhas):
+   `delete from auth.mfa_factors where user_id = (select id from auth.users where email = 'SEU-EMAIL');`
+3. Entre de novo com a senha, troque a senha e ative a verificação em duas etapas outra vez em `/perfil/`.
+4. Confira em `seguranca.auditoria` e nas notificações de segurança se houve algo estranho no período.
+
