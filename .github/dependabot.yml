@@ -9,5 +9,9 @@ updates:
     groups:
       actions:
         patterns: ['*']
+    # Só propõe versões publicadas há pelo menos 7 dias: dá tempo de uma versão
+    # comprometida ser descoberta e retirada antes de chegar aqui.
+    cooldown:
+      default-days: 7
     commit-message:
       prefix: 'ci'

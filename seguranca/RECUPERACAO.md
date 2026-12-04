@@ -5,8 +5,10 @@ Guia de bolso do proprietário. O plano completo está no relatório de seguran�
 ## 1. Desfazer uma publicação do site
 - Ver o histórico: `git log --oneline -20`.
 - Desfazer um commit sem reescrever o histórico: `git revert <commit>` e `git push`.
-- Ponto de restauração antes da blindagem de 03/12/2026: tag `antes-blindagem-2026-12-03`
-  (`git diff antes-blindagem-2026-12-03 --stat` mostra o que mudou).
+- Ponto de restauração antes da blindagem de 03/12/2026: commit `0700582`
+  (`git diff 0700582 --stat` mostra o que mudou). Para marcar esse ponto com uma tag no GitHub
+  (o ambiente do Claude não tem permissão para enviar tags):
+  `git tag -a antes-blindagem-2026-12-03 0700582 -m "Antes da blindagem" && git push origin antes-blindagem-2026-12-03`.
 
 ## 2. Desfazer as mudanças de segurança do banco
 - `seguranca/rollback/2026-12-03-antes-da-blindagem.sql` restaura as funções e políticas anteriores (não apaga dados).
