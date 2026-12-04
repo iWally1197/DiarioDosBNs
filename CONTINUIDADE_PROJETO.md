@@ -12,7 +12,7 @@
 - **Repositório:** `iWally1197/DiarioDosBNs`.
 - **Backend:** Supabase, projeto `glzerebxnlkdtsbrwbhh`. Contas, turmas, atividades, questões e publicação de animações. (O assistente de IA foi retirado do site; ver Etapa 5b.)
 - **Tipo:** site estático em HTML, CSS e JS puros, sem build. Cada página existe duas vezes: na raiz (`login.html`) e numa pasta de rota limpa (`login/index.html`, com `<base href="/">`). **Altere sempre as duas.**
-- **Testes:** `node --test *.test.js` e `npm run test:questions`.
+- **Testes:** `node --test *.test.js` e `npm run test:questions`; segurança (desde a Etapa 25): `npm run seguranca`.
 
 ## 2. O que já foi implementado
 
@@ -377,5 +377,7 @@
 - **Site:** CSP por página com hashes (105 páginas, sem `unsafe-inline` em scripts), referrer, anti-clickjacking nas 35 páginas de conta (`seguranca/moldura.js`), atributos inline trocados por `seguranca/pagina.js`, `seguranca/erros.js` (`mensagemSegura`) em 57 pontos de `src-app.js` e `features.js`, verificação em duas etapas (`seguranca/mfa.js`: código pedido depois da senha em `account-system.js`, porteiro em `protectRoute` de `src-app.js`, painel de ativação em `/perfil/`), tratamento do código de turma inválido nas duas telas.
 - **Processo:** `ferramentas/seguranca/` (`segredos.mjs` com `--historico`, `auditar.mjs`, `cabecalhos.mjs`, `sbom.mjs`), `seguranca/seguranca.test.mjs` (14 testes), `seguranca/sbom.cdx.json` (CycloneDX 1.5), `.github/workflows/seguranca.yml` (actions fixadas por SHA, só leitura), `.github/workflows/backup-banco.yml` (desligado até configurar), `.github/dependabot.yml`, `SECURITY.md`, `.well-known/security.txt`, `.gitignore` ampliado, `seguranca/RECUPERACAO.md`, testes de navegador em `seguranca/testes/` (CSP de todas as páginas, login com segundo fator, ativação, iframe de outro site).
 - **Testado:** repositório 241 ok / 9 falhas (as mesmas 9 de antes); 105 páginas sem violação de CSP e sem erro novo; 11 verificações de conta e 4 de ativação no navegador com Supabase simulado; anti-iframe confirmado com página de outra origem.
+- **Conferido no ar (04/12/2026):** CSP presente e sem violações em 8 páginas; script inline injetado, script e imagem de outra origem bloqueados; 9 arquivos publicados idênticos ao commit (SHA-256); pela API pública, `is_admin`, `mfa_ok`, `join_class_by_code`, `user_roles` e `profiles` respondem 401 e o esquema `seguranca` não é exposto (406). Workflow "Segurança" aprovado no GitHub; o primeiro PR do Dependabot (setup-node 6.5.0 → 7.1.0, SHA conferido com a tag oficial) foi incorporado e o Dependabot passou a esperar 7 dias por versões novas.
+- **Relatório completo:** "Relatório de segurança — Diário dos BNs", documento no projeto do claude.ai (inventário, diagnóstico R01–R21, implementações I1–I14, resultados, pendências P1–P16, riscos residuais, manutenção, resposta a incidentes, matriz ASVS 5.0 e chaves).
 - **Pendências do proprietário:** ver a Etapa 26 na seção 5.
 
