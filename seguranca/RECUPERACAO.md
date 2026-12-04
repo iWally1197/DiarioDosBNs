@@ -18,7 +18,7 @@ Guia de bolso do proprietário. O plano completo está no relatório de seguran�
 ## 3. Restaurar um backup criptografado (workflow “Backup do banco”)
 1. Baixe o artefato `backup-banco` da execução desejada (GitHub → Actions) e confira o hash:
    `sha256sum -c backup-AAAAMMDDTHHMMSSZ.sql.gz.age.sha256`.
-2. Decifre com a chave privada age (guardada só com o proprietário, fora do computador do dia a dia):
+2. Decifre com a chave privada age (guardada só com o proprietário, fora do computador do dia a dia; chaves `age1pq1…` exigem age 1.3 ou mais novo):
    `age -d -i chave-backup.txt backup-….sql.gz.age | gunzip > backup.sql`.
 3. Teste primeiro num projeto Supabase novo e vazio (nunca direto em produção):
    `psql "<string de conexão do projeto de teste>" -f backup.sql`.

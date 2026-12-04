@@ -1,7 +1,7 @@
 # Backup diário e criptografado do banco do Supabase (o plano gratuito não oferece backups baixáveis).
 # Fica desligado até o proprietário configurar, em Settings → Secrets and variables → Actions:
 #   • segredo SUPABASE_DB_URL: string de conexão do "Session pooler" (IPv4) do Supabase, com a senha do banco;
-#   • variável BACKUP_AGE_RECIPIENT: chave pública age (começa com "age1…"); a chave privada fica só com o proprietário;
+#   • variável BACKUP_AGE_RECIPIENT: chave pública age ("age1…" ou "age1pq1…", a pós-quântica, que é longa); a chave privada fica só com o proprietário;
 #   • variável BACKUP_ATIVO = true.
 # O arquivo sai criptografado: mesmo num repositório público, só quem tem a chave privada abre.
 # Restauração: seguranca/RECUPERACAO.md.
@@ -22,15 +22,21 @@ jobs:
     timeout-minutes: 30
     environment: backup
     steps:
-      - name: Instalar pg_dump 17 e age
+      - name: Instalar pg_dump 17 e age 1.4.0
         run: |
           set -euo pipefail
           sudo install -d /usr/share/postgresql-common/pgdg
           sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
           echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt noble-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list > /dev/null
           sudo apt-get update -qq
-          sudo apt-get install -y -qq postgresql-client-17 age
+          sudo apt-get install -y -qq postgresql-client-17
           pg_dump --version
+          # O age do apt (Ubuntu 24.04) é o 1.1.1 e não aceita chaves pós-quânticas (age1pq1…); por isso a versão
+          # fixa 1.4.0 é compilada do código oficial (o Go confere o módulo pelo banco de somas checksum.golang.org).
+          mkdir -p "$RUNNER_TEMP/bin"
+          GOBIN="$RUNNER_TEMP/bin" go install filippo.io/age/cmd/age@v1.4.0
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/bin/age" --version
 
       - name: Gerar o backup criptografado
         env:
