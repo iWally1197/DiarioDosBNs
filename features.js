@@ -1,4 +1,5 @@
 import { supabase, supabasePromise, supabaseLoadError } from './src-supabase.js?v=single-client-20261130-1';
+import { mensagemSegura } from './seguranca/erros.js?v=seg-20261203-1';
 
 const esc = (value) => String(value == null ? '' : value).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const statusText = (node, text, error) => { if (node) { node.textContent = text; node.dataset.state = error ? 'error' : 'ok'; } };
@@ -178,7 +179,7 @@ document.addEventListener('click', async (event) => {
     const note = removing || (!isApproval && !unblocking) ? (prompt(removing ? 'Motivo da suspensão (opcional):' : 'Motivo da recusa (opcional):') || '') : '';
     legacyReview.disabled = true;
     const { error } = await supabase.rpc('admin_review_teacher', { p_user_id: legacyReview.dataset.userStatus, p_status: state, p_note: note });
-    if (error) { legacyReview.disabled = false; legacyReview.title = error.message; alert('Não foi possível atualizar a verificação. Aplique a migração de turmas/PIX.'); }
+    if (error) { legacyReview.disabled = false; legacyReview.title = mensagemSegura(error); alert('Não foi possível atualizar a verificação. Aplique a migração de turmas/PIX.'); }
     else location.reload();
     return;
   }
@@ -225,7 +226,7 @@ document.addEventListener('submit', async (event) => {
       const questions = String(v.get('question')).split(/\r?\n/).map((item) => item.trim()).filter(Boolean);
       for (const [position, prompt] of questions.entries()) {
         const questionResult = await supabase.rpc('teacher_add_activity_question', { p_activity: data, p_prompt: prompt, p_position: position });
-        if (questionResult.error) { statusText(note, 'Atividade enviada, mas uma questão não foi salva: ' + questionResult.error.message, true); return; }
+        if (questionResult.error) { statusText(note, 'Atividade enviada, mas uma questão não foi salva: ' + mensagemSegura(questionResult.error), true); return; }
       }
     }
     if (!error && String(v.get('resource_url') || '').trim()) {
@@ -234,15 +235,15 @@ document.addEventListener('submit', async (event) => {
         p_title: String(v.get('resource_title') || '').trim() || 'Material complementar',
         p_url: String(v.get('resource_url') || '').trim()
       });
-      if (resourceResult.error) { statusText(note, 'Atividade criada, mas o link não foi salvo: ' + resourceResult.error.message, true); return; }
+      if (resourceResult.error) { statusText(note, 'Atividade criada, mas o link não foi salvo: ' + mensagemSegura(resourceResult.error), true); return; }
     }
     if (!error) {
       for (const file of uploadedFiles) {
         const fileResult = await supabase.rpc('teacher_add_activity_file', { p_activity: data, p_classroom: classroom.value, p_title: file.title, p_path: file.path });
-        if (fileResult.error) { statusText(note, 'Atividade criada, mas um arquivo não foi associado: ' + fileResult.error.message, true); return; }
+        if (fileResult.error) { statusText(note, 'Atividade criada, mas um arquivo não foi associado: ' + mensagemSegura(fileResult.error), true); return; }
       }
     }
-    statusText(note, error ? error.message : (event.submitter && event.submitter.value === 'draft' ? 'Rascunho salvo na sua conta.' : 'Atividade enviada. Se a turma exigir análise, ela ficará aguardando aprovação.'), Boolean(error));
+    statusText(note, error ? mensagemSegura(error) : (event.submitter && event.submitter.value === 'draft' ? 'Rascunho salvo na sua conta.' : 'Atividade enviada. Se a turma exigir análise, ela ficará aguardando aprovação.'), Boolean(error));
     if (!error) { f.reset(); setTimeout(() => location.reload(), 900); }
   }
 }, true);
@@ -338,7 +339,7 @@ async function teacherVerification(root) {
     const button = event.currentTarget, status = box.querySelector('[role="status"]');
     button.disabled = true;
     const { error } = await supabase.rpc('request_teacher_reanalysis');
-    statusText(status, error ? 'Não foi possível enviar o pedido: ' + error.message : 'Pedido de reanálise enviado ao administrador.', Boolean(error));
+    statusText(status, error ? 'Não foi possível enviar o pedido: ' + mensagemSegura(error) : 'Pedido de reanálise enviado ao administrador.', Boolean(error));
     if (error) button.disabled = false;
     else button.textContent = 'Pedido enviado';
   });
@@ -564,7 +565,7 @@ async function bindAdminExtras(section, classes, teacherLinks, allActivities, pi
       statusText(note, 'Pix salvo e publicado. Confira a página Apoie o projeto.', false);
     } catch (error) {
       const detail = String(error?.message || '').trim();
-      statusText(note, 'Não foi possível publicar o Pix.' + (detail ? ' Motivo: ' + detail : ' Confira sua conexão e as permissões do painel.'), true);
+      statusText(note, 'Não foi possível publicar o Pix. ' + mensagemSegura(error, 'Confira sua conexão e as permissões do painel.'), true);
     } finally {
       if (submit) { submit.disabled = false; submit.textContent = 'Salvar e publicar no site'; }
     }
@@ -580,7 +581,7 @@ async function bindAdminExtras(section, classes, teacherLinks, allActivities, pi
     if (classroomId) row = classes.find((item) => item.id === classroomId);
     else {
       const { data, error } = await supabase.rpc('create_classroom', { p_name: String(v.get('name')).trim(), p_description: String(v.get('description') || '').trim() });
-      if (error) { statusText(note, 'Falha ao criar turma: ' + error.message, true); return; }
+      if (error) { statusText(note, 'Falha ao criar turma: ' + mensagemSegura(error), true); return; }
       row = Array.isArray(data) ? data[0] : data;
     }
     const targetId = classroomId || row && row.id;
@@ -633,19 +634,19 @@ async function bindAdminExtras(section, classes, teacherLinks, allActivities, pi
       p_can_create_lessons: val('can_create_lessons'), p_can_edit_lessons: val('can_edit_lessons'),
       p_can_send_materials: val('can_send_materials'), p_can_view_progress: val('can_view_progress')
     });
-    statusText(note, error ? 'Não foi possível salvar as permissões: ' + error.message : 'Permissões salvas.', Boolean(error));
+    statusText(note, error ? 'Não foi possível salvar as permissões: ' + mensagemSegura(error) : 'Permissões salvas.', Boolean(error));
   });
   section.querySelector('[data-add-class-teacher]')?.addEventListener('submit', async (event) => {
     event.preventDefault(); const f = event.currentTarget, note = f.querySelector('[role="status"]');
     const { error } = await supabase.from('teacher_classrooms').insert({ user_id: f.elements.teacher.value, classroom_id: f.elements.classroom.value });
     if (error && error.code === '23505') { statusText(note, 'Este professor já está vinculado à turma.', true); return; }
-    statusText(note, error ? 'Não foi possível vincular o professor: ' + error.message : 'Professor vinculado à turma.', Boolean(error));
+    statusText(note, error ? 'Não foi possível vincular o professor: ' + mensagemSegura(error) : 'Professor vinculado à turma.', Boolean(error));
     if (!error) setTimeout(() => location.reload(), 600);
   });
   section.querySelectorAll('[data-remove-class-teacher]').forEach((button) => button.addEventListener('click', async () => {
     if (!confirm('Remover este professor da turma?')) return;
     const { error } = await supabase.from('teacher_classrooms').delete().eq('classroom_id', button.dataset.removeClassTeacher).eq('user_id', button.dataset.user);
-    if (error) { button.title = error.message; alert('Não foi possível remover o professor.'); } else location.reload();
+    if (error) { button.title = mensagemSegura(error); alert('Não foi possível remover o professor.'); } else location.reload();
   }));
   section.querySelector('[data-admin-direct-activity]')?.addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -668,7 +669,7 @@ async function bindAdminExtras(section, classes, teacherLinks, allActivities, pi
       uploadedFiles.push({ path, title: file.name.slice(0,160) || 'Material complementar' });
     }
     const activity = await supabase.from('activities').insert({ title: String(v.get('title')).trim(), subject: String(v.get('subject') || '').trim(), description: String(v.get('description') || '').trim(), animation_id: String(v.get('animation_id') || '') || null, created_by: auth.user.id, is_published: true, approval_status: 'approved', points: Number(v.get('points') || 0), published_at: new Date().toISOString() }).select('id').single();
-    if (activity.error) { if (uploadedFiles.length) await supabase.storage.from('class-materials').remove(uploadedFiles.map((item) => item.path)); statusText(note, 'Não foi possível criar: ' + activity.error.message, true); return; }
+    if (activity.error) { if (uploadedFiles.length) await supabase.storage.from('class-materials').remove(uploadedFiles.map((item) => item.path)); statusText(note, 'Não foi possível criar: ' + mensagemSegura(activity.error), true); return; }
     const questions = String(v.get('questions') || '').split(/\r?\n/).map((item) => item.trim()).filter(Boolean);
     if (questions.length) {
       const result = await supabase.from('activity_questions').insert(questions.map((prompt, position) => ({ activity_id: activity.data.id, prompt, position })));
@@ -682,7 +683,7 @@ async function bindAdminExtras(section, classes, teacherLinks, allActivities, pi
       if (resource.error) { await supabase.from('activities').delete().eq('id', activity.data.id); if (uploadedFiles.length) await supabase.storage.from('class-materials').remove(uploadedFiles.map((item) => item.path)); statusText(note, 'A atividade foi revertida porque os materiais não puderam ser associados.', true); return; }
     }
     const assignment = await supabase.from('classroom_activities').insert({ activity_id: activity.data.id, classroom_id: classroomId, assigned_by: auth.user.id, due_at: v.get('due_at') ? new Date(String(v.get('due_at'))).toISOString() : null, related_lesson_id: String(v.get('related_lesson') || '') || null });
-    if (assignment.error) { await supabase.from('activities').delete().eq('id', activity.data.id); if (uploadedFiles.length) await supabase.storage.from('class-materials').remove(uploadedFiles.map((item) => item.path)); statusText(note, 'Atividade removida porque não foi possível vinculá-la à turma: ' + assignment.error.message, true); return; }
+    if (assignment.error) { await supabase.from('activities').delete().eq('id', activity.data.id); if (uploadedFiles.length) await supabase.storage.from('class-materials').remove(uploadedFiles.map((item) => item.path)); statusText(note, 'Atividade removida porque não foi possível vinculá-la à turma: ' + mensagemSegura(assignment.error), true); return; }
     statusText(note, 'Atividade publicada para a turma.', false);
     setTimeout(() => location.reload(), 700);
   });
@@ -704,16 +705,16 @@ async function bindAdminExtras(section, classes, teacherLinks, allActivities, pi
       if (removed.error) { statusText(note, 'Os dados principais foram salvos, mas as questões antigas não puderam ser substituídas.', true); return; }
       if (questions.length) {
         const savedQuestions = await supabase.from('activity_questions').insert(questions.map((prompt, position) => ({ activity_id: id, prompt, position })));
-        if (savedQuestions.error) { statusText(note, 'Os dados principais foram salvos, mas as questões não foram atualizadas: ' + savedQuestions.error.message, true); return; }
+        if (savedQuestions.error) { statusText(note, 'Os dados principais foram salvos, mas as questões não foram atualizadas: ' + mensagemSegura(savedQuestions.error), true); return; }
       }
       const item = allActivities.find((row) => row.id === id), assignment = item && item.classroom_activities && item.classroom_activities[0];
       if (assignment) {
         const due = String(v.get('due_at') || '');
         const result = await supabase.from('classroom_activities').update({ due_at: due ? new Date(due).toISOString() : null }).eq('activity_id', id).eq('classroom_id', assignment.classroom_id);
-        if (result.error) { statusText(note, 'A atividade foi editada, mas o prazo não mudou: ' + result.error.message, true); return; }
+        if (result.error) { statusText(note, 'A atividade foi editada, mas o prazo não mudou: ' + mensagemSegura(result.error), true); return; }
       }
     }
-    statusText(note, error ? 'Não foi possível salvar a atividade: ' + error.message : 'Atividade atualizada.', Boolean(error));
+    statusText(note, error ? 'Não foi possível salvar a atividade: ' + mensagemSegura(error) : 'Atividade atualizada.', Boolean(error));
     if (!error) setTimeout(() => location.reload(), 700);
   }));
   section.querySelectorAll('[data-toggle-activity]').forEach((button) => button.addEventListener('click', async () => {
@@ -721,7 +722,7 @@ async function bindAdminExtras(section, classes, teacherLinks, allActivities, pi
     const result = publish
       ? await supabase.rpc('admin_review_activity', { p_activity: button.dataset.toggleActivity, p_status: 'approved', p_note: '' })
       : await supabase.from('activities').update({ is_published: false, published_at: null }).eq('id', button.dataset.toggleActivity);
-    if (result.error) { button.title = result.error.message; alert('Não foi possível alterar a publicação: ' + result.error.message); }
+    if (result.error) { button.title = mensagemSegura(result.error); alert('Não foi possível alterar a publicação: ' + mensagemSegura(result.error)); }
     else location.reload();
   }));
   section.querySelectorAll('[data-duplicate-activity]').forEach((button) => button.addEventListener('click', async () => {
@@ -729,7 +730,7 @@ async function bindAdminExtras(section, classes, teacherLinks, allActivities, pi
     if (!source) return;
     const { data: auth } = await supabase.auth.getUser();
     const copy = await supabase.from('activities').insert({ title: source.title + ' — cópia', subject: source.subject || '', description: source.description || '', animation_id: source.animation_id || null, created_by: auth.user.id, is_published: false, approval_status: 'draft', points: source.points || 0, requires_response: source.requires_response !== false }).select('id').single();
-    if (copy.error) { alert('Não foi possível duplicar: ' + copy.error.message); return; }
+    if (copy.error) { alert('Não foi possível duplicar: ' + mensagemSegura(copy.error)); return; }
     const assignments = (source.classroom_activities || []).map((item) => ({ activity_id: copy.data.id, classroom_id: item.classroom_id, assigned_by: auth.user.id, due_at: item.due_at, related_lesson_id: item.related_lesson_id || null }));
     if (assignments.length) {
       const linked = await supabase.from('classroom_activities').insert(assignments);
@@ -751,7 +752,7 @@ async function bindAdminExtras(section, classes, teacherLinks, allActivities, pi
     if (!confirm('Excluir esta atividade e suas respostas associadas? Essa ação não pode ser desfeita.')) return;
     button.disabled = true;
     const { error } = await supabase.from('activities').delete().eq('id', button.dataset.deleteActivity);
-    if (error) { button.disabled = false; button.title = error.message; alert('Não foi possível excluir a atividade: ' + error.message); }
+    if (error) { button.disabled = false; button.title = mensagemSegura(error); alert('Não foi possível excluir a atividade: ' + mensagemSegura(error)); }
     else location.reload();
   }));
   section.querySelectorAll('[data-review-teacher]').forEach((button) => button.addEventListener('click', async () => {
@@ -760,7 +761,7 @@ async function bindAdminExtras(section, classes, teacherLinks, allActivities, pi
     if (state === 'rejected' && !confirm('Recusar esta solicitação? O acesso docente continuará bloqueado.')) return;
     button.disabled = true;
     const { error } = await supabase.rpc('admin_review_teacher', { p_user_id: button.dataset.reviewTeacher, p_status: state, p_note: note });
-    if (error) { button.disabled = false; button.title = error.message; alert('Não foi possível atualizar a solicitação. Confira a migração e as permissões.'); }
+    if (error) { button.disabled = false; button.title = mensagemSegura(error); alert('Não foi possível atualizar a solicitação. Confira a migração e as permissões.'); }
     else location.reload();
   }));
   section.querySelectorAll('[data-review-activity]').forEach((button) => button.addEventListener('click', async () => {
@@ -770,7 +771,7 @@ async function bindAdminExtras(section, classes, teacherLinks, allActivities, pi
     if (state === 'rejected' && !confirm('Recusar esta atividade?')) return;
     button.disabled = true;
     const { error } = await supabase.rpc('admin_review_activity', { p_activity: button.dataset.reviewActivity, p_status: state, p_note: note });
-    if (error) { button.disabled = false; button.title = error.message; alert('Não foi possível revisar a atividade: ' + error.message); }
+    if (error) { button.disabled = false; button.title = mensagemSegura(error); alert('Não foi possível revisar a atividade: ' + mensagemSegura(error)); }
     else location.reload();
   }));
   section.querySelectorAll('[data-copy-code]').forEach((button) => button.addEventListener('click', async () => {
@@ -780,17 +781,17 @@ async function bindAdminExtras(section, classes, teacherLinks, allActivities, pi
   section.querySelectorAll('[data-regenerate-code]').forEach((button) => button.addEventListener('click', async () => {
     if (!confirm('Gerar um novo código? O código atual deixará de funcionar.')) return;
     const { data, error } = await supabase.rpc('admin_regenerate_class_code', { p_classroom: button.dataset.regenerateCode });
-    if (error) { button.title = error.message; alert('Não foi possível gerar outro código.'); return; }
+    if (error) { button.title = mensagemSegura(error); alert('Não foi possível gerar outro código.'); return; }
     alert('Novo código: ' + data); location.reload();
   }));
   section.querySelectorAll('[data-toggle-code]').forEach((button) => button.addEventListener('click', async () => {
     const { error } = await supabase.from('classrooms').update({ join_code_enabled: button.dataset.enabled !== 'true' }).eq('id', button.dataset.toggleCode);
-    if (error) { button.title = error.message; alert('Não foi possível alterar o código da turma.'); } else location.reload();
+    if (error) { button.title = mensagemSegura(error); alert('Não foi possível alterar o código da turma.'); } else location.reload();
   }));
   section.querySelectorAll('[data-toggle-class-status]').forEach((button) => button.addEventListener('click', async () => {
     const next = button.dataset.status === 'active' ? 'completed' : 'active';
     const { error } = await supabase.from('classrooms').update({ status: next, is_open: next === 'active' }).eq('id', button.dataset.toggleClassStatus);
-    if (error) { button.title = error.message; alert('Não foi possível alterar a turma.'); } else location.reload();
+    if (error) { button.title = mensagemSegura(error); alert('Não foi possível alterar a turma.'); } else location.reload();
   }));
 }
 
@@ -947,26 +948,26 @@ async function loadClassroom(root) {
   root.querySelector('[data-class-lesson]')?.addEventListener('submit', async (event) => {
     event.preventDefault(); const f = event.currentTarget, v = new FormData(f);
     const { error } = await supabase.from('class_lessons').insert({ classroom_id: id, created_by: auth.user.id, title: String(v.get('title')).trim(), body: String(v.get('body') || '') });
-    statusText(f.querySelector('[role="status"]'), error ? 'Não foi possível salvar a aula: ' + error.message : 'Aula publicada.', Boolean(error));
+    statusText(f.querySelector('[role="status"]'), error ? 'Não foi possível salvar a aula: ' + mensagemSegura(error) : 'Aula publicada.', Boolean(error));
     if (!error) setTimeout(() => location.reload(), 600);
   });
   root.querySelectorAll('[data-edit-class-lesson]').forEach((form) => form.addEventListener('submit', async (event) => {
     event.preventDefault(); const f = event.currentTarget, v = new FormData(f);
     const { error } = await supabase.from('class_lessons').update({ title: String(v.get('title')).trim(), body: String(v.get('body') || '').trim() }).eq('id', f.dataset.editClassLesson);
-    statusText(f.querySelector('[role="status"]'), error ? 'Não foi possível atualizar a aula: ' + error.message : 'Aula atualizada.', Boolean(error));
+    statusText(f.querySelector('[role="status"]'), error ? 'Não foi possível atualizar a aula: ' + mensagemSegura(error) : 'Aula atualizada.', Boolean(error));
     if (!error) setTimeout(() => location.reload(), 600);
   }));
   root.querySelector('[data-class-resource]')?.addEventListener('submit', async (event) => {
     event.preventDefault(); const f = event.currentTarget, v = new FormData(f), url = String(v.get('resource_url') || '').trim();
     if (!/^https:\/\//i.test(url)) { statusText(f.querySelector('[role="status"]'), 'Use um link HTTPS válido.', true); return; }
     const { error } = await supabase.from('class_resources').insert({ classroom_id: id, created_by: auth.user.id, title: String(v.get('title')).trim(), description: String(v.get('description') || ''), resource_url: url });
-    statusText(f.querySelector('[role="status"]'), error ? 'Não foi possível salvar o material: ' + error.message : 'Material compartilhado.', Boolean(error));
+    statusText(f.querySelector('[role="status"]'), error ? 'Não foi possível salvar o material: ' + mensagemSegura(error) : 'Material compartilhado.', Boolean(error));
     if (!error) setTimeout(() => location.reload(), 600);
   });
   root.querySelector('[data-class-announcement]')?.addEventListener('submit', async (event) => {
     event.preventDefault(); const f = event.currentTarget, v = new FormData(f);
     const { error } = await supabase.from('class_announcements').insert({ classroom_id: id, created_by: auth.user.id, title: String(v.get('title')).trim(), body: String(v.get('body')).trim() });
-    statusText(f.querySelector('[role="status"]'), error ? 'Não foi possível publicar o aviso: ' + error.message : 'Aviso publicado.', Boolean(error));
+    statusText(f.querySelector('[role="status"]'), error ? 'Não foi possível publicar o aviso: ' + mensagemSegura(error) : 'Aviso publicado.', Boolean(error));
     if (!error) setTimeout(() => location.reload(), 600);
   });
   root.querySelectorAll('[data-answer-activity]').forEach((form) => form.addEventListener('submit', async (event) => {
@@ -977,7 +978,7 @@ async function loadClassroom(root) {
   root.querySelectorAll('[data-download-activity-resource]').forEach((button) => button.addEventListener('click', async () => {
     button.disabled = true;
     const { data, error } = await supabase.storage.from(button.dataset.bucket).createSignedUrl(button.dataset.downloadActivityResource, 60, { download: true });
-    if (error) { button.disabled = false; button.title = error.message; alert('Não foi possível preparar o download. Confira sua inscrição e as permissões do arquivo.'); return; }
+    if (error) { button.disabled = false; button.title = mensagemSegura(error); alert('Não foi possível preparar o download. Confira sua inscrição e as permissões do arquivo.'); return; }
     const link = document.createElement('a'); link.href = data.signedUrl; link.download = ''; link.rel = 'noopener'; document.body.append(link); link.click(); link.remove();
     button.disabled = false;
   }));
@@ -988,7 +989,7 @@ async function loadClassroom(root) {
     const values = { title: String(v.get('title')).trim(), subject: String(v.get('subject') || '').trim(), description: String(v.get('description') || '').trim() };
     if (requiresReview) Object.assign(values, { approval_status: 'pending', is_published: false, review_note: '', reviewed_by: null, reviewed_at: null, published_at: null });
     const { error } = await supabase.from('activities').update(values).eq('id', f.dataset.editClassActivity);
-    statusText(f.querySelector('[role="status"]'), error ? 'Não foi possível salvar: ' + error.message : (requiresReview ? 'Alterações enviadas para aprovação.' : 'Atividade atualizada.'), Boolean(error));
+    statusText(f.querySelector('[role="status"]'), error ? 'Não foi possível salvar: ' + mensagemSegura(error) : (requiresReview ? 'Alterações enviadas para aprovação.' : 'Atividade atualizada.'), Boolean(error));
     if (!error) setTimeout(() => location.reload(), 700);
   }));
 }

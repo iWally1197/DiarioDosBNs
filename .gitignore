@@ -4,3 +4,23 @@
 node_modules/
 .DS_Store
 Thumbs.db
+
+# segredos e arquivos que nunca devem ir para o repositório (o site publica tudo o que está aqui)
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.kdbx
+id_rsa*
+id_ed25519*
+credentials*.json
+service-account*.json
+*.dump
+*.backup
+backup-*.sql
+backups/
+supabase/.temp/
+supabase/.branches/
+.supabase/

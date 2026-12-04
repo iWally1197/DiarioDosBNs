@@ -196,6 +196,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const idx = JSON.stringify(await indice());
   const arqIdx = path.join(RAIZ, 'navegacao/indice-busca.json');
   if (!existsSync(arqIdx) || readFileSync(arqIdx, 'utf8') !== idx) { mudados++; if (!soVerificar) writeFileSync(arqIdx, idx); }
+  // cabeçalhos de segurança (CSP com hashes dos scripts inline): sempre por último, depois de qualquer mudança no HTML
+  const { aplicarEmTodas } = await import(path.join(RAIZ, 'ferramentas/seguranca/cabecalhos.mjs'));
+  mudados += aplicarEmTodas({ verificar: soVerificar }).mudados;
   console.log(soVerificar ? `${mudados} arquivo(s) desatualizado(s)` : `${mudados} arquivo(s) atualizado(s)`);
   if (soVerificar && mudados) process.exitCode = 1;
 }

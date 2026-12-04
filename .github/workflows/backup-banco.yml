@@ -1,0 +1,58 @@
+# Backup diário e criptografado do banco do Supabase (o plano gratuito não oferece backups baixáveis).
+# Fica desligado até o proprietário configurar, em Settings → Secrets and variables → Actions:
+#   • segredo SUPABASE_DB_URL: string de conexão do "Session pooler" (IPv4) do Supabase, com a senha do banco;
+#   • variável BACKUP_AGE_RECIPIENT: chave pública age (começa com "age1…"); a chave privada fica só com o proprietário;
+#   • variável BACKUP_ATIVO = true.
+# O arquivo sai criptografado: mesmo num repositório público, só quem tem a chave privada abre.
+# Restauração: seguranca/RECUPERACAO.md.
+name: Backup do banco
+
+on:
+  schedule:
+    - cron: '41 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    if: ${{ vars.BACKUP_ATIVO == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: backup
+    steps:
+      - name: Instalar pg_dump 17 e age
+        run: |
+          set -euo pipefail
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt noble-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list > /dev/null
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client-17 age
+          pg_dump --version
+
+      - name: Gerar o backup criptografado
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          AGE_RECIPIENT: ${{ vars.BACKUP_AGE_RECIPIENT }}
+        run: |
+          set -euo pipefail
+          umask 077
+          test -n "$SUPABASE_DB_URL" || { echo "Falta o segredo SUPABASE_DB_URL"; exit 1; }
+          case "$AGE_RECIPIENT" in age1*) ;; *) echo "BACKUP_AGE_RECIPIENT precisa ser uma chave pública age"; exit 1;; esac
+          arquivo="backup-$(date -u +%Y%m%dT%H%M%SZ).sql.gz.age"
+          /usr/lib/postgresql/17/bin/pg_dump "$SUPABASE_DB_URL" --no-owner --no-privileges \
+            --schema=public --schema=auth --schema=storage --schema=seguranca --schema=supabase_migrations \
+            | gzip -9 | age -r "$AGE_RECIPIENT" -o "$arquivo"
+          sha256sum "$arquivo" > "$arquivo.sha256"
+          test "$(stat -c %s "$arquivo")" -gt 1024 || { echo "Backup pequeno demais: algo falhou"; exit 1; }
+          ls -la backup-*
+
+      - name: Guardar por 30 dias
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: backup-banco
+          path: backup-*
+          retention-days: 30
+          if-no-files-found: error

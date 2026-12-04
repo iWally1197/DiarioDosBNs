@@ -1,0 +1,230 @@
+-- Testes de autorização do banco do Diário dos BNs (Etapa 25).
+-- Roda tudo dentro de uma transação que termina SEMPRE com erro proposital
+-- ("RESULTADO: ..."), então nenhum dado criado aqui fica gravado.
+-- Uso: cole no SQL Editor do Supabase (ou rode pela ferramenta execute_sql) e leia a mensagem de erro final.
+do $$
+declare
+  r text := '';
+  falhas int := 0;
+  v_admin uuid; v_prof uuid; v_aluno uuid; v_aluno2 uuid;
+  v_turma uuid; v_turma2 uuid; v_codigo text; v_res uuid; v_n int; v_b boolean; v_err text; v_txt text;
+  v_anim uuid; v_curso uuid; v_aula uuid; v_aud0 bigint; v_alert0 int;
+  i int;
+begin
+  -- contas reais usadas só dentro desta transação
+  select user_id into v_admin from public.user_roles where role = 'admin' and status = 'active' limit 1;
+  select user_id into v_prof from public.user_roles where role = 'professor' and status = 'active' limit 1;
+  select user_id into v_aluno from public.user_roles where role = 'aluno' and status = 'active' order by created_at limit 1;
+  select user_id into v_aluno2 from public.user_roles where role = 'aluno' and status = 'active' order by created_at desc limit 1;
+  select count(*) into v_aud0 from seguranca.auditoria;
+  select count(*) into v_alert0 from public.notifications where kind = 'security_alert';
+
+  -- A. visitante (anon): leituras públicas iguais às de antes e sem acesso às funções privilegiadas
+  perform set_config('request.jwt.claims', '{"role":"anon"}', true);
+  execute 'set local role anon';
+  v_txt := (select count(*) from public.animations) || '/' || (select count(*) from public.physics_questions) || '/'
+        || (select count(*) from public.site_settings) || '/' || (select count(*) from public.public_account_counts) || '/'
+        || (select count(*) from public.courses) || '/' || (select count(*) from public.downloads);
+  execute 'reset role';
+  if v_txt = (select count(*) from public.animations where is_published) || '/' || (select count(*) from public.physics_questions where status = 'published') || '/2/1/'
+     || (select count(*) from public.courses where is_published) || '/' || (select count(*) from public.downloads where is_published and visibility = 'public')
+  then r := r || 'A1 OK leituras públicas (' || v_txt || '); ';
+  else r := r || 'A1 FALHA leituras públicas ' || v_txt || '; '; falhas := falhas + 1; end if;
+
+  execute 'set local role anon';
+  begin
+    v_b := public.is_admin();
+    r := r || 'A2 FALHA anon executou is_admin; '; falhas := falhas + 1;
+  exception when insufficient_privilege then r := r || 'A2 OK anon sem is_admin; ';
+  end;
+  begin
+    v_b := public.can_access_download('x');
+    r := r || 'A3 FALHA anon executou can_access_download; '; falhas := falhas + 1;
+  exception when insufficient_privilege then r := r || 'A3 OK anon sem can_access_download; ';
+  end;
+  execute 'reset role';
+
+  -- B. código de turma: formato novo, limite de tentativas, entrada válida
+  v_codigo := public.generate_class_join_code();
+  if v_codigo ~ '^DBN-[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{8}$' then r := r || 'B1 OK código novo ' || length(v_codigo) || ' caracteres; ';
+  else r := r || 'B1 FALHA código ' || v_codigo || '; '; falhas := falhas + 1; end if;
+
+  insert into public.classrooms(name, created_by) values ('Turma de teste de segurança', v_admin) returning id, join_code into v_turma, v_codigo;
+  insert into public.classrooms(name, created_by) values ('Turma de teste 2', v_admin) returning id into v_turma2;
+  delete from seguranca.tentativas_codigo_turma where usuario = v_aluno;
+
+  perform set_config('request.jwt.claims', json_build_object('sub', v_aluno, 'role', 'authenticated', 'aal', 'aal1')::text, true);
+  execute 'set local role authenticated';
+  v_n := 0;
+  for i in 1..8 loop
+    begin
+      v_res := public.join_class_by_code('DBN-ZZZZZZ' || i);
+      if v_res is null then v_n := v_n + 1; end if;
+    exception when others then null;
+    end;
+  end loop;
+  begin
+    v_res := public.join_class_by_code(v_codigo);
+    r := r || 'B2 FALHA 9ª tentativa não foi bloqueada; '; falhas := falhas + 1;
+  exception when others then
+    if sqlerrm like 'Muitas tentativas%' and v_n = 8 then r := r || 'B2 OK 8 códigos errados → bloqueio; ';
+    else r := r || 'B2 FALHA ' || v_n || ' nulos, erro: ' || sqlerrm || '; '; falhas := falhas + 1; end if;
+  end;
+  execute 'reset role';
+  select count(*) into v_n from public.notifications where kind = 'security_alert' and dedupe_key like 'join-limite:%';
+  if v_n >= 1 then r := r || 'B3 OK alerta ao admin; '; else r := r || 'B3 FALHA sem alerta; '; falhas := falhas + 1; end if;
+
+  delete from seguranca.tentativas_codigo_turma where usuario = v_aluno;
+  execute 'set local role authenticated';
+  begin
+    v_res := public.join_class_by_code(lower(v_codigo));
+    if v_res = v_turma then r := r || 'B4 OK código válido entra na turma; ';
+    else r := r || 'B4 FALHA retorno ' || coalesce(v_res::text, 'nulo') || '; '; falhas := falhas + 1; end if;
+  exception when others then r := r || 'B4 FALHA ' || sqlerrm || '; '; falhas := falhas + 1;
+  end;
+  execute 'reset role';
+
+  -- C. MFA do administrador
+  perform set_config('request.jwt.claims', json_build_object('sub', v_admin, 'role', 'authenticated', 'aal', 'aal1')::text, true);
+  execute 'set local role authenticated';
+  v_b := public.is_admin();
+  execute 'reset role';
+  if v_b then r := r || 'C1 OK admin sem fator continua admin; '; else r := r || 'C1 FALHA admin perdeu acesso sem fator; '; falhas := falhas + 1; end if;
+
+  begin
+    insert into auth.mfa_factors(id, user_id, friendly_name, factor_type, status, created_at, updated_at)
+    values (gen_random_uuid(), v_admin, 'teste-seguranca', 'totp', 'verified', now(), now());
+    execute 'set local role authenticated';
+    v_b := public.is_admin();
+    begin
+      perform * from public.admin_teacher_verifications();
+      v_txt := 'executou';
+    exception when others then v_txt := 'bloqueado';
+    end;
+    execute 'reset role';
+    if not v_b and v_txt = 'bloqueado' then r := r || 'C2 OK fator verificado + aal1 → sem poderes de admin; ';
+    else r := r || 'C2 FALHA aal1 com fator: is_admin=' || v_b || ' rpc=' || v_txt || '; '; falhas := falhas + 1; end if;
+    perform set_config('request.jwt.claims', json_build_object('sub', v_admin, 'role', 'authenticated', 'aal', 'aal2')::text, true);
+    execute 'set local role authenticated';
+    v_b := public.is_admin();
+    execute 'reset role';
+    if v_b then r := r || 'C3 OK aal2 → admin; '; else r := r || 'C3 FALHA aal2 sem admin; '; falhas := falhas + 1; end if;
+  exception when others then
+    execute 'reset role';
+    r := r || 'C2/C3 FALHA ' || sqlerrm || '; '; falhas := falhas + 1;
+  end;
+
+  -- D. animações: professor não publica e não altera animação publicada
+  perform set_config('request.jwt.claims', json_build_object('sub', v_prof, 'role', 'authenticated', 'aal', 'aal1')::text, true);
+  execute 'set local role authenticated';
+  begin
+    insert into public.animations(title, topic, slug, is_published, created_by) values ('Teste', 'Teste', 'teste-seguranca-pub', true, v_prof);
+    r := r || 'D1 FALHA professor publicou ao inserir; '; falhas := falhas + 1;
+  exception when others then r := r || 'D1 OK professor não publica ao inserir; ';
+  end;
+  begin
+    insert into public.animations(title, topic, slug, is_published, created_by) values ('Teste', 'Teste', 'teste-seguranca-rasc', false, v_prof) returning id into v_anim;
+    r := r || 'D2 OK rascunho do professor; ';
+  exception when others then r := r || 'D2 FALHA rascunho: ' || sqlerrm || '; '; falhas := falhas + 1;
+  end;
+  execute 'reset role';
+  if v_anim is not null then
+    update public.animations set is_published = true where id = v_anim;
+    execute 'set local role authenticated';
+    begin
+      update public.animations set video_url = 'https://exemplo.invalid/video.mp4' where id = v_anim;
+      r := r || 'D3 FALHA professor alterou animação publicada; '; falhas := falhas + 1;
+    exception when others then r := r || 'D3 OK animação publicada fica travada para o professor; ';
+    end;
+    execute 'reset role';
+  end if;
+
+  -- E. aulas de curso publicado não mudam pelas mãos do professor
+  insert into public.courses(title, created_by, is_published) values ('Curso teste', v_prof, true) returning id into v_curso;
+  insert into public.lessons(course_id, title, position) values (v_curso, 'Aula teste', 1) returning id into v_aula;
+  execute 'set local role authenticated';
+  update public.lessons set title = 'Alterada' where id = v_aula;
+  get diagnostics v_n = row_count;
+  execute 'reset role';
+  update public.courses set is_published = false where id = v_curso;
+  execute 'set local role authenticated';
+  update public.lessons set title = 'Alterada 2' where id = v_aula;
+  get diagnostics i = row_count;
+  execute 'reset role';
+  if v_n = 0 and i = 1 then r := r || 'E1 OK aula de curso publicado travada, rascunho editável; ';
+  else r := r || 'E1 FALHA publicado=' || v_n || ' rascunho=' || i || '; '; falhas := falhas + 1; end if;
+
+  -- F. matrícula pelo admin só aceita a pessoa com o papel certo
+  perform set_config('request.jwt.claims', json_build_object('sub', v_admin, 'role', 'authenticated', 'aal', 'aal2')::text, true);
+  execute 'set local role authenticated';
+  begin
+    insert into public.student_classrooms(classroom_id, user_id) values (v_turma2, v_prof);
+    r := r || 'F1 FALHA professor matriculado como aluno; '; falhas := falhas + 1;
+  exception when others then r := r || 'F1 OK professor não entra como aluno; ';
+  end;
+  begin
+    insert into public.student_classrooms(classroom_id, user_id) values (v_turma2, v_aluno2);
+    r := r || 'F2 OK aluno matriculado pelo admin; ';
+  exception when others then r := r || 'F2 FALHA ' || sqlerrm || '; '; falhas := falhas + 1;
+  end;
+  execute 'reset role';
+
+  -- G. materiais de turma: professor envia só na própria turma e com permissão
+  insert into public.teacher_classrooms(classroom_id, user_id) values (v_turma, v_prof) on conflict do nothing;
+  insert into public.teacher_verifications(user_id, status) values (v_prof, 'verified') on conflict (user_id) do update set status = 'verified';
+  update public.class_permissions set can_create_activities = true where classroom_id = v_turma;
+  perform set_config('request.jwt.claims', json_build_object('sub', v_prof, 'role', 'authenticated', 'aal', 'aal1')::text, true);
+  execute 'set local role authenticated';
+  begin
+    insert into storage.objects(bucket_id, name) values ('class-materials', v_turma::text || '/' || v_prof::text || '/' || gen_random_uuid()::text || '_teste.pdf');
+    r := r || 'G1 OK professor envia material da própria turma; ';
+  exception when others then r := r || 'G1 FALHA ' || sqlerrm || '; '; falhas := falhas + 1;
+  end;
+  begin
+    insert into storage.objects(bucket_id, name) values ('class-materials', v_turma2::text || '/' || v_prof::text || '/' || gen_random_uuid()::text || '_teste.pdf');
+    r := r || 'G2 FALHA enviou em turma alheia; '; falhas := falhas + 1;
+  exception when others then r := r || 'G2 OK turma alheia recusada; ';
+  end;
+  begin
+    insert into storage.objects(bucket_id, name) values ('class-materials', v_turma::text || '/' || v_aluno::text || '/' || gen_random_uuid()::text || '_teste.pdf');
+    r := r || 'G3 FALHA enviou em nome de outro; '; falhas := falhas + 1;
+  exception when others then r := r || 'G3 OK pasta de outra pessoa recusada; ';
+  end;
+  execute 'reset role';
+
+  -- H. perfil: foto só como imagem em base64 e com tamanho limitado
+  perform set_config('request.jwt.claims', json_build_object('sub', v_aluno, 'role', 'authenticated', 'aal', 'aal1')::text, true);
+  execute 'set local role authenticated';
+  begin
+    update public.profiles set avatar_path = 'javascript:alert(1)' where id = v_aluno;
+    r := r || 'H1 FALHA avatar inválido aceito; '; falhas := falhas + 1;
+  exception when check_violation then r := r || 'H1 OK avatar inválido recusado; ';
+  end;
+  begin
+    update public.profiles set avatar_path = 'data:image/png;base64,iVBORw0KGgo=' where id = v_aluno;
+    r := r || 'H2 OK avatar válido aceito; ';
+  exception when others then r := r || 'H2 FALHA ' || sqlerrm || '; '; falhas := falhas + 1;
+  end;
+  begin
+    update public.user_roles set role = 'admin' where user_id = v_aluno;
+    get diagnostics v_n = row_count;
+    if v_n = 0 then r := r || 'H3 OK aluno não se promove a admin; ';
+    else r := r || 'H3 FALHA aluno virou admin; '; falhas := falhas + 1; end if;
+  exception when others then r := r || 'H3 OK aluno não se promove a admin (' || sqlstate || '); ';
+  end;
+  execute 'reset role';
+
+  -- I. auditoria e alerta de mudança de administrador
+  update public.user_roles set role = 'admin' where user_id = v_aluno2;
+  select count(*) into v_n from public.notifications where kind = 'security_alert' and dedupe_key like 'admin-role:%';
+  if v_n >= 1 then r := r || 'I1 OK alerta de novo admin; '; else r := r || 'I1 FALHA sem alerta de novo admin; '; falhas := falhas + 1; end if;
+  select count(*) into v_n from seguranca.auditoria where id > v_aud0;
+  if v_n >= 5 then r := r || 'I2 OK ' || v_n || ' eventos auditados; '; else r := r || 'I2 FALHA ' || v_n || ' eventos; '; falhas := falhas + 1; end if;
+  begin
+    update seguranca.auditoria set tabela = 'adulterado' where id = (select max(id) from seguranca.auditoria);
+    r := r || 'I3 FALHA auditoria alterável; '; falhas := falhas + 1;
+  exception when others then r := r || 'I3 OK auditoria somente de inclusão; ';
+  end;
+
+  raise exception 'RESULTADO (% falha(s)): %', falhas, r;
+end $$;

@@ -1,8 +1,7 @@
 <!doctype html>
 <html lang="pt-BR" class="ol-page" data-theme="dark">
-<head>
+<head><meta charset="utf-8"><!-- seg:start --><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://esm.sh 'sha256-eEUaluni12S8Krh8gDYRbmTpbQT7TtqNwwJNC/x42zY=' 'sha256-xQoTtXryhGFx2IOXkWmJ123ZyZqjby4g1BD0Kfq3xH0='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://glzerebxnlkdtsbrwbhh.supabase.co; media-src 'self' blob: https:; connect-src 'self' https://glzerebxnlkdtsbrwbhh.supabase.co wss://glzerebxnlkdtsbrwbhh.supabase.co; frame-src https://www.youtube-nocookie.com https://www.youtube.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests"><meta name="referrer" content="strict-origin-when-cross-origin"><script defer src="/seguranca/pagina.js?v=seg-20261203-1"></script><!-- seg:end -->
   <base href="/">
-  <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0d0906">
   <title>Laboratório antigo · Visualizando o invisível — Diário dos BNs</title>
@@ -21,7 +20,7 @@
   <script defer src="/vendor/gsap/ScrollTrigger.min.js?v=3.15.1"></script>
   <script type="module" src="/lab-antigo/app.js?v=antigo-20261201-6"></script>
 
-<!-- ds:start --><script>try{var d=document.documentElement;if(!d.dataset.theme){d.dataset.theme=localStorage.getItem('diario-bns-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}}catch(e){}</script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=JetBrains+Mono:wght@400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=JetBrains+Mono:wght@400;500&display=swap"></noscript><link rel="stylesheet" href="/ds.css?v=caderno-20261203-1"><script defer src="/ds.js?v=caderno-20261203-1"></script><!-- ds:end -->
+<!-- ds:start --><script>try{var d=document.documentElement;if(!d.dataset.theme){d.dataset.theme=localStorage.getItem('diario-bns-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}}catch(e){}</script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=JetBrains+Mono:wght@400;500&display=swap" media="print" data-fonte-assincrona><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=JetBrains+Mono:wght@400;500&display=swap"></noscript><link rel="stylesheet" href="/ds.css?v=caderno-20261203-1"><script defer src="/ds.js?v=caderno-20261203-1"></script><!-- ds:end -->
 </head>
 <body class="ol-body">
   <a class="skip-link" href="/laboratorio-antigo/#conteudo">Pular para o conteúdo</a>
@@ -215,7 +214,7 @@
     <button type="button" class="ol-icon" data-open-settings aria-expanded="false" aria-controls="ol-settings"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="4.2" r="1.7" fill="currentColor"/><path d="M4 7.5h12M10 7.5v4.5M10 12l-3 5M10 12l3 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" fill="none"/></svg><span>Ajustes</span></button>
   </div>
 
-  <form class="ol-settings" id="ol-settings" hidden aria-labelledby="ol-settings-title" onsubmit="return false">
+  <form class="ol-settings" id="ol-settings" hidden aria-labelledby="ol-settings-title" data-sem-envio>
     <div class="ol-settings-head"><h2 id="ol-settings-title">Acessibilidade e ajustes</h2><button type="button" class="ol-close" data-close-settings aria-label="Fechar o painel">×</button></div>
     <fieldset><legend>Movimento</legend>
       <label>Intensidade das animações <input type="range" name="motion" min="0" max="100" step="5"></label>

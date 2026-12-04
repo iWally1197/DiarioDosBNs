@@ -1,0 +1,55 @@
+# Verificações de segurança do Diário dos BNs.
+# Roda em cada envio para main, em pull requests, toda segunda-feira e sob demanda.
+# Permissão mínima (só leitura do código) e actions fixadas por SHA de commit.
+name: Segurança
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '17 9 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: seguranca-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verificar:
+    name: Segredos, auditoria e testes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Baixar o código (com histórico, para a varredura de segredos)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Node 22
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: '22'
+
+      - name: Segredos em todo o histórico
+        run: node ferramentas/seguranca/segredos.mjs --historico
+
+      - name: Auditoria estática (origens, atributos inline, sinks, HTML dinâmico)
+        run: node ferramentas/seguranca/auditar.mjs
+
+      - name: Cabeçalhos de segurança e navegação em dia
+        run: node ferramentas/navegacao.mjs --verificar
+
+      - name: SBOM em dia
+        run: node ferramentas/seguranca/sbom.mjs --verificar
+
+      - name: Testes de segurança
+        run: node --test seguranca/seguranca.test.mjs
+
+      - name: Todos os testes (informativo; há 9 falhas antigas conhecidas)
+        continue-on-error: true
+        run: node --test

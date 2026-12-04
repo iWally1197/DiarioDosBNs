@@ -1,0 +1,184 @@
+{
+ "bomFormat": "CycloneDX",
+ "specVersion": "1.5",
+ "version": 1,
+ "metadata": {
+  "component": {
+   "type": "application",
+   "bom-ref": "diario-dos-bns",
+   "name": "diario-dos-bns",
+   "version": "1.0.0",
+   "description": "Site educacional Diário dos BNs (estático, GitHub Pages + Supabase)"
+  },
+  "tools": {
+   "components": [
+    {
+     "type": "application",
+     "name": "ferramentas/seguranca/sbom.mjs"
+    }
+   ]
+  }
+ },
+ "components": [
+  {
+   "type": "library",
+   "bom-ref": "pkg:npm/%40supabase/supabase-js@2.120.0",
+   "name": "@supabase/supabase-js",
+   "version": "2.120.0",
+   "purl": "pkg:npm/%40supabase/supabase-js@2.120.0",
+   "scope": "required",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "description": "Cliente do Supabase (login, banco e arquivos), carregado em tempo de execução.",
+   "externalReferences": [
+    {
+     "type": "distribution",
+     "url": "https://esm.sh/@supabase/supabase-js@2.120.0"
+    },
+    {
+     "type": "vcs",
+     "url": "https://github.com/supabase/supabase-js"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:npm/gsap@3.15.1#gsap.min.js",
+   "name": "gsap",
+   "version": "3.15.1",
+   "purl": "pkg:npm/gsap@3.15.1",
+   "scope": "required",
+   "licenses": [
+    {
+     "license": {
+      "name": "GSAP Standard License",
+      "url": "https://gsap.com/standard-license"
+     }
+    }
+   ],
+   "description": "Animações (cópia local em vendor/gsap/gsap.min.js).",
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "3d1bea374ab1b703cc5c4105358eec63c4465efdc573931dc116e34a0a190c1b"
+    },
+    {
+     "alg": "SHA-512",
+     "content": "54c1c1fc3cb5ff777e76324f74c8716e995b6606df3cd1f2fb2582c41d4c4abc1411c344fa09ef88bfc3c251ac87dc30a1b9d14e241ce8284ad99a096a6b215c"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pkg:npm/gsap@3.15.1#ScrollTrigger.min.js",
+   "name": "gsap/ScrollTrigger",
+   "version": "3.15.1",
+   "purl": "pkg:npm/gsap@3.15.1",
+   "scope": "required",
+   "licenses": [
+    {
+     "license": {
+      "name": "GSAP Standard License",
+      "url": "https://gsap.com/standard-license"
+     }
+    }
+   ],
+   "description": "Plugin de rolagem do GSAP (cópia local em vendor/gsap/ScrollTrigger.min.js).",
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "b5bb360661f478f0ff6ffa11500d8ce5e2b6aaf6f7288237cdca3aac9548035a"
+    },
+    {
+     "alg": "SHA-512",
+     "content": "0f9ab0da5f7b14c2c162923a704a3a0eb0a7b30875b912543d6667173df5762a794ae6dd0ebb0d07f72b58cdfc404bd96d10e86edcafc4544fc7da3492c56232"
+    }
+   ]
+  }
+ ],
+ "services": [
+  {
+   "bom-ref": "svc:supabase",
+   "provider": {
+    "name": "Supabase"
+   },
+   "name": "Supabase (Auth, PostgREST, Storage)",
+   "endpoints": [
+    "https://glzerebxnlkdtsbrwbhh.supabase.co",
+    "wss://glzerebxnlkdtsbrwbhh.supabase.co"
+   ],
+   "authenticated": true,
+   "x-trust-boundary": true
+  },
+  {
+   "bom-ref": "svc:esm",
+   "provider": {
+    "name": "esm.sh"
+   },
+   "name": "esm.sh (CDN de módulos JavaScript)",
+   "endpoints": [
+    "https://esm.sh"
+   ],
+   "authenticated": false,
+   "x-trust-boundary": true
+  },
+  {
+   "bom-ref": "svc:fonts",
+   "provider": {
+    "name": "Google"
+   },
+   "name": "Google Fonts",
+   "endpoints": [
+    "https://fonts.googleapis.com",
+    "https://fonts.gstatic.com"
+   ],
+   "authenticated": false,
+   "x-trust-boundary": true
+  },
+  {
+   "bom-ref": "svc:youtube",
+   "provider": {
+    "name": "Google"
+   },
+   "name": "YouTube (vídeos incorporados, modo nocookie)",
+   "endpoints": [
+    "https://www.youtube-nocookie.com",
+    "https://www.youtube.com"
+   ],
+   "authenticated": false,
+   "x-trust-boundary": true
+  },
+  {
+   "bom-ref": "svc:pages",
+   "provider": {
+    "name": "GitHub"
+   },
+   "name": "GitHub Pages (hospedagem)",
+   "endpoints": [
+    "https://diariodosbns.com.br"
+   ],
+   "authenticated": false,
+   "x-trust-boundary": false
+  }
+ ],
+ "dependencies": [
+  {
+   "ref": "diario-dos-bns",
+   "dependsOn": [
+    "pkg:npm/%40supabase/supabase-js@2.120.0",
+    "pkg:npm/gsap@3.15.1#gsap.min.js",
+    "pkg:npm/gsap@3.15.1#ScrollTrigger.min.js",
+    "svc:supabase",
+    "svc:esm",
+    "svc:fonts",
+    "svc:youtube",
+    "svc:pages"
+   ]
+  }
+ ]
+}

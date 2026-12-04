@@ -1,0 +1,20 @@
+{
+ "accessibility.js": 4,
+ "animacao.js": 16,
+ "cosmos/chooser.js": 1,
+ "downloads.js": 7,
+ "ds.js": 5,
+ "lab-antigo/labs.js": 7,
+ "laboratorio-catalogo-ui.js": 6,
+ "laboratorio-magnetismo-sim.js": 16,
+ "laboratorio-quimica-construcao-molecular/laboratorio.js": 29,
+ "laboratorio-quimica-construcao-molecular/ui/tabela.js": 21,
+ "laboratorio-quimica-experimentos-atomicos/laboratorio.js": 11,
+ "laboratorio-quimica-modelos-atomicos/laboratorio.js": 30,
+ "laboratorio-quimica-tabela-periodica/tabela.js": 100,
+ "laboratorio-workspace.js": 25,
+ "navegacao/navegacao.js": 17,
+ "physics-topic-catalog.js": 2,
+ "script.js": 17,
+ "src-app.js": 57
+}

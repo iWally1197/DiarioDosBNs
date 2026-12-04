@@ -114,7 +114,9 @@
     if (raw.includes('Esta conta está indisponível')) return raw;
     if (raw.includes('Aprovação docente necessária') || raw.includes('aguarda aprovação')) return 'A conta de professor ainda aguarda aprovação do responsável pelo site.';
     if (raw.includes('Somente o administrador') || raw.includes('Apenas o administrador')) return 'Essa ação só pode ser feita pelo administrador do site.';
-    if (raw.includes('Código inválido') || raw.includes('código de turma')) return 'O código não confere ou a turma não está aceitando novos alunos.';
+    if (/muitas tentativas/i.test(raw)) return 'Muitos códigos errados em pouco tempo. Aguarde 15 minutos e tente de novo.';
+    if (/não está mais aceitando/i.test(raw)) return 'Esta turma não está mais aceitando novos alunos.';
+    if (/c[óo]digo (de turma )?inv[áa]lido|código de turma/i.test(raw)) return 'O código não confere. Confira com o professor e tente de novo.';
     if (/aceite vigente dos termos/i.test(raw)) return 'Marque que leu e aceitou os Termos de Uso e a Política de Privacidade.';
     if (/escolha aluno ou professor/i.test(raw)) return 'Escolha se a conta será de aluno ou professor.';
     if (/informe seu nome/i.test(raw)) return 'Digite seu nome para continuar.';
@@ -200,8 +202,23 @@
         await client.auth.signOut();
         throw new Error('Esta conta está indisponível. Fale com o responsável pelo site.');
       }
+      const mfa = await import('/seguranca/mfa.js?v=seg-20261203-1');
+      if (await mfa.precisaSegundoFator(client)) {
+        status(notice, 'Falta o código da verificação em duas etapas.', '');
+        const painel = form.closest('.account-panel') || form.parentElement;
+        const area = document.createElement('div');
+        area.className = 'mfa-area';
+        form.hidden = true;
+        painel.querySelector('.account-actions')?.setAttribute('hidden', '');
+        painel.append(area);
+        try {
+          await mfa.pedirSegundoFator(area, client);
+        } catch (erro) {
+          if (String(erro?.message) === 'mfa-cancelado') { window.location.reload(); return; }
+          throw erro;
+        }
+      }
       status(notice, 'Entrada realizada. Abrindo suas turmas…', 'success');
-      const requestedNext = new URLSearchParams(window.location.search).get('next');
       const returnUrl = safeReturnUrl();
       if (returnUrl) {
         window.location.assign(returnUrl);
@@ -762,8 +779,9 @@
   function bindWorkspaceForms() {
     const joinForm = byId('join-class-form');
     bindSubmit(joinForm, async (form, client, notice) => {
-      const { error } = await client.rpc('join_class_by_code', { p_code: form.elements.code.value.trim().toUpperCase() });
+      const { data: turma, error } = await client.rpc('join_class_by_code', { p_code: form.elements.code.value.trim().toUpperCase() });
       if (error) throw error;
+      if (!turma) throw new Error('Código de turma inválido.');
       status(notice, 'Você entrou na turma.', 'success');
       form.reset();
       await loadWorkspace();
