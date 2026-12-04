@@ -8,7 +8,7 @@ declare
   falhas int := 0;
   v_admin uuid; v_prof uuid; v_aluno uuid; v_aluno2 uuid;
   v_turma uuid; v_turma2 uuid; v_codigo text; v_res uuid; v_n int; v_b boolean; v_err text; v_txt text;
-  v_anim uuid; v_curso uuid; v_aula uuid; v_aud0 bigint; v_alert0 int;
+  v_anim uuid; v_curso uuid; v_aula uuid; v_aud0 bigint; v_alert0 int; v_tem boolean;
   i int;
 begin
   -- contas reais usadas só dentro desta transação
@@ -85,11 +85,15 @@ begin
   execute 'reset role';
 
   -- C. MFA do administrador
+  select exists(select 1 from auth.mfa_factors where user_id = v_admin and status = 'verified') into v_tem;
   perform set_config('request.jwt.claims', json_build_object('sub', v_admin, 'role', 'authenticated', 'aal', 'aal1')::text, true);
   execute 'set local role authenticated';
   v_b := public.is_admin();
   execute 'reset role';
-  if v_b then r := r || 'C1 OK admin sem fator continua admin; '; else r := r || 'C1 FALHA admin perdeu acesso sem fator; '; falhas := falhas + 1; end if;
+  -- sem fator verificado o admin continua admin (aal1); com fator real ativado, aal1 NÃO vale como admin
+  if v_tem and not v_b then r := r || 'C1 OK admin com fator real ativado: sessão aal1 sem poderes de admin; ';
+  elsif not v_tem and v_b then r := r || 'C1 OK admin sem fator continua admin; ';
+  else r := r || 'C1 FALHA fator_real=' || v_tem || ' is_admin_aal1=' || v_b || '; '; falhas := falhas + 1; end if;
 
   begin
     insert into auth.mfa_factors(id, user_id, friendly_name, factor_type, status, created_at, updated_at)
