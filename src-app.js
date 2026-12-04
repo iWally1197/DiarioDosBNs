@@ -996,8 +996,9 @@ function videoMarkup(raw,title) {
     const url=new URL(raw);
     if(url.protocol!=='https:')return '';
     let videoId='';
-    if(url.hostname==='youtu.be')videoId=url.pathname.split('/').filter(Boolean)[0]||'';
-    else if(url.hostname.endsWith('youtube.com')||url.hostname.endsWith('youtube-nocookie.com'))videoId=url.searchParams.get('v')||url.pathname.split('/').filter(Boolean).at(-1)||'';
+    const host=url.hostname.toLowerCase().replace(/^(www|m)\./,'');
+    if(host==='youtu.be')videoId=url.pathname.split('/').filter(Boolean)[0]||'';
+    else if(host==='youtube.com'||host==='youtube-nocookie.com')videoId=url.searchParams.get('v')||url.pathname.split('/').filter(Boolean).at(-1)||'';
     if(/^[A-Za-z0-9_-]{6,20}$/.test(videoId))return `<iframe class="youtube-embed" src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}" title="${safeText(title)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
     if(/\.mp4$/i.test(url.pathname))return `<video class="animation-video" src="${safeText(url.href)}" controls preload="metadata"></video>`;
     return `<a class="text-link" href="${safeText(url.href)}" target="_blank" rel="noopener">Abrir vídeo em nova guia</a>`;

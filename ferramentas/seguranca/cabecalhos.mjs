@@ -45,7 +45,7 @@ export const ehSensivel = (arquivo) => {
 /* scripts inline executáveis (exclui blocos de dados como application/ld+json) */
 export function scriptsInline(html) {
   const out = [];
-  const re = /<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi;
+  const re = /<script\b([^>]*)>([\s\S]*?)<\/script\b[^>]*>/gi;
   let m;
   while ((m = re.exec(html))) {
     const attrs = m[1];

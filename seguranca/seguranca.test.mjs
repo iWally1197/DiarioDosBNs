@@ -96,7 +96,7 @@ test('SBOM CycloneDX em dia e com a versão fixa do supabase-js', () => {
   assert.equal(sbom.bomFormat, 'CycloneDX');
   const sb = sbom.components.find((c) => c.name === '@supabase/supabase-js');
   assert.match(sb.version, /^\d+\.\d+\.\d+$/, 'versão do supabase-js precisa ser fixa');
-  assert.match(ler('src-supabase.js'), new RegExp(`esm\\.sh/@supabase/supabase-js@${sb.version.replace(/\./g, '\\.')}\\b`));
+  assert.match(ler('src-supabase.js'), new RegExp(`esm\\.sh/@supabase/supabase-js@${sb.version.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`));
 });
 
 test('política de divulgação: SECURITY.md e security.txt válido', () => {

@@ -101,11 +101,18 @@ import {supabasePromise} from "/src-supabase.js?v=single-client-20261130-1";
     return true;
   }
 
+  function safeImageSrc(value) {
+    try {
+      const url = new URL(String(value || ""), location.href);
+      return url.protocol === "blob:" || url.protocol === "https:" ? url.href : "";
+    } catch { return ""; }
+  }
+
   function makeImageCard({src, label, kind, index}) {
     const item = document.createElement("div");
     item.className = "q-admin-image-item";
     const image = document.createElement("img");
-    image.src = src;
+    image.src = safeImageSrc(src);
     image.alt = label;
     image.loading = "lazy";
     const caption = document.createElement("span");
@@ -228,7 +235,7 @@ import {supabasePromise} from "/src-supabase.js?v=single-client-20261130-1";
       button.className = "q-diagram-button";
       button.setAttribute("aria-label", "Ampliar figura: " + item.alt);
       const image = document.createElement("img");
-      image.src = item.src;
+      image.src = safeImageSrc(item.src);
       image.alt = item.alt;
       image.loading = "lazy";
       button.append(image);
