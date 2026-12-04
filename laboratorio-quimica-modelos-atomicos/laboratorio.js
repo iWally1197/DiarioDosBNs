@@ -1,10 +1,10 @@
 /* Diário dos BNs — Laboratório de Modelos Atômicos: controlador da página.
    Linha do tempo → palco 3D (Cena) → painel (explorar, peças, história) → experiências guiadas → comparação.
    Estado na URL: ?modelo=bohr, ?experiencia=3, ?comparar=bohr-sommerfeld. */
-import { Cena } from './cena.js?v=modelos-20261202-1';
-import { MODELS, PARTS, EXPERIMENTS, PAIRS, COMPARE_ROWS, modelById, modelIndex, changesBetween } from './dados.js?v=modelos-20261202-1';
-import { energyH, transitionH, wavelengthToRGB, A0_PM } from './fisica.js?v=modelos-20261202-1';
-import { sommerfeldOrbit } from './fisica.js?v=modelos-20261202-1';
+import { Cena } from './cena.js?v=modelos-20261203-1';
+import { MODELS, PARTS, EXPERIMENTS, PAIRS, COMPARE_ROWS, modelById, modelIndex, changesBetween } from './dados.js?v=modelos-20261203-1';
+import { energyH, transitionH, wavelengthToRGB, A0_PM } from './fisica.js?v=modelos-20261203-1';
+import { sommerfeldOrbit } from './fisica.js?v=modelos-20261203-1';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -32,6 +32,7 @@ function handlePick(h) {
   if (cena.id === 'bohr' && h?.part === 'eletron-bohr' && m.state().isH) m.action('select', true);
   else if (cena.id === 'bohr' && !h) m?.action?.('select', false);
   if (h?.part === 'esfera-positiva') step('parte-esfera');
+  if (h?.part === 'vazio') step('parte-vazio');
   showPart(h?.part);
   cena.dirty = true; cena.kick();
 }
@@ -220,21 +221,14 @@ $('#ma-extra').addEventListener('click', (e) => {
   const g = e.target.closest('.lv[data-n]');
   if (g && cena.model?.state?.().selected) { transition(+g.dataset.n); return; }
   if (e.target.closest('.ma-select-e')) { cena.model.action('select', true); cena.selected = 'e0'; renderExtra(); }
-  if (e.target.closest('.ma-clear-foil')) cena.action('zerar');
 });
 $('#ma-extra').addEventListener('keydown', (e) => { const g = e.target.closest('.lv[data-n]'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); if (cena.model?.state?.().selected) transition(+g.dataset.n); } });
 
 function rutherfordPanel(m) {
   const i = m.scaleInfo();
-  if (i.view === 'lamina') {
-    const s = i.stats, pc = (x) => (s.total ? `${fmt(100 * x / s.total, 2)} %` : '—');
-    return `<h3>Lâmina de ouro</h3><table class="ma-stats"><tr><th>Partículas simuladas</th><td>${s.total.toLocaleString('pt-BR')}</td></tr>
-      <tr><th>Quase sem desvio (&lt; 10°)</th><td>${pc(s.small)}</td></tr><tr><th>Desvio de 10° a 90°</th><td>${pc(s.mid)}</td></tr><tr><th>Voltaram (&gt; 90°)</th><td><b>${s.back.toLocaleString('pt-BR')}</b>${s.back ? ` · 1 em cada ${Math.round(s.total / s.back).toLocaleString('pt-BR')}` : ''}</td></tr></table>
-      <p>${i.foilAtoms === 'thomson' ? 'Com a carga positiva espalhada, a força sobre a partícula alfa é fraca: o desvio máximo é de poucos graus e nenhuma volta.' : 'Com a carga concentrada num núcleo minúsculo, quem passa muito perto dele é fortemente repelido; algumas partículas voltam.'}</p>
-      <p class="ma-note">Para ser visível, a lâmina usa forças e chances de grande desvio exageradas. No experimento real (1909), cerca de 1 em cada 8 000 partículas voltava.</p>`;
-  }
   return `<h3>Escala do átomo</h3><table class="ma-stats"><tr><th>Raio do átomo</th><td>≈ ${i.atomPm} pm</td></tr><tr><th>Raio do núcleo</th><td>≈ ${fmt(i.nucFm, 1)} fm</td></tr><tr><th>O átomo é maior</th><td><b>≈ ${Math.round(i.ratio / 1000) * 1000 >= 1000 ? (Math.round(i.ratio / 1000) * 1000).toLocaleString('pt-BR') : Math.round(i.ratio)} vezes</b></td></tr></table>
-    <p>${i.scale === 'real' ? 'Em proporção real o núcleo não aparece: use a viagem até o núcleo para chegar até ele.' : `Na escala ilustrativa o núcleo está ampliado cerca de ${Math.round(i.enlarge).toLocaleString('pt-BR')} vezes.`} Se o átomo fosse um estádio de futebol, o núcleo seria uma bolinha de gude no centro do gramado (1 pm = 1 000 fm).</p>`;
+    <p>${i.scale === 'real' ? 'Em proporção real o núcleo não aparece: use a viagem até o núcleo para chegar até ele.' : `Na escala ilustrativa o núcleo está ampliado cerca de ${Math.round(i.enlarge).toLocaleString('pt-BR')} vezes.`} Se o átomo fosse um estádio de futebol, o núcleo seria uma bolinha de gude no centro do gramado (1 pm = 1 000 fm).</p>
+    <p class="ma-note">O experimento que levou a este modelo, a lâmina de ouro de Geiger e Marsden, tem estação própria no <a href="/laboratorio-quimica-experimentos-atomicos/?experimento=rutherford">Laboratório de Experimentos Atômicos</a>.</p>`;
 }
 
 function quantumPanel(m) {

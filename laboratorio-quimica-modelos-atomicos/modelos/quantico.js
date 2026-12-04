@@ -3,8 +3,8 @@
    exata do hidrogênio (Laguerre × harmônicos reais). Dois modos: nuvem de densidade (emissão/absorção) e
    superfície que contém 90% da probabilidade. Os nós aparecem onde ψ troca de sinal. Nada de trajetórias. */
 import { raySphere, m4 } from '../../cosmos/engine.js';
-import { SphereSet, Ribbon, hex, COLORS, apply } from '../gl.js?v=modelos-20261202-1';
-import { contourThreshold, radialNodes, radialDistribution, ANGULAR_NODES, A0_PM } from '../fisica.js?v=modelos-20261202-1';
+import { SphereSet, Ribbon, hex, COLORS, apply } from '../gl.js?v=modelos-20261203-1';
+import { contourThreshold, radialNodes, radialDistribution, ANGULAR_NODES, A0_PM } from '../fisica.js?v=modelos-20261203-1';
 import { ORBITALS, radiusContaining } from '../../laboratorio-quimica-tabela-periodica/orbitais.js?v=tabela-20261202-2';
 
 const INDEX = { s: 0, px: 1, py: 2, pz: 3, dxy: 4, dyz: 5, dxz: 6, dx2y2: 7, dz2: 8, fz3: 9, fxz2: 10, fyz2: 11, fxyz: 12, fzx2y2: 13, fx3: 14, fy3: 15 };

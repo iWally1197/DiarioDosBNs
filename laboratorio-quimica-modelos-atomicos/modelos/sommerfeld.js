@@ -3,8 +3,8 @@
    cada elipse pela equação de Kepler (mais rápido perto do núcleo). Mesmo n → mesmo período e, sem a
    relatividade, mesma energia. A precessão relativística aparece exagerada. */
 import { raySphere, m4 } from '../../cosmos/engine.js';
-import { SphereSet, Ribbon, drawOrbit, hex, COLORS, apply, rotY } from '../gl.js?v=modelos-20261202-1';
-import { sommerfeldOrbit, keplerPosition } from '../fisica.js?v=modelos-20261202-1';
+import { SphereSet, Ribbon, drawOrbit, hex, COLORS, apply, rotY } from '../gl.js?v=modelos-20261203-1';
+import { sommerfeldOrbit, keplerPosition } from '../fisica.js?v=modelos-20261203-1';
 
 const KCOL = ['#6cc8ff', '#b08cff', '#4fd6a0', '#ff9a66'];
 const SC = 0.34; // a₀ na tela

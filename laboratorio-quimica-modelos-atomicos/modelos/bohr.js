@@ -2,8 +2,8 @@
    No hidrogênio, o elétron pode ser selecionado e levado a outro nível: a absorção chega como um fóton que
    some no elétron; na emissão, o fóton sai. O salto é instantâneo — nada de espiral entre órbitas. */
 import { raySphere, m4 } from '../../cosmos/engine.js';
-import { SphereSet, BillboardSet, Ribbon, drawOrbit, hex, COLORS, apply, rng } from '../gl.js?v=modelos-20261202-1';
-import { transitionH, energyH, bohrShells } from '../fisica.js?v=modelos-20261202-1';
+import { SphereSet, BillboardSet, Ribbon, drawOrbit, hex, COLORS, apply, rng } from '../gl.js?v=modelos-20261203-1';
+import { transitionH, energyH, bohrShells } from '../fisica.js?v=modelos-20261203-1';
 import { packNucleus } from '../../laboratorio-quimica-tabela-periodica/nucleo.js?v=tabela-20261202-2';
 import { byZ } from '../../laboratorio-quimica-tabela-periodica/elementos.js?v=tabela-20261202-2';
 

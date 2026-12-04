@@ -113,7 +113,9 @@ export const PAGINAS = {
   'tabela-periodica': { url: '/laboratorio-quimica-tabela-periodica/', titulo: 'Tabela periódica 3D', curta: 'Os 118 elementos e o átomo em 3D', secao: 'laboratorios', pai: 'lab-quimica', gerar: 'completo', icone: 'tabela', area: 'quimica', busca: true,
     descricao: 'Os 118 elementos: abra o átomo em 3D, com camadas, orbitais e a distribuição eletrônica.', palavras: 'tabela periódica elementos átomo 3d distribuição eletrônica camadas orbitais família período grupo linus pauling eletronegatividade massa atômica número atômico isótopo metal ametal gás nobre', relacionados: ['modelos-atomicos', 'construcao-molecular'] },
   'modelos-atomicos': { url: '/laboratorio-quimica-modelos-atomicos/', titulo: 'Modelos atômicos 3D', curta: 'De Dalton ao modelo quântico', secao: 'laboratorios', pai: 'lab-quimica', gerar: 'completo', icone: 'atomo', area: 'quimica', busca: true,
-    descricao: 'De Dalton ao modelo quântico: transições de Bohr, lâmina de ouro e orbitais.', palavras: 'modelos atômicos dalton thomson rutherford bohr sommerfeld quântico orbital lâmina de ouro espectro', relacionados: ['tabela-periodica', 'construcao-molecular'] },
+    descricao: 'De Dalton ao modelo quântico: transições de Bohr, escala do núcleo e orbitais.', palavras: 'modelos atômicos dalton thomson rutherford bohr sommerfeld quântico orbital espectro núcleo', relacionados: ['experimentos-atomicos', 'tabela-periodica'] },
+  'experimentos-atomicos': { url: '/laboratorio-quimica-experimentos-atomicos/', titulo: 'Experimentos atômicos 3D', curta: 'Thomson, Millikan, Rutherford e Bohr', tituloLongo: 'Laboratório Virtual de Experimentos Atômicos', secao: 'laboratorios', pai: 'lab-quimica', gerar: 'completo', icone: 'experimento', area: 'quimica', busca: true,
+    descricao: 'Raios catódicos, gota de óleo, lâmina de ouro e espectro do hidrogênio, com simulações baseadas nas equações de cada experimento.', palavras: 'experimentos atômicos raios catódicos tubo thomson elétron carga massa e/m gota de óleo millikan carga elementar quantização lâmina de ouro rutherford geiger marsden partícula alfa espalhamento núcleo espectro hidrogênio bohr níveis de energia fóton balmer rydberg', relacionados: ['modelos-atomicos', 'tabela-periodica'] },
   'construcao-molecular': { url: '/laboratorio-quimica-construcao-molecular/', titulo: 'Construção e análise molecular 3D', curta: 'Monte moléculas; geometria e polaridade', secao: 'laboratorios', pai: 'lab-quimica', gerar: 'completo', icone: 'molecula', area: 'quimica', busca: true,
     descricao: 'Monte moléculas, compostos iônicos e metais; veja geometria, polaridade e forças intermoleculares.', palavras: 'molécula moléculas ligação ligações químicas covalente iônica metálica vsepr geometria molecular polaridade dipolo eletronegatividade forças intermoleculares ligação de hidrogênio pares de elétrons lewis octeto cristal retículo construir montar', relacionados: ['tabela-periodica', 'modelos-atomicos'] },
   'lab-antigo': { url: '/laboratorio-antigo/', titulo: 'Laboratório antigo em 3D', curta: 'Modo interativo, com rolagem guiada', secao: 'laboratorios', pai: 'laboratorios', gerar: 'nenhum', icone: 'predio', area: 'exp3d', busca: true,
@@ -177,7 +179,7 @@ export const MENU = [
   { id: 'laboratorios', rotulo: 'Laboratórios', url: '/laboratorios/', resumo: 'Simulações interativas para experimentar, medir e comparar.',
     grupos: [
       { titulo: 'Física', area: 'fisica', url: '/laboratorio/', todos: 'Todos os de Física', itens: ['vetores'], dinamico: 'fisica' },
-      { titulo: 'Química', area: 'quimica', url: '/laboratorio-quimica/', todos: 'Todos os de Química', itens: ['tabela-periodica', 'modelos-atomicos', 'construcao-molecular'] },
+      { titulo: 'Química', area: 'quimica', url: '/laboratorio-quimica/', todos: 'Todos os de Química', itens: ['tabela-periodica', 'modelos-atomicos', 'experimentos-atomicos', 'construcao-molecular'] },
       { titulo: 'Experiências 3D', area: 'exp3d', itens: ['lab-antigo', 'lab-digital'] }
     ],
     todos: 'Ver todos os laboratórios' },
@@ -199,13 +201,14 @@ export const MENU = [
 export const RODAPE = [
   { titulo: 'Aprender', itens: ['aprender', 'animacoes', 'questoes', 'blender'] },
   { titulo: 'Biblioteca', itens: ['biblioteca', 'downloads'] },
-  { titulo: 'Laboratórios', itens: ['laboratorios', 'lab-fisica', 'lab-quimica', 'tabela-periodica', 'modelos-atomicos', 'construcao-molecular', 'lab-antigo'] },
+  { titulo: 'Laboratórios', itens: ['laboratorios', 'lab-fisica', 'lab-quimica', 'tabela-periodica', 'modelos-atomicos', 'experimentos-atomicos', 'construcao-molecular', 'lab-antigo'] },
   { titulo: 'Turmas e conta', itens: ['turmas', 'login', 'cadastro'] },
   { titulo: 'Sobre', itens: ['pesquisa', 'apoie', 'contato', 'privacidade', 'termos'] }
 ];
 
 /* novidades da página inicial (do mais recente para o mais antigo) */
 export const NOVIDADES = [
+  { data: '2026-12-03', pagina: 'experimentos-atomicos', texto: 'Laboratório de Experimentos Atômicos: Thomson, Millikan, Rutherford e Bohr, cada um com seu aparelho em 3D.' },
   { data: '2026-12-03', pagina: 'construcao-molecular', texto: 'Construção molecular, geometria e polaridade agora num laboratório só, com tela cheia e a tabela periódica ao lado.' },
   { data: '2026-12-02', pagina: 'modelos-atomicos', texto: 'Seis modelos atômicos em 3D, da esfera de Dalton ao modelo quântico.' },
   { data: '2026-12-02', pagina: 'tabela-periodica', texto: 'Os 118 elementos, com o átomo de cada um em 3D.' },

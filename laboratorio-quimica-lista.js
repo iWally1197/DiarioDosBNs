@@ -16,8 +16,11 @@ export const CHEM_LEVELS = ["Ensino fundamental II", "Ensino médio"];
 
 export const CHEM_EXPERIMENTS = [
   { id: "modelos-atomicos", area: "mat", title: "Modelos atômicos 3D", level: "Ensino médio", mode: "Modelo 3D", available: true,
-    description: "Explore em 3D os modelos de Dalton, Thomson, Rutherford, Bohr, Sommerfeld e o modelo quântico: faça transições eletrônicas, repita a lâmina de ouro, veja orbitais e compare modelos ao longo da linha do tempo.",
-    keywords: "átomo modelo atômico dalton thomson rutherford bohr sommerfeld quântico orbital órbita próton nêutron elétron núcleo lâmina de ouro espectro fóton transição nível de energia schrödinger" },
+    description: "Explore em 3D os modelos de Dalton, Thomson, Rutherford, Bohr, Sommerfeld e o modelo quântico: faça transições eletrônicas, compare a escala do núcleo, veja orbitais e compare modelos ao longo da linha do tempo.",
+    keywords: "átomo modelo atômico dalton thomson rutherford bohr sommerfeld quântico orbital órbita próton nêutron elétron núcleo espectro fóton transição nível de energia schrödinger" },
+  { id: "experimentos-atomicos", area: "mat", title: "Experimentos atômicos 3D", level: "Ensino médio", mode: "Modelo 3D", available: true,
+    description: "Repita os experimentos que revelaram o átomo: raios catódicos de Thomson, gota de óleo de Millikan, lâmina de ouro de Rutherford e espectro do hidrogênio de Bohr, com aparelhos em 3D, controles, medidas e gráficos.",
+    keywords: "experimento raios catódicos tubo thomson elétron carga massa e/m gota de óleo millikan carga elementar quantização lâmina de ouro rutherford geiger marsden partícula alfa espalhamento núcleo espectro hidrogênio bohr balmer rydberg fóton" },
   { id: "tabela-periodica", area: "mat", title: "Tabela periódica 3D", level: "Ensino médio", mode: "Modelo 3D", available: true,
     description: "Explore os 118 elementos: passe o mouse para conhecer cada um e abra o átomo em 3D, com prótons, nêutrons, camadas, elétrons animados, orbitais e a distribuição eletrônica. Compare dois elementos lado a lado.",
     keywords: "elemento família período grupo metal ametal gás nobre eletronegatividade átomo 3d próton nêutron elétron camada subnível orbital distribuição eletrônica valência linus pauling isótopo" },
@@ -55,6 +58,7 @@ export const areaName = (key) => CHEM_AREAS.find((a) => a.key === key)?.name || 
 
 /* Desenhos dos cartões (linhas na cor da área, como nos cartões de Física). */
 const ART = {
+  "experimentos-atomicos": '<rect x="14" y="40" width="58" height="18" rx="9"/><path d="M72 40 L98 26 L98 72 L72 58"/><path d="M24 49 H96" stroke-dasharray="3 3"/><circle cx="96" cy="44" r="3" fill="currentColor"/>',
   "modelos-atomicos": '<circle cx="56" cy="49" r="7" fill="currentColor"/><ellipse cx="56" cy="49" rx="40" ry="14"/><ellipse cx="56" cy="49" rx="40" ry="14" transform="rotate(60 56 49)"/><ellipse cx="56" cy="49" rx="40" ry="14" transform="rotate(-60 56 49)"/><circle class="secondary" cx="96" cy="49" r="3.5" fill="currentColor"/><circle class="secondary" cx="36" cy="84" r="3.5" fill="currentColor"/>',
   "tabela-periodica": '<rect x="10" y="20" width="12" height="12"/><rect x="90" y="20" width="12" height="12"/><rect x="10" y="34" width="12" height="12"/><rect x="24" y="34" width="12" height="12"/>' + [52, 66, 80].map((x) => `<rect x="${x}" y="34" width="12" height="12"/>`).join("") + '<rect x="90" y="34" width="12" height="12"/>' + [10, 24, 38, 52, 66, 80, 90].map((x, i) => `<rect x="${x}" y="48" width="12" height="12"${i === 3 ? ' fill="currentColor"' : ""}/>`).join("") + [10, 24, 38, 52, 66, 80, 90].map((x) => `<rect class="secondary" x="${x}" y="62" width="12" height="12"/>`).join("") + '<path class="secondary" d="M24 84h64"/>',
   "ligacoes-quimicas": '<circle cx="38" cy="49" r="22"/><circle cx="74" cy="49" r="22"/><circle cx="56" cy="43" r="3" fill="currentColor"/><circle cx="56" cy="55" r="3" fill="currentColor"/><circle class="secondary" cx="22" cy="49" r="2.5" fill="currentColor"/><circle class="secondary" cx="90" cy="49" r="2.5" fill="currentColor"/><circle class="secondary" cx="38" cy="31" r="2.5" fill="currentColor"/><circle class="secondary" cx="74" cy="67" r="2.5" fill="currentColor"/>',

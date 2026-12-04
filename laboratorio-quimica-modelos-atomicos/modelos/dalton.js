@@ -1,7 +1,7 @@
 /* Modelo de Dalton (1808): esfera maciça, indivisível, sem estrutura interna.
    Extras: corte (mostra que o interior é uniforme) e combinação de átomos (lei das proporções múltiplas: CO e CO₂). */
 import { raySphere, m4 } from '../../cosmos/engine.js';
-import { SphereSet, hex, COLORS, rotY, apply } from '../gl.js?v=modelos-20261202-1';
+import { SphereSet, hex, COLORS, rotY, apply } from '../gl.js?v=modelos-20261203-1';
 
 export function create(cena, state = {}) {
   const E = cena.E;

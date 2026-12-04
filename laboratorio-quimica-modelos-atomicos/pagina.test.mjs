@@ -6,7 +6,7 @@ import { chemCardHtml } from '../laboratorio-quimica-catalogo.js';
 import { MODELS, EXPERIMENTS, PARTS, changesBetween } from './dados.js';
 
 const read = (p) => readFile(new URL(p, import.meta.url), 'utf8');
-const VERSION = 'modelos-20261202-1';
+const VERSION = 'modelos-20261203-1';
 
 test('as duas cópias da página são iguais e carregam o laboratório com a mesma versão', async () => {
   const a = await read('./index.html'), b = await read('../laboratorio-quimica-modelos-atomicos.html');

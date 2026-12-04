@@ -15,6 +15,7 @@ O site reúne conteúdos de Física para estudantes e professores. Use os links 
 - [Laboratórios de Química](https://diariodosbns.com.br/laboratorio-quimica/): catálogo dos laboratórios de Química.
 - [Tabela periódica 3D](https://diariodosbns.com.br/laboratorio-quimica-tabela-periodica/): os 118 elementos, com o átomo de cada um em 3D.
 - [Modelos atômicos 3D](https://diariodosbns.com.br/laboratorio-quimica-modelos-atomicos/): de Dalton ao modelo quântico.
+- [Experimentos atômicos 3D](https://diariodosbns.com.br/laboratorio-quimica-experimentos-atomicos/): raios catódicos de Thomson, gota de óleo de Millikan, lâmina de ouro de Rutherford e espectro do hidrogênio de Bohr.
 - [Construção molecular 3D](https://diariodosbns.com.br/laboratorio-quimica-construcao-molecular/): monte moléculas, íons e metais; geometria, polaridade e forças intermoleculares.
 - [Experiência interativa: laboratório antigo em 3D](https://diariodosbns.com.br/laboratorio-antigo/): quadro de giz, telas de pesquisa, auditório ao vivo e escolha entre os laboratórios de Física e Química.
 - [Laboratórios de espelhos](https://diariodosbns.com.br/laboratorio-espelhos/): área de espelhos publicados, com disponibilidade atualizada pelo site.

@@ -112,14 +112,13 @@ export const EXPERIMENTS = [
   },
   {
     id: 2, model: 'rutherford', title: 'O núcleo de Rutherford',
-    intro: 'O núcleo é minúsculo: se o átomo fosse um estádio de futebol, o núcleo seria uma bolinha de gude no meio do gramado. Compare a escala e depois repita o experimento da lâmina de ouro.',
+    intro: 'O núcleo é minúsculo: se o átomo fosse um estádio de futebol, o núcleo seria uma bolinha de gude no meio do gramado. Compare a escala e veja por que quase todo o átomo é espaço vazio.',
     steps: [
       { key: 'real', text: 'Ative “Proporção real” e procure o núcleo.' },
       { key: 'viagem', text: 'Faça a “Viagem até o núcleo” e acompanhe a escala.' },
-      { key: 'lamina-thomson', text: 'Na lâmina de ouro, use átomos de Thomson: nenhuma partícula volta.' },
-      { key: 'lamina-rutherford', text: 'Troque para átomos de Rutherford e espere uma partícula ser desviada mais de 90°.' }
+      { key: 'parte-vazio', text: 'Clique no espaço vazio entre o núcleo e os elétrons para ver o que ele explica.' }
     ],
-    conclusion: 'Só uma carga concentrada num núcleo minúsculo produz desvios grandes. Por isso a maioria das partículas atravessa, e raríssimas voltam.'
+    conclusion: 'Só uma carga concentrada num núcleo minúsculo produz desvios grandes. Por isso a maioria das partículas alfa atravessa a lâmina de ouro, e raríssimas voltam — repita o experimento no Laboratório de Experimentos Atômicos (estação Rutherford).'
   },
   {
     id: 3, model: 'bohr', title: 'Os níveis de energia de Bohr',

@@ -2,9 +2,9 @@
    Uma Cena por tela (a comparação usa duas). Cuida de câmera, toque, seleção, rótulos, transição entre
    modelos e do laço de desenho. Cada modelo é carregado sob demanda de ./modelos/<id>.js. */
 import { Engine, Camera, m4, v3 } from '../cosmos/engine.js';
-import { programs, BG_RGB } from './gl.js?v=modelos-20261202-1';
+import { programs, BG_RGB } from './gl.js?v=modelos-20261203-1';
 
-const VERSION = 'modelos-20261202-1';
+const VERSION = 'modelos-20261203-1';
 const reducedMotion = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const loaders = new Map();
 export function loadModel(id) {
