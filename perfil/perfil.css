@@ -94,8 +94,8 @@
 .pf-dicas li.is-ok .pf-check { background: var(--ds-success, #2fb391); border-color: var(--ds-success, #2fb391); color: #fff; }
 
 /* estatísticas */
-.pf-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
-.pf-stat { display: flex; gap: 14px; align-items: center; padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); transition: transform var(--t-fast, .15s), border-color var(--t-fast, .15s); }
+.pf-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 12px; }
+.pf-stat { display: flex; gap: 12px; align-items: center; padding: 16px 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); transition: transform var(--t-fast, .15s), border-color var(--t-fast, .15s); }
 .pf-stat:hover { transform: translateY(-2px); border-color: var(--line-strong); }
 .pf-stat-ic { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: color-mix(in srgb, var(--gold) 14%, transparent); color: var(--gold); flex: 0 0 auto; }
 .pf-stat-valor { display: block; font: 600 1.6rem/1 var(--display); }

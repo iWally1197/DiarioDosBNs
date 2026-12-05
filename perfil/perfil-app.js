@@ -2,7 +2,7 @@
    Montada por src-app.js depois da verificação de sessão (renderProfile).
    Todo texto vindo do banco entra por textContent (função el), nunca como HTML. */
 
-const VERSAO = 'perfil-20261204-1';
+const VERSAO = 'perfil-20261204-2';
 const ROTULO = { aluno: 'Aluno', professor: 'Professor', escola: 'Escola', admin: 'Administrador' };
 const DESTINO = { admin: '/admin/', professor: '/professor/', escola: '/escola/', aluno: '/aluno/' };
 const FAIXAS = ['Até 12 anos', '13 a 15 anos', '16 a 17 anos', '18 a 24 anos', '25 a 39 anos', '40 anos ou mais'];
@@ -148,7 +148,8 @@ export async function montarPerfil(ctx) {
     if (!paineis[id]) id = 'geral';
     lista.querySelectorAll('[role=tab]').forEach((b) => { const sel = b.dataset.aba === id; b.setAttribute('aria-selected', String(sel)); b.tabIndex = sel ? 0 : -1; if (sel && foco) b.focus(); });
     for (const [k, p] of Object.entries(paineis)) p.hidden = k !== id;
-    if (location.hash !== `#${id}`) history.replaceState(null, '', `#${id}`);
+    if (location.hash !== `#${id}`) history.replaceState(null, '', `${location.pathname}${location.search}#${id}`);
+    if (lista.getBoundingClientRect().top < 0 || paineis[id].getBoundingClientRect().top < 0) capa.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   };
   lista.addEventListener('click', (e) => { const b = e.target.closest('[role=tab]'); if (b) abrirAba(b.dataset.aba); });
   lista.addEventListener('keydown', (e) => {
