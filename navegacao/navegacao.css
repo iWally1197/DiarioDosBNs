@@ -125,6 +125,16 @@ html body .site-header[data-nav="2"] .nav2-conta-botao {
 }
 html body .site-header[data-nav="2"] .nav2-conta-botao:hover { background: color-mix(in srgb, var(--text) 6%, transparent); }
 html body .site-header[data-nav="2"] .nav2-conta.is-aberto .nav2-conta-botao .nav2-seta { transform: rotate(180deg); }
+html body .site-header[data-nav="2"] .nav2-avatar {
+  display: inline-grid; place-items: center; width: 26px; height: 26px; flex: 0 0 26px; overflow: hidden; border-radius: 50%;
+  background: var(--ds-primary); color: var(--ds-primary-ink); font: 700 .8rem var(--font); line-height: 1;
+}
+html body .site-header[data-nav="2"] .nav2-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+html body .site-header[data-nav="2"] .nav2-conta-botao { padding-left: 6px !important; }
+html body .site-header[data-nav="2"] .nav2-conta-botao > span:not(.nav2-avatar) { max-width: 12ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* sessão guardada no navegador: não mostra "Entrar / Criar conta" enquanto confirma */
+html body .site-header[data-nav="2"].nav2-sessao .nav2-conta [data-area-login],
+html body .site-header[data-nav="2"].nav2-sessao .nav2-conta [data-area-signup] { display: none !important; }
 @media (min-width: 1081px) {
   html body .site-header[data-nav="2"].nav2-logado .nav2-conta .nav-account-links {
     display: none !important; position: absolute; z-index: 1003; top: calc(100% + 10px); right: 0; min-width: 230px;

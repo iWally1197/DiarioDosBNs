@@ -6,9 +6,9 @@
    · lista de laboratórios de Física publicada (a mesma consulta do catálogo /laboratorio/);
    · busca geral (janela com sugestões, caixa da página inicial e a página /busca/);
    · visitas recentes (“Continue de onde parou”, guardadas só neste navegador). */
-import { PAGINAS, ICONES, AREAS, ATALHOS, paginaDoCaminho } from './mapa-do-site.js?v=nav-20261203-2';
+import { PAGINAS, ICONES, AREAS, ATALHOS, paginaDoCaminho } from './mapa-do-site.js?v=nav-20261204-1';
 
-const VERSAO = 'nav-20261203-2';
+const VERSAO = 'nav-20261204-1';
 const root = document.documentElement;
 const header = document.querySelector('header.site-header[data-nav="2"]');
 const celular = matchMedia('(max-width: 1080px)');
@@ -178,6 +178,95 @@ function iniciarConta() {
   };
   new MutationObserver(sincronizar).observe(area, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden'] });
   sincronizar();
+  void verificarSessao(area, botao);
+}
+
+/* sessão em todas as páginas: logado → some "Entrar / Criar conta", aparece o perfil (foto + nome) */
+const DESTINO = { admin: '/admin/', professor: '/professor/', escola: '/escola/', aluno: '/aluno/' };
+const ROTULO = { admin: 'administrador', professor: 'professor', escola: 'escola', aluno: 'aluno' };
+function temSessaoGuardada() {
+  try {
+    for (let i = 0; i < localStorage.length; i++) if (/^sb-.+-auth-token$/.test(localStorage.key(i) || '')) return true;
+  } catch { /* navegador sem localStorage */ }
+  return false;
+}
+function linksDaConta(area) {
+  let links = area.querySelector('.nav-account-links,[data-area-menu]');
+  if (links && !links.querySelector('[data-logout]')) {
+    // páginas sem src-app.js: monta o mesmo menu (src-app.js reaproveita pelo data-account-links)
+    const novo = document.createElement('div');
+    novo.className = 'nav-account nav-account-links';
+    novo.dataset.accountLinks = 'true';
+    novo.innerHTML = '<a data-account-link data-area-profile href="/perfil/">Perfil</a><a data-account-link data-area-dashboard hidden></a><a data-account-link data-area-login href="/login/">Entrar</a><a data-account-link data-area-signup href="/cadastro/">Criar conta</a><button class="nav-signout" type="button" data-logout hidden>Sair</button>';
+    links.replaceWith(novo);
+    links = novo;
+  }
+  return links;
+}
+function mostrarPerfil(botao, nome, foto) {
+  const primeiro = String(nome || '').trim().split(/\s+/)[0] || 'Minha conta';
+  const txt = botao.querySelector('span');
+  if (txt) txt.textContent = primeiro;
+  botao.setAttribute('aria-label', `Conta de ${String(nome || '').trim() || 'usuário'}`);
+  let av = botao.querySelector('.nav2-avatar');
+  if (!av) {
+    av = document.createElement('span');
+    av.className = 'nav2-avatar';
+    av.setAttribute('aria-hidden', 'true');
+    botao.querySelector('svg.nav2-svg')?.replaceWith(av);
+    if (!av.isConnected) botao.prepend(av);
+  }
+  av.replaceChildren();
+  if (typeof foto === 'string' && /^data:image\/(png|jpe?g|webp|gif);base64,/i.test(foto)) {
+    const img = document.createElement('img');
+    img.src = foto; img.alt = ''; img.width = 26; img.height = 26;
+    av.append(img);
+  } else {
+    av.textContent = (primeiro[0] || '?').toLocaleUpperCase('pt-BR');
+  }
+}
+async function verificarSessao(area, botao) {
+  if (temSessaoGuardada()) header.classList.add('nav2-sessao'); // esconde "Entrar" já, sem piscar
+  let cliente = null;
+  try {
+    const m = await import('/src-supabase.js?v=single-client-20261130-1');
+    cliente = await prazo(m.supabasePromise, 12000);
+  } catch { /* sem serviço */ }
+  let user = null;
+  try {
+    const { data } = cliente ? await prazo(cliente.auth.getSession(), 8000) : { data: null };
+    user = data?.session?.user || null;
+  } catch { user = null; }
+  if (!user) { header.classList.remove('nav2-sessao'); return; }
+  const links = linksDaConta(area);
+  const q = (sel) => links.querySelector(sel);
+  q('[data-area-login]').hidden = true;
+  q('[data-area-signup]').hidden = true;
+  const sair = q('[data-logout]');
+  sair.hidden = false;
+  if (!sair.dataset.logoutBound) {
+    sair.dataset.logoutBound = 'true';
+    sair.addEventListener('click', async () => {
+      sair.disabled = true;
+      try { const { error } = await cliente.auth.signOut(); if (error) throw error; location.assign('/login/'); }
+      catch { sair.disabled = false; sair.title = 'Não foi possível sair. Confira sua conexão e tente novamente.'; }
+    });
+  }
+  mostrarPerfil(botao, user.user_metadata?.display_name || user.user_metadata?.full_name || '', null);
+  try {
+    const [perfil, papel] = await Promise.all([
+      prazo(cliente.from('profiles').select('display_name,avatar_path').eq('id', user.id).maybeSingle(), 8000),
+      prazo(cliente.from('user_roles').select('role,status').eq('user_id', user.id).maybeSingle(), 8000)
+    ]);
+    if (perfil?.data) mostrarPerfil(botao, perfil.data.display_name, perfil.data.avatar_path);
+    const r = papel?.data;
+    const painel = q('[data-area-dashboard]');
+    if (painel && r && r.status !== 'blocked' && DESTINO[r.role] && !painel.getAttribute('href')) {
+      painel.href = DESTINO[r.role];
+      painel.textContent = 'Painel de ' + ROTULO[r.role];
+      painel.hidden = false;
+    }
+  } catch { /* mantém o nome da sessão */ }
 }
 
 /* ------------------------------------------------------------------ laboratórios de Física publicados */
