@@ -424,6 +424,15 @@ function wireLogout() {
 }
 
 async function renderProfile(user,role) {
+  try {
+    const m=await import('/perfil/perfil-app.js?v=perfil-20261204-1');
+    await m.montarPerfil({supabase,user,role,main,h:{validAvatarData,compressAvatar,mensagemSegura,wireLogout,educationStages,degreeLevels,higherEducationCourses,MFA_CLASSES}});
+    return;
+  } catch(error) { console.warn('Perfil novo indisponível; usando o simples.', error); }
+  return renderProfileSimples(user,role);
+}
+
+async function renderProfileSimples(user,role) {
   const {data:profile,error}=await supabase.from('profiles').select('display_name,bio,avatar_path,age_range,education_level,education_detail,teacher_degree_level,teacher_degree_program,teacher_institution,created_at').eq('id',user.id).single();
   if(error)throw error;
   const avatar=validAvatarData(profile.avatar_path)?profile.avatar_path:'';
