@@ -6,9 +6,9 @@
    · lista de laboratórios de Física publicada (a mesma consulta do catálogo /laboratorio/);
    · busca geral (janela com sugestões, caixa da página inicial e a página /busca/);
    · visitas recentes (“Continue de onde parou”, guardadas só neste navegador). */
-import { PAGINAS, ICONES, AREAS, ATALHOS, paginaDoCaminho } from './mapa-do-site.js?v=nav-20261204-1';
+import { PAGINAS, ICONES, AREAS, ATALHOS, paginaDoCaminho } from './mapa-do-site.js?v=nav-20261204-2';
 
-const VERSAO = 'nav-20261204-1';
+const VERSAO = 'nav-20261204-2';
 const root = document.documentElement;
 const header = document.querySelector('header.site-header[data-nav="2"]');
 const celular = matchMedia('(max-width: 1080px)');
@@ -184,12 +184,6 @@ function iniciarConta() {
 /* sessão em todas as páginas: logado → some "Entrar / Criar conta", aparece o perfil (foto + nome) */
 const DESTINO = { admin: '/admin/', professor: '/professor/', escola: '/escola/', aluno: '/aluno/' };
 const ROTULO = { admin: 'administrador', professor: 'professor', escola: 'escola', aluno: 'aluno' };
-function temSessaoGuardada() {
-  try {
-    for (let i = 0; i < localStorage.length; i++) if (/^sb-.+-auth-token$/.test(localStorage.key(i) || '')) return true;
-  } catch { /* navegador sem localStorage */ }
-  return false;
-}
 function linksDaConta(area) {
   let links = area.querySelector('.nav-account-links,[data-area-menu]');
   if (links && !links.querySelector('[data-logout]')) {
@@ -225,19 +219,36 @@ function mostrarPerfil(botao, nome, foto) {
     av.textContent = (primeiro[0] || '?').toLocaleUpperCase('pt-BR');
   }
 }
-async function verificarSessao(area, botao) {
-  if (temSessaoGuardada()) header.classList.add('nav2-sessao'); // esconde "Entrar" já, sem piscar
-  let cliente = null;
+function sessaoGuardada() {
+  if (window.diarioSessaoGuardada) return window.diarioSessaoGuardada;
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const chave = localStorage.key(i) || '';
+      if (!/^sb-.+-auth-token$/.test(chave)) continue;
+      const dado = JSON.parse(localStorage.getItem(chave) || 'null');
+      const s = dado && (dado.currentSession || dado);
+      if (s && s.refresh_token && s.user && s.user.id) return s;
+    }
+  } catch { /* sem localStorage */ }
+  return null;
+}
+async function clienteSupabase() {
   try {
     const m = await import('/src-supabase.js?v=single-client-20261130-1');
-    cliente = await prazo(m.supabasePromise, 12000);
-  } catch { /* sem serviço */ }
-  let user = null;
-  try {
-    const { data } = cliente ? await prazo(cliente.auth.getSession(), 8000) : { data: null };
-    user = data?.session?.user || null;
-  } catch { user = null; }
-  if (!user) { header.classList.remove('nav2-sessao'); return; }
+    return await prazo(m.supabasePromise, 12000);
+  } catch { return null; }
+}
+async function lerRest(caminho, token) {
+  const { supabaseConfig: c } = await import('/supabase-config.js');
+  const r = await prazo(fetch(`${c.url}/rest/v1/${caminho}`, { headers: { apikey: c.publishableKey, Authorization: `Bearer ${token}`, Accept: 'application/json' } }), 8000);
+  if (!r.ok) throw new Error('consulta recusada');
+  return r.json();
+}
+async function verificarSessao(area, botao) {
+  const sessao = sessaoGuardada();
+  if (!sessao) { header.classList.remove('nav2-sessao'); return; }
+  header.classList.add('nav2-sessao');
+  const user = sessao.user;
   const links = linksDaConta(area);
   const q = (sel) => links.querySelector(sel);
   q('[data-area-login]').hidden = true;
@@ -248,25 +259,40 @@ async function verificarSessao(area, botao) {
     sair.dataset.logoutBound = 'true';
     sair.addEventListener('click', async () => {
       sair.disabled = true;
-      try { const { error } = await cliente.auth.signOut(); if (error) throw error; location.assign('/login/'); }
-      catch { sair.disabled = false; sair.title = 'Não foi possível sair. Confira sua conexão e tente novamente.'; }
+      const cliente = await clienteSupabase();
+      try {
+        if (cliente) { const { error } = await cliente.auth.signOut(); if (error) throw error; }
+        else {
+          const { supabaseConfig: c } = await import('/supabase-config.js');
+          await fetch(`${c.url}/auth/v1/logout`, { method: 'POST', headers: { apikey: c.publishableKey, Authorization: `Bearer ${sessao.access_token}` } }).catch(() => {});
+          for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i) || ''; if (/^sb-.+-auth-token/.test(k)) localStorage.removeItem(k); }
+        }
+        location.assign('/login/');
+      } catch { sair.disabled = false; sair.title = 'Não foi possível sair. Confira sua conexão e tente novamente.'; }
     });
   }
-  mostrarPerfil(botao, user.user_metadata?.display_name || user.user_metadata?.full_name || '', null);
+  mostrarPerfil(botao, user.user_metadata?.display_name || user.user_metadata?.full_name || user.email?.split('@')[0] || '', null);
+  // nome, foto e painel: pela API com o token guardado (não depende da biblioteca do Supabase)
+  let token = sessao.access_token;
+  if (Number(sessao.expires_at) * 1000 < Date.now() + 30000) {
+    const cliente = await clienteSupabase(); // renova o token vencido
+    try { const { data } = cliente ? await prazo(cliente.auth.getSession(), 8000) : { data: null }; token = data?.session?.access_token || null; } catch { token = null; }
+    if (!token) return; // mantém o nome da sessão guardada
+  }
   try {
     const [perfil, papel] = await Promise.all([
-      prazo(cliente.from('profiles').select('display_name,avatar_path').eq('id', user.id).maybeSingle(), 8000),
-      prazo(cliente.from('user_roles').select('role,status').eq('user_id', user.id).maybeSingle(), 8000)
+      lerRest(`profiles?id=eq.${encodeURIComponent(user.id)}&select=display_name,avatar_path`, token),
+      lerRest(`user_roles?user_id=eq.${encodeURIComponent(user.id)}&select=role,status`, token)
     ]);
-    if (perfil?.data) mostrarPerfil(botao, perfil.data.display_name, perfil.data.avatar_path);
-    const r = papel?.data;
+    if (perfil?.[0]) mostrarPerfil(botao, perfil[0].display_name, perfil[0].avatar_path);
+    const r = papel?.[0];
     const painel = q('[data-area-dashboard]');
     if (painel && r && r.status !== 'blocked' && DESTINO[r.role] && !painel.getAttribute('href')) {
       painel.href = DESTINO[r.role];
       painel.textContent = 'Painel de ' + ROTULO[r.role];
       painel.hidden = false;
     }
-  } catch { /* mantém o nome da sessão */ }
+  } catch { /* mantém o nome da sessão guardada */ }
 }
 
 /* ------------------------------------------------------------------ laboratórios de Física publicados */

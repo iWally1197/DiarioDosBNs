@@ -1,3 +1,30 @@
+/* Estado da conta em todas as páginas: com login guardado no navegador, some "Entrar / Criar conta"
+   (cabeçalho, rodapé, menu rápido e chamadas no corpo) e o rodapé passa a mostrar "Meu perfil". */
+(function(){
+  let sessao = null;
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const chave = localStorage.key(i) || '';
+      if (!/^sb-.+-auth-token$/.test(chave)) continue;
+      const dado = JSON.parse(localStorage.getItem(chave) || 'null');
+      const s = dado && (dado.currentSession || dado);
+      if (s && s.refresh_token && s.user && s.user.id) { sessao = s; break; }
+    }
+  } catch (e) { sessao = null; }
+  const raiz = document.documentElement;
+  if (!sessao) { raiz.classList.remove('conta-logada'); return; }
+  raiz.classList.add('conta-logada');
+  window.diarioSessaoGuardada = sessao;
+  const estilo = document.createElement('style');
+  estilo.id = 'conta-logada-estilo';
+  estilo.textContent = 'html.conta-logada a[href^="/login"]:not([href*="#"]),html.conta-logada a[href^="/cadastro"]:not([href*="#"]),html.conta-logada a[href^="/acessar-conta"],html.conta-logada a[href^="/criar-perfil"],html.conta-logada a[href^="/auth/"],html.conta-logada a[href="login/"],html.conta-logada a[href="cadastro/"],html.conta-logada a[href$="login.html"],html.conta-logada a[href$="cadastro.html"],html.conta-logada [data-area-login],html.conta-logada [data-area-signup]{display:none!important}';
+  (document.head || raiz).append(estilo);
+  const trocarRodape = () => {
+    document.querySelectorAll('.nav2-mapa a[href="/login/"]').forEach((a) => { a.href = '/perfil/'; a.textContent = 'Meu perfil'; });
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', trocarRodape, { once: true });
+  else trocarRodape();
+})();
 (function(){
   const script = document.currentScript;
   if (!script) return;

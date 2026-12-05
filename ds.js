@@ -174,7 +174,7 @@
       const login = nav?.querySelector('[data-area-login]');
       const dashboard = nav?.querySelector('[data-area-dashboard]');
       const profile = nav?.querySelector('[data-area-profile]');
-      const signedIn = login && login.hidden;
+      const signedIn = (login && login.hidden) || document.documentElement.classList.contains('conta-logada');
       if (signedIn) {
         const target = dashboard && !dashboard.hidden && dashboard.getAttribute('href') ? dashboard : profile;
         cta.href = target?.getAttribute('href') || '/perfil/';

@@ -1046,7 +1046,7 @@ async function attachAuthNavigation() {
     dashboard.hidden=!user||!role||role.status==='blocked';
     if(user&&role){dashboard.href=destination(role)+'/';dashboard.textContent='Painel de '+(accountLabels[role.role]||'conta').toLocaleLowerCase('pt-BR');}
   };
-  setAccountMenu(null,null);
+  setAccountMenu(window.diarioSessaoGuardada?.user||null,null);
   document.documentElement.classList.add('auth-nav-ready');
   if(!nav.dataset.accountLinksBound){
     nav.dataset.accountLinksBound='true';

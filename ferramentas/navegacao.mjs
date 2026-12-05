@@ -7,8 +7,8 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const VERSAO = 'nav-20261204-1';
-const DS_ANTIGA = /caderno-20261202-1/g, DS_NOVA = 'caderno-20261203-1';
+const VERSAO = 'nav-20261204-2';
+const DS_ANTIGA = /caderno-2026120[23]-1/g, DS_NOVA = 'caderno-20261204-1';
 const M = await import(path.join(RAIZ, 'navegacao/mapa-do-site.js'));
 const { PAGINAS, MENU, RODAPE, ICONES, AREAS, NOVIDADES, trilha } = M;
 
