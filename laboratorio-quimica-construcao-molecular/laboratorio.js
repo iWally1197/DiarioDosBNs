@@ -1,21 +1,21 @@
 /* Diário dos BNs — Laboratório de Construção Molecular 3D: controlador da página.
    Liga a tabela periódica, a bancada (estado químico), o palco 3D e o painel. A química fica em ./quimica/,
    o desenho em ./render/ e as partes da interface em ./ui/. */
-import { Bancada, rotEixo, multR, aplicarR } from './quimica/bancada.js?v=construcao-20261208-1';
-import { analisarBancada } from './quimica/analise.js?v=construcao-20261208-1';
-import { opcoesLigacao, podeFormarMetal } from './quimica/regras.js?v=construcao-20261208-1';
-import { Geometria, posicoesIniciais, raioBola, vet as v } from './quimica/geometria.js?v=construcao-20261208-1';
-import { dipolos, cargasParciais } from './quimica/polaridade.js?v=construcao-20261208-1';
-import { interacoes } from './quimica/intermolecular.js?v=construcao-20261208-1';
-import { sitiosMetal, cristalIonico, tipoCristal } from './quimica/cristais.js?v=construcao-20261208-1';
-import { MOLECULAS, IONICOS, lerSpec, molecula, supCarga } from './quimica/biblioteca.js?v=construcao-20261208-1';
-import { byZ, zOf, cor, corHex, raioVdW, raioIonico, raioMetalico, raioAtomico, estruturaMetal, cargaIonPadrao, eletronsDeslocalizados, comprimentoLigacao, en } from './quimica/dados.js?v=construcao-20261208-1';
-import { Palco } from './render/palco.js?v=construcao-20261208-1';
-import { TabelaLateral } from './ui/tabela.js?v=construcao-20261208-1';
-import { painelAtomo, painelLigacao, painelEstrutura, painelForcas, painelGeral, painelExperimento } from './ui/painel.js?v=construcao-20261208-1';
-import { svgEstrutural } from './ui/estrutural.js?v=construcao-20261208-1';
-import { EXPERIMENTOS, experimento } from './ui/experimentos.js?v=construcao-20261208-1';
-import { painelRessonancia, LEGENDAS } from './ui/ressonancia.js?v=construcao-20261208-1';
+import { Bancada, rotEixo, multR, aplicarR } from './quimica/bancada.js?v=construcao-20261208-2';
+import { analisarBancada } from './quimica/analise.js?v=construcao-20261208-2';
+import { opcoesLigacao, podeFormarMetal } from './quimica/regras.js?v=construcao-20261208-2';
+import { Geometria, posicoesIniciais, raioBola, vet as v } from './quimica/geometria.js?v=construcao-20261208-2';
+import { dipolos, cargasParciais } from './quimica/polaridade.js?v=construcao-20261208-2';
+import { interacoes } from './quimica/intermolecular.js?v=construcao-20261208-2';
+import { sitiosMetal, cristalIonico, tipoCristal } from './quimica/cristais.js?v=construcao-20261208-2';
+import { MOLECULAS, IONICOS, lerSpec, molecula, supCarga } from './quimica/biblioteca.js?v=construcao-20261208-2';
+import { byZ, zOf, cor, corHex, raioVdW, raioIonico, raioMetalico, raioAtomico, estruturaMetal, cargaIonPadrao, eletronsDeslocalizados, comprimentoLigacao, en } from './quimica/dados.js?v=construcao-20261208-2';
+import { Palco } from './render/palco.js?v=construcao-20261208-2';
+import { TabelaLateral } from './ui/tabela.js?v=construcao-20261208-2';
+import { painelAtomo, painelLigacao, painelEstrutura, painelForcas, painelGeral, painelExperimento } from './ui/painel.js?v=construcao-20261208-2';
+import { svgEstrutural } from './ui/estrutural.js?v=construcao-20261208-2';
+import { EXPERIMENTOS, experimento } from './ui/experimentos.js?v=construcao-20261208-2';
+import { painelRessonancia, LEGENDAS } from './ui/ressonancia.js?v=construcao-20261208-2';
 
 const $ = (s) => document.querySelector(s);
 const Y0 = 1.8; // altura do plano onde os átomos são colocados (Å acima da bancada)
@@ -48,6 +48,8 @@ const painel = $('#cm-painel-corpo');
 const toastEl = $('#cm-toast');
 const pop = $('#cm-pop');
 const avisoEl = $('#cm-aviso');
+const resBarra = $('#cm-res');
+const resAtalho = $('#cm-res-atalho');
 
 /* ---------- análise e estado de desenho ---------- */
 function analisar() {
@@ -1061,10 +1063,9 @@ function atualizarPainel(A) {
   if (!S.sel.size && !S.selLig) html += painelGeral(c);
   // ressonância do benzeno: convite quando a molécula está na tela; explicação completa quando ativa
   if (S.res) html = painelRessonancia(true, S.res.modo, S.res.sigmaPi) + html;
-  else if (anelDoBenzeno(est)) {
-    const i = html.indexOf('aria-label="Molécula"'), fim = i < 0 ? -1 : html.indexOf('</section>', i);
-    html = fim < 0 ? painelRessonancia(false) + html : html.slice(0, fim + 10) + painelRessonancia(false) + html.slice(fim + 10);
-  }
+  const temBenzeno = !S.res && !!anelDoBenzeno(est);
+  if (temBenzeno) html = painelRessonancia(false) + html; // no topo do painel, sem precisar rolar
+  resAtalho.hidden = !temBenzeno;
   if (html !== S.ultimoPainel) {
     const rolagem = painel.scrollTop;
     const foco = document.activeElement && painel.contains(document.activeElement) ? document.activeElement.dataset.acao : null;
@@ -1123,7 +1124,7 @@ painel.addEventListener('click', (e) => {
 /* ---------- ressonância do benzeno ----------
    Visualização didática: os átomos e as ligações σ ficam parados; só muda o desenho das ligações π
    (estrutura de Kekulé I, II ou o híbrido com o círculo). Não representa troca física das duplas. */
-const resBarra = $('#cm-res');
+resAtalho.addEventListener('click', () => abrirRessonancia(estruturaSelecionada(analisar())));
 const resLegenda = $('#cm-res-legenda');
 function anelDoBenzeno(est) {
   if (!est || est.tipo !== 'molecula') return null;

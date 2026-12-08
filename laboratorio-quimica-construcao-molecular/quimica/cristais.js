@@ -2,7 +2,7 @@
    Posições em Å no referencial do grupo (eixo y = vertical). Os parâmetros de rede saem dos raios:
    metálico (metais) e iônico de Shannon (compostos iônicos) — por isso as distâncias ficam próximas das
    medidas por difração de raios X, mas não idênticas. */
-import { raioMetalico, raioIonico, IONICO_NC, byZ, RETICULOS } from './dados.js?v=construcao-20261208-1';
+import { raioMetalico, raioIonico, IONICO_NC, byZ, RETICULOS } from './dados.js?v=construcao-20261208-2';
 
 const SQ3 = Math.sqrt(3), SQ2 = Math.sqrt(2);
 const dist2 = (p, c) => (p[0] - c[0]) ** 2 + (p[1] - c[1]) ** 2 + (p[2] - c[2]) ** 2;

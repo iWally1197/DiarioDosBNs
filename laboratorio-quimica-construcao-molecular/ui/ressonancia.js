@@ -47,7 +47,7 @@ const bt = (m, rot, modo) => `<button type="button" class="cm-pbtn${modo === m ?
 /* seção do painel: convite (desativada) ou explicação completa (ativada) */
 export function painelRessonancia(ativa, modo = 'I', sigmaPi = true) {
   if (!ativa) {
-    return `<section class="cm-p-sec cm-rs" aria-label="Ressonância do benzeno">
+    return `<section class="cm-p-sec cm-rs cm-rs-convite" aria-label="Ressonância do benzeno">
       <h3 class="cm-p-sub">Ressonância do benzeno</h3>
       <div class="cm-p-svg">${svgRessonancia('')}</div>
       <p class="cm-p-nota">As ligações duplas do benzeno podem ser escritas de duas formas. Veja na bancada por que nenhuma delas descreve a molécula real sozinha.</p>
