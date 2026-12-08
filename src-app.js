@@ -588,6 +588,16 @@ async function loadTeacherTools(root,user) {
 }
 
 async function renderAdmin(user) {
+  // painel novo (menu lateral e páginas); as ferramentas antigas continuam dentro de #admin-tools
+  try {
+    const m=await import('/admin/painel/painel.js?v=painel-20261208-1');
+    const root=m.montarPainel({supabase,user,main,h:{mensagemSegura,wireLogout}});
+    await loadAdminTools(root,user);
+    return;
+  } catch(error) { console.warn('Painel novo indisponível; usando o anterior.', error); }
+  return renderAdminAnterior(user);
+}
+async function renderAdminAnterior(user) {
   replaceMain('Painel administrativo',`${profileHeader(user,{role:'admin'},'Painel administrativo','Gerencie publicação, usuários, cursos e arquivos. O cadastro público não pode criar administradores.')}
     <div class="account-shortcuts"><a href="/perfil/">Meu perfil</a><a href="/admin-laboratorios/">Laboratórios</a><a href="/admin/questoes/">Banco de questões</a><a href="/">Ver site</a></div><div id="admin-tools" class="staff-workspace"><p role="status">Carregando dados administrativos…</p></div>`);wireLogout();
   await loadAdminTools(document.querySelector('#admin-tools'),user);

@@ -352,3 +352,37 @@ begin
   execute 'reset role';
   raise exception 'RESULTADO (% falha(s)): %', falhas, r;
 end $$;
+
+-- Painel administrativo, etapa 1 (08/12/2026). Precisa da migração 20261208200000. Transação sempre desfeita.
+do $$
+declare v_admin uuid; v_aluno uuid; j jsonb; n bigint; r text := ''; falhas int := 0;
+begin
+  select user_id into v_admin from public.user_roles where role = 'admin' limit 1;
+  select user_id into v_aluno from public.user_roles where role = 'aluno' limit 1;
+  perform set_config('request.jwt.claims', json_build_object('sub', v_aluno, 'role', 'authenticated', 'aal', 'aal1')::text, true);
+  execute 'set local role authenticated';
+  begin perform public.admin_painel_resumo(); r := r || 'A1 FALHA aluno leu resumo; '; falhas := falhas + 1; exception when others then r := r || 'A1 OK aluno barrado; '; end;
+  begin perform * from public.admin_listar_usuarios(); r := r || 'A2 FALHA aluno listou; '; falhas := falhas + 1; exception when others then r := r || 'A2 OK; '; end;
+  begin perform public.admin_estado_sistema(); r := r || 'A3 FALHA; '; falhas := falhas + 1; exception when others then r := r || 'A3 OK; '; end;
+  begin perform * from public.admin_auditoria(); r := r || 'A4 FALHA; '; falhas := falhas + 1; exception when others then r := r || 'A4 OK; '; end;
+  perform set_config('request.jwt.claims', json_build_object('sub', v_admin, 'role', 'authenticated', 'aal', 'aal1')::text, true);
+  begin perform public.admin_painel_resumo(); r := r || 'A5 FALHA admin sem 2º fator; '; falhas := falhas + 1; exception when others then r := r || 'A5 OK admin sem código barrado; '; end;
+  perform set_config('request.jwt.claims', json_build_object('sub', v_admin, 'role', 'authenticated', 'aal', 'aal2')::text, true);
+  j := public.admin_painel_resumo();
+  r := r || 'B1 resumo alunos=' || (j #>> '{contas,alunos}') || ' profs=' || (j #>> '{contas,professores_aprovados}') || ' pend=' || (j #>> '{pendencias,professores}') || ' questoes=' || (j #>> '{conteudo,questoes}') || ' semanas=' || jsonb_array_length(j -> 'semanas') || '; ';
+  if (j #>> '{contas,alunos}')::int = (select students from public.public_account_counts) and (j #>> '{contas,professores_aprovados}')::int = (select teachers from public.public_account_counts)
+    then r := r || 'B2 OK bate com os contadores públicos; '; else r := r || 'B2 FALHA diverge dos contadores; '; falhas := falhas + 1; end if;
+  select count(*), max(total) into n from public.admin_listar_usuarios('', '', '', 5, 0);
+  r := r || 'C1 lista página=' || n || '; ';
+  select count(*) into n from public.admin_listar_usuarios('', 'professor', '', 100, 0); r := r || 'C2 professores=' || n || '; ';
+  select count(*) into n from public.admin_listar_usuarios('@', '', '', 100, 0); r := r || 'C3 busca por e-mail=' || n || '; ';
+  select count(*) into n from public.admin_listar_usuarios('', '', 'sem_confirmar', 100, 0); r := r || 'C4 sem confirmar=' || n || '; ';
+  j := public.admin_usuario_detalhe(v_aluno);
+  if j ? 'atividade' and j #> '{perfil}' ? 'display_name' and not (j #> '{perfil}' ? 'avatar_path') then r := r || 'D1 OK ficha sem foto embutida; '; else r := r || 'D1 FALHA ficha; '; falhas := falhas + 1; end if;
+  select count(*) into n from public.admin_exclusoes_agendadas(); r := r || 'D2 exclusões=' || n || '; ';
+  select count(*) into n from public.admin_auditoria('', 50, null); r := r || 'E1 auditoria=' || n || '; ';
+  select count(*) into n from public.admin_auditoria('teacher_verifications', 50, null); r := r || 'E2 verificações=' || n || '; ';
+  j := public.admin_estado_sistema(); r := r || 'F1 tarefas=' || jsonb_array_length(j -> 'tarefas') || ' banco_mb=' || (j ->> 'banco_mb') || '; ';
+  execute 'reset role';
+  raise exception 'RESULTADO (% falha(s)): %', falhas, r;
+end $$;
