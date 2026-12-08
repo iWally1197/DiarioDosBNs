@@ -395,10 +395,10 @@
 ## 08/12/2026 — Tema e recuperação de senha
 - Botão de tema ligado em todas as páginas (`bindTheme` em `ds.js`; o cabeçalho `data-nav="2"` saía antes de ligá-lo).
 - Intervalo de 60 s na recuperação de senha (`window.dbnRecuperacao` em `ds.js`).
-- **Pendente:** migração dos contadores (aluno confirmado; professor aprovado) ainda não aplicada no Supabase; conferir no servidor o intervalo de 60 s do Auth.
+- **Pendente:** conferir no servidor o intervalo de 60 s do Auth.
 
 ## 08/12/2026 — Recuperação de senha
 - A tela de nova senha exige sessão vinda do e-mail (`amr` recovery/otp), pede o segundo fator e segue a política do servidor (10+, minúscula, maiúscula, número).
 - Testado no Supabase real: troca sem sessão 401, token forjado 403, link inventado 403, código inventado 404.
 - Pendente do proprietário: teste com e-mail real; ativar **Secure password change**; conferir validade do link (até 1 h).
-- Contadores: SQL pronto em `supabase/pendentes/`.
+- Contadores: migração `20261208180614_contadores_reais` aplicada e testada (10 alunos, 2 professores).
