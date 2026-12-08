@@ -1,14 +1,14 @@
 /* Diário dos BNs — Construção Molecular 3D: painel de informações (átomo, ligação, molécula, composto iônico,
    cristal, metal). Gera HTML; os botões usam data-acao e são tratados pelo controlador. */
-import { byZ, categoryOf, corHex, en, eletronsValencia, cargasIon, estruturaMetal, RETICULOS, pontoFusao, comprimentoLigacao, raioIonico, raioAtomico, raioMetalico, classe } from '../quimica/dados.js?v=construcao-20261203-2';
-import { supCarga, IONICOS } from '../quimica/biblioteca.js?v=construcao-20261203-2';
-import { geometriaDoAtomo, angulosDistintos } from '../quimica/geometria.js?v=construcao-20261203-2';
-import { polaridadeLigacao, explicarLigacao, opcoesLigacao, deltaEN } from '../quimica/regras.js?v=construcao-20261203-2';
-import { textoPolaridade } from '../quimica/polaridade.js?v=construcao-20261203-2';
-import { forcaPredominante, TIPOS_IMF, eletronsTotais } from '../quimica/intermolecular.js?v=construcao-20261203-2';
-import { tipoCristal, TIPOS_CRISTAL } from '../quimica/cristais.js?v=construcao-20261203-2';
-import { comportamento, massaTexto } from './tabela.js?v=construcao-20261203-2';
-import { svgEstrutural } from './estrutural.js?v=construcao-20261203-2';
+import { byZ, categoryOf, corHex, en, eletronsValencia, cargasIon, estruturaMetal, RETICULOS, pontoFusao, comprimentoLigacao, raioIonico, raioAtomico, raioMetalico, classe } from '../quimica/dados.js?v=construcao-20261208-1';
+import { supCarga, IONICOS } from '../quimica/biblioteca.js?v=construcao-20261208-1';
+import { geometriaDoAtomo, angulosDistintos } from '../quimica/geometria.js?v=construcao-20261208-1';
+import { polaridadeLigacao, explicarLigacao, opcoesLigacao, deltaEN } from '../quimica/regras.js?v=construcao-20261208-1';
+import { textoPolaridade } from '../quimica/polaridade.js?v=construcao-20261208-1';
+import { forcaPredominante, TIPOS_IMF, eletronsTotais } from '../quimica/intermolecular.js?v=construcao-20261208-1';
+import { tipoCristal, TIPOS_CRISTAL } from '../quimica/cristais.js?v=construcao-20261208-1';
+import { comportamento, massaTexto } from './tabela.js?v=construcao-20261208-1';
+import { svgEstrutural } from './estrutural.js?v=construcao-20261208-1';
 
 const esc = (t) => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const num = (x, d = 1) => Number(x).toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: d });

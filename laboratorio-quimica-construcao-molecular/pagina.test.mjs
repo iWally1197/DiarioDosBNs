@@ -8,7 +8,7 @@ import { EXPERIMENTOS } from './ui/experimentos.js';
 import { MOLECULAS } from './quimica/biblioteca.js';
 
 const read = (p) => readFile(new URL(p, import.meta.url), 'utf8');
-const VERSION = 'construcao-20261203-2';
+const VERSION = 'construcao-20261208-1';
 
 test('as duas cópias da página são iguais e carregam o laboratório com a mesma versão', async () => {
   const a = await read('./index.html'), b = await read('../laboratorio-quimica-construcao-molecular.html');
@@ -77,4 +77,20 @@ test('seis experimentos guiados com passos verificáveis, perguntas e conclusão
     assert.ok(e.perguntas.length >= 2 && e.desafios.length >= 1 && e.conclusao.length > 80);
   }
   for (const id of ['h2o', 'nh3', 'hcl', 'co2', 'ch4']) assert.ok(MOLECULAS.some((m) => m.id === id), id);
+});
+
+test('ressonância do benzeno: convite, modos, σ/π e explicação de que não é movimento físico', async () => {
+  const { painelRessonancia, svgRessonancia, LEGENDAS } = await import('./ui/ressonancia.js');
+  assert.match(painelRessonancia(false), /data-acao="res-abrir"[^>]*>Visualizar ressonância/);
+  const p = painelRessonancia(true, 'hibrido', true);
+  for (const m of ['I', 'II', 'animar', 'hibrido']) assert.match(p, new RegExp(`data-modo="${m}"`));
+  assert.match(p, /data-acao="res-sigmapi"/);
+  assert.match(p, /não fica trocando/);
+  assert.match(p, /139 pm/);
+  assert.match(p, /4n \+ 2/);
+  assert.match(svgRessonancia('hibrido'), /<circle[^>]*cm-rs-anel/);
+  assert.match(LEGENDAS.troca, /não a molécula/);
+  const html = await read('./index.html');
+  for (const id of ['cm-res', 'cm-res-legenda', 'cm-res-sp', 'cm-res-x']) assert.match(html, new RegExp(`id="${id}"`));
+  for (const m of ['I', 'II', 'animar', 'hibrido']) assert.match(html, new RegExp(`data-res="${m}"`));
 });

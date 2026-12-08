@@ -367,3 +367,47 @@ html.cm-tela-cheia .site-header, html.cm-tela-cheia .site-footer, html.cm-tela-c
   .cm-el, .cm-toast, .cm-p-prog span { transition: none; }
   .cm-pop { animation: none; }
 }
+
+/* ---------- ressonância do benzeno (barra sobre a bancada, rótulos σ/π e diagrama do painel) ---------- */
+.cm-res { position: absolute; z-index: 5; left: 50%; bottom: 14px; transform: translateX(-50%); display: grid; justify-items: center; gap: 8px; width: max-content; max-width: calc(100% - 24px); pointer-events: none; }
+.cm-res[hidden] { display: none; }
+.cm-res-barra { pointer-events: auto; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 3px; padding: 4px; border: 1px solid rgba(170, 190, 230, .22); border-radius: 999px; background: rgba(14, 16, 22, .92); box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }
+.cm-res-barra button { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 13px; border: 0; border-radius: 999px; background: transparent; color: #b9c3d6; font: 500 .82rem var(--font); cursor: pointer; }
+.cm-res-barra button svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.cm-res-barra button:hover { color: #fff; }
+.cm-res-barra button:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+.cm-res-barra button[aria-pressed="true"] { background: rgba(245, 195, 92, .2); color: #ffe3a3; box-shadow: inset 0 0 0 1px rgba(245, 195, 92, .55); }
+.cm-res-barra #cm-res-sp { font-family: var(--mono); }
+.cm-res-barra #cm-res-sp[aria-pressed="true"] { background: rgba(92, 158, 255, .18); color: #b9d4ff; box-shadow: inset 0 0 0 1px rgba(92, 158, 255, .5); }
+.cm-res-sep { width: 1px; height: 20px; margin: 0 3px; background: rgba(255, 255, 255, .14); }
+.cm-res-barra .cm-res-x { width: 34px; padding: 0; justify-content: center; font-size: 1.2rem; }
+.cm-res-legenda { margin: 0; max-width: 560px; padding: 7px 13px; border-radius: 10px; background: rgba(14, 16, 22, .86); color: #e3e9f3; font-size: .84rem; line-height: 1.4; text-align: center; }
+.cm-res-legenda:empty { display: none; }
+.cm-palco:has(.cm-res:not([hidden])) .cm-toast { bottom: 118px; }
+.cm-rot.is-sigma { color: #e9edf5; font: 600 .78rem var(--mono); opacity: .9; }
+.cm-rot.is-pi { color: #8fb8ff; font: 700 .82rem var(--mono); }
+.cm-rot.is-pi-centro { padding: 2px 8px; border-radius: 999px; background: rgba(12, 18, 34, .78); border: 1px solid rgba(120, 170, 255, .45); text-shadow: none; }
+.cm-rs-svg { width: 100%; height: auto; display: block; }
+.cm-rs-svg .cm-rs-sigma { fill: none; stroke: #8f98aa; stroke-width: 2.2; stroke-linejoin: round; }
+.cm-rs-svg .cm-rs-pi { stroke: #8f98aa; stroke-width: 2.2; stroke-linecap: round; }
+.cm-rs-svg .cm-rs-anel { fill: none; stroke: #8f98aa; stroke-width: 2.2; }
+.cm-rs-svg .is-ativo .cm-rs-sigma, .cm-rs-svg .is-ativo .cm-rs-pi, .cm-rs-svg .is-ativo .cm-rs-anel { stroke: #f5c35c; }
+.cm-rs-svg .is-ativo .cm-rs-pi, .cm-rs-svg .is-ativo .cm-rs-anel { stroke: #8fb8ff; }
+.cm-rs-svg .cm-rs-rot { fill: #b9c3d6; font: 600 11px var(--mono, monospace); text-anchor: middle; }
+.cm-rs-svg .cm-rs-seta line, .cm-rs-svg .cm-rs-seta path { stroke: #d6dce8; stroke-width: 1.8; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.cm-rs-svg .cm-rs-igual { fill: #d6dce8; font: 600 18px var(--font, sans-serif); }
+.cm-rs-modos { margin-top: 4px; }
+.cm-rs-check { display: flex; align-items: center; gap: 8px; margin: 8px 0 2px; color: #d6dce8; font-size: .82rem; cursor: pointer; }
+.cm-rs-check input { width: 16px; height: 16px; accent-color: #5c9eff; }
+.cm-rs-lista { margin: 4px 0 0; padding: 0; list-style: none; display: grid; gap: 7px; font-size: .8rem; line-height: 1.45; color: #c9d1df; }
+.cm-rs-lista b { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 6px; border-radius: 6px; font: 700 .8rem var(--mono); }
+.cm-rs-k-sigma { background: rgba(233, 237, 245, .12); color: #e9edf5; }
+.cm-rs-k-pi { background: rgba(92, 158, 255, .18); color: #b9d4ff; }
+@media (max-width: 640px) {
+  .cm-res { bottom: 8px; width: calc(100% - 16px); gap: 6px; }
+  .cm-res-barra { flex-wrap: nowrap; justify-content: flex-start; max-width: 100%; overflow-x: auto; scrollbar-width: none; border-radius: 14px; }
+  .cm-res-barra button { flex: none; min-height: 32px; padding: 0 9px; font-size: .76rem; }
+  .cm-res-barra button svg { display: none; }
+  .cm-res-legenda { padding: 5px 9px; font-size: .72rem; }
+  .cm-palco:has(.cm-res:not([hidden])) .cm-toast { bottom: auto; top: 10px; }
+}

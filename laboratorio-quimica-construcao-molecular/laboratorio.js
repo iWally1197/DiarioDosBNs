@@ -1,20 +1,21 @@
 /* Diário dos BNs — Laboratório de Construção Molecular 3D: controlador da página.
    Liga a tabela periódica, a bancada (estado químico), o palco 3D e o painel. A química fica em ./quimica/,
    o desenho em ./render/ e as partes da interface em ./ui/. */
-import { Bancada, rotEixo, multR, aplicarR } from './quimica/bancada.js?v=construcao-20261203-2';
-import { analisarBancada } from './quimica/analise.js?v=construcao-20261203-2';
-import { opcoesLigacao, podeFormarMetal } from './quimica/regras.js?v=construcao-20261203-2';
-import { Geometria, posicoesIniciais, raioBola, vet as v } from './quimica/geometria.js?v=construcao-20261203-2';
-import { dipolos, cargasParciais } from './quimica/polaridade.js?v=construcao-20261203-2';
-import { interacoes } from './quimica/intermolecular.js?v=construcao-20261203-2';
-import { sitiosMetal, cristalIonico, tipoCristal } from './quimica/cristais.js?v=construcao-20261203-2';
-import { MOLECULAS, IONICOS, lerSpec, molecula, supCarga } from './quimica/biblioteca.js?v=construcao-20261203-2';
-import { byZ, zOf, cor, corHex, raioVdW, raioIonico, raioMetalico, raioAtomico, estruturaMetal, cargaIonPadrao, eletronsDeslocalizados, comprimentoLigacao, en } from './quimica/dados.js?v=construcao-20261203-2';
-import { Palco } from './render/palco.js?v=construcao-20261203-2';
-import { TabelaLateral } from './ui/tabela.js?v=construcao-20261203-2';
-import { painelAtomo, painelLigacao, painelEstrutura, painelForcas, painelGeral, painelExperimento } from './ui/painel.js?v=construcao-20261203-2';
-import { svgEstrutural } from './ui/estrutural.js?v=construcao-20261203-2';
-import { EXPERIMENTOS, experimento } from './ui/experimentos.js?v=construcao-20261203-2';
+import { Bancada, rotEixo, multR, aplicarR } from './quimica/bancada.js?v=construcao-20261208-1';
+import { analisarBancada } from './quimica/analise.js?v=construcao-20261208-1';
+import { opcoesLigacao, podeFormarMetal } from './quimica/regras.js?v=construcao-20261208-1';
+import { Geometria, posicoesIniciais, raioBola, vet as v } from './quimica/geometria.js?v=construcao-20261208-1';
+import { dipolos, cargasParciais } from './quimica/polaridade.js?v=construcao-20261208-1';
+import { interacoes } from './quimica/intermolecular.js?v=construcao-20261208-1';
+import { sitiosMetal, cristalIonico, tipoCristal } from './quimica/cristais.js?v=construcao-20261208-1';
+import { MOLECULAS, IONICOS, lerSpec, molecula, supCarga } from './quimica/biblioteca.js?v=construcao-20261208-1';
+import { byZ, zOf, cor, corHex, raioVdW, raioIonico, raioMetalico, raioAtomico, estruturaMetal, cargaIonPadrao, eletronsDeslocalizados, comprimentoLigacao, en } from './quimica/dados.js?v=construcao-20261208-1';
+import { Palco } from './render/palco.js?v=construcao-20261208-1';
+import { TabelaLateral } from './ui/tabela.js?v=construcao-20261208-1';
+import { painelAtomo, painelLigacao, painelEstrutura, painelForcas, painelGeral, painelExperimento } from './ui/painel.js?v=construcao-20261208-1';
+import { svgEstrutural } from './ui/estrutural.js?v=construcao-20261208-1';
+import { EXPERIMENTOS, experimento } from './ui/experimentos.js?v=construcao-20261208-1';
+import { painelRessonancia, LEGENDAS } from './ui/ressonancia.js?v=construcao-20261208-1';
 
 const $ = (s) => document.querySelector(s);
 const Y0 = 1.8; // altura do plano onde os átomos são colocados (Å acima da bancada)
@@ -34,7 +35,8 @@ const S = {
   pilha: [], futuro: [], tweens: new Map(),
   pol: new Map(), imf: [], quadro: 0,
   exp: null, feitos: new Set(), marcas: new Set(),
-  painelSujo: true, ultimoPainel: '', ultimoPainelT: 0
+  painelSujo: true, ultimoPainel: '', ultimoPainelT: 0,
+  res: null // ressonância do benzeno (visualização didática)
 };
 
 /* ---------- elementos da página ---------- */
@@ -123,7 +125,8 @@ function estadoDesenho(dt) {
   if (S.anunciar) { S.anunciar = false; anunciar(A); verificarExperimento(A); }
   const temIonico = [...b.ligacoes.values()].some((l) => l.tipo === 'ionica');
   const temMetal = [...b.grupos.values()].some((g) => g.tipo === 'metal');
-  const angulos = angulosVisiveis(A);
+  const res = passoRessonancia(A, dt);
+  const angulos = res ? [] : angulosVisiveis(A); // na ressonância, os arcos de ângulo esconderiam o centro do anel
   S.angulosVis = angulos;
   return {
     b, modo: S.modo, estilo: S.estilo, sel: S.sel, selLig: S.selLig, hover: S.hover, pendente: S.pendente,
@@ -132,12 +135,12 @@ function estadoDesenho(dt) {
     estado: (a) => { const u = A.unidades[A.porAtomo.get(a.id)]; return u?.estado === 'completa' ? 'ok' : 'x'; },
     grupoDe: (a) => (a.grupo != null ? b.grupos.get(a.grupo) : null),
     mostrarPares: S.mostrarPares, mostrarVagas: S.mostrarVagas && S.modo === 'construir', mostrarEletrons: S.mostrarEletrons, mostrarArranjo: S.mostrarArranjo,
-    angulos, pol: S.pol, imf: S.imf, nuvens: S.nuvens,
+    angulos, pol: S.pol, imf: S.imf, nuvens: S.nuvens, res,
     cargaParcial: (a) => { const ui = A.porAtomo.get(a.id); const p = S.pol.get(ui); return p ? p.q.get(a.id) : null; },
     raioNuvem: (a) => raioVdW(a.z) / 100 * 0.8,
     rotulos: () => rotulos(A),
-    animando: mov > 1e-4 || S.tweens.size > 0,
-    animacaoContinua: !reduzido() && ((temMetal && S.mostrarEletrons) || temIonico || (S.modo === 'forcas' && S.imf.length > 0) || !!S.pegando)
+    animando: mov > 1e-4 || S.tweens.size > 0 || !!res?.mudando,
+    animacaoContinua: !reduzido() && ((temMetal && S.mostrarEletrons) || temIonico || (S.modo === 'forcas' && S.imf.length > 0) || !!S.pegando || !!res)
   };
 }
 
@@ -164,6 +167,7 @@ function rotulos(A) {
       }
     }
   }
+  if (S.res?.sigmaPi && S.res.ok) out.push(...rotulosRessonancia());
   for (const g of S.angulosVis || []) if (g.rot2) out.push({ id: `g${g.centro}-${g.i}-${g.j}`, texto: `${num(Math.round(g.valor * 2) / 2, 1)}°`, pos: g.rot2, cls: 'is-ang' });
   return out;
 }
@@ -1055,11 +1059,18 @@ function atualizarPainel(A) {
   if (S.modo === 'forcas') html += painelForcas(c);
   if (!S.sel.size && !S.selLig) html += est && A.estruturas.length === 1 ? painelEstrutura(c, est) : '';
   if (!S.sel.size && !S.selLig) html += painelGeral(c);
+  // ressonância do benzeno: convite quando a molécula está na tela; explicação completa quando ativa
+  if (S.res) html = painelRessonancia(true, S.res.modo, S.res.sigmaPi) + html;
+  else if (anelDoBenzeno(est)) {
+    const i = html.indexOf('aria-label="Molécula"'), fim = i < 0 ? -1 : html.indexOf('</section>', i);
+    html = fim < 0 ? painelRessonancia(false) + html : html.slice(0, fim + 10) + painelRessonancia(false) + html.slice(fim + 10);
+  }
   if (html !== S.ultimoPainel) {
     const rolagem = painel.scrollTop;
     const foco = document.activeElement && painel.contains(document.activeElement) ? document.activeElement.dataset.acao : null;
     painel.innerHTML = html;
-    painel.scrollTop = rolagem;
+    painel.scrollTop = S.painelTopo ? 0 : rolagem;
+    S.painelTopo = false;
     if (foco) painel.querySelector(`[data-acao="${foco}"]`)?.focus({ preventScroll: true });
     S.ultimoPainel = html;
   }
@@ -1100,9 +1111,148 @@ painel.addEventListener('click', (e) => {
     case 'exemplo': inserirExemplo(bt.dataset.ex); break;
     case 'fechar-exp': S.exp = null; S.feitos.clear(); break;
     case 'limpar': limpar(); break;
+    case 'res-abrir': abrirRessonancia(estruturaSelecionada(analisar())); break;
+    case 'res-fechar': fecharRessonancia(); break;
+    case 'res-modo': modoRessonancia(bt.dataset.modo); break;
+    case 'res-sigmapi': if (S.res) { S.res.sigmaPi = bt.checked; atualizarBarraRes(); } break;
     default: break;
   }
   S.painelSujo = true; atualizarBotoes(); palco.kick();
+});
+
+/* ---------- ressonância do benzeno ----------
+   Visualização didática: os átomos e as ligações σ ficam parados; só muda o desenho das ligações π
+   (estrutura de Kekulé I, II ou o híbrido com o círculo). Não representa troca física das duplas. */
+const resBarra = $('#cm-res');
+const resLegenda = $('#cm-res-legenda');
+function anelDoBenzeno(est) {
+  if (!est || est.tipo !== 'molecula') return null;
+  const u = est.unidades[0];
+  if (!u || u.conhecida?.id !== 'c6h6' || u.estado !== 'completa') return null;
+  const arom = S.geo.aromaticas;
+  if (!arom?.size) return null;
+  const ligs = [...b.ligacoes.values()].filter((l) => arom.has(l.id) && u.ids.includes(l.a));
+  if (ligs.length !== 6) return null;
+  // ordem dos carbonos ao redor do anel
+  const viz = new Map();
+  for (const l of ligs) { for (const [x, y] of [[l.a, l.b], [l.b, l.a]]) { if (!viz.has(x)) viz.set(x, []); viz.get(x).push(y); } }
+  if (viz.size !== 6 || [...viz.values()].some((n) => n.length !== 2)) return null;
+  const anel = [Math.min(...viz.keys())];
+  while (anel.length < 6) { const atual = anel[anel.length - 1], ant = anel[anel.length - 2]; const prox = viz.get(atual).find((x) => x !== ant && !anel.includes(x)); if (prox == null) return null; anel.push(prox); }
+  const ligsOrdem = anel.map((x, i) => b.entre(x, anel[(i + 1) % 6])?.id);
+  if (ligsOrdem.some((x) => x == null)) return null;
+  return { anel, ligsOrdem, ids: [...u.ids] };
+}
+function abrirRessonancia(est) {
+  const r = anelDoBenzeno(est);
+  if (!r) { toast('Selecione uma molécula de benzeno (C₆H₆) completa para ver a ressonância.'); return; }
+  if (S.modo !== 'construir') definirModo('construir');
+  S.res = { ...r, ok: true, modo: 'I', sigmaPi: true, wI: 0, wII: 0, h: 0, t: 0, fase: 'I' };
+  S.sel = new Set(); S.selLig = null; S.pendente = null;
+  resBarra.hidden = false;
+  atualizarBarraRes();
+  enquadrarAnel();
+  S.painelTopo = true;
+  toast('Ressonância: compare as estruturas de Kekulé e o híbrido. Os átomos não se movem; muda só a representação.');
+  S.painelSujo = true; palco.kick();
+}
+function fecharRessonancia() {
+  S.res = null; resBarra.hidden = true; S.painelSujo = true; palco.kick();
+  $('#cm-canvas').focus({ preventScroll: true });
+}
+function modoRessonancia(m) {
+  if (!S.res || !['I', 'II', 'animar', 'hibrido'].includes(m)) return;
+  S.res.modo = m; S.res.t = 0;
+  atualizarBarraRes(); S.painelSujo = true; palco.kick();
+}
+function atualizarBarraRes() {
+  if (!S.res) return;
+  for (const x of resBarra.querySelectorAll('[data-res]')) x.setAttribute('aria-pressed', String(x.dataset.res === S.res.modo));
+  const sp = $('#cm-res-sp'); sp.setAttribute('aria-pressed', String(S.res.sigmaPi));
+}
+function legendaRes(chave) {
+  if (!S.res || S.res.legenda === chave) return;
+  S.res.legenda = chave;
+  resLegenda.textContent = LEGENDAS[chave];
+}
+function enquadrarAnel() {
+  const pts = S.res.ids.map((id) => b.atomo(id).p);
+  const c = centroDe(S.res.anel);
+  const p = S.res.anel.map((id) => b.atomo(id).p);
+  let n = v.norm(v.cross(v.sub(p[1], p[0]), v.sub(p[2], p[0])));
+  if (n[1] < 0) n = v.sc(n, -1);
+  // olha quase de frente para o anel, inclinado ~32° para ainda perceber o 3D
+  let lado = v.sub(p[0], c); lado = v.norm(v.sub(lado, v.sc(n, v.dot(lado, n))));
+  if (lado[1] > 0) lado = v.sc(lado, -1);
+  const dir = v.norm(v.add(v.sc(n, Math.cos(0.56)), v.sc(lado, Math.sin(0.56))));
+  palco.margemDireita = 0;
+  palco.enquadrar(pts, { yaw: Math.atan2(dir[0], dir[2]), pitch: Math.max(-0.2, Math.min(1.45, Math.asin(Math.max(-1, Math.min(1, dir[1]))))) });
+}
+/* avança os pesos de cada representação e devolve o que o palco precisa para desenhar */
+function passoRessonancia(A, dt) {
+  const R = S.res;
+  if (!R) return null;
+  // se a molécula foi desfeita ou alterada, sai da visualização
+  if (S.quadro % 15 === 0 || !R.ok) {
+    const est = A.estruturas.find((e) => e.ids.includes(R.anel[0]));
+    const atual = anelDoBenzeno(est);
+    if (!atual || atual.anel.join() !== R.anel.join()) { fecharRessonancia(); toast('A molécula de benzeno foi alterada: a visualização da ressonância foi encerrada.'); return null; }
+  }
+  let alvoI = 0, alvoII = 0, alvoH = 0;
+  if (R.modo === 'I') { alvoI = 1; legendaRes('I'); }
+  else if (R.modo === 'II') { alvoII = 1; legendaRes('II'); }
+  else if (R.modo === 'hibrido') { alvoH = 1; legendaRes('hibrido'); }
+  else {
+    // I (pausa) → apaga → II (pausa) → apaga → I …: uma troca de desenho, nunca um deslocamento de átomos
+    R.t = (R.t + dt) % 9;
+    const t = R.t;
+    const sobe = (a, b) => (t <= a ? 0 : t >= b ? 1 : ease((t - a) / (b - a)));
+    if (reduzido()) { alvoI = t < 4.5 ? 1 : 0; alvoII = 1 - alvoI; legendaRes(alvoI ? 'I' : 'II'); }
+    else {
+      alvoI = 1 - sobe(2.6, 3.5) + sobe(8.1, 9);
+      alvoII = sobe(3.7, 4.6) - sobe(7.1, 8);
+      legendaRes(t < 2.6 ? 'I' : t < 4.6 ? 'troca' : t < 7.1 ? 'II' : 'troca');
+    }
+  }
+  const k = R.modo === 'animar' || reduzido() ? 1 : 1 - Math.exp(-dt / 0.18);
+  const antes = R.wI + R.wII + R.h;
+  R.wI += (alvoI - R.wI) * k; R.wII += (alvoII - R.wII) * k; R.h += (alvoH - R.h) * k;
+  const mudando = R.modo === 'animar' || Math.abs(R.wI + R.wII + R.h - antes) > 1e-4;
+  const idx = new Map(R.ligsOrdem.map((id, i) => [id, i]));
+  const vis = (id) => palco.vis.get(id)?.p || b.atomo(id).p;
+  return {
+    anel: R.anel, ligs: new Set(R.ligsOrdem), ligsOrdem: R.ligsOrdem, hibrido: R.h, nuvem: R.sigmaPi, mudando,
+    pi: (lid) => { const i = idx.get(lid); return (i % 2 === 0 ? R.wI : R.wII) * (1 - R.h); },
+    centro: () => R.anel.map(vis).reduce((s2, p) => v.add(s2, p), [0, 0, 0]).map((x) => x / 6),
+    normal: () => { const p = R.anel.map(vis); return v.norm(v.cross(v.sub(p[1], p[0]), v.sub(p[2], p[0]))); }
+  };
+}
+function rotulosRessonancia() {
+  const R = S.res, out = [];
+  const P = (id) => palco.vis.get(id)?.p;
+  const pts = R.anel.map(P);
+  if (pts.some((p) => !p)) return out;
+  const c = pts.reduce((s2, p) => v.add(s2, p), [0, 0, 0]).map((x) => x / 6);
+  // σ: no meio de cada ligação C–C (por fora do anel) e de cada C–H
+  R.anel.forEach((id, i) => {
+    const p = pts[i], q = pts[(i + 1) % 6];
+    const m = v.lerp ? v.lerp(p, q, 0.5) : v.sc(v.add(p, q), 0.5);
+    out.push({ id: `rs${i}`, texto: 'σ', pos: v.add(m, v.sc(v.norm(v.sub(m, c)), 0.3)), cls: 'is-sigma' });
+    const h = b.vizinhos(id, 'covalente').find((n) => !R.anel.includes(n.id));
+    if (h && P(h.id)) out.push({ id: `rh${i}`, texto: 'σ', pos: v.add(v.sc(v.add(p, P(h.id)), 0.5), v.sc(palco.up || [0, 1, 0], 0.22)), cls: 'is-sigma' });
+    // π: sobre o bastão π visível (estruturas de Kekulé)
+    const w = (i % 2 === 0 ? R.wI : R.wII) * (1 - R.h);
+    if (w > 0.6) out.push({ id: `rp${i}`, texto: 'π', pos: v.add(v.sc(v.add(p, q), 0.5), v.sc(v.norm(v.sub(c, v.sc(v.add(p, q), 0.5))), 0.5)), cls: 'is-pi' });
+  });
+  if (R.h > 0.6) out.push({ id: 'rpc', texto: '6 e⁻ π', pos: c, cls: 'is-pi is-pi-centro' });
+  return out;
+}
+resBarra.addEventListener('click', (e) => {
+  const x = e.target.closest('button');
+  if (!x) return;
+  if (x.dataset.res) modoRessonancia(x.dataset.res);
+  else if (x.id === 'cm-res-sp' && S.res) { S.res.sigmaPi = !S.res.sigmaPi; atualizarBarraRes(); S.painelSujo = true; palco.kick(); }
+  else if (x.id === 'cm-res-x') fecharRessonancia();
 });
 
 /* ---------- experimentos ---------- */

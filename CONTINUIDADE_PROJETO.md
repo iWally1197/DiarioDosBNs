@@ -437,3 +437,8 @@
 - Admin (`admin/painel/turmas.js`): capa da turma em Configurações; laboratórios recomendados e aviso "importante" em Materiais; "aceita arquivos" por atividade.
 - Teste do banco: 26 verificações em `seguranca/testes-banco.sql` (bloco "turmas dos alunos"), todas passaram.
 - Falta: tela do professor para criar questões objetivas com gabarito e lançar nota (hoje o professor só usa o fluxo antigo).
+
+## 08/12/2026 — Construção molecular: ressonância do benzeno
+- Com o benzeno (C₆H₆) completo na bancada, o painel mostra "Ressonância do benzeno" → **Visualizar ressonância**. Abre uma barra sobre a bancada: Kekulé I, Kekulé II, Animar (alterna o desenho I ↔ II passando por um estado só com σ), Híbrido (círculo no anel, ligações "1,5" tracejadas, nuvem π contínua acima e abaixo do plano) e σ · π (rótulos σ nas 12 ligações, π nas duplas, "6 e⁻ π" no híbrido).
+- Os átomos e as ligações σ nunca se movem; só o bastão π é redesenhado (render/palco.js: `ligacaoRessonancia`, `ressonancia`). Textos didáticos em `ui/ressonancia.js` (139 pm, Hückel 4n+2, ~150 kJ/mol de estabilização: 360 esperado × 208 medido na hidrogenação). Movimento reduzido: troca sem transição.
+- A visualização fecha sozinha se a molécula for alterada. Versão dos arquivos: `construcao-20261208-1`.

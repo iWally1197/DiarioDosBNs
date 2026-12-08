@@ -6,8 +6,8 @@
    • Dispersão de London: dipolos instantâneos, presentes entre TODAS as moléculas (as únicas nas apolares);
      crescem com o número de elétrons (moléculas maiores, mais polarizáveis).
    • Íon-dipolo: um íon atrai o polo de carga oposta de uma molécula polar (ex.: Na⁺ e a água). */
-import { raioVdW } from './dados.js?v=construcao-20261203-2';
-import { vet as v, angulo } from './geometria.js?v=construcao-20261203-2';
+import { raioVdW } from './dados.js?v=construcao-20261208-1';
+import { vet as v, angulo } from './geometria.js?v=construcao-20261208-1';
 
 const NOF = new Set([7, 8, 9]);
 export const TIPOS_IMF = {

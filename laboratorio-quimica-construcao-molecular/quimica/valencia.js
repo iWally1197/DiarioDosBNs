@@ -4,7 +4,7 @@
         como no NH₄⁺, no H₃O⁺, no CO e no O₃; o B com 4 fica com −1, como no BF₄⁻).
    set + hiper: estados com camada de valência expandida (elementos do 3º período em diante), permitidos só
         com ligantes muito eletronegativos — ex.: SF₆ existe, SH₆ não. hiper[X] = valência máxima com o ligante X. */
-import { byZ, classe, eletronsValencia } from './dados.js?v=construcao-20261203-2';
+import { byZ, classe, eletronsValencia } from './dados.js?v=construcao-20261208-1';
 
 export const VAL = {
   H: { base: 1, oct: 1 },

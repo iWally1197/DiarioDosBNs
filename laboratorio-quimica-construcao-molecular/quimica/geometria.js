@@ -7,7 +7,7 @@
      distorções típicas causadas pelos pares isolados (gangorra, forma de T, pirâmide quadrada…). A simples
      repulsão de pontos não acerta onde ficam os pares isolados nesses casos.
    O relaxador move os átomos aos poucos até os comprimentos de ligação e as direções previstas. */
-import { comprimentoLigacao, raioIonico, raioVdW, massa, raioCovalente } from './dados.js?v=construcao-20261203-2';
+import { comprimentoLigacao, raioIonico, raioVdW, massa, raioCovalente } from './dados.js?v=construcao-20261208-1';
 
 const v = {
   add: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],

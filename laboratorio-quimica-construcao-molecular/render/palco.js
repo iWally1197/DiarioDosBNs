@@ -352,8 +352,10 @@ export class Palco {
     }
     // ligações covalentes
     if (st.estilo !== 'preenchimento') {
+      const res = st.res;
       for (const l of b.ligacoes.values()) {
         if (l.tipo !== 'covalente') continue;
+        if (res?.ligs.has(l.id)) { this.ligacaoRessonancia(st, b, l, P); continue; }
         const A = b.atomo(l.a), B = b.atomo(l.b);
         const pa = P(l.a), pb = P(l.b);
         const ax = v3.sub(pb, pa), L = v3.len(ax);
@@ -374,6 +376,8 @@ export class Palco {
         }
       }
     }
+    // ressonância do benzeno: anel do híbrido e nuvem dos elétrons π
+    if (st.res && st.estilo !== 'preenchimento') this.ressonancia(st, P);
     // pares iônicos: atração eletrostática (sem bastão) e sinais
     for (const l of b.ligacoes.values()) {
       if (l.tipo !== 'ionica') continue;
@@ -431,6 +435,70 @@ export class Palco {
     this.sinais.draw(r, I, { additive: false });
     if (st.animacaoContinua) animando = true;
     return animando;
+  }
+
+  /* Ressonância (didática): a ligação σ fica sempre igual; o segundo bastão (π) é desenhado do lado de dentro
+     do anel com a espessura da estrutura de Kekulé que está sendo mostrada. Os átomos não se movem:
+     o que muda é só a representação desenhada. */
+  ligacaoRessonancia(st, b, l, P) {
+    const res = st.res;
+    const pa = P(l.a), pb = P(l.b);
+    const ax = v3.sub(pb, pa), L = v3.len(ax);
+    if (L < 1e-3) return;
+    const t = v3.scale(ax, 1 / L);
+    const ca = st.cor(b.atomo(l.a)), cb = st.cor(b.atomo(l.b));
+    const sl = st.selLig === l.id ? 1 : 0;
+    const ra = this.vis.get(l.a).r, rb = this.vis.get(l.b).r;
+    const ini = v3.add(pa, v3.scale(t, ra * 0.55)), fim = v3.sub(pb, v3.scale(t, rb * 0.55));
+    const meio = v3.lerp(pa, pb, 0.5);
+    this.cil.add(ini, meio, 0.1, 0.1, ca, ca, 0, sl);
+    this.cil.add(meio, fim, 0.1, 0.1, cb, cb, 0, sl);
+    const w = res.pi(l.id);
+    if (w < 0.02) return;
+    // lado de dentro do anel, no plano do anel
+    const c = res.centro();
+    const dentro = v3.sub(c, meio);
+    const d = v3.norm(v3.sub(dentro, v3.scale(t, v3.dot(dentro, t))));
+    const o = v3.scale(d, 0.22);
+    const enc = 0.16 + 0.12 * (1 - w); // o bastão π cresce a partir do meio da ligação
+    const a2 = v3.add(v3.lerp(ini, fim, enc), o), b2 = v3.add(v3.lerp(ini, fim, 1 - enc), o);
+    const m2 = v3.add(meio, o), rad = 0.058 * Math.min(1, w * 1.15);
+    this.cil.add(a2, m2, rad, rad, ca, ca, 0.08 * w, sl);
+    this.cil.add(m2, b2, rad, rad, cb, cb, 0.08 * w, sl);
+  }
+  ressonancia(st, P) {
+    const res = st.res;
+    const c = res.centro(), n = res.normal();
+    const pts = res.anel.map(P);
+    const R = pts.reduce((m, p) => m + v3.len(v3.sub(p, c)), 0) / pts.length;
+    const u = v3.norm(v3.sub(pts[0], c)), w = v3.cross(n, u);
+    const roda = (raio, desloc, k = 72) => { const out = []; for (let i = 0; i <= k; i++) { const a = i / k * Math.PI * 2; out.push(v3.add(v3.add(c, v3.scale(n, desloc)), v3.add(v3.scale(u, Math.cos(a) * raio), v3.scale(w, Math.sin(a) * raio)))); } return out; };
+    const h = res.hibrido;
+    const pulso = reduzido() ? 1 : 0.88 + 0.12 * Math.sin(this.tempo * 1.6);
+    if (h > 0.02) {
+      // círculo interno do híbrido, no plano do anel
+      const anel = roda(R * 0.56, 0);
+      this.fita.line({ camPos: this.cam.position }, anel, anel.map(() => [0.98, 0.8, 0.4, 0.95 * h]), 0.055);
+      // ligações "uma e meia": traço interrompido do lado de dentro de cada ligação C–C
+      for (let i = 0; i < 6; i++) {
+        const p = pts[i], q = pts[(i + 1) % 6];
+        const pi = v3.lerp(p, c, 0.2), qi = v3.lerp(q, c, 0.2);
+        this.tracejado(v3.lerp(pi, qi, 0.18), v3.lerp(pi, qi, 0.82), [0.78, 0.84, 0.95, 0.55 * h], 0.022, 0.2);
+      }
+    }
+    if (!res.nuvem) return;
+    // nuvem π: acima e abaixo do plano. Localizada nas duplas (Kekulé) ou contínua no anel (híbrido).
+    const cor = [0.36, 0.62, 1, 0.075];
+    for (const sinal of [1, -1]) {
+      if (h > 0.02) for (const p of roda(R, sinal * 0.62, 48)) this.brilho.add(p, 0.55, [cor[0], cor[1], cor[2], cor[3] * h * pulso], 0);
+      for (let i = 0; i < 6; i++) {
+        const lid = res.ligsOrdem[i];
+        const k = res.pi(lid) * (1 - h);
+        if (k < 0.02) continue;
+        const p = pts[i], q = pts[(i + 1) % 6];
+        for (let j = 0; j < 5; j++) this.brilho.add(v3.add(v3.lerp(p, q, 0.1 + j * 0.2), v3.scale(n, sinal * 0.62)), 0.5, [cor[0], cor[1], cor[2], cor[3] * 1.3 * k * pulso], 0);
+      }
+    }
   }
 
   /* direção perpendicular à ligação no plano dos substituintes (para ligações duplas e triplas) */
