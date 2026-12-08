@@ -434,13 +434,13 @@ async function situacaoExclusao() {
   catch { return null; }
 }
 async function renderRecuperacao(user,situacao) {
-  const m=await import('/perfil/perfil-app.js?v=perfil-20261208-1');
+  const m=await import('/perfil/perfil-app.js?v=perfil-20261208-2');
   await m.montarRecuperacao({supabase,user,main,situacao,h:{mensagemSegura,MFA_CLASSES}});
 }
 
 async function renderProfile(user,role) {
   try {
-    const m=await import('/perfil/perfil-app.js?v=perfil-20261208-1');
+    const m=await import('/perfil/perfil-app.js?v=perfil-20261208-2');
     await m.montarPerfil({supabase,user,role,main,h:{validAvatarData,compressAvatar,mensagemSegura,wireLogout,educationStages,degreeLevels,higherEducationCourses,MFA_CLASSES}});
     return;
   } catch(error) { console.warn('Perfil novo indisponível; usando o simples.', error); }

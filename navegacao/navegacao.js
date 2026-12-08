@@ -254,10 +254,27 @@ async function registrarUsoLaboratorio(token) {
     await fetch(`${c.url}/rest/v1/rpc/registrar_uso_laboratorio`, { method: 'POST', headers: { apikey: c.publishableKey, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_lab: id }) });
   } catch { /* sem registro desta vez */ }
 }
+/* tempo de uso para o perfil: um aviso por minuto com a página visível; o servidor ignora avisos repetidos */
+function iniciarPresenca() {
+  if (window.__dbnPresenca) return;
+  window.__dbnPresenca = true;
+  const avisar = async () => {
+    if (document.visibilityState !== 'visible') return;
+    const s = sessaoGuardada();
+    if (!s || Number(s.expires_at) * 1000 < Date.now()) return;
+    try {
+      const { supabaseConfig: c } = await import('/supabase-config.js');
+      await fetch(`${c.url}/rest/v1/rpc/registrar_presenca`, { method: 'POST', headers: { apikey: c.publishableKey, Authorization: `Bearer ${s.access_token}`, 'Content-Type': 'application/json' }, body: '{}' });
+    } catch { /* sem registro desta vez */ }
+  };
+  avisar();
+  setInterval(avisar, 60000);
+}
 async function verificarSessao(area, botao) {
   const sessao = sessaoGuardada();
   if (!sessao) { header.classList.remove('nav2-sessao'); return; }
   header.classList.add('nav2-sessao');
+  iniciarPresenca();
   const user = sessao.user;
   const links = linksDaConta(area);
   const q = (sel) => links.querySelector(sel);

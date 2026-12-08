@@ -386,3 +386,57 @@ begin
   execute 'reset role';
   raise exception 'RESULTADO (% falha(s)): %', falhas, r;
 end $$;
+
+-- Perfil como central pessoal (08/12/2026). Precisa da migração 20261208210000. Transação sempre desfeita.
+do $$
+declare v_prof uuid; v_a uuid; v_b uuid; v_c uuid; v_turma uuid := gen_random_uuid(); j jsonb; n int; r text := ''; falhas int := 0; ok boolean;
+begin
+  select user_id into v_prof from public.teacher_verifications where status = 'verified' limit 1;
+  select (arr->>0)::uuid, (arr->>1)::uuid, (arr->>2)::uuid into v_a, v_b, v_c from (select jsonb_agg(user_id) arr from (select user_id from public.user_roles where role = 'aluno' and status = 'active' order by user_id limit 3) y) z;
+  insert into public.classrooms (id, name, created_by) values (v_turma, 'Turma de teste', v_prof);
+  insert into public.teacher_classrooms (classroom_id, user_id) values (v_turma, v_prof) on conflict do nothing;
+  insert into public.student_classrooms (classroom_id, user_id) values (v_turma, v_a), (v_turma, v_b);
+  update public.profiles set privacy = privacy || '{"colegas": false, "bio": false}'::jsonb, bio = 'segredo' where id = v_b;
+
+  perform set_config('request.jwt.claims', json_build_object('sub', v_a, 'role', 'authenticated', 'aal', 'aal1')::text, true);
+  execute 'set local role authenticated';
+  -- validação
+  begin update public.profiles set username = 'Com Espaço' where id = v_a; r := r || 'A1 FALHA nome inválido aceito; '; falhas := falhas + 1; exception when check_violation then r := r || 'A1 OK nome inválido recusado; '; end;
+  update public.profiles set username = 'ana_teste', interest_subjects = array['Física','Química'], institution = 'Escola X' where id = v_a;
+  r := r || 'A2 OK nome válido salvo; ';
+  begin update public.profiles set interest_subjects = array['x'] where id = v_a; r := r || 'A3 FALHA disciplina curta; '; falhas := falhas + 1; exception when others then r := r || 'A3 OK disciplina curta recusada; '; end;
+  if not public.nome_usuario_livre('ana_teste') then r := r || 'A4 FALHA; '; falhas := falhas + 1; else r := r || 'A4 OK o próprio nome aparece livre; '; end if;
+  -- visibilidade
+  begin j := public.perfil_visivel(v_b); r := r || 'B1 FALHA colega sem permissão visível; '; falhas := falhas + 1; exception when others then r := r || 'B1 OK colega fechado; '; end;
+  begin j := public.perfil_visivel(v_c); r := r || 'B2 FALHA estranho visível; '; falhas := falhas + 1; exception when others then r := r || 'B2 OK fora da turma bloqueado; '; end;
+  j := public.perfil_visivel(v_prof); r := r || 'B3 OK aluno vê o professor (' || (j ->> 'relacao') || '); ';
+  select count(*) into n from public.turma_pessoas(); r := r || 'B4 aluno vê ' || n || ' pessoa(s) na turma; ';
+  execute 'reset role';
+  update public.profiles set privacy = privacy || '{"colegas": true}'::jsonb where id = v_b;
+  execute 'set local role authenticated';
+  j := public.perfil_visivel(v_b);
+  if j ->> 'relacao' = 'colega' and j ->> 'bio' is null then r := r || 'B5 OK colega liberado, bio escondida; '; else r := r || 'B5 FALHA ' || j::text || '; '; falhas := falhas + 1; end if;
+  j := public.perfil_visivel(v_a, true); if j ? 'usuario' then r := r || 'B6 OK prévia do próprio perfil; '; end if;
+  -- professor vê aluno, mas respeitando os campos
+  perform set_config('request.jwt.claims', json_build_object('sub', v_prof, 'role', 'authenticated', 'aal', 'aal1')::text, true);
+  j := public.perfil_visivel(v_b);
+  if j ->> 'relacao' = 'professor' and j ->> 'bio' is null then r := r || 'C1 OK professor vê aluno sem a bio fechada; '; else r := r || 'C1 FALHA; '; falhas := falhas + 1; end if;
+  select count(*) into n from public.turma_pessoas() where turma_id = v_turma; r := r || 'C2 professor vê ' || n || ' aluno(s); ';
+  -- favoritos e tempo
+  perform set_config('request.jwt.claims', json_build_object('sub', v_a, 'role', 'authenticated', 'aal', 'aal1')::text, true);
+  insert into public.lab_favorites (user_id, lab) values (v_a, 'mru');
+  begin insert into public.lab_favorites (user_id, lab) values (v_b, 'mru'); r := r || 'D1 FALHA favoritou por outro; '; falhas := falhas + 1; exception when others then r := r || 'D1 OK favorito só próprio; '; end;
+  perform public.registrar_presenca(); perform public.registrar_presenca();
+  select minutes into n from public.usage_days where user_id = v_a and day = (now() at time zone 'America/Sao_Paulo')::date;
+  if n = 1 then r := r || 'D2 OK presença não conta em dobro; '; else r := r || 'D2 FALHA minutos ' || n || '; '; falhas := falhas + 1; end if;
+  begin update public.usage_days set minutes = 900 where user_id = v_a; get diagnostics n = row_count; if n = 0 then r := r || 'D3 OK tempo não editável; '; else r := r || 'D3 FALHA; '; falhas := falhas + 1; end if;
+  exception when others then r := r || 'D3 OK tempo não editável; '; end;
+  -- preferências de notificação
+  if (public.meu_perfil() ->> 'username') = 'ana_teste' and public.meu_perfil() ? 'terms_version' then r := r || 'F1 OK meu_perfil completo; '; else r := r || 'F1 FALHA; '; falhas := falhas + 1; end if;
+  update public.profiles set notification_prefs = '{"turmas": false, "atividades": true, "prazos": true}' where id = v_a;
+  execute 'reset role';
+  insert into public.notifications (recipient_id, kind, title, body) values (v_a, 'new_activity', 'teste-pref', 'x'), (v_a, 'activity_review', 'teste-pref', 'x'), (v_a, 'security_alert', 'teste-pref', 'x');
+  select count(*) into n from public.notifications where recipient_id = v_a and title = 'teste-pref';
+  if n = 2 then r := r || 'E1 OK aviso de turma bloqueado, revisão e segurança entregues; '; else r := r || 'E1 FALHA ' || n || '; '; falhas := falhas + 1; end if;
+  raise exception 'RESULTADO (% falha(s)): %', falhas, r;
+end $$;
