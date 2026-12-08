@@ -5,7 +5,7 @@
    Monitoramento e Configurações são novos e leem o banco por funções que exigem administrador.
    Todo texto vindo do banco entra por textContent. */
 
-const VERSAO = 'painel-20261208-1';
+const VERSAO = 'painel-20261208-2';
 
 const ICONES = {
   painel: '<path d="M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z"/>',
@@ -29,7 +29,15 @@ const ICONES = {
   sino: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
   busca: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
   externo: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
-  fechar: '<path d="M6 6l12 12M18 6 6 18"/>'
+  fechar: '<path d="M6 6l12 12M18 6 6 18"/>',
+  mais: '<path d="M12 5v14M5 12h14"/>',
+  lista: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+  grade: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+  voltar: '<path d="M19 12H5M12 19l-7-7 7-7"/>',
+  copiar: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>',
+  arquivo: '<path d="M3 4h18v5H3zM5 9v11h14V9M10 13h4"/>',
+  lixeira: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+  editar: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>'
 };
 
 /* Páginas. "legado" lista as seções antigas (data-admin-section) mostradas naquela página. */
@@ -43,15 +51,15 @@ const PAGINAS = [
   { grupo: 'Conteúdo', id: 'downloads', titulo: 'Central de downloads', icone: 'downloads', legado: ['downloads privados'] },
   { grupo: 'Conteúdo', id: 'laboratorios', titulo: 'Laboratórios', icone: 'laboratorios', href: '/admin-laboratorios/' },
   { grupo: 'Conteúdo', id: 'questoes', titulo: 'Banco de questões', icone: 'questoes', href: '/admin/questoes/' },
-  { grupo: 'Turmas', id: 'turmas', titulo: 'Turmas e salas', icone: 'turmas', legado: ['turmas e atividades', 'turmas'] },
-  { grupo: 'Turmas', id: 'atividades', titulo: 'Atividades', icone: 'atividades', legado: ['atividades'] },
+  { grupo: 'Turmas', id: 'turmas', titulo: 'Turmas e salas', icone: 'turmas' },
+  { grupo: 'Turmas', id: 'atividades', titulo: 'Atividades', icone: 'atividades', legado: ['atividades', 'turmas e atividades'] },
   { grupo: 'Apoio', id: 'pix', titulo: 'PIX e contribuições', icone: 'pix', legado: ['configuração do pix'] },
   { grupo: 'Análise', id: 'relatorios', titulo: 'Relatórios', icone: 'relatorios' },
   { grupo: 'Análise', id: 'monitoramento', titulo: 'Monitoramento', icone: 'monitoramento' },
   { grupo: 'Sistema', id: 'configuracoes', titulo: 'Configurações', icone: 'configuracoes' },
   { grupo: 'Sistema', id: 'outras', titulo: 'Outras ferramentas', icone: 'outras', legado: [] }
 ];
-const OCULTAS = new Set(['usuários', 'laboratórios', 'banco de questões']); // substituídas pelo painel novo ou por links
+const OCULTAS = new Set(['usuários', 'laboratórios', 'banco de questões', 'turmas']); // substituídas pelo painel novo ou por links
 const PAPEL = { aluno: 'Aluno', professor: 'Professor', escola: 'Escola', admin: 'Administrador' };
 const SITUACAO = { active: 'Ativa', pending: 'Pendente', blocked: 'Bloqueada' };
 const VERIFICACAO = { verified: 'Verificado', pending: 'Aguardando', review: 'Em revisão', rejected: 'Recusado', blocked: 'Suspenso' };
@@ -270,19 +278,35 @@ export function montarPainel({ supabase, user, main, h }) {
   /* ---------- navegação entre páginas */
   const carregadas = new Set();
   let atual = '';
-  function irPara(id) {
-    const p = PAGINAS.find((x) => x.id === id && !x.href) || PAGINAS[0];
+  let rotaAtual = '';
+  let moduloTurmas = null;
+  function irPara(idCompleto, forcar = false) {
+    const [base, ...resto] = String(idCompleto || '').split('/');
+    const sub = resto.join('/');
+    const p = PAGINAS.find((x) => x.id === base && !x.href) || PAGINAS[0];
+    const mudouPagina = atual !== p.id;
     atual = p.id;
+    rotaAtual = `${p.id}${sub ? `/${sub}` : ''}`;
     raiz.dataset.pagina = p.id;
     tituloPagina.textContent = p.titulo;
     for (const [k, sec] of Object.entries(paginas)) sec.hidden = k !== p.id;
     for (const [k, li] of Object.entries(itens)) { if (k === p.id) li.firstChild.setAttribute('aria-current', 'page'); else li.firstChild.removeAttribute('aria-current'); }
     distribuir();
-    if (location.hash !== `#${p.id}`) history.replaceState(null, '', `${location.pathname}${location.search}#${p.id}`);
-    if (!carregadas.has(p.id)) { carregadas.add(p.id); carregar[p.id]?.(); }
-    conteudo.scrollTo?.({ top: 0 });
+    if (location.hash !== `#${rotaAtual}`) history.replaceState(null, '', `${location.pathname}${location.search}#${rotaAtual}`);
+    if (p.id === 'turmas') abrirTurmas(sub);
+    else if (!carregadas.has(p.id)) { carregadas.add(p.id); carregar[p.id]?.(); }
+    if (mudouPagina || forcar) conteudo.scrollTo?.({ top: 0 }), window.scrollTo?.({ top: 0 });
   }
-  window.addEventListener('hashchange', () => { const id = location.hash.slice(1); if (id && id !== atual) irPara(id); });
+  function abrirTurmas(sub) {
+    if (moduloTurmas) { moduloTurmas.rota(sub); return; }
+    paginas.turmas.replaceChildren(el('p', { class: 'adm-nota', role: 'status', text: 'Carregando turmas…' }));
+    import(`/admin/painel/turmas.js?v=${VERSAO}`).then((m) => {
+      moduloTurmas = m.montarTurmas({ supabase, alvo: paginas.turmas, rpc, erroTexto, abrirFicha: (id) => usuarios.abrirFicha(id), irParaPagina: irPara,
+        u: { el, svg, num, data, dataHora, selo, carregando, baixarCsv, confirmar } });
+      moduloTurmas.rota(sub);
+    }).catch(() => paginas.turmas.replaceChildren(el('p', { class: 'adm-erro', role: 'alert', text: 'A página de turmas não carregou. Atualize a página.' })));
+  }
+  window.addEventListener('hashchange', () => { const id = location.hash.slice(1); if (id && id !== rotaAtual) irPara(id); });
 
   /* ---------- ferramentas existentes: cada seção vai para a sua página (sem sair do lugar) */
   let distribuindo = 0;
@@ -698,7 +722,7 @@ export function montarPainel({ supabase, user, main, h }) {
 
   /* ---------- início */
   const inicial = location.hash.slice(1);
-  irPara(PAGINAS.some((p) => p.id === inicial && !p.href) ? inicial : 'painel');
+  irPara(PAGINAS.some((p) => p.id === inicial.split('/')[0] && !p.href) ? inicial : 'painel');
   if (!carregadas.has('painel')) atualizarPendencias();
   carregarNotificacoes();
   h.wireLogout();
