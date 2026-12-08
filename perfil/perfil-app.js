@@ -402,10 +402,17 @@ export async function montarPerfil(ctx) {
     s1.value = s2.value = ''; forca.dataset.nivel = '0'; forcaTxt.textContent = '';
     status(statusSenha, 'Senha trocada. Use a nova senha na próxima vez que entrar.');
   });
+  window.dbnRecuperacao?.vigiar(linkEmail);
   linkEmail.addEventListener('click', async () => {
+    if (window.dbnRecuperacao?.restante()) return;
     linkEmail.disabled = true;
     const { error: erro } = await supabase.auth.resetPasswordForEmail(user.email, { redirectTo: `${location.origin}/recuperar-senha/?mode=update` });
     linkEmail.disabled = false;
+    if (!erro || window.dbnRecuperacao?.limitado(erro)) {
+      window.dbnRecuperacao?.iniciar(linkEmail);
+      status(statusSenha, `Enviamos um link para ${user.email}. Confira também a caixa de spam.`, false);
+      return;
+    }
     status(statusSenha, erro ? `Não foi possível enviar o link: ${h.mensagemSegura(erro)}` : `Enviamos um link para ${user.email}. Confira também a caixa de spam.`, Boolean(erro));
   });
 

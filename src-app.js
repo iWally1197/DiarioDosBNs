@@ -277,8 +277,10 @@ function renderRecovery() {
   authShell('Recuperar senha','Informe o e-mail usado no cadastro. Se a conta existir, enviaremos um link.',`<form id="recovery-form" class="auth-form"><label for="recovery-email">E-mail</label><input id="recovery-email" type="email" autocomplete="email" required><button class="button button-primary" type="submit">Enviar link de recuperação</button><p id="form-status" class="auth-message" role="status" aria-live="polite"></p><p class="form-help">Se o e-mail não chegar, confira o spam e as configurações SMTP do projeto Supabase. O endereço cadastrado precisa estar confirmado.</p></form><div class="auth-links"><a href="/login">Voltar ao login</a></div>`);
   const recoveryForm=document.querySelector('#recovery-form');
   if(recoveryForm)recoveryForm.noValidate=true;
+  window.dbnRecuperacao?.vigiar(recoveryForm?.querySelector('button[type="submit"]'));
   recoveryForm?.addEventListener('submit',async(event)=>{
     event.preventDefault();
+    if(window.dbnRecuperacao?.restante())return;
     const email=recoveryForm.querySelector('#recovery-email').value.trim();
     const status=recoveryForm.querySelector('#form-status');
     const button=recoveryForm.querySelector('button[type="submit"]');
@@ -289,10 +291,11 @@ function renderRecovery() {
       if(!supabase)throw new Error(supabaseLoadError||'Configure o Supabase para ativar a recuperação.');
       const redirectTo=`${location.origin}${siteHref('recuperar-senha/?mode=update')}`;
       const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo});
-      if(error)throw error;
-      setStatus(status,'Solicitação enviada. Confira a caixa de entrada e o spam. Se nada chegar, verifique o SMTP em Authentication → SMTP Settings.');
+      if(error&&!window.dbnRecuperacao?.limitado(error))throw error;
+      window.dbnRecuperacao?.iniciar(button);
+      setStatus(status,window.dbnRecuperacao?.AVISO||'Solicitação enviada. Confira a caixa de entrada e o spam.');
     }catch(error){setStatus(status,authErrorMessage(error,'Falha de conexão com o Supabase. Confira sua internet e tente novamente.'),true);}
-    finally{button.disabled=false;}
+    finally{button.disabled=Boolean(window.dbnRecuperacao?.restante());}
   });
 }
 
@@ -425,7 +428,7 @@ function wireLogout() {
 
 async function renderProfile(user,role) {
   try {
-    const m=await import('/perfil/perfil-app.js?v=perfil-20261204-2');
+    const m=await import('/perfil/perfil-app.js?v=fix-20261208-1');
     await m.montarPerfil({supabase,user,role,main,h:{validAvatarData,compressAvatar,mensagemSegura,wireLogout,educationStages,degreeLevels,higherEducationCourses,MFA_CLASSES}});
     return;
   } catch(error) { console.warn('Perfil novo indisponível; usando o simples.', error); }
@@ -1198,6 +1201,11 @@ async function loadPublicAccountCounts() {
 }
 
 loadPublicAccountCounts();
+// Mantém os totais atualizados enquanto a página está aberta.
+if (document.querySelector('#public-account-counts')) {
+  setInterval(() => { if (!document.hidden) loadPublicAccountCounts(); }, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) loadPublicAccountCounts(); });
+}
 
 document.querySelector('#print-resource')?.addEventListener('click',()=>window.print());
 

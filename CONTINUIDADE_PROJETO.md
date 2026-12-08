@@ -391,3 +391,8 @@
 - **DNS (Registro.br, modo avançado):** SPF `v=spf1 -all` na raiz (o SPF e o DKIM do Resend ficam no subdomínio `auth.`), `_dmarc` único com `v=DMARC1; p=quarantine; adkim=r; aspf=r;`, `resend._domainkey.auth` (TXT) e `rsend.auth`/`send.auth` (CNAME) mantidos, `www` → `iwally1197.github.io`. Valores anteriores: `_dmarc` `p=none` e nenhum SPF na raiz (reversão: voltar a esses valores). A propagação pública ainda não tinha ocorrido às 18h (Fortaleza).
 - **Contas:** o proprietário relatou ter ativado o segundo fator no Registro.br, GitHub, Supabase e Resend e guardado os códigos de recuperação e a chave do backup fora do projeto.
 - **Pendências:** ver a Etapa 26 na seção 5.
+
+## 08/12/2026 — Tema e recuperação de senha
+- Botão de tema ligado em todas as páginas (`bindTheme` em `ds.js`; o cabeçalho `data-nav="2"` saía antes de ligá-lo).
+- Intervalo de 60 s na recuperação de senha (`window.dbnRecuperacao` em `ds.js`).
+- **Pendente:** migração dos contadores (aluno confirmado; professor aprovado) ainda não aplicada no Supabase; conferir no servidor o intervalo de 60 s do Auth.

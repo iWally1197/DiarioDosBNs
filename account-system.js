@@ -438,11 +438,16 @@
         else status(notice, 'Link confirmado. Escolha sua nova senha.', 'success');
       }).catch((error) => status(notice, messageFor(error), 'error'));
     }
+    const botaoPedido = requestForm?.querySelector('button[type="submit"]');
+    window.dbnRecuperacao?.vigiar(botaoPedido);
     bindSubmit(requestForm, async (form, client, notice) => {
+      const intervalo = window.dbnRecuperacao;
+      if (intervalo?.restante()) { intervalo.vigiar(botaoPedido); status(notice, 'Aguarde a contagem terminar para pedir outro link.', 'error'); return; }
       const redirectTo = pageUrl('recuperar-senha.html?mode=update').href;
       const { error } = await client.auth.resetPasswordForEmail(form.elements.email.value.trim(), { redirectTo });
-      if (error) throw error;
-      status(notice, 'Pedido enviado. Confira sua caixa de entrada e a pasta de spam.', 'success');
+      if (error && !intervalo?.limitado(error)) throw error;
+      intervalo?.iniciar(botaoPedido);
+      status(notice, intervalo?.AVISO || 'Pedido enviado. Confira também o spam.', 'success');
       form.reset();
     });
     bindSubmit(updateForm, async (form, client, notice) => {

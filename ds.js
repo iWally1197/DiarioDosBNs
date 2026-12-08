@@ -1,3 +1,38 @@
+/* Intervalo de 60 s entre pedidos de recuperação de senha (o Supabase Auth impõe o mesmo no servidor). */
+window.dbnRecuperacao = (() => {
+  const CHAVE = 'diario-bns-recuperar-ate';
+  let memoria = 0;
+  const ate = () => { try { return Math.max(memoria, Number(localStorage.getItem(CHAVE)) || 0); } catch { return memoria; } };
+  const restante = () => Math.min(60, Math.max(0, Math.ceil((ate() - Date.now()) / 1000)));
+  const ligados = new WeakMap();
+  const vigiar = (botao) => {
+    if (!botao) return;
+    if (!ligados.has(botao)) ligados.set(botao, { rotulo: botao.textContent, timer: 0 });
+    const estado = ligados.get(botao);
+    const passo = () => {
+      const s = restante();
+      botao.disabled = s > 0;
+      botao.textContent = s ? `Aguarde ${s} segundo${s > 1 ? 's' : ''}` : estado.rotulo;
+      if (!s) { clearInterval(estado.timer); estado.timer = 0; }
+    };
+    if (!restante()) return;
+    if (!estado.timer) estado.timer = setInterval(passo, 250);
+    passo();
+    setTimeout(passo, 0); // depois do "finally" de quem enviou
+  };
+  const iniciar = (botao) => {
+    memoria = Date.now() + 60000;
+    try { localStorage.setItem(CHAVE, String(memoria)); } catch {}
+    vigiar(botao);
+  };
+  // 429 é tratado como pedido aceito, para não revelar se o e-mail tem conta.
+  const limitado = (erro) => erro?.status === 429 || /rate.?limit|only request this after/i.test(erro?.message || '');
+  const AVISO = 'Se houver uma conta com esse e-mail, o link chegará em instantes. Confira também o spam.';
+  // Retoma a contagem depois de atualizar a página.
+  vigiar(document.querySelector('#recovery-form button[type="submit"]'));
+  return { restante, vigiar, iniciar, limitado, AVISO };
+})();
+
 /* Diário dos BNs — interações do sistema visual "Caderno de Campo".
    Tudo aqui é aditivo: nenhum comportamento existente é substituído. */
 (() => {
@@ -91,10 +126,42 @@
     });
   };
 
+  /* ---------- Botão de tema (todas as páginas) ---------- */
+  const bindTheme = (header) => {
+    let theme = header.querySelector('.theme-toggle');
+    if (!theme) {
+      theme = document.createElement('button');
+      theme.type = 'button';
+      theme.className = 'theme-toggle';
+      theme.innerHTML = '<span class="theme-icon" aria-hidden="true"></span><span class="theme-label"></span>';
+      header.append(theme);
+    }
+    // script.js liga o botão nas páginas que o carregam; nas demais, a ligação é feita aqui.
+    const temScript = [...document.scripts].some((s) => /\/script\.js(\?|$)/.test(s.src));
+    const sync = () => {
+      const light = root.dataset.theme === 'light';
+      theme.setAttribute('aria-label', light ? 'Ativar modo escuro' : 'Ativar modo claro');
+      const icon = theme.querySelector('.theme-icon');
+      const label = theme.querySelector('.theme-label');
+      if (icon) icon.textContent = light ? '☾' : '☼';
+      if (label) label.textContent = light ? 'Modo escuro' : 'Modo claro';
+    };
+    if (!temScript) {
+      theme.addEventListener('click', () => {
+        const next = root.dataset.theme === 'light' ? 'dark' : 'light';
+        root.dataset.theme = next;
+        try { localStorage.setItem('diario-bns-theme', next); } catch {}
+      });
+    }
+    sync();
+    new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+  };
+
   /* ---------- Cabeçalho ---------- */
   const enhanceHeader = () => {
     const header = document.querySelector('header.site-header');
     if (!header || header.querySelector('.ds-primary-links')) return;
+    bindTheme(header);
     const onScroll = () => header.classList.toggle('is-scrolled', scrollY > 8);
     addEventListener('scroll', onScroll, { passive: true });
     onScroll();
@@ -142,28 +209,7 @@
     cta.textContent = 'Entrar';
 
     const toggle = header.querySelector('.menu-toggle');
-    let theme = header.querySelector('.theme-toggle');
-    if (!theme) {
-      // páginas de conta não tinham alternância de tema: cria uma com a mesma preferência salva
-      theme = document.createElement('button');
-      theme.type = 'button';
-      theme.className = 'theme-toggle';
-      theme.innerHTML = '<span class="theme-icon" aria-hidden="true"></span><span class="theme-label"></span>';
-      const sync = () => {
-        const light = root.dataset.theme === 'light';
-        theme.setAttribute('aria-label', light ? 'Ativar modo escuro' : 'Ativar modo claro');
-        theme.querySelector('.theme-icon').textContent = light ? '☾' : '☼';
-        theme.querySelector('.theme-label').textContent = light ? 'Modo escuro' : 'Modo claro';
-      };
-      theme.addEventListener('click', () => {
-        const next = root.dataset.theme === 'light' ? 'dark' : 'light';
-        root.dataset.theme = next;
-        try { localStorage.setItem('diario-bns-theme', next); } catch {}
-        sync();
-      });
-      sync();
-      header.append(theme);
-    }
+    const theme = header.querySelector('.theme-toggle');
     const anchor = toggle || theme;
     if (anchor) { header.insertBefore(links, anchor); header.insertBefore(cta, anchor); }
     else header.append(links, cta);
