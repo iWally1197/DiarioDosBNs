@@ -197,6 +197,11 @@
         18000
       );
       if (error) throw error;
+      // exclusão agendada: abre a tela de recuperação (no perfil), sem reativar nada sozinho
+      try {
+        const { data: exclusao } = await client.rpc('exclusao_situacao');
+        if (exclusao?.[0]?.agendada) { go('perfil.html'); return; }
+      } catch { /* função indisponível: segue o login normal */ }
       const role = await readRole(client, data.user.id);
       if (!role || role.status === 'blocked') {
         await client.auth.signOut();

@@ -258,3 +258,97 @@ begin
   if (select students from public.public_account_counts) = a-1 then r := r||'remover aluno OK; '; else r := r||'remover FALHA; '; falhas:=falhas+1; end if;
   raise exception 'RESULTADO (% falha(s)): %', falhas, r;
 end $$;
+
+-- Exclusão de conta em 30 dias (08/12/2026). Roda numa transação sempre desfeita; precisa da migração 20261208190000.
+do $$
+declare
+  v_anim uuid; v_aluno uuid; v_admin uuid; frase text; d timestamptz; n int; r text := ''; falhas int := 0; ok boolean;
+  agora bigint := extract(epoch from now())::bigint;
+  claims_novo text; claims_velho text;
+begin
+  select r2.user_id into v_aluno from public.user_roles r2 join auth.users u on u.id = r2.user_id
+    where r2.role = 'aluno' and r2.status = 'active' and u.email_confirmed_at is not null
+      and not exists (select 1 from auth.mfa_factors f where f.user_id = r2.user_id and f.status = 'verified') limit 1;
+  select user_id into v_admin from public.user_roles where role = 'admin' limit 1;
+  claims_novo := json_build_object('sub', v_aluno, 'role', 'authenticated', 'aal', 'aal1', 'amr', json_build_array(json_build_object('method','password','timestamp', agora)))::text;
+  claims_velho := json_build_object('sub', v_aluno, 'role', 'authenticated', 'aal', 'aal1', 'amr', json_build_array(json_build_object('method','password','timestamp', agora - 3600)))::text;
+  select id into v_anim from public.animations limit 1;
+  insert into auth.sessions (id, user_id, created_at, updated_at) values (gen_random_uuid(), v_aluno, now(), now());
+
+  perform set_config('request.jwt.claims', claims_novo, true);
+  execute 'set local role authenticated';
+  frase := public.exclusao_gerar_frase();
+  if frase ~ '^[a-z]+ [a-z]+ [a-z]+ [0-9]{4}$' then r := r || 'A1 OK frase "' || frase || '"; '; else r := r || 'A1 FALHA frase; '; falhas := falhas + 1; end if;
+  if public.exclusao_gerar_frase() <> frase then r := r || 'A2 OK frase nova a cada tentativa; '; else r := r || 'A2 aviso frase repetida; '; end if;
+  begin select phrase into frase from public.account_deletion_challenges where user_id = v_aluno;
+    r := r || 'A3 FALHA frase legível; '; falhas := falhas + 1;
+  exception when others then r := r || 'A3 OK frase não legível pela API; '; end;
+  execute 'reset role';
+  select phrase into frase from public.account_deletion_challenges where user_id = v_aluno;
+  execute 'set local role authenticated';
+
+  if public.exclusao_agendar(left(frase, -1)) is null then r := r || 'B1 OK frase incompleta recusada; '; else r := r || 'B1 FALHA; '; falhas := falhas + 1; end if;
+  if public.exclusao_agendar(upper(frase)) is null then r := r || 'B2 OK frase diferente recusada; '; else r := r || 'B2 FALHA; '; falhas := falhas + 1; end if;
+  perform set_config('request.jwt.claims', claims_velho, true);
+  begin perform public.exclusao_agendar(frase); r := r || 'B3 FALHA sem reautenticação; '; falhas := falhas + 1;
+  exception when others then r := r || 'B3 OK exige senha recente; '; end;
+  perform set_config('request.jwt.claims', claims_novo, true);
+  d := public.exclusao_agendar(frase);
+  if d between now() + interval '29 days 23 hours' and now() + interval '30 days 1 hour' then r := r || 'B4 OK agendada para +30 dias; '; else r := r || 'B4 FALHA data ' || coalesce(d::text,'nula') || '; '; falhas := falhas + 1; end if;
+
+  select count(*) into n from public.profiles where id = v_aluno;
+  if n = 0 then r := r || 'C1 OK perfil bloqueado; '; else r := r || 'C1 FALHA perfil legível; '; falhas := falhas + 1; end if;
+  begin insert into public.favorites (user_id, animation_id) values (v_aluno, v_anim);
+    r := r || 'C2 FALHA gravou favorito; '; falhas := falhas + 1;
+  exception when others then r := r || 'C2 OK gravação bloqueada; '; end;
+  if not public.has_active_role('aluno') then r := r || 'C3 OK papel suspenso; '; else r := r || 'C3 FALHA papel ativo; '; falhas := falhas + 1; end if;
+  begin update public.account_deletions set scheduled_for = now() + interval '1 year'; r := r || 'C4 FALHA alterou data; '; falhas := falhas + 1;
+  exception when others then r := r || 'C4 OK data não alterável; '; end;
+  select dias_restantes into n from public.exclusao_situacao();
+  if n = 30 then r := r || 'C5 OK faltam 30 dias; '; else r := r || 'C5 FALHA dias ' || coalesce(n::text,'?') || '; '; falhas := falhas + 1; end if;
+  execute 'reset role';
+  select count(*) into n from auth.sessions where user_id = v_aluno;
+  if n = 0 then r := r || 'C6 OK sessões encerradas; '; else r := r || 'C6 FALHA sessões ' || n || '; '; falhas := falhas + 1; end if;
+  if public.exclusao_executar_vencidas() = 0 and exists (select 1 from auth.users where id = v_aluno) then r := r || 'C7 OK não exclui antes do prazo; '; else r := r || 'C7 FALHA; '; falhas := falhas + 1; end if;
+
+  execute 'set local role authenticated';
+  perform set_config('request.jwt.claims', claims_velho, true);
+  begin perform public.exclusao_cancelar(); r := r || 'D1 FALHA cancelou sem senha; '; falhas := falhas + 1;
+  exception when others then r := r || 'D1 OK recuperação exige senha; '; end;
+  perform set_config('request.jwt.claims', claims_novo, true);
+  ok := public.exclusao_cancelar();
+  select count(*) into n from public.profiles where id = v_aluno;
+  if ok and n = 1 and public.has_active_role('aluno') then r := r || 'D2 OK conta recuperada com dados; '; else r := r || 'D2 FALHA; '; falhas := falhas + 1; end if;
+
+  frase := public.exclusao_gerar_frase();
+  execute 'reset role';
+  select phrase into frase from public.account_deletion_challenges where user_id = v_aluno;
+  execute 'set local role authenticated';
+  perform public.exclusao_agendar(frase);
+  execute 'reset role';
+  update public.account_deletions set scheduled_for = now() - interval '1 second' where user_id = v_aluno and status = 'scheduled';
+  execute 'set local role authenticated';
+  begin perform public.exclusao_cancelar(); r := r || 'E1 FALHA cancelou vencida; '; falhas := falhas + 1;
+  exception when others then r := r || 'E1 OK prazo vencido não recupera; '; end;
+  begin perform public.exclusao_executar_vencidas(); r := r || 'E2 FALHA usuário executou exclusão; '; falhas := falhas + 1;
+  exception when others then r := r || 'E2 OK só o servidor executa; '; end;
+  execute 'reset role';
+  n := public.exclusao_executar_vencidas();
+  if n = 1 and not exists (select 1 from auth.users where id = v_aluno) and not exists (select 1 from public.profiles where id = v_aluno)
+     and exists (select 1 from public.account_deletions where user_id = v_aluno and status = 'completed')
+  then r := r || 'E3 OK exclusão definitiva automática; '; else r := r || 'E3 FALHA n=' || n || '; '; falhas := falhas + 1; end if;
+
+  perform set_config('request.jwt.claims', json_build_object('sub', v_admin, 'role','authenticated','aal','aal2','amr', json_build_array(json_build_object('method','password','timestamp', agora)))::text, true);
+  execute 'set local role authenticated';
+  begin perform public.exclusao_gerar_frase(); r := r || 'F1 FALHA admin pediu exclusão; '; falhas := falhas + 1;
+  exception when others then r := r || 'F1 OK admin protegido; '; end;
+  perform public.registrar_uso_laboratorio('mru'); perform public.registrar_uso_laboratorio('mru'); perform public.registrar_uso_laboratorio('inventado');
+  select coalesce(sum(visits),0) into n from public.lab_usage where user_id = v_admin;
+  if n = 1 then r := r || 'G1 OK uso de laboratório registrado sem duplicar; '; else r := r || 'G1 FALHA visitas ' || n || '; '; falhas := falhas + 1; end if;
+  select count(*) into n from public.admin_minhas_acoes();
+  r := r || 'G2 OK ações admin legíveis (' || n || '); ';
+  select count(*) into n from public.minhas_sessoes();
+  r := r || 'G3 OK sessões (' || n || '); ';
+  execute 'reset role';
+  raise exception 'RESULTADO (% falha(s)): %', falhas, r;
+end $$;

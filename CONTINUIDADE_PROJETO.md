@@ -402,3 +402,10 @@
 - Testado no Supabase real: troca sem sessão 401, token forjado 403, link inventado 403, código inventado 404.
 - Pendente do proprietário: teste com e-mail real; ativar **Secure password change**; conferir validade do link (até 1 h).
 - Contadores: migração `20261208180614_contadores_reais` aplicada e testada (10 alunos, 2 professores).
+
+## 08/12/2026 — Perfil: exclusão em 30 dias, laboratórios, sessões, e-mail e conquistas
+- **Banco** (`supabase/migrations/20261208190000_perfil_exclusao_30_dias.sql`): `account_deletions` (pedido, cancelamento e conclusão; sem FK, sobrevive à exclusão), `account_deletion_challenges` (frase de 10 min, 5 tentativas), `conta_suspensa()`, `reautenticou_ha(s)` (confere o horário de login no token e o segundo fator), `has_active_role` passa a negar conta suspensa, política **restritiva** `conta_suspensa_bloqueio` em todas as tabelas do public e em `storage.objects` (**tabela nova precisa da mesma política**), RPCs `exclusao_gerar_frase/agendar/situacao/cancelar`, `exclusao_executar_vencidas()` (só servidor; pg_cron `exclusoes-agendadas` às :17 de cada hora; falha fica para a próxima rodada e avisa os admins na 3ª), `lab_usage` + `registrar_uso_laboratorio`, `minhas_sessoes`, `encerrar_minha_sessao`, `admin_minhas_acoes`.
+- Admin não pode pedir exclusão (o site não fica sem administração; `physics_questions.created_by` também impede apagar admin).
+- **Site:** `perfil/perfil-app.js` (janela com frase + senha + segundo fator, tela de recuperação `montarRecuperacao`, aparelhos conectados, troca de e-mail, laboratórios usados, conquistas por números reais, ações do admin, "quem vê seu perfil"); `src-app.js` e `account-system.js` desviam conta suspensa para a recuperação; `navegacao/navegacao.js` registra o uso dos laboratórios.
+- Teste do banco: 23 verificações (frase, reautenticação, suspensão, data inalterável, recuperação, prazo vencido, exclusão automática, admin, laboratórios). Teste no navegador com Supabase simulado.
+- Arquivos em `storage.objects` de quem for excluído não são apagados pelo SQL (o Supabase bloqueia); hoje não há nenhum arquivo enviado.

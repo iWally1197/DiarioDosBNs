@@ -388,6 +388,8 @@ async function protectRoute() {
   try {
     const user=await getSignedUser();
     if(!user){flash('Entre na sua conta para continuar.');navigate('/login/', true);return;}
+    const exclusao=await situacaoExclusao();
+    if(exclusao){await renderRecuperacao(user,exclusao);return;}
     const role=await getRole(user);
     if(!role){routeMessage('Perfil não encontrado','O cadastro ainda não terminou. Confirme o e-mail e tente entrar novamente.','<a href="/login">Voltar ao login</a>');return;}
     if(role.status==='blocked'){await supabase.auth.signOut();routeMessage('Conta indisponível','Entre em contato com o responsável pelo site.');return;}
@@ -426,9 +428,19 @@ function wireLogout() {
   });
 }
 
+/* conta com exclusão agendada: a área fica suspensa e só aparece a tela de recuperação */
+async function situacaoExclusao() {
+  try { const {data,error}=await supabase.rpc('exclusao_situacao'); if(error)return null; return data?.[0]?.agendada?data[0]:null; }
+  catch { return null; }
+}
+async function renderRecuperacao(user,situacao) {
+  const m=await import('/perfil/perfil-app.js?v=perfil-20261208-1');
+  await m.montarRecuperacao({supabase,user,main,situacao,h:{mensagemSegura,MFA_CLASSES}});
+}
+
 async function renderProfile(user,role) {
   try {
-    const m=await import('/perfil/perfil-app.js?v=fix-20261208-2');
+    const m=await import('/perfil/perfil-app.js?v=perfil-20261208-1');
     await m.montarPerfil({supabase,user,role,main,h:{validAvatarData,compressAvatar,mensagemSegura,wireLogout,educationStages,degreeLevels,higherEducationCourses,MFA_CLASSES}});
     return;
   } catch(error) { console.warn('Perfil novo indisponível; usando o simples.', error); }

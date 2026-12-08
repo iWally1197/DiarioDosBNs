@@ -244,6 +244,16 @@ async function lerRest(caminho, token) {
   if (!r.ok) throw new Error('consulta recusada');
   return r.json();
 }
+/* uso real dos laboratórios para o perfil: o servidor aceita só os nomes da lista e conta uma visita a cada 10 min */
+const LABS_COM_REGISTRO = new Set(['mru', 'mruv', 'queda-livre', 'espelhos', 'magnetismo', 'magnetismo-completo', 'faraday', 'vetores', 'vetores-avancado', 'experimento', 'tabela-periodica', 'modelos-atomicos', 'experimentos-atomicos', 'construcao-molecular', 'lab-antigo', 'lab-digital']);
+async function registrarUsoLaboratorio(token) {
+  const id = paginaDoCaminho(location.pathname);
+  if (!token || !LABS_COM_REGISTRO.has(id)) return;
+  try {
+    const { supabaseConfig: c } = await import('/supabase-config.js');
+    await fetch(`${c.url}/rest/v1/rpc/registrar_uso_laboratorio`, { method: 'POST', headers: { apikey: c.publishableKey, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_lab: id }) });
+  } catch { /* sem registro desta vez */ }
+}
 async function verificarSessao(area, botao) {
   const sessao = sessaoGuardada();
   if (!sessao) { header.classList.remove('nav2-sessao'); return; }
@@ -279,6 +289,7 @@ async function verificarSessao(area, botao) {
     try { const { data } = cliente ? await prazo(cliente.auth.getSession(), 8000) : { data: null }; token = data?.session?.access_token || null; } catch { token = null; }
     if (!token) return; // mantém o nome da sessão guardada
   }
+  registrarUsoLaboratorio(token);
   try {
     const [perfil, papel] = await Promise.all([
       lerRest(`profiles?id=eq.${encodeURIComponent(user.id)}&select=display_name,avatar_path`, token),
