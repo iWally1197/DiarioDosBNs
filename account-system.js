@@ -1068,14 +1068,38 @@
     });
   }
 
+  // Alunos ativos recebem a nova área de turmas (turmas/aluno.js); professores e administradores seguem com a tela atual.
+  async function abrirTurmasDoAluno() {
+    try {
+      const client = await getClient();
+      const session = await currentSession(client);
+      if (!session) return false;
+      const role = await readRole(client, session.user.id);
+      if (!role || role.role !== 'aluno' || role.status !== 'active') return false;
+      const modulo = await import('/turmas/aluno.js?v=turmas-aluno-20261208-1');
+      const main = document.querySelector('main');
+      if (!main) return false;
+      await modulo.montar({ client, session, pagina: page, main });
+      return true;
+    } catch (error) {
+      console.error('Falha ao abrir as turmas do aluno:', error);
+      return document.querySelector('main.ta') !== null;
+    }
+  }
+
   function init() {
     bindPasswordToggles();
     if (page === 'login') initLogin();
     else if (page === 'signup') initSignup();
     else if (page === 'recovery') initRecovery();
     else if (page === 'callback') initCallback();
-    else if (page === 'workspace' || page === 'classes') { bindWorkspaceForms(); loadWorkspace(); }
-    else if (page === 'classroom') initClassroom();
+    else if (page === 'workspace') { bindWorkspaceForms(); loadWorkspace(); }
+    else if (page === 'classes' || page === 'classroom') {
+      abrirTurmasDoAluno().then((montado) => {
+        if (montado) return;
+        if (page === 'classes') { bindWorkspaceForms(); loadWorkspace(); } else initClassroom();
+      });
+    }
   }
 
   init();

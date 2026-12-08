@@ -5,6 +5,8 @@
 const SITUACAO = { active: ['Ativa', 'ok'], closed: ['Inativa', 'aviso'], completed: ['Concluída', ''], archived: ['Arquivada', 'neutro'] };
 const ETAPAS = ['Ensino Fundamental I', 'Ensino Fundamental II', 'Ensino Médio', 'Ensino Técnico', 'Ensino Superior', 'Pós-graduação', 'Outro'];
 const DISCIPLINAS = ['Física', 'Química', 'Matemática', 'Biologia', 'Ciências', 'Astronomia', 'Modelagem 3D'];
+const LABS = ['mru', 'mruv', 'queda-livre', 'vetores', 'vetores-avancado', 'espelhos', 'magnetismo', 'magnetismo-completo', 'faraday', 'experimento', 'tabela-periodica', 'modelos-atomicos', 'experimentos-atomicos', 'construcao-molecular', 'lab-antigo', 'lab-digital'];
+const CAPAS = [['', 'Automática (pela disciplina)'], ['ondas', 'Ondas'], ['orbitas', 'Órbitas'], ['moleculas', 'Moléculas'], ['grade', 'Grade'], ['celulas', 'Células'], ['estrelas', 'Estrelas'], ['circuito', 'Circuito']];
 const PERMISSOES = [
   ['can_create_activities', 'Criar atividades'], ['can_edit_activities', 'Editar atividades'], ['can_publish_activities', 'Publicar atividades sem aprovação'],
   ['require_activity_approval', 'Exigir aprovação do administrador'], ['can_create_lessons', 'Criar aulas'], ['can_edit_lessons', 'Editar aulas'],
@@ -372,8 +374,9 @@ export function montarTurmas({ supabase, alvo, rpc, erroTexto, u, abrirFicha, ir
     const [rec, aulas, avisos] = await Promise.all([
       supabase.from('class_resources').select('id,title,description,resource_url,created_at').eq('classroom_id', t.id).order('created_at', { ascending: false }),
       supabase.from('class_lessons').select('id,title,position,is_published,created_at').eq('classroom_id', t.id).order('position'),
-      supabase.from('class_announcements').select('id,title,created_at').eq('classroom_id', t.id).order('created_at', { ascending: false }).limit(10)]);
+      supabase.from('class_announcements').select('id,title,created_at,is_important').eq('classroom_id', t.id).order('created_at', { ascending: false }).limit(10)]);
     const erro = rec.error || aulas.error || avisos.error;
+    const { PAGINAS } = await import('/navegacao/mapa-do-site.js');
     if (erro) { corpo.replaceChildren(el('p', { class: 'adm-erro', text: erroTexto(erro) })); return; }
     const bloco = (titulo, itens, vazioTxt, linha) => el('section', { class: 'adm-t-secao' }, el('h3', {}, titulo, ' ', el('span', { class: 'adm-t-aba-num', text: num(itens.length) })),
       itens.length ? el('ul', { class: 'adm-t-itens', role: 'list' }, ...itens.map(linha)) : el('p', { class: 'adm-nota', text: vazioTxt }));
@@ -382,8 +385,49 @@ export function montarTurmas({ supabase, alvo, rpc, erroTexto, u, abrirFicha, ir
       el('p', { class: 'adm-nota', text: 'Professores com permissão publicam aulas, materiais e avisos pela página da turma. Aqui você acompanha o que já foi publicado.' }),
       bloco('Aulas da turma', aulas.data || [], 'Nenhuma aula publicada.', (a) => el('li', {}, el('strong', { text: a.title }), el('small', { text: `${a.is_published ? 'Publicada' : 'Rascunho'} · ${data(a.created_at)}` }))),
       bloco('Materiais', rec.data || [], 'Nenhum material enviado.', (r) => el('li', {}, urlSegura(r.resource_url) ? el('a', { href: urlSegura(r.resource_url), target: '_blank', rel: 'noopener noreferrer', text: r.title }) : el('strong', { text: r.title }), el('small', { text: [r.description, data(r.created_at)].filter(Boolean).join(' · ') }))),
-      bloco('Avisos recentes', avisos.data || [], 'Nenhum aviso.', (a) => el('li', {}, el('strong', { text: a.title }), el('small', { text: data(a.created_at) }))),
+      bloco('Avisos recentes', avisos.data || [], 'Nenhum aviso.', (a) => {
+        const chk = el('input', { type: 'checkbox', checked: a.is_important });
+        chk.addEventListener('change', async () => {
+          const { error: e } = await supabase.from('class_announcements').update({ is_important: chk.checked }).eq('id', a.id);
+          if (e) { chk.checked = !chk.checked; toast(erroTexto(e), true); } else toast(chk.checked ? 'Aviso fixado como importante no mural.' : 'Aviso desafixado.');
+        });
+        return el('li', {}, el('strong', { text: a.title }), el('small', { text: data(a.created_at) }), el('label', { class: 'adm-t-check' }, chk, el('span', { text: 'Importante (fixa no topo do mural)' })));
+      }),
+      await blocoLabs(t, PAGINAS),
       el('a', { class: 'button button-outline adm-botao-p', href: `/turma/?id=${encodeURIComponent(t.id)}`, text: 'Abrir a página da turma' }));
+  }
+
+  async function blocoLabs(t, PAGINAS) {
+    const secao = el('section', { class: 'adm-t-secao' });
+    const desenhar = async () => {
+      const { data: labs, error } = await supabase.from('class_labs').select('id,lab,instructions,created_at').eq('classroom_id', t.id).order('created_at', { ascending: false });
+      if (error) { secao.replaceChildren(el('h3', { text: 'Laboratórios recomendados' }), el('p', { class: 'adm-erro', text: erroTexto(error) })); return; }
+      const usados = new Set((labs || []).map((x) => x.lab));
+      const escolha = el('select', { id: 'adm-t-lab', 'aria-label': 'Laboratório' }, el('option', { value: '', text: 'Escolha um laboratório' }),
+        ...LABS.filter((k) => PAGINAS[k] && !usados.has(k)).map((k) => el('option', { value: k, text: PAGINAS[k].tituloLongo || PAGINAS[k].titulo })));
+      const instr = el('textarea', { rows: '2', maxlength: '2000', placeholder: 'Orientação para os estudantes (opcional)', 'aria-label': 'Orientação para os estudantes' });
+      const add = el('button', { type: 'button', class: 'button button-primary adm-botao-p', text: 'Recomendar' });
+      add.addEventListener('click', async () => {
+        if (!escolha.value) { toast('Escolha um laboratório.', true); return; }
+        carregando(add, true);
+        const { error: e } = await supabase.from('class_labs').insert({ classroom_id: t.id, lab: escolha.value, instructions: instr.value.trim() });
+        carregando(add, false);
+        if (e) { toast(erroTexto(e), true); return; }
+        toast('Laboratório recomendado. Os estudantes recebem um aviso.'); desenhar();
+      });
+      secao.replaceChildren(el('h3', {}, 'Laboratórios recomendados ', el('span', { class: 'adm-t-aba-num', text: num((labs || []).length) })),
+        (labs || []).length ? el('ul', { class: 'adm-t-itens', role: 'list' }, ...labs.map((x) => {
+          const rem = el('button', { type: 'button', class: 'button button-outline adm-botao-p', text: 'Remover' });
+          rem.addEventListener('click', async () => {
+            const { error: e } = await supabase.from('class_labs').delete().eq('id', x.id);
+            if (e) toast(erroTexto(e), true); else { toast('Recomendação removida.'); desenhar(); }
+          });
+          return el('li', {}, el('strong', { text: PAGINAS[x.lab]?.titulo || x.lab }), el('small', { text: [x.instructions, data(x.created_at)].filter(Boolean).join(' · ') }), rem);
+        })) : el('p', { class: 'adm-nota', text: 'Nenhum laboratório recomendado. Eles aparecem na aba Laboratórios da turma, para os estudantes.' }),
+        el('div', { class: 'adm-t-linha-form' }, escolha, instr, add));
+    };
+    await desenhar();
+    return secao;
   }
 
   async function abaAtividades(t, corpo) {
@@ -393,18 +437,26 @@ export function montarTurmas({ supabase, alvo, rpc, erroTexto, u, abrirFicha, ir
     const ids = (ligacoes || []).map((x) => x.activity_id);
     let ativs = []; let envios = [];
     if (ids.length) {
-      const [a, e] = await Promise.all([supabase.from('activities').select('id,title,subject,approval_status,is_published').in('id', ids), supabase.from('activity_submissions').select('activity_id').eq('classroom_id', t.id)]);
+      const [a, e] = await Promise.all([supabase.from('activities').select('id,title,subject,approval_status,is_published,allow_files').in('id', ids), supabase.from('activity_submissions').select('activity_id').eq('classroom_id', t.id)]);
       ativs = a.data || []; envios = e.data || [];
     }
     const ROT = { draft: ['Rascunho', 'neutro'], pending: ['Aguardando aprovação', 'aviso'], approved: ['Aprovada', 'ok'], changes_requested: ['Ajustes pedidos', 'aviso'], rejected: ['Recusada', 'erro'] };
     corpo.replaceChildren(
       ids.length ? el('div', { class: 'adm-tabela-rolagem' }, el('table', { class: 'adm-tabela' },
-        el('thead', {}, el('tr', {}, ...['Atividade', 'Prazo', 'Envios', 'Situação'].map((x, i) => el('th', { class: i === 2 ? 'num' : null, text: x })))),
+        el('thead', {}, el('tr', {}, ...['Atividade', 'Prazo', 'Envios', 'Situação', 'Aceita arquivos'].map((x, i) => el('th', { class: i === 2 ? 'num' : null, text: x })))),
         el('tbody', {}, ...(ligacoes || []).map((l) => {
           const a = ativs.find((x) => x.id === l.activity_id) || {};
           const [rot, tipo] = a.is_published ? ['Publicada', 'ok'] : ROT[a.approval_status] || ['—', ''];
           return el('tr', {}, el('td', {}, el('strong', { text: a.title || 'Atividade' }), el('small', { text: a.subject || '' })), el('td', { text: l.due_at ? dataHora(l.due_at) : 'Sem prazo' }),
-            el('td', { class: 'num', text: `${num(envios.filter((x) => x.activity_id === l.activity_id).length)} / ${num(t.alunos)}` }), el('td', {}, selo(rot, tipo)));
+            el('td', { class: 'num', text: `${num(envios.filter((x) => x.activity_id === l.activity_id).length)} / ${num(t.alunos)}` }), el('td', {}, selo(rot, tipo)),
+            el('td', {}, a.id ? (() => {
+              const chk = el('input', { type: 'checkbox', checked: Boolean(a.allow_files), 'aria-label': `${a.title}: aceitar arquivos na entrega` });
+              chk.addEventListener('change', async () => {
+                const { error: e } = await supabase.from('activities').update({ allow_files: chk.checked }).eq('id', a.id);
+                if (e) { chk.checked = !chk.checked; toast(erroTexto(e), true); } else toast(chk.checked ? 'Estudantes podem anexar arquivos (até 5, 20 MB cada).' : 'Entrega só por texto.');
+              });
+              return chk;
+            })() : null));
         })))) : vazio('Nenhuma atividade nesta turma', 'Compartilhe uma atividade com a turma pela página de Atividades.'),
       el('a', { class: 'adm-link', href: '#atividades', text: 'Ir para Atividades', onclick: (e) => { e.preventDefault(); irParaPagina('atividades'); } }));
   }
@@ -450,7 +502,16 @@ export function montarTurmas({ supabase, alvo, rpc, erroTexto, u, abrirFicha, ir
       carregando(btnPerm, false);
     });
     const hist = el('ol', { class: 'adm-t-historico' }, el('li', { class: 'adm-nota', text: 'Carregando…' }));
+    const { data: aparencia } = await supabase.from('classrooms').select('cover').eq('id', t.id).maybeSingle();
+    const capaSel = el('select', { id: 'adm-t-capa' }, ...CAPAS.map(([v, r]) => el('option', { value: v, text: r, selected: (aparencia?.cover || '') === v })));
+    const msgCapa = el('p', { class: 'adm-t-msg', role: 'status', 'aria-live': 'polite' });
+    capaSel.addEventListener('change', async () => {
+      const { error: e } = await supabase.from('classrooms').update({ cover: capaSel.value }).eq('id', t.id);
+      msgCapa.textContent = e ? erroTexto(e) : 'Capa salva. Os estudantes já veem a nova capa.';
+    });
     corpo.replaceChildren(
+      el('section', { class: 'adm-t-secao' }, el('h3', { text: 'Capa da turma' }),
+        el('div', { class: 'adm-t-campo' }, el('label', { for: 'adm-t-capa', text: 'Desenho da capa nos cartões e na página da turma' }), capaSel), msgCapa),
       el('section', { class: 'adm-t-secao' }, el('h3', { text: 'Código de convite' }),
         el('p', { class: 'adm-nota', text: 'Estudantes com conta ativa entram digitando o código. A entrada só funciona com a turma ativa, o código ligado e dentro da validade e das datas da turma; tentativas erradas são limitadas.' }),
         el('div', { class: 'adm-t-codigo-linha' }, codigo, copiar),

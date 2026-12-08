@@ -300,7 +300,7 @@ export function montarPainel({ supabase, user, main, h }) {
   function abrirTurmas(sub) {
     if (moduloTurmas) { moduloTurmas.rota(sub); return; }
     paginas.turmas.replaceChildren(el('p', { class: 'adm-nota', role: 'status', text: 'Carregando turmas…' }));
-    import(`/admin/painel/turmas.js?v=${VERSAO}`).then((m) => {
+    import(`/admin/painel/turmas.js?v=${VERSAO}-alunos`).then((m) => {
       moduloTurmas = m.montarTurmas({ supabase, alvo: paginas.turmas, rpc, erroTexto, abrirFicha: (id) => usuarios.abrirFicha(id), irParaPagina: irPara,
         u: { el, svg, num, data, dataHora, selo, carregando, baixarCsv, confirmar } });
       moduloTurmas.rota(sub);
