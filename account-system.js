@@ -425,6 +425,14 @@
     });
   }
 
+  // O token da sessão registra como a pessoa entrou; "recovery" e "otp" só existem via e-mail.
+  function veioDoEmail(session) {
+    try {
+      const parte = session.access_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      return (JSON.parse(atob(parte)).amr || []).some((m) => m.method === 'recovery' || m.method === 'otp');
+    } catch { return false; }
+  }
+
   function initRecovery() {
     const requestForm = byId('recovery-form');
     const updateForm = byId('password-update-form');
@@ -432,11 +440,31 @@
     show(requestForm, !updating);
     show(updateForm, updating);
     if (updating) {
+      // O formulário só aparece para quem chegou pelo link enviado ao e-mail da conta.
       const notice = byId('recovery-link-status');
-      getClient().then(currentSession).then((session) => {
-        if (!session) status(notice, 'O link não abriu uma sessão. Peça um link novo e abra-o no mesmo navegador.', 'error');
-        else status(notice, 'Link confirmado. Escolha sua nova senha.', 'success');
-      }).catch((error) => status(notice, messageFor(error), 'error'));
+      const recusar = (texto) => {
+        show(updateForm, false);
+        show(requestForm, true);
+        status(notice, texto, 'error');
+      };
+      const linkComErro = /[?#&]error(_code)?=/.test(location.search + location.hash);
+      show(updateForm, false);
+      status(notice, 'Conferindo o link…', 'busy');
+      getClient().then(async (client) => {
+        const session = await currentSession(client);
+        if (linkComErro) return recusar('O link expirou ou já foi usado. Peça um link novo.');
+        if (!session || !veioDoEmail(session)) return recusar('Abra o link mais recente enviado ao seu e-mail, neste mesmo navegador, ou peça um link novo.');
+        const mfa = await import('/seguranca/mfa.js?v=seg-20261203-1');
+        if (await mfa.precisaSegundoFator(client)) {
+          const area = document.createElement('div');
+          notice.after(area);
+          status(notice, 'Link confirmado. Falta o código do aplicativo autenticador.', 'success');
+          try { await mfa.pedirSegundoFator(area, client); } catch { area.remove(); return recusar('Verificação cancelada. Peça um link novo.'); }
+          area.remove();
+        }
+        show(updateForm, true);
+        status(notice, 'Link confirmado. Escolha sua nova senha.', 'success');
+      }).catch((error) => recusar(messageFor(error)));
     }
     const botaoPedido = requestForm?.querySelector('button[type="submit"]');
     window.dbnRecuperacao?.vigiar(botaoPedido);
@@ -452,7 +480,10 @@
     });
     bindSubmit(updateForm, async (form, client, notice) => {
       const password = form.elements.password.value;
-      if (password.length < 10) throw new Error('A senha precisa ter pelo menos 10 caracteres.');
+      if (password.length < 10 || !/[a-z]/.test(password) || !/[A-Z]/.test(password) || !/\d/.test(password)) {
+        status(notice, 'Use pelo menos 10 caracteres, com letra minúscula, letra maiúscula e número.', 'error');
+        return;
+      }
       if (password !== form.elements.confirm.value) throw new Error('As senhas digitadas não são iguais.');
       const { error } = await client.auth.updateUser({ password });
       if (error) throw error;

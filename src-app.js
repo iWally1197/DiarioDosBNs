@@ -428,7 +428,7 @@ function wireLogout() {
 
 async function renderProfile(user,role) {
   try {
-    const m=await import('/perfil/perfil-app.js?v=fix-20261208-1');
+    const m=await import('/perfil/perfil-app.js?v=fix-20261208-2');
     await m.montarPerfil({supabase,user,role,main,h:{validAvatarData,compressAvatar,mensagemSegura,wireLogout,educationStages,degreeLevels,higherEducationCourses,MFA_CLASSES}});
     return;
   } catch(error) { console.warn('Perfil novo indisponível; usando o simples.', error); }

@@ -384,7 +384,7 @@ export async function montarPerfil(ctx) {
   });
   const formSenha = el('form', { class: 'pf-cartao pf-senha', novalidate: true },
     el('h2', { text: 'Trocar senha' }),
-    el('p', { class: 'pf-nota', text: 'Use pelo menos 10 caracteres. Uma frase longa e fácil de lembrar é melhor que uma palavra curta com símbolos.' }),
+    el('p', { class: 'pf-nota', text: 'Use pelo menos 10 caracteres, com maiúscula, minúscula e número. Uma frase longa e fácil de lembrar é melhor que uma palavra curta com símbolos.' }),
     el('div', { class: 'pf-campos' }, campo('Nova senha', s1), campo('Repita a nova senha', s2)),
     forca, forcaTxt,
     el('div', { class: 'pf-form-fim' }, el('button', { type: 'submit', class: 'button button-primary', text: 'Trocar senha' }), mostrar),
@@ -392,7 +392,7 @@ export async function montarPerfil(ctx) {
   );
   formSenha.addEventListener('submit', async (e) => {
     e.preventDefault();
-    if (s1.value.length < 10) { status(statusSenha, 'A nova senha precisa ter pelo menos 10 caracteres.', true); s1.focus(); return; }
+    if (s1.value.length < 10 || !/[a-z]/.test(s1.value) || !/[A-Z]/.test(s1.value) || !/\d/.test(s1.value)) { status(statusSenha, 'Use pelo menos 10 caracteres, com letra minúscula, maiúscula e número.', true); s1.focus(); return; }
     if (s1.value !== s2.value) { status(statusSenha, 'As duas senhas não são iguais.', true); s2.focus(); return; }
     const b = formSenha.querySelector('[type=submit]'); b.disabled = true;
     status(statusSenha, 'Trocando a senha…');
