@@ -1,0 +1,234 @@
+/* ==========================================================================
+   Diário dos BNs — Sistema de design "Caderno de Campo" v2 · tokens
+   Fonte única de cores, tipografia, espaço, formas e movimento.
+   Etapa 2 do redesign: ainda NÃO é carregado pelas páginas do site; só pela
+   referência em /sistema-de-design/. A Etapa 3 liga as páginas a estes tokens.
+   Documentação: DESIGN-SYSTEM.md · teste: design/design.test.mjs
+   Regra: nenhum componente usa cor, raio, sombra ou tamanho de fonte solto;
+   tudo passa por uma variável --bn-*.
+   ========================================================================== */
+
+/* ---------- Escalas que não mudam com o tema ---------- */
+:root {
+  /* tipografia: três famílias, três papéis */
+  --bn-fonte-titulo: 'Fraunces', 'Iowan Old Style', Georgia, serif;          /* títulos e grandezas (<var>) */
+  --bn-fonte-texto: 'DM Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; /* interface e leitura */
+  --bn-fonte-dados: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; /* números com unidade */
+
+  --bn-peso-normal: 400;
+  --bn-peso-medio: 500;
+  --bn-peso-forte: 600;
+  --bn-peso-titulo: 600;
+
+  /* 9 tamanhos. 12 px só para rótulos de dados (uma palavra ou um número). Frases: 14 px ou mais. */
+  --bn-fs-rotulo: 0.75rem;                                   /* 12 */
+  --bn-fs-pequeno: 0.875rem;                                 /* 14 */
+  --bn-fs-corpo: 1rem;                                       /* 16 */
+  --bn-fs-destaque: 1.125rem;                                /* 18 */
+  --bn-fs-t4: 1.25rem;                                       /* 20 */
+  --bn-fs-t3: 1.5rem;                                        /* 24 */
+  --bn-fs-t2: clamp(1.75rem, 1.3rem + 1.4vw, 2.25rem);       /* 28–36 */
+  --bn-fs-t1: clamp(2.25rem, 1.5rem + 2.6vw, 3rem);          /* 36–48 */
+  --bn-fs-display: clamp(2.75rem, 1.6rem + 4vw, 4rem);       /* 44–64, só na página inicial */
+
+  --bn-lh-corpo: 1.6;
+  --bn-lh-compacto: 1.35;
+  --bn-lh-titulo: 1.15;
+  --bn-tracking-titulo: -0.01em;
+  --bn-tracking-rotulo: 0.04em;
+
+  /* espaço: base 4 px */
+  --bn-esp-1: 4px;
+  --bn-esp-2: 8px;
+  --bn-esp-3: 12px;
+  --bn-esp-4: 16px;
+  --bn-esp-5: 24px;
+  --bn-esp-6: 32px;
+  --bn-esp-7: 48px;
+  --bn-esp-8: 64px;
+  --bn-esp-9: 96px;
+
+  /* formas: 4 raios, nada além */
+  --bn-raio-1: 4px;      /* etiquetas, teclas, células */
+  --bn-raio-2: 8px;      /* campos, botões de ferramenta, menus */
+  --bn-raio-3: 12px;     /* cartões, painéis, figuras, diálogos */
+  --bn-raio-pilula: 999px; /* botões de ação, chips, controles segmentados */
+
+  --bn-borda-largura: 1px;
+  --bn-foco-largura: 2px;
+  --bn-foco-recuo: 2px;
+
+  /* movimento: só para explicar ou responder; nada infinito fora de simulação */
+  --bn-dur-rapida: 120ms;  /* passar o mouse, pressionar */
+  --bn-dur-media: 200ms;   /* abrir menu, trocar aba */
+  --bn-dur-lenta: 280ms;   /* painel lateral, diálogo */
+  --bn-curva: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --bn-curva-saida: cubic-bezier(0.4, 0, 1, 1);
+
+  /* layout (pontos de quebra documentados: 600, 900 e 1200 px) */
+  --bn-largura: 1200px;
+  --bn-largura-texto: 68ch;
+  --bn-margem: clamp(16px, 4vw, 32px);
+  --bn-cabecalho: 64px;
+  --bn-alvo: 44px;         /* área mínima de toque */
+  --bn-alvo-compacto: 32px; /* só com ponteiro fino, área clicável ampliada */
+
+  --bn-z-cabecalho: 100;
+  --bn-z-menu: 200;
+  --bn-z-flutuante: 250;
+  --bn-z-dialogo: 300;
+  --bn-z-aviso: 400;
+}
+
+/* ---------- Tema escuro: noite de laboratório (padrão) ---------- */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bn-fundo: #0b0f19;
+  --bn-fundo-2: #0f1422;
+  --bn-superficie: #131a2a;
+  --bn-superficie-2: #1a2236;
+  --bn-texto: #ece8df;
+  --bn-texto-2: #b0b5c2;
+  --bn-texto-3: #9198a8;
+  --bn-borda: rgba(236, 232, 223, 0.12);
+  --bn-borda-forte: rgba(236, 232, 223, 0.24);
+  --bn-borda-campo: rgba(236, 232, 223, 0.42);   /* contorno de campo: 3:1 */
+  --bn-grade: rgba(138, 164, 255, 0.08);         /* papel quadriculado das figuras */
+  --bn-veu: rgba(5, 8, 15, 0.72);                /* fundo atrás de diálogos */
+
+  /* uma cor de destaque: latão do logotipo */
+  --bn-destaque: #e3b65e;
+  --bn-destaque-forte: #f0cd85;
+  --bn-destaque-fundo: rgba(227, 182, 94, 0.14);
+  --bn-sobre-destaque: #0b0f19;
+  --bn-foco: #e3b65e;
+
+  /* ação principal: tinta */
+  --bn-primario: #ece8df;
+  --bn-primario-forte: #ffffff;
+  --bn-sobre-primario: #0b0f19;
+
+  /* áreas: só marcador pequeno (ponto, ícone, etiqueta) e sempre com o nome ao lado */
+  --bn-fisica: #7fb0ff;
+  --bn-fisica-fundo: rgba(127, 176, 255, 0.14);
+  --bn-quimica: #4fd1ae;
+  --bn-quimica-fundo: rgba(79, 209, 174, 0.14);
+
+  /* estados: reservados, sempre com ícone e texto */
+  --bn-sucesso: #5cc58d;
+  --bn-sucesso-fundo: rgba(92, 197, 141, 0.14);
+  --bn-aviso: #f0955a;
+  --bn-aviso-fundo: rgba(240, 149, 90, 0.14);
+  --bn-erro: #ff8a8a;
+  --bn-erro-fundo: rgba(255, 138, 138, 0.14);
+
+  /* gráficos: ordem fixa, validada para daltonismo (nunca reciclar a ordem) */
+  --bn-serie-1: #338ced;
+  --bn-serie-2: #e76624;
+  --bn-serie-3: #00a888;
+  --bn-serie-4: #d28e05;
+  --bn-serie-5: #e24d8b;
+
+  --bn-sombra-1: 0 8px 24px -8px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(236, 232, 223, 0.08);
+  --bn-sombra-2: 0 24px 64px -16px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(236, 232, 223, 0.1);
+}
+
+/* ---------- Tema claro: papel de caderno ---------- */
+[data-theme="light"] {
+  color-scheme: light;
+  --bn-fundo: #f4f1ea;
+  --bn-fundo-2: #ece8de;
+  --bn-superficie: #fffdf8;
+  --bn-superficie-2: #f8f5ee;
+  --bn-texto: #15192a;
+  --bn-texto-2: #4b5265;
+  --bn-texto-3: #5a6173;
+  --bn-borda: rgba(21, 25, 42, 0.12);
+  --bn-borda-forte: rgba(21, 25, 42, 0.24);
+  --bn-borda-campo: rgba(21, 25, 42, 0.55);
+  --bn-grade: rgba(43, 79, 216, 0.08);
+  --bn-veu: rgba(21, 25, 42, 0.45);
+
+  --bn-destaque: #825108;
+  --bn-destaque-forte: #6f4405;
+  --bn-destaque-fundo: rgba(130, 81, 8, 0.12);
+  --bn-sobre-destaque: #fffdf8;
+  --bn-foco: #825108;
+
+  --bn-primario: #15192a;
+  --bn-primario-forte: #2b3150;
+  --bn-sobre-primario: #fffdf8;
+
+  --bn-fisica: #2351c5;
+  --bn-fisica-fundo: rgba(35, 81, 197, 0.12);
+  --bn-quimica: #086850;
+  --bn-quimica-fundo: rgba(8, 104, 80, 0.12);
+
+  --bn-sucesso: #196740;
+  --bn-sucesso-fundo: rgba(25, 103, 64, 0.12);
+  --bn-aviso: #9a410c;
+  --bn-aviso-fundo: rgba(154, 65, 12, 0.12);
+  --bn-erro: #ac241d;
+  --bn-erro-fundo: rgba(172, 36, 29, 0.12);
+
+  --bn-serie-1: #257de0;
+  --bn-serie-2: #f47230;
+  --bn-serie-3: #00b894;
+  --bn-serie-4: #f2a600;
+  --bn-serie-5: #ee7fac;
+
+  --bn-sombra-1: 0 8px 24px -10px rgba(21, 25, 42, 0.25), 0 0 0 1px rgba(21, 25, 42, 0.06);
+  --bn-sombra-2: 0 24px 56px -16px rgba(21, 25, 42, 0.3), 0 0 0 1px rgba(21, 25, 42, 0.08);
+}
+
+/* ---------- Alto contraste (Central de Acessibilidade): o mesmo nos dois temas ---------- */
+body.a11y-high-contrast,
+body.a11y-high-contrast [data-theme] {
+  color-scheme: dark;
+  --bn-fundo: #000000;
+  --bn-fundo-2: #000000;
+  --bn-superficie: #000000;
+  --bn-superficie-2: #141414;
+  --bn-texto: #ffffff;
+  --bn-texto-2: #ececec;
+  --bn-texto-3: #d6d6d6;
+  --bn-borda: rgba(255, 255, 255, 0.55);
+  --bn-borda-forte: #ffffff;
+  --bn-borda-campo: #ffffff;
+  --bn-grade: rgba(255, 255, 255, 0.16);
+  --bn-veu: rgba(0, 0, 0, 0.85);
+  --bn-destaque: #ffed31;
+  --bn-destaque-forte: #fff59a;
+  --bn-destaque-fundo: rgba(255, 237, 49, 0.18);
+  --bn-sobre-destaque: #000000;
+  --bn-foco: #ffed31;
+  --bn-primario: #ffed31;
+  --bn-primario-forte: #fff59a;
+  --bn-sobre-primario: #000000;
+  --bn-fisica: #9cc8ff;
+  --bn-fisica-fundo: rgba(156, 200, 255, 0.2);
+  --bn-quimica: #6ff0cb;
+  --bn-quimica-fundo: rgba(111, 240, 203, 0.2);
+  --bn-sucesso: #7dffb0;
+  --bn-sucesso-fundo: rgba(125, 255, 176, 0.2);
+  --bn-aviso: #ffb36b;
+  --bn-aviso-fundo: rgba(255, 179, 107, 0.2);
+  --bn-erro: #ffa3a3;
+  --bn-erro-fundo: rgba(255, 163, 163, 0.2);
+  --bn-sombra-1: 0 0 0 2px #ffffff;
+  --bn-sombra-2: 0 0 0 2px #ffffff;
+}
+
+/* ---------- Movimento reduzido: preferência do sistema ou da Central ---------- */
+@media (prefers-reduced-motion: reduce) {
+  :root { --bn-dur-rapida: 0ms; --bn-dur-media: 0ms; --bn-dur-lenta: 0ms; }
+}
+body.a11y-motion-reduced,
+body.a11y-motion-minimal { --bn-dur-rapida: 0ms; --bn-dur-media: 0ms; --bn-dur-lenta: 0ms; }
+
+/* ---------- Fonte sem serifa (Central de Acessibilidade) ---------- */
+body.a11y-readable-font {
+  --bn-fonte-titulo: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --bn-fonte-texto: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+}

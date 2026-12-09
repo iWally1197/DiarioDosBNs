@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><!-- seg:start --><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://esm.sh 'sha256-xQoTtXryhGFx2IOXkWmJ123ZyZqjby4g1BD0Kfq3xH0='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://glzerebxnlkdtsbrwbhh.supabase.co; media-src 'self' blob: https:; connect-src 'self' https://glzerebxnlkdtsbrwbhh.supabase.co wss://glzerebxnlkdtsbrwbhh.supabase.co; frame-src https://www.youtube-nocookie.com https://www.youtube.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests"><meta name="referrer" content="strict-origin-when-cross-origin"><script defer src="/seguranca/pagina.js?v=seg-20261203-1"></script><!-- seg:end -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sistema de design — Diário dos BNs</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Referência do sistema de design Caderno de Campo v2 do Diário dos BNs: cores, tipografia, espaço, movimento, ícones e componentes.">
+<meta name="theme-color" content="#0b0f19">
+<link rel="icon" href="/favicon.ico">
+<script>try{var d=document.documentElement;if(!d.dataset.theme){d.dataset.theme=localStorage.getItem('diario-bns-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=JetBrains+Mono:wght@400;500&display=swap" media="print" data-fonte-assincrona>
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=JetBrains+Mono:wght@400;500&display=swap"></noscript>
+<link rel="stylesheet" href="/design/tokens.css?v=ds2-20261209-1">
+<link rel="stylesheet" href="/design/componentes.css?v=ds2-20261209-1">
+<link rel="stylesheet" href="/sistema-de-design/referencia.css?v=ds2-20261209-1">
+<script type="module" src="/sistema-de-design/referencia.js?v=ds2-20261209-1"></script>
+</head>
+<body class="ref">
+<a class="ref-pular" href="#conteudo">Pular para o conteúdo</a>
+
+<header class="ref-topo">
+  <div class="ref-topo-dentro bn-conteudo">
+    <a class="ref-marca" href="/" aria-label="Diário dos BNs, página inicial"><img src="/assets-diario-dos-bns-logo.jpeg" alt="" width="32" height="32"><span>Diário dos BNs</span></a>
+    <span class="ref-topo-titulo">Sistema de design</span>
+    <div class="ref-controles" aria-label="Visualização">
+      <div class="bn-segmentado" role="group" aria-label="Tema">
+        <button type="button" data-tema="dark" aria-pressed="false">Escuro</button>
+        <button type="button" data-tema="light" aria-pressed="false">Claro</button>
+      </div>
+      <button type="button" class="bn-botao bn-botao--secundario bn-botao--pequeno" data-alternar="a11y-high-contrast" aria-pressed="false">Alto contraste</button>
+      <button type="button" class="bn-botao bn-botao--secundario bn-botao--pequeno" data-alternar="a11y-motion-reduced" aria-pressed="false">Movimento reduzido</button>
+    </div>
+  </div>
+</header>
+
+<div class="ref-corpo bn-conteudo">
+  <nav class="ref-sumario" aria-label="Seções desta referência">
+    <p class="bn-rotulo">Seções</p>
+    <ol>
+      <li><a href="#principios">Princípios</a></li>
+      <li><a href="#cores">Cores</a></li>
+      <li><a href="#tipografia">Tipografia</a></li>
+      <li><a href="#espaco">Espaço e formas</a></li>
+      <li><a href="#movimento">Movimento</a></li>
+      <li><a href="#icones">Ícones</a></li>
+      <li><a href="#componentes">Componentes</a></li>
+      <li><a href="#migracao">Migração</a></li>
+    </ol>
+  </nav>
+
+  <main id="conteudo" class="ref-principal">
+    <section class="ref-abertura" aria-labelledby="titulo">
+      <span class="bn-area">Etapa 2 do redesign · versão 2</span>
+      <h1 id="titulo" class="bn-t1">Caderno de Campo</h1>
+      <p class="bn-lide">O Diário dos BNs é um caderno de laboratório: papel, tinta, figuras numeradas e medidas com unidade. Estas são as regras visuais que todas as páginas vão seguir a partir da Etapa 3.</p>
+      <p class="bn-pequeno">As páginas atuais ainda não usam este sistema. Os arquivos são <code class="bn-dado">design/tokens.css</code> e <code class="bn-dado">design/componentes.css</code>; a documentação está em <code class="bn-dado">DESIGN-SYSTEM.md</code>.</p>
+    </section>
+
+    <!-- 1 -->
+    <section id="principios" class="ref-secao" aria-labelledby="t-principios">
+      <h2 id="t-principios" class="bn-t2">Princípios</h2>
+      <p class="bn-corpo">Oito regras. Quando uma tela não cabe nelas, a regra muda aqui primeiro, nunca só na página.</p>
+      <ol class="ref-principios">
+        <li><strong>Itálico é grandeza física.</strong> <span>Títulos não têm palavra em itálico decorativo. O itálico aparece nos símbolos de grandezas, como <var>v</var>, <var>t</var> e <var>h</var><sub>0</sub>, marcados com <code class="bn-dado">&lt;var&gt;</code>.</span></li>
+        <li><strong>Fonte mono é medida.</strong> <span>JetBrains Mono só para números com unidade, coordenadas, leituras, eixos e código. Nunca para sobretítulos de seção.</span></li>
+        <li><strong>Uma cor de destaque.</strong> <span>O latão do logotipo marca seleção, foco e links. Física e Química têm cor própria só como marcador pequeno, sempre com o nome ao lado.</span></li>
+        <li><strong>Superfícies planas.</strong> <span>Sem gradiente, brilho ou desfoque na interface. Cartões têm borda, não sombra. Sombra só no que flutua: menus, avisos e diálogos.</span></li>
+        <li><strong>Toda simulação é uma figura.</strong> <span>Palco em papel quadriculado, barra de ferramentas acima, legenda numerada abaixo e a nota do modelo junto.</span></li>
+        <li><strong>Uma ação principal por tela.</strong> <span>Um botão de tinta; o resto é secundário ou discreto. Cada intenção tem um único rótulo em todo o site.</span></li>
+        <li><strong>Estados completos.</strong> <span>Toda área com dados tem carregando, vazio, erro e sucesso desenhados.</span></li>
+        <li><strong>Movimento só para explicar ou responder.</strong> <span>Até 280 ms, com saída rápida. Nada se repete sem fim fora de uma simulação, e tudo para com movimento reduzido.</span></li>
+      </ol>
+    </section>
+
+    <!-- 2 -->
+    <section id="cores" class="ref-secao" aria-labelledby="t-cores">
+      <h2 id="t-cores" class="bn-t2">Cores</h2>
+      <p class="bn-corpo">Dois pigmentos por tema, papel e tinta, e uma cor de destaque. O contraste de cada par é calculado nesta página, no navegador, a partir dos próprios tokens. O mínimo é 4,5:1 para texto e 3:1 para contornos de campo e foco.</p>
+      <div class="ref-temas">
+        <div class="ref-tema" data-theme="dark" data-cores aria-label="Tema escuro"><h3 class="bn-t4">Escuro · noite de laboratório</h3></div>
+        <div class="ref-tema" data-theme="light" data-cores aria-label="Tema claro"><h3 class="bn-t4">Claro · papel de caderno</h3></div>
+      </div>
+      <p class="bn-pequeno ref-nota-baixo">Com <strong>Alto contraste</strong> ligado, os dois painéis mostram o esquema da Central de Acessibilidade: preto, branco e amarelo.</p>
+    </section>
+
+    <!-- 3 -->
+    <section id="tipografia" class="ref-secao" aria-labelledby="t-tipografia">
+      <h2 id="t-tipografia" class="bn-t2">Tipografia</h2>
+      <p class="bn-corpo">Três famílias, três papéis. Nenhuma frase abaixo de 14 px; 12 px só para rótulos de dado de uma palavra ou um número.</p>
+      <div class="ref-familias">
+        <div class="bn-cartao"><p class="ref-amostra ref-amostra--titulo">Fraunces</p><p class="bn-pequeno">Títulos de página e de seção, e grandezas físicas em itálico.</p></div>
+        <div class="bn-cartao"><p class="ref-amostra ref-amostra--texto">DM Sans</p><p class="bn-pequeno">Toda a interface e o texto corrido.</p></div>
+        <div class="bn-cartao"><p class="ref-amostra ref-amostra--dados">JetBrains Mono</p><p class="bn-pequeno">Medidas, coordenadas, eixos e código.</p></div>
+      </div>
+      <table class="ref-tabela ref-tabela--tipos">
+        <caption class="bn-pequeno">Escala de tamanhos</caption>
+        <thead><tr><th scope="col">Token</th><th scope="col">Tamanho</th><th scope="col">Uso</th><th scope="col">Amostra</th></tr></thead>
+        <tbody>
+          <tr><td><code class="bn-dado">--bn-fs-display</code></td><td class="bn-dado">44–64 px</td><td>Título da página inicial</td><td><span class="bn-display ref-amostra-linha">Física</span></td></tr>
+          <tr><td><code class="bn-dado">--bn-fs-t1</code></td><td class="bn-dado">36–48 px</td><td>Título de página (<code class="bn-dado">h1</code>)</td><td><span class="bn-t1 ref-amostra-linha">Queda livre</span></td></tr>
+          <tr><td><code class="bn-dado">--bn-fs-t2</code></td><td class="bn-dado">28–36 px</td><td>Seção (<code class="bn-dado">h2</code>)</td><td><span class="bn-t2 ref-amostra-linha">Laboratórios</span></td></tr>
+          <tr><td><code class="bn-dado">--bn-fs-t3</code></td><td class="bn-dado">24 px</td><td>Subseção, diálogo</td><td><span class="bn-t3 ref-amostra-linha">Modelo do movimento</span></td></tr>
+          <tr><td><code class="bn-dado">--bn-fs-t4</code></td><td class="bn-dado">20 px</td><td>Título de cartão ou painel</td><td><span class="bn-t4">Controles da cena</span></td></tr>
+          <tr><td><code class="bn-dado">--bn-fs-destaque</code></td><td class="bn-dado">18 px</td><td>Lide, valores lidos</td><td><span class="ref-tam-18">Solte dois objetos e compare.</span></td></tr>
+          <tr><td><code class="bn-dado">--bn-fs-corpo</code></td><td class="bn-dado">16 px</td><td>Texto, campos, botões</td><td><span class="ref-tam-16">O tempo de queda não depende da massa.</span></td></tr>
+          <tr><td><code class="bn-dado">--bn-fs-pequeno</code></td><td class="bn-dado">14 px</td><td>Ajuda, legenda, etiqueta</td><td><span class="ref-tam-14">Sem resistência do ar.</span></td></tr>
+          <tr><td><code class="bn-dado">--bn-fs-rotulo</code></td><td class="bn-dado">12 px</td><td>Rótulo de dado</td><td><span class="bn-rotulo">Tempo</span></td></tr>
+        </tbody>
+      </table>
+      <div class="ref-dupla">
+        <div class="bn-cartao">
+          <p class="bn-rotulo">Itálico = grandeza</p>
+          <p class="bn-formula ref-formula-grande"><var>h</var>(<var>t</var>) = <var>h</var><sub>0</sub> − ½ <var>g</var><var>t</var>²</p>
+          <p class="bn-pequeno">Os símbolos em itálico são grandezas; números, unidades e funções ficam em pé.</p>
+        </div>
+        <div class="bn-cartao">
+          <p class="bn-rotulo">Mono = medida</p>
+          <dl class="bn-leitura">
+            <div><dt>Altura inicial</dt><dd>20,00<small>m</small></dd></div>
+            <div><dt>Tempo até o solo</dt><dd>2,02<small>s</small></dd></div>
+          </dl>
+          <p class="bn-pequeno">Algarismos de largura fixa: os valores não pulam enquanto mudam.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section id="espaco" class="ref-secao" aria-labelledby="t-espaco">
+      <h2 id="t-espaco" class="bn-t2">Espaço e formas</h2>
+      <p class="bn-corpo">Espaço em passos de 4 px, quatro raios de canto e duas alturas de sombra. Pontos de quebra: 600, 900 e 1200 px; largura máxima do conteúdo: 1200 px.</p>
+      <div class="ref-espacos" data-espacos></div>
+      <div class="ref-formas">
+        <div class="ref-forma" data-raio="--bn-raio-1"><span class="ref-forma-caixa"></span><code class="bn-dado">--bn-raio-1</code><span class="bn-pequeno">4 px · etiquetas, teclas</span></div>
+        <div class="ref-forma" data-raio="--bn-raio-2"><span class="ref-forma-caixa"></span><code class="bn-dado">--bn-raio-2</code><span class="bn-pequeno">8 px · campos, ferramentas</span></div>
+        <div class="ref-forma" data-raio="--bn-raio-3"><span class="ref-forma-caixa"></span><code class="bn-dado">--bn-raio-3</code><span class="bn-pequeno">12 px · cartões, figuras</span></div>
+        <div class="ref-forma" data-raio="--bn-raio-pilula"><span class="ref-forma-caixa"></span><code class="bn-dado">--bn-raio-pilula</code><span class="bn-pequeno">botões, escolhas</span></div>
+      </div>
+      <div class="ref-sombras">
+        <div class="ref-sombra ref-sombra--0"><code class="bn-dado">borda</code><span class="bn-pequeno">Cartões e painéis</span></div>
+        <div class="ref-sombra ref-sombra--1"><code class="bn-dado">--bn-sombra-1</code><span class="bn-pequeno">Menus e avisos</span></div>
+        <div class="ref-sombra ref-sombra--2"><code class="bn-dado">--bn-sombra-2</code><span class="bn-pequeno">Diálogos</span></div>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section id="movimento" class="ref-secao" aria-labelledby="t-movimento">
+      <h2 id="t-movimento" class="bn-t2">Movimento</h2>
+      <p class="bn-corpo">Três durações e uma curva que desacelera no fim. Com movimento reduzido (do sistema ou da Central de Acessibilidade), as três viram 0 ms.</p>
+      <div class="ref-movimento" data-movimento>
+        <div class="ref-mov-linha" data-dur="--bn-dur-rapida"><code class="bn-dado">--bn-dur-rapida</code><span class="ref-mov-trilho"><span class="ref-mov-ponto"></span></span><output class="bn-dado"></output><span class="bn-pequeno">passar o mouse, pressionar</span></div>
+        <div class="ref-mov-linha" data-dur="--bn-dur-media"><code class="bn-dado">--bn-dur-media</code><span class="ref-mov-trilho"><span class="ref-mov-ponto"></span></span><output class="bn-dado"></output><span class="bn-pequeno">abrir menu, trocar aba</span></div>
+        <div class="ref-mov-linha" data-dur="--bn-dur-lenta"><code class="bn-dado">--bn-dur-lenta</code><span class="ref-mov-trilho"><span class="ref-mov-ponto"></span></span><output class="bn-dado"></output><span class="bn-pequeno">painel lateral, diálogo</span></div>
+      </div>
+      <button type="button" class="bn-botao bn-botao--secundario" data-mover>Testar as durações</button>
+    </section>
+
+    <!-- 6 -->
+    <section id="icones" class="ref-secao" aria-labelledby="t-icones">
+      <h2 id="t-icones" class="bn-t2">Ícones</h2>
+      <p class="bn-corpo">Traço de 1,7 em grade de 24, pontas arredondadas, cor do texto. Tamanhos: 16, 20 e 24 px. Sem emoji e sem caracteres de texto como ícone (☼, ✂, ▶): todos viram desenho desta família na Etapa 3.</p>
+      <ul class="ref-icones" data-icones role="list"></ul>
+    </section>
+
+    <!-- 7 -->
+    <section id="componentes" class="ref-secao" aria-labelledby="t-componentes">
+      <h2 id="t-componentes" class="bn-t2">Componentes</h2>
+      <p class="bn-corpo">Prévia dos componentes base. A Etapa 3 troca os equivalentes atuais por estes em todas as páginas. Os botões desta seção são amostras de aparência e não executam ações no site, exceto os da figura, do formulário e do diálogo.</p>
+
+      <h3 class="bn-t3">Botões</h3>
+      <div class="ref-fileira">
+        <button type="button" class="bn-botao bn-botao--primario">Abrir laboratório <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></button>
+        <button type="button" class="bn-botao bn-botao--secundario">Ver tópicos</button>
+        <button type="button" class="bn-botao bn-botao--discreto">Cancelar</button>
+        <button type="button" class="bn-botao bn-botao--perigo">Excluir conta</button>
+      </div>
+      <div class="ref-fileira">
+        <button type="button" class="bn-botao bn-botao--primario" data-ocupado>Salvar</button>
+        <button type="button" class="bn-botao bn-botao--primario" disabled>Indisponível</button>
+        <button type="button" class="bn-botao bn-botao--secundario bn-botao--pequeno">Pequeno</button>
+        <button type="button" class="bn-botao-icone" aria-label="Pausar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg></button>
+        <button type="button" class="bn-botao-icone" aria-label="Recomeçar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg></button>
+        <button type="button" class="bn-botao-icone" aria-label="Mostrar a grade" aria-pressed="true" data-pressionar><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16M4 15h16M9 4v16M15 4v16"/></svg></button>
+      </div>
+      <p class="bn-pequeno">Um único botão de tinta por tela. "Salvar" mostra o estado de espera ao clicar. Botões só com ícone sempre têm nome acessível e área de 44 px.</p>
+
+      <h3 class="bn-t3">Campos</h3>
+      <form class="ref-formulario" data-formulario novalidate>
+        <div class="bn-campo">
+          <label for="ref-email">E-mail</label>
+          <input id="ref-email" type="email" autocomplete="email" aria-describedby="ref-email-ajuda ref-email-erro">
+          <p class="bn-campo-ajuda" id="ref-email-ajuda">O mesmo que você usa para entrar.</p>
+          <p class="bn-campo-erro" id="ref-email-erro" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 4h.01"/></svg><span>Escreva um e-mail no formato nome@exemplo.com.</span></p>
+        </div>
+        <div class="bn-campo">
+          <label for="ref-etapa">Etapa de ensino</label>
+          <div class="bn-selecao"><select id="ref-etapa"><option>Selecione</option><option>Ensino fundamental II</option><option>Ensino médio</option><option>Ensino superior</option></select></div>
+        </div>
+        <label class="bn-marcar"><input type="checkbox"><span>Mostrar os vetores<small>Velocidade e aceleração desenhadas sobre os objetos.</small></span></label>
+        <div><button type="submit" class="bn-botao bn-botao--secundario">Conferir campos</button></div>
+      </form>
+
+      <h3 class="bn-t3">Escolha e abas</h3>
+      <div class="ref-fileira">
+        <div class="bn-segmentado" role="group" aria-label="Nível dos controles" data-segmentado>
+          <button type="button" aria-pressed="true">Iniciante</button>
+          <button type="button" aria-pressed="false">Avançado</button>
+        </div>
+        <div class="bn-segmentado" role="group" aria-label="Vista" data-segmentado>
+          <button type="button" aria-pressed="true">Vista 2D</button>
+          <button type="button" aria-pressed="false">Vista 3D</button>
+        </div>
+      </div>
+      <div class="ref-abas-demo" data-abas>
+        <div class="bn-abas" role="tablist" aria-label="Partes da turma">
+          <button type="button" role="tab" id="aba-1" aria-selected="true" aria-controls="painel-1">Mural</button>
+          <button type="button" role="tab" id="aba-2" aria-selected="false" aria-controls="painel-2" tabindex="-1">Atividades</button>
+          <button type="button" role="tab" id="aba-3" aria-selected="false" aria-controls="painel-3" tabindex="-1">Materiais</button>
+          <button type="button" role="tab" id="aba-4" aria-selected="false" aria-controls="painel-4" tabindex="-1">Laboratórios</button>
+          <button type="button" role="tab" id="aba-5" aria-selected="false" aria-controls="painel-5" tabindex="-1">Pessoas</button>
+        </div>
+        <div role="tabpanel" id="painel-1" aria-labelledby="aba-1" class="ref-aba-painel"><p class="bn-pequeno">Painel do mural. Use as setas do teclado para trocar de aba.</p></div>
+        <div role="tabpanel" id="painel-2" aria-labelledby="aba-2" class="ref-aba-painel" hidden><p class="bn-pequeno">Painel de atividades.</p></div>
+        <div role="tabpanel" id="painel-3" aria-labelledby="aba-3" class="ref-aba-painel" hidden><p class="bn-pequeno">Painel de materiais.</p></div>
+        <div role="tabpanel" id="painel-4" aria-labelledby="aba-4" class="ref-aba-painel" hidden><p class="bn-pequeno">Painel de laboratórios.</p></div>
+        <div role="tabpanel" id="painel-5" aria-labelledby="aba-5" class="ref-aba-painel" hidden><p class="bn-pequeno">Painel de pessoas.</p></div>
+      </div>
+
+      <h3 class="bn-t3">Áreas e etiquetas</h3>
+      <div class="ref-fileira">
+        <span class="bn-area bn-area--fisica">Física · Cinemática</span>
+        <span class="bn-area bn-area--quimica">Química · Estrutura da matéria</span>
+        <span class="bn-area">Experiências 3D</span>
+      </div>
+      <div class="ref-fileira">
+        <span class="bn-etiqueta bn-etiqueta--fisica">Física</span>
+        <span class="bn-etiqueta bn-etiqueta--quimica">Química</span>
+        <span class="bn-etiqueta">Ensino médio</span>
+        <span class="bn-etiqueta bn-etiqueta--destaque">Novo</span>
+        <span class="bn-etiqueta bn-etiqueta--sucesso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>Entregue</span>
+        <span class="bn-etiqueta bn-etiqueta--aviso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Prazo amanhã</span>
+        <span class="bn-etiqueta bn-etiqueta--erro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 4h.01"/></svg>Atrasada</span>
+      </div>
+      <p class="bn-pequeno">A área substitui os sobretítulos em fonte mono. Estados sempre têm ícone e texto, nunca só cor.</p>
+
+      <h3 class="bn-t3">Caminhos</h3>
+      <p class="bn-pequeno ref-antes">Substituem o cartão com faixa colorida à esquerda e ícone dentro de um quadrado.</p>
+      <div class="ref-caminhos">
+        <a class="bn-caminho" href="/laboratorio/">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 8.5A2 2 0 0 0 6.7 20h10.6a2 2 0 0 0 1.7-2.5L14 9V3"/><path d="M7.5 15h9"/></svg>
+          <span class="bn-caminho-titulo">Laboratórios de Física</span>
+          <span class="bn-caminho-texto">Cinemática, óptica, ímãs, indução e vetores.</span>
+          <span class="bn-caminho-meta bn-area bn-area--fisica">Física</span>
+          <svg class="bn-caminho-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg>
+        </a>
+        <a class="bn-caminho" href="/laboratorio-quimica-tabela-periodica/">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="4" height="4"/><rect x="17" y="5" width="4" height="4"/><rect x="3" y="11" width="18" height="4"/><rect x="6" y="17" width="12" height="2"/></svg>
+          <span class="bn-caminho-titulo">Tabela periódica 3D</span>
+          <span class="bn-caminho-texto">Os 118 elementos e o átomo de cada um em 3D.</span>
+          <span class="bn-caminho-meta bn-area bn-area--quimica">Química</span>
+          <svg class="bn-caminho-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg>
+        </a>
+        <a class="bn-caminho" href="/questoes/">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="m8.5 9 1.6 1.6L13 7.7M8.5 15h7"/></svg>
+          <span class="bn-caminho-titulo">Questões de Física</span>
+          <span class="bn-caminho-texto">Questões de vestibular com o gabarito oficial.</span>
+          <svg class="bn-caminho-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg>
+        </a>
+      </div>
+
+      <h3 class="bn-t3">Figura, leitura e nota do modelo</h3>
+      <figure class="bn-figura ref-figura" aria-labelledby="fig1-titulo">
+        <div class="bn-figura-barra">
+          <button type="button" class="bn-botao bn-botao--primario bn-botao--pequeno" data-queda="iniciar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 5 11 7-11 7z"/></svg>Soltar</button>
+          <button type="button" class="bn-botao-icone" aria-label="Recomeçar" data-queda="recomecar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg></button>
+          <span class="bn-espaco"></span>
+          <button type="button" class="bn-botao-icone" aria-label="Mostrar a grade" aria-pressed="true" data-queda="grade"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16M4 15h16M9 4v16M15 4v16"/></svg></button>
+          <button type="button" class="bn-botao-icone" aria-label="Tela cheia" data-queda="tela"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+        </div>
+        <div class="bn-figura-palco">
+          <svg class="ref-queda" viewBox="0 0 640 300" role="img" aria-label="Duas esferas, de 0,2 kg e 2,0 kg, a 20 metros do solo, com as trajetórias verticais tracejadas até o chão.">
+            <g class="ref-eixo">
+              <line x1="72" y1="30" x2="72" y2="262"/>
+              <line x1="72" y1="262" x2="600" y2="262"/>
+              <line x1="66" y1="262" x2="72" y2="262"/><line x1="66" y1="204" x2="72" y2="204"/><line x1="66" y1="146" x2="72" y2="146"/><line x1="66" y1="88" x2="72" y2="88"/><line x1="66" y1="30" x2="72" y2="30"/>
+            </g>
+            <g class="ref-eixo-texto">
+              <text x="58" y="266" text-anchor="end">0 m</text><text x="58" y="208" text-anchor="end">5 m</text><text x="58" y="150" text-anchor="end">10 m</text><text x="58" y="92" text-anchor="end">15 m</text><text x="58" y="34" text-anchor="end">20 m</text>
+              <text x="600" y="284" text-anchor="end">solo</text>
+            </g>
+            <g class="ref-trajetoria"><line x1="250" y1="44" x2="250" y2="252"/><line x1="420" y1="44" x2="420" y2="252"/></g>
+            <circle class="ref-esfera ref-esfera--a" cx="250" cy="30" r="12"/>
+            <circle class="ref-esfera ref-esfera--b" cx="420" cy="30" r="14"/>
+            <g class="ref-eixo-texto"><text x="272" y="34">m = 0,2 kg</text><text x="444" y="34">m = 2,0 kg</text></g>
+          </svg>
+        </div>
+        <figcaption class="bn-figura-legenda">
+          <span class="bn-rotulo">Fig. 1</span>
+          <strong id="fig1-titulo">Queda livre de duas massas a partir de 20 m</strong>
+          <p>Sem resistência do ar, as duas esferas chegam juntas ao solo: o tempo de queda depende só da altura e da gravidade.</p>
+        </figcaption>
+      </figure>
+      <dl class="bn-leitura ref-leitura" aria-live="off">
+        <div><dt>Tempo</dt><dd><span data-leitura="t">0,00</span><small>s</small></dd></div>
+        <div><dt>Altura</dt><dd><span data-leitura="h">20,00</span><small>m</small></dd></div>
+        <div><dt>Gravidade</dt><dd>9,81<small>m/s²</small></dd></div>
+        <div><dt>Tempo até o solo</dt><dd>2,02<small>s</small></dd></div>
+      </dl>
+      <div class="bn-nota">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10h.01"/></svg>
+        <strong>Sobre este modelo</strong>
+        <p>Queda vertical ideal, com <var>g</var> constante e sem resistência do ar. <var>t</var> = √(2<var>h</var>₀ / <var>g</var>) vale para qualquer massa.</p>
+      </div>
+
+      <h3 class="bn-t3">Estados de uma área com dados</h3>
+      <div class="ref-estados">
+        <div class="ref-estado">
+          <p class="bn-rotulo">Carregando</p>
+          <div class="bn-cartao ref-carregando" aria-busy="true"><span class="bn-esqueleto bn-esqueleto--titulo"></span><span class="bn-esqueleto"></span><span class="bn-esqueleto"></span><span class="ref-sr">Carregando…</span></div>
+        </div>
+        <div class="ref-estado">
+          <p class="bn-rotulo">Vazio</p>
+          <div class="bn-vazio">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="9" r="3"/><circle cx="17" cy="10" r="2.5"/><path d="M2.5 20c.6-3.6 2.8-5.5 5.5-5.5s4.9 1.9 5.5 5.5M14 15.5c2.8-.6 5.5.8 6 4.5"/></svg>
+            <strong>Nenhuma turma ainda</strong>
+            <p>Peça o código da turma ao seu professor e entre por aqui.</p>
+            <button type="button" class="bn-botao bn-botao--secundario">Entrar com código</button>
+          </div>
+        </div>
+        <div class="ref-estado">
+          <p class="bn-rotulo">Erro</p>
+          <div class="bn-nota bn-nota--erro">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 4h.01"/></svg>
+            <strong>Não foi possível carregar as questões</strong>
+            <p>Verifique a conexão e tente de novo. Suas respostas anteriores continuam salvas.</p>
+          </div>
+        </div>
+        <div class="ref-estado">
+          <p class="bn-rotulo">Sucesso</p>
+          <div class="bn-nota bn-nota--sucesso">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>
+            <strong>Atividade entregue</strong>
+            <p>Seu professor recebeu a entrega. Você será avisado quando houver correção.</p>
+          </div>
+        </div>
+      </div>
+
+      <h3 class="bn-t3">Diálogo e trilha</h3>
+      <div class="ref-fileira">
+        <button type="button" class="bn-botao bn-botao--secundario" data-abrir-dialogo>Abrir diálogo de exemplo</button>
+        <nav class="bn-trilha" aria-label="Você está em (exemplo)"><ol><li><a href="/">Início</a></li><li><a href="/laboratorios/">Laboratórios</a></li><li><a href="/laboratorio/">Física</a></li><li><span aria-current="page">Queda livre</span></li></ol></nav>
+      </div>
+      <dialog class="bn-dialogo" aria-labelledby="dlg-titulo" data-dialogo>
+        <h2 id="dlg-titulo" class="bn-t3">Recomeçar o experimento?</h2>
+        <p class="bn-corpo">Os objetos voltam à posição inicial e a tabela de medições é apagada. As configurações da cena continuam.</p>
+        <div class="bn-dialogo-acoes">
+          <button type="button" class="bn-botao bn-botao--discreto" data-fechar-dialogo>Cancelar</button>
+          <button type="button" class="bn-botao bn-botao--primario" data-fechar-dialogo>Recomeçar</button>
+        </div>
+      </dialog>
+    </section>
+
+    <!-- 8 -->
+    <section id="migracao" class="ref-secao" aria-labelledby="t-migracao">
+      <h2 id="t-migracao" class="bn-t2">Migração</h2>
+      <p class="bn-corpo">O que a Etapa 3 troca em todas as páginas.</p>
+      <table class="ref-tabela">
+        <thead><tr><th scope="col">Hoje</th><th scope="col">Passa a ser</th></tr></thead>
+        <tbody>
+          <tr><td>Palavra do título em itálico dourado</td><td>Título em pé, uma cor; itálico só em <code class="bn-dado">&lt;var&gt;</code></td></tr>
+          <tr><td>Sobretítulo mono com traço e "§ 01"</td><td><code class="bn-dado">.bn-area</code> quando há área; nada quando não há</td></tr>
+          <tr><td>Cartão com faixa colorida e ícone em quadrado</td><td><code class="bn-dado">.bn-caminho</code></td></tr>
+          <tr><td>Bordas laterais coloridas em avisos e notas</td><td><code class="bn-dado">.bn-nota</code> com ícone e fundo de estado</td></tr>
+          <tr><td>Botões verdes ("Buscar", "Abrir átomo", "Verificar resposta")</td><td><code class="bn-dado">.bn-botao--primario</code></td></tr>
+          <tr><td>Rosa da Biblioteca, lilás das Experiências 3D, laranja de Turmas</td><td>Neutro; cor de área só para Física e Química</td></tr>
+          <tr><td>Selecionado com texto da mesma cor do fundo</td><td><code class="bn-dado">.bn-segmentado</code> com tinta e texto contrastante</td></tr>
+          <tr><td>501 cores, 53 raios, 179 tamanhos de fonte</td><td>Tokens <code class="bn-dado">--bn-*</code>: 4 raios, 9 tamanhos</td></tr>
+          <tr><td>Breadcrumb duplicado</td><td>Uma <code class="bn-dado">.bn-trilha</code> gerada pelo cabeçalho</td></tr>
+          <tr><td>☼, ✂, ▶ e ◉ como ícones</td><td>Desenhos da família de ícones</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+</div>
+</body>
+</html>
