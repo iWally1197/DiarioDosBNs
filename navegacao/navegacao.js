@@ -381,6 +381,34 @@ async function preencherFisica() {
   // busca: entram só os publicados
   buscaModulo().then((B) => B.acrescentar(labs.map((x) => ({ t: x.tituloLongo, u: x.url, c: 'laboratorio', d: x.descricao, k: `física laboratório simulação experimento ${x.categoria} ${x.titulo}`, i: x.icone, a: 'fisica' })))).catch(() => {});
 }
+/* laboratórios cadastrados pelo painel (tabela lab_catalog): entram no hub /laboratorios/ e na busca */
+const AREA_LAB = { fisica: 'fisica', quimica: 'quimica' };
+const NOME_AREA_LAB = { fisica: 'Física', quimica: 'Química', matematica: 'Matemática', biologia: 'Biologia', astronomia: 'Astronomia', outra: 'Outra área' };
+let cadastradosFeito = false;
+async function preencherCadastrados() {
+  if (cadastradosFeito) return;
+  cadastradosFeito = true;
+  const cli = await clienteSupabase();
+  if (!cli) return;
+  let labs;
+  try {
+    const { data, error } = await prazo(cli.from('lab_catalog').select('slug,title,summary,area,level,url,featured,position').eq('status', 'published').order('featured', { ascending: false }).order('position').order('title'), 8000);
+    if (error) return;
+    labs = (data || []).filter((x) => /^(\/[a-z0-9/_-]*\/?(\?[a-z0-9=&_-]*)?|https:\/\/[a-z0-9.-]+\.[a-z]{2,}(\/[^\s<>"]*)?)$/.test(x.url));
+  } catch { return; }
+  if (!labs.length) return;
+  const ultima = [...document.querySelectorAll('main .nav2-hub-secao')].pop();
+  if (ultima && !document.querySelector('[data-labs-cadastrados]')) {
+    const sec = document.createElement('section');
+    sec.className = 'nav2-hub-secao';
+    sec.setAttribute('aria-labelledby', 'lb-novos');
+    sec.dataset.labsCadastrados = '';
+    const cartoes = labs.map((x) => cartao({ u: x.url, t: x.title, d: x.summary || '', i: 'frasco', a: AREA_LAB[x.area] || 'sobre', meta: [NOME_AREA_LAB[x.area], x.level, /^https:/.test(x.url) ? 'site externo' : ''].filter(Boolean).join(' · ') })).join('');
+    sec.innerHTML = '<div class="nav2-hub-tit"><h2 id="lb-novos">Mais laboratórios</h2><p>Simulações adicionadas pela equipe, incluindo ferramentas de outros sites.</p></div><div class="nav2-cartoes">' + cartoes + '</div>';
+    ultima.after(sec);
+  }
+  buscaModulo().then((B) => B.acrescentar(labs.map((x) => ({ t: x.title, u: x.url, c: 'laboratorio', d: x.summary || '', k: `laboratório simulação ${NOME_AREA_LAB[x.area] || ''} ${x.title}`, i: 'frasco', a: AREA_LAB[x.area] || 'sobre' })))).catch(() => {});
+}
 export function cartao({ u, t, d, i, a, meta }) {
   return `<a class="nav2-cartao" href="${esc(u)}" style="--area:${cor(a)}"><span class="nav2-cartao-ic">${icone(i)}</span><span class="nav2-cartao-txt"><b>${esc(t)}</b><span>${esc(d)}</span>${meta ? `<span class="nav2-cartao-meta">${esc(meta)}</span>` : ''}</span><span class="nav2-cartao-ir" aria-hidden="true">→</span></a>`;
 }
@@ -733,6 +761,7 @@ function iniciar() {
   registrarVisita();
   mostrarRecentes();
   if (document.querySelector('[data-labs-fisica],[data-conta-fisica]')) void preencherFisica();
+  if (document.querySelector('[data-labs-fisica]')) void preencherCadastrados();
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar, { once: true });
 else iniciar();

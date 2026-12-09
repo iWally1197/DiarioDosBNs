@@ -442,3 +442,18 @@
 - Com o benzeno (C₆H₆) completo na bancada, o painel mostra "Ressonância do benzeno" → **Visualizar ressonância**. Abre uma barra sobre a bancada: Kekulé I, Kekulé II, Animar (alterna o desenho I ↔ II passando por um estado só com σ), Híbrido (círculo no anel, ligações "1,5" tracejadas, nuvem π contínua acima e abaixo do plano) e σ · π (rótulos σ nas 12 ligações, π nas duplas, "6 e⁻ π" no híbrido).
 - Os átomos e as ligações σ nunca se movem; só o bastão π é redesenhado (render/palco.js: `ligacaoRessonancia`, `ressonancia`). Textos didáticos em `ui/ressonancia.js` (139 pm, Hückel 4n+2, ~150 kJ/mol de estabilização: 360 esperado × 208 medido na hidrogenação). Movimento reduzido: troca sem transição.
 - A visualização fecha sozinha se a molécula for alterada. Versão dos arquivos: `construcao-20261208-1`.
+
+## 09/12/2026 — Painel, etapa 2 concluída (conteúdo, transmissões, cursos, downloads, laboratórios, questões, PIX)
+- **Banco** (`20261209150000_painel_etapa2.sql`, aplicado; 28 verificações em `seguranca/testes-banco.sql`):
+  - `live_streams` (várias transmissões com início/fim, cancelada, publicada, **uma** fixada) + `transmissoes_agenda()` (pública). O vídeo da configuração antiga `site_settings.live_video` virou a transmissão fixada.
+  - `course_modules`, `lessons.module_id/duration_minutes` (gatilho impede módulo de outro curso), `courses.cover_path/level/position`; **o admin agora pode criar cursos** (antes só professor — o formulário antigo falhava).
+  - `download_categories`, `downloads.category_id/cover_path/file_size/updated_at`; capas em `downloads/capas/(downloads|cursos)/<uuid>.<ext>` (qualquer pessoa vê a capa de algo publicado).
+  - `lab_catalog` (laboratórios cadastrados por formulário; endereço interno `/…` ou `https://`).
+  - `question_lists` + `question_list_items` (listas de exercícios).
+  - `pix_history` + `admin_pix_salvar` (exige os 4 últimos caracteres da chave nova; alerta os admins quando a chave muda), `admin_pix_restaurar`, `admin_pix_historico`.
+  - `admin_conteudos` / `admin_conteudo_publicar` (gerenciador de conteúdo: animações, cursos, downloads, laboratórios, transmissões, listas, questões).
+  - Leitura pública: políticas separadas para `anon` (não pode chamar `is_admin()`).
+- **Painel** (`admin/painel/conteudo.js`, montado por `painel.js` versão `painel-20261209-1`): Gerenciador de conteúdo, Transmissões (agenda, encerrar, cancelar, fixar), Cursos e aulas (módulos, ordem, capa), Central de downloads (categorias, capa, envio, substituição), Laboratórios (cadastro com prévia), Banco de questões (listas, importar CSV/JSON com prévia e duplicadas, exportar CSV/JSON), PIX (revisão com antes → depois, confirmação, histórico, restaurar). As seções antigas dessas páginas ficaram ocultas.
+- **Site público:** `live-video.js` (no ar → próxima agendada → fixada, e a lista das próximas; confere a cada 2 min), `/downloads/` ganhou a "Central de materiais" (`downloads-central.js`), `/laboratorios/` mostra "Mais laboratórios" (navegacao.js), `/questoes/?lista=<id>` abre a lista na ordem do professor, Minha área mostra cursos por módulo com progresso e downloads por categoria com capa. `/admin/questoes/?editar=<id>` abre a questão no editor.
+- Miniaturas do YouTube no painel não foram usadas (a política de segurança não libera i.ytimg.com).
+- Pendências: tela do professor para questões objetivas com gabarito e nota (turmas); questões com mais de 1000 registros ainda não aparecem todas em `/questoes/` e na lista do editor (limite de 1000 linhas por consulta, antigo).

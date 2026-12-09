@@ -628,6 +628,11 @@ import {supabasePromise} from "/src-supabase.js?v=single-client-20261130-1";
     renderImagePreview();
     renderStudentPreview();
     await loadRecords();
+    // aberto pelo painel (Gerenciador de conteúdo): ?editar=<id> já carrega a questão no editor
+    const editar = new URLSearchParams(location.search).get("editar");
+    let alvo = editar && records.find(record => record.id === editar);
+    if (editar && !alvo && /^[0-9a-f-]{36}$/i.test(editar)) alvo = (await client.from("physics_questions").select("*").eq("id",editar).maybeSingle()).data;
+    if (alvo) { fillEditor(alvo); document.querySelector("form, #question-form")?.scrollIntoView({behavior:"smooth",block:"start"}); }
   }
 
   start().catch(error => showNotice(authNotice, "O painel não conseguiu iniciar. " + (error?.message || "Tente atualizar a página."), "error"));

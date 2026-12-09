@@ -5,7 +5,7 @@
    Monitoramento e Configurações são novos e leem o banco por funções que exigem administrador.
    Todo texto vindo do banco entra por textContent. */
 
-const VERSAO = 'painel-20261208-2';
+const VERSAO = 'painel-20261209-1';
 
 const ICONES = {
   painel: '<path d="M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z"/>',
@@ -23,6 +23,7 @@ const ICONES = {
   relatorios: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
   monitoramento: '<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="m9 12 2 2 4-4"/>',
   configuracoes: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  conteudo: '<path d="M4 4h16v4H4zM4 10h10v10H4zM16 10h4v4h-4zM16 16h4v4h-4z"/>',
   outras: '<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>',
   menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
   recolher: '<path d="M15 6l-6 6 6 6"/>',
@@ -45,25 +46,27 @@ const PAGINAS = [
   { grupo: 'Geral', id: 'painel', titulo: 'Visão geral', icone: 'painel' },
   { grupo: 'Geral', id: 'pendencias', titulo: 'Pendências', icone: 'pendencias', legado: ['verificação de professores', 'atividades pendentes'], legadoTitulo: 'Histórico e edição detalhada' },
   { grupo: 'Geral', id: 'usuarios', titulo: 'Usuários', icone: 'usuarios' },
-  { grupo: 'Conteúdo', id: 'ao-vivo', titulo: 'Transmissão ao vivo', icone: 'aovivo', legado: ['transmissão ao vivo'] },
+  { grupo: 'Conteúdo', id: 'conteudo', titulo: 'Gerenciador de conteúdo', icone: 'conteudo' },
+  { grupo: 'Conteúdo', id: 'ao-vivo', titulo: 'Transmissões', icone: 'aovivo' },
   { grupo: 'Conteúdo', id: 'animacoes', titulo: 'Animações', icone: 'animacoes', legado: ['animações', 'arquivos'] },
-  { grupo: 'Conteúdo', id: 'cursos', titulo: 'Cursos e aulas', icone: 'cursos', legado: ['cursos blender', 'aulas blender'] },
-  { grupo: 'Conteúdo', id: 'downloads', titulo: 'Central de downloads', icone: 'downloads', legado: ['downloads privados'] },
-  { grupo: 'Conteúdo', id: 'laboratorios', titulo: 'Laboratórios', icone: 'laboratorios', href: '/admin-laboratorios/' },
-  { grupo: 'Conteúdo', id: 'questoes', titulo: 'Banco de questões', icone: 'questoes', href: '/admin/questoes/' },
+  { grupo: 'Conteúdo', id: 'cursos', titulo: 'Cursos e aulas', icone: 'cursos' },
+  { grupo: 'Conteúdo', id: 'downloads', titulo: 'Central de downloads', icone: 'downloads' },
+  { grupo: 'Conteúdo', id: 'laboratorios', titulo: 'Laboratórios', icone: 'laboratorios' },
+  { grupo: 'Conteúdo', id: 'questoes', titulo: 'Banco de questões', icone: 'questoes' },
   { grupo: 'Turmas', id: 'turmas', titulo: 'Turmas e salas', icone: 'turmas' },
   { grupo: 'Turmas', id: 'atividades', titulo: 'Atividades', icone: 'atividades', legado: ['atividades', 'turmas e atividades'] },
-  { grupo: 'Apoio', id: 'pix', titulo: 'PIX e contribuições', icone: 'pix', legado: ['configuração do pix'] },
+  { grupo: 'Apoio', id: 'pix', titulo: 'PIX e contribuições', icone: 'pix' },
   { grupo: 'Análise', id: 'relatorios', titulo: 'Relatórios', icone: 'relatorios' },
   { grupo: 'Análise', id: 'monitoramento', titulo: 'Monitoramento', icone: 'monitoramento' },
   { grupo: 'Sistema', id: 'configuracoes', titulo: 'Configurações', icone: 'configuracoes' },
   { grupo: 'Sistema', id: 'outras', titulo: 'Outras ferramentas', icone: 'outras', legado: [] }
 ];
-const OCULTAS = new Set(['usuários', 'laboratórios', 'banco de questões', 'turmas']); // substituídas pelo painel novo ou por links
+const OCULTAS = new Set(['usuários', 'laboratórios', 'banco de questões', 'turmas', 'transmissão ao vivo', 'cursos blender', 'aulas blender', 'downloads privados', 'configuração do pix']); // substituídas pelo painel novo
+const PAGINAS_CONTEUDO = { conteudo: 'gerenciador', 'ao-vivo': 'transmissoes', cursos: 'cursos', downloads: 'downloads', laboratorios: 'laboratorios', questoes: 'questoes', pix: 'pix' };
 const PAPEL = { aluno: 'Aluno', professor: 'Professor', escola: 'Escola', admin: 'Administrador' };
 const SITUACAO = { active: 'Ativa', pending: 'Pendente', blocked: 'Bloqueada' };
 const VERIFICACAO = { verified: 'Verificado', pending: 'Aguardando', review: 'Em revisão', rejected: 'Recusado', blocked: 'Suspenso' };
-const TABELA = { user_roles: 'Papéis de conta', teacher_verifications: 'Verificação docente', animations: 'Animações e laboratórios', physics_questions: 'Questões', site_settings: 'Configurações do site', classrooms: 'Turmas', activities: 'Atividades', class_permissions: 'Permissões de turma', teacher_classrooms: 'Professores das turmas', student_classrooms: 'Alunos das turmas', account_deletions: 'Exclusões de conta' };
+const TABELA = { user_roles: 'Papéis de conta', teacher_verifications: 'Verificação docente', animations: 'Animações e laboratórios', physics_questions: 'Questões', site_settings: 'Configurações do site', live_streams: 'Transmissões', lab_catalog: 'Laboratórios cadastrados', question_lists: 'Listas de exercícios', downloads: 'Downloads', classrooms: 'Turmas', activities: 'Atividades', class_permissions: 'Permissões de turma', teacher_classrooms: 'Professores das turmas', student_classrooms: 'Alunos das turmas', account_deletions: 'Exclusões de conta' };
 const OPERACAO = { INSERT: 'Criou', UPDATE: 'Alterou', DELETE: 'Apagou' };
 const POR_PAGINA = 25;
 
@@ -294,8 +297,25 @@ export function montarPainel({ supabase, user, main, h }) {
     distribuir();
     if (location.hash !== `#${rotaAtual}`) history.replaceState(null, '', `${location.pathname}${location.search}#${rotaAtual}`);
     if (p.id === 'turmas') abrirTurmas(sub);
+    else if (PAGINAS_CONTEUDO[p.id]) abrirConteudo(p.id, sub);
     else if (!carregadas.has(p.id)) { carregadas.add(p.id); carregar[p.id]?.(); }
     if (mudouPagina || forcar) conteudo.scrollTo?.({ top: 0 }), window.scrollTo?.({ top: 0 });
+  }
+  let moduloConteudo = null;
+  const montadas = {};
+  function abrirConteudo(id, sub) {
+    const usar = () => {
+      const nome = PAGINAS_CONTEUDO[id];
+      if (!montadas[id]) montadas[id] = moduloConteudo[nome](paginas[id]) || {};
+      montadas[id].rota?.(sub);
+    };
+    if (moduloConteudo) { usar(); return; }
+    paginas[id].replaceChildren(el('p', { class: 'adm-nota', role: 'status', text: 'Carregando…' }));
+    import(`/admin/painel/conteudo.js?v=${VERSAO}`).then((m) => {
+      moduloConteudo = m.criarConteudo({ supabase, rpc, erroTexto, user, irParaPagina: irPara, u: { el, svg, num, data, dataHora, selo, carregando, baixarCsv, confirmar } });
+      if (PAGINAS_CONTEUDO[atual]) { const alvoId = atual; const s2 = rotaAtual.split('/').slice(1).join('/'); id = alvoId; sub = s2; }
+      usar();
+    }).catch((e) => { console.error(e); paginas[id].replaceChildren(el('p', { class: 'adm-erro', role: 'alert', text: 'Esta página não carregou. Atualize a página.' })); });
   }
   function abrirTurmas(sub) {
     if (moduloTurmas) { moduloTurmas.rota(sub); return; }

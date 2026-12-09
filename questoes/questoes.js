@@ -75,6 +75,7 @@ import "./questoes-data.js?v=questoes-sem-autoral-20261029-1";
   let paginationWindowExpanded = false;
   let searchTimer = 0;
   let quizSession = null;
+  let listaAtiva = null; // lista de exercícios aberta por ?lista=<id>
   let quizTimer = 0;
   const simulations = allowedLabs;
 
@@ -134,6 +135,7 @@ import "./questoes-data.js?v=questoes-sem-autoral-20261029-1";
   function updateUrl() {
     const url = new URL(location.href);
     url.search = "";
+    if (listaAtiva) url.searchParams.set("lista",listaAtiva.id);
     const query = searchInput.value.trim();
     if (query) url.searchParams.set("q",query);
     for (const item of filterConfig) {
@@ -233,6 +235,10 @@ import "./questoes-data.js?v=questoes-sem-autoral-20261029-1";
   function getVisibleQuestions() {
     if (quizSession) return quizSession.ids.map(id => questions.find(question => question.id === id)).filter(Boolean);
     let result = baseMatches();
+    if (listaAtiva) {
+      const daLista = filterByView(result.filter(question => listaAtiva.ordem.has(question.id)),activeView,state.favorites,state.answers);
+      return el("question-sort").value === "recent" ? daLista.sort((a,b) => listaAtiva.ordem.get(a.id)-listaAtiva.ordem.get(b.id)) : sortedQuestions(daLista);
+    }
     return sortedQuestions(filterByView(result,activeView,state.favorites,state.answers));
   }
   function makeChip(text,extraClass) {
@@ -1013,6 +1019,7 @@ import "./questoes-data.js?v=questoes-sem-autoral-20261029-1";
     renderFilters();
     updateProgress();
     renderQuestions();
+    carregarListas(database).catch(error => console.warn("Não foi possível carregar as listas de exercícios.",error));
     const adminLink = el("question-admin-link");
     if (adminLink) {
       try {
@@ -1025,6 +1032,50 @@ import "./questoes-data.js?v=questoes-sem-autoral-20261029-1";
         console.warn("Não foi possível verificar o acesso administrativo às questões.",error);
       }
     }
+  }
+
+  /* listas de exercícios montadas pela equipe (painel → Banco de questões → Listas) */
+  function criar(tag,classe,texto) { const n = document.createElement(tag); if (classe) n.className = classe; if (texto !== undefined) n.textContent = texto; return n; }
+  async function carregarListas(database) {
+    const caixa = el("q-listas"), faixa = el("q-lista-banner");
+    if (!caixa || !faixa) return;
+    const [rl,ri] = await Promise.all([
+      database.from("question_lists").select("id,title,description,discipline").eq("is_published",true).order("updated_at",{ascending:false}).limit(30),
+      database.from("question_list_items").select("list_id,question_id,position")
+    ]);
+    if (rl.error || ri.error) return;
+    const itens = ri.data || [];
+    const listas = (rl.data || []).map(lista => ({...lista,itens:itens.filter(item => item.list_id === lista.id).sort((a,b) => a.position-b.position)})).filter(lista => lista.itens.length);
+    const pedida = new URLSearchParams(location.search).get("lista");
+    if (pedida) {
+      const lista = listas.find(item => item.id === pedida);
+      faixa.replaceChildren(); faixa.hidden = false;
+      const sair = criar("a","q-text-button","Ver todas as questões"); sair.href = "/questoes/";
+      if (!lista) {
+        faixa.append(criar("strong","","Esta lista não está disponível."),criar("p","","Ela pode ter sido retirada pela equipe."),sair);
+      } else {
+        listaAtiva = {id:lista.id,ordem:new Map(lista.itens.map((item,i) => ["admin-" + item.question_id,i]))};
+        const total = lista.itens.length;
+        const partes = [criar("p","q-eyebrow","LISTA DE EXERCÍCIOS" + (lista.discipline ? " · " + lista.discipline.toUpperCase() : "")),criar("h2","",lista.title)];
+        if (lista.description) partes.push(criar("p","q-lista-desc",lista.description));
+        partes.push(criar("p","q-lista-meta",total + (total === 1 ? " questão, na ordem escolhida pelo professor." : " questões, na ordem escolhida pelo professor.")),sair);
+        faixa.append(...partes);
+        currentPage = 1;
+        renderQuestions();
+      }
+    }
+    if (!listas.length) return;
+    caixa.replaceChildren();
+    const titulo = criar("h2","q-listas-titulo","Listas de exercícios"); titulo.id = "q-listas-titulo";
+    const grade = criar("div","q-listas-grade");
+    for (const lista of listas.slice(0,12)) {
+      const a = criar("a","q-lista-card" + (lista.id === pedida ? " is-ativa" : "")); a.href = "/questoes/?lista=" + encodeURIComponent(lista.id);
+      if (lista.id === pedida) a.setAttribute("aria-current","page");
+      a.append(criar("b","",lista.title),criar("span","",lista.itens.length + (lista.itens.length === 1 ? " questão" : " questões") + (lista.discipline ? " · " + lista.discipline : "")));
+      grade.append(a);
+    }
+    caixa.append(titulo,grade);
+    caixa.hidden = false;
   }
 
   loadPublishedQuestions().catch(showQuestionLoadError);
