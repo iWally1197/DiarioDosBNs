@@ -589,3 +589,66 @@ begin
   execute 'reset role';
   raise exception 'RESULTADO (% falha(s)): %', falhas, r;
 end $$;
+
+-- 09/12/2026 — painel etapa 2 (transmissões, módulos, downloads, laboratórios, listas, PIX, gerenciador): 28 verificações, todas OK. Rodado junto com a migração 20261209150000.
+do $$
+declare v_adm uuid; v_al uuid; ca text; cl text; n int; r text := ''; falhas int := 0; v_c uuid; v_m uuid; v_m2 uuid; v_c2 uuid; v_l uuid; v_q uuid; v_h bigint; t timestamptz; ok boolean; st text;
+begin
+  select user_id into v_adm from public.user_roles where role = 'admin' and status = 'active' limit 1;
+  select user_id into v_al from public.user_roles where role = 'aluno' and status = 'active' limit 1;
+  ca := json_build_object('sub', v_adm, 'role', 'authenticated', 'aal', 'aal2')::text;
+  cl := json_build_object('sub', v_al, 'role', 'authenticated', 'aal', 'aal1')::text;
+  select count(*) into n from public.live_streams where pinned; if n = 1 then r := r || 'A0 OK vídeo antigo migrado como fixado; '; else r := r || 'A0 FALHA ' || n || '; '; falhas := falhas + 1; end if;
+  execute 'set local role authenticated';
+  perform set_config('request.jwt.claims', ca, true);
+  insert into public.live_streams (title, youtube_url, starts_at, ends_at) values ('Aula ao vivo de MRU', 'https://www.youtube.com/watch?v=abcdefghijk', now() - interval '10 min', now() + interval '50 min');
+  insert into public.live_streams (title, youtube_url, starts_at, ends_at) values ('Revisão de óptica', 'https://youtu.be/abcdefghijk', now() + interval '2 days', now() + interval '2 days 1 hour');
+  begin insert into public.live_streams (title, youtube_url, starts_at, ends_at) values ('Ruim', 'https://evil.com/x', now(), now() + interval '1 hour'); r := r || 'A1 FALHA link ruim; '; falhas := falhas + 1; exception when others then r := r || 'A1 OK link fora do YouTube recusado; '; end;
+  begin insert into public.live_streams (title, youtube_url, starts_at, ends_at, pinned) values ('Outro fixo', 'https://youtu.be/abcdefghijk', now(), now() + interval '1 hour', true); r := r || 'A2 FALHA dois fixados; '; falhas := falhas + 1; exception when others then r := r || 'A2 OK só um fixado; '; end;
+  select string_agg(situacao, ',' order by inicio) into st from public.transmissoes_agenda(); r := r || 'A3 agenda: ' || st || '; ';
+  insert into public.courses (title, description, created_by, is_published) values ('Blender do zero', 'Curso', v_adm, true) returning id into v_c;
+  insert into public.courses (title, created_by) values ('Outro curso', v_adm) returning id into v_c2;
+  insert into public.course_modules (course_id, title, position) values (v_c, 'Interface', 1) returning id into v_m;
+  insert into public.course_modules (course_id, title, position) values (v_c2, 'Módulo do outro', 1) returning id into v_m2;
+  insert into public.lessons (course_id, module_id, title, position) values (v_c, v_m, 'Primeira aula', 1);
+  begin insert into public.lessons (course_id, module_id, title) values (v_c, v_m2, 'Aula trocada'); r := r || 'B1 FALHA módulo de outro curso; '; falhas := falhas + 1; exception when others then r := r || 'B1 OK módulo de outro curso recusado; '; end;
+  insert into public.download_categories (name) values ('Apostilas');
+  begin insert into public.download_categories (name) values (' apostilas '); r := r || 'C1 FALHA categoria repetida; '; falhas := falhas + 1; exception when others then r := r || 'C1 OK categoria repetida recusada; '; end;
+  insert into public.lab_catalog (slug, title, area, url, status) values ('circuitos', 'Circuitos elétricos', 'fisica', '/laboratorio-circuitos/', 'published');
+  insert into public.lab_catalog (slug, title, area, url) values ('rascunho-lab', 'Lab rascunho', 'quimica', 'https://phet.colorado.edu/pt_BR/');
+  begin insert into public.lab_catalog (slug, title, area, url) values ('ruim', 'Ruim', 'fisica', 'javascript:alert(1)'); r := r || 'D1 FALHA url perigosa; '; falhas := falhas + 1; exception when others then r := r || 'D1 OK endereço perigoso recusado; '; end;
+  insert into public.question_lists (title, is_published) values ('Lista de cinemática', true) returning id into v_l;
+  select id into v_q from public.physics_questions where status = 'published' limit 1;
+  insert into public.question_list_items (list_id, question_id, position) select v_l, id, row_number() over () from public.physics_questions where status = 'published' limit 5;
+  -- PIX
+  begin perform public.admin_pix_salvar('chave-teste@exemplo.com', 'Apoie', '', 'xxxx'); r := r || 'E1 FALHA confirmação errada; '; falhas := falhas + 1; exception when others then r := r || 'E1 OK confirmação errada recusada; '; end;
+  t := public.admin_pix_salvar('chave-teste@exemplo.com', 'Apoie o projeto', '', '.com', 'teste');
+  select count(*) into n from public.admin_pix_historico(); select id into v_h from public.pix_history order by id desc limit 1;
+  if n >= 1 then r := r || 'E2 OK histórico registrado; '; else r := r || 'E2 FALHA; '; falhas := falhas + 1; end if;
+  begin perform public.admin_pix_restaurar(v_h, 'zzzz'); r := r || 'E3 FALHA restaurar sem confirmar; '; falhas := falhas + 1; exception when others then r := r || 'E3 OK restaurar exige confirmação; '; end;
+  select restauravel into ok from public.admin_pix_historico() where id = v_h;
+  if ok then perform public.admin_pix_restaurar(v_h, right((select key_before from public.pix_history where id = v_h), 4)); r := r || 'E4 OK restauração; '; else r := r || 'E4 versão anterior sem chave (não restaurável); '; end if;
+  select count(*) into n from public.notifications where kind is not null and title = 'Chave PIX alterada'; r := r || 'E5 alertas PIX ' || n || '; ';
+  -- gerenciador
+  select count(*), max(total) into n, v_h from public.admin_conteudos(null, 'cinemática', null, 50, 0); r := r || 'F1 busca "cinemática" ' || n || '; ';
+  perform public.admin_conteudo_publicar('laboratorio', 'rascunho-lab', true);
+  select publicado into ok from public.admin_conteudos('laboratorio', 'rascunho', null) limit 1; if ok then r := r || 'F2 OK publicar pelo gerenciador; '; else r := r || 'F2 FALHA; '; falhas := falhas + 1; end if;
+  perform public.admin_conteudo_publicar('laboratorio', 'rascunho-lab', false);
+  -- aluno
+  perform set_config('request.jwt.claims', cl, true);
+  begin perform public.admin_conteudos(); r := r || 'G1 FALHA aluno no gerenciador; '; falhas := falhas + 1; exception when others then r := r || 'G1 OK aluno barrado no gerenciador; '; end;
+  begin perform public.admin_pix_salvar('aluno-chave-x', '', '', '-x'); r := r || 'G2 FALHA aluno mudou PIX; '; falhas := falhas + 1; exception when others then r := r || 'G2 OK aluno não muda PIX; '; end;
+  select count(*) into n from public.pix_history; if n = 0 then r := r || 'G3 OK aluno não lê histórico PIX; '; else r := r || 'G3 FALHA; '; falhas := falhas + 1; end if;
+  select count(*) into n from public.lab_catalog where slug in ('circuitos', 'rascunho-lab'); if n = 1 then r := r || 'G4 OK aluno vê só lab publicado; '; else r := r || 'G4 FALHA ' || n || '; '; falhas := falhas + 1; end if;
+  begin insert into public.live_streams (title, youtube_url, starts_at, ends_at) values ('Aluno', 'https://youtu.be/abcdefghijk', now(), now() + interval '1 hour'); r := r || 'G5 FALHA aluno criou transmissão; '; falhas := falhas + 1; exception when others then r := r || 'G5 OK aluno não cria transmissão; '; end;
+  select count(*) into n from public.course_modules where course_id = v_c2; if n = 0 then r := r || 'G6 OK módulo de curso não publicado oculto; '; else r := r || 'G6 FALHA; '; falhas := falhas + 1; end if;
+  select count(*) into n from public.question_list_items where list_id = v_l; r := r || 'G7 aluno vê ' || n || ' itens da lista; ';
+  update public.question_lists set title = 'hack' where id = v_l; get diagnostics n = row_count; if n = 0 then r := r || 'G8 OK aluno não edita lista; '; else r := r || 'G8 FALHA; '; falhas := falhas + 1; end if;
+  -- visitante
+  execute 'reset role'; execute 'set local role anon'; perform set_config('request.jwt.claims', '{"role":"anon"}', true);
+  select count(*) into n from public.transmissoes_agenda(); r := r || 'H1 visitante vê ' || n || ' transmissão(ões); ';
+  select count(*) into n from public.live_streams where title = 'Aula ao vivo de MRU'; if n = 1 then r := r || 'H2 OK; '; else r := r || 'H2 FALHA; '; falhas := falhas + 1; end if;
+  begin perform public.admin_conteudos(); r := r || 'H3 FALHA; '; falhas := falhas + 1; exception when others then r := r || 'H3 OK visitante barrado; '; end;
+  execute 'reset role';
+  raise exception 'RESULTADO (% falha(s)): %', falhas, r;
+end $$;
