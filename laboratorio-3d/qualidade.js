@@ -73,3 +73,51 @@ export class Adaptador {
   }
   reiniciar() { this.custos = []; this.inicio = null; }
 }
+
+/* ---------- Laboratórios que só desenham quando algo muda (química) ----------
+   Eles já param por completo quando a cena está parada; este controle só entra quando há animação.
+   O laço do laboratório chama, a cada tique:  if (q.esperar(t)) → agenda o próximo tique sem desenhar;
+   depois de desenhar: q.desenhou(t, continua). A resolução vem de q.dpr(). */
+export const DPR_MAX = { alto: 2, medio: 1.5, baixo: 1 };
+const MIN_30FPS = 1000 / 30 - 4;
+
+export class ControleQualidade {
+  /** @param {{ chave: string, aoMudar?: (nivel:string) => void, inicial?: string }} op  chave do localStorage */
+  constructor({ chave, aoMudar, inicial } = {}) {
+    this.chave = chave; this.aoMudar = aoMudar;
+    let salvo = 'auto';
+    try { salvo = localStorage.getItem(chave) || 'auto'; } catch {}
+    this.escolha = normalizar(salvo);
+    this.nivel = this.escolha === 'auto' ? (inicial || nivelInicial()) : this.escolha;
+    this.adaptador = new Adaptador();
+    this.subida = null; this.tetoNivel = 'alto';
+    this.ultimoDesenho = 0; this.seguido = false;
+  }
+  /** Razão de pixels do canvas para o nível atual. */
+  dpr(maximo = 2) { return Math.min(globalThis.devicePixelRatio || 1, DPR_MAX[this.nivel], maximo); }
+  /** true quando o quadro deve ser pulado (Baixo = no máximo 30 por segundo). */
+  esperar(t) { return this.nivel === 'baixo' && this.seguido && t - this.ultimoDesenho < MIN_30FPS; }
+  /** Registra um quadro desenhado; `continua` diz se o laço vai pedir outro logo em seguida. */
+  desenhou(t, continua) {
+    if (this.seguido && this.escolha === 'auto') this.decidir(this.adaptador.registrar(t - this.ultimoDesenho, t), t);
+    this.ultimoDesenho = t; this.seguido = continua;
+    if (!continua) this.adaptador.reiniciar(); // a pausa entre animações não conta como quadro lento
+  }
+  decidir(decisao, agora) {
+    if (!decisao) return;
+    let novo = null;
+    if (decisao === 'baixar' && this.subida && agora - this.subida.em < 12000) { this.tetoNivel = this.subida.de; novo = this.subida.de; this.subida = null; }
+    else if (decisao === 'baixar' && this.nivel !== 'baixo') novo = abaixo(this.nivel);
+    else if (decisao === 'subir' && this.nivel !== 'alto' && this.nivel !== this.tetoNivel) { this.subida = { de: this.nivel, em: agora }; novo = acima(this.nivel); }
+    if (novo) this.trocar(novo);
+  }
+  trocar(nivel) { this.nivel = nivel; this.adaptador.reiniciar(); this.seguido = false; this.aoMudar?.(nivel); }
+  /** Escolha do aluno no seletor ('auto' | 'alto' | 'medio' | 'baixo'); fica salva no navegador. */
+  escolher(valor) {
+    this.escolha = normalizar(valor); this.subida = null; this.tetoNivel = 'alto';
+    try { localStorage.setItem(this.chave, this.escolha); } catch {}
+    this.trocar(this.escolha === 'auto' ? nivelInicial() : this.escolha);
+  }
+  /** Texto curto para mostrar ao lado do seletor. */
+  get descricao() { return `Nível ${ROTULOS[this.nivel]}${this.escolha === 'auto' ? ' (automático)' : ''}${this.nivel === 'baixo' ? ' · até 30 quadros por segundo' : ''}`; }
+}

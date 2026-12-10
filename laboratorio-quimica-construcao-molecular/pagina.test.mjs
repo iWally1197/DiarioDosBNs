@@ -8,7 +8,7 @@ import { EXPERIMENTOS } from './ui/experimentos.js';
 import { MOLECULAS } from './quimica/biblioteca.js';
 
 const read = (p) => readFile(new URL(p, import.meta.url), 'utf8');
-const VERSION = 'construcao-20261208-2';
+const VERSION = 'construcao-20261209-1';
 
 test('as duas cópias da página são iguais e carregam o laboratório com a mesma versão', async () => {
   const a = await read('./index.html'), b = await read('../laboratorio-quimica-construcao-molecular.html');
@@ -50,6 +50,7 @@ test('importações internas com a mesma versão', async () => {
     for (const m of src.matchAll(/from '(\.{1,2}\/[\w./-]+\.js)(\?v=[\w-]+)?'/g)) {
       if (m[1].includes('cosmos/engine.js')) continue;
       assert.ok(m[2], `${f} importa ${m[1]} sem versão`);
+      if (m[1].includes('laboratorio-3d/')) { assert.match(m[2], /^\?v=lab3d-/); continue; } // qualidade gráfica compartilhada pelos laboratórios 3D
       if (m[1].includes('tabela-periodica')) assert.equal(m[2], '?v=tabela-20261202-2');
       else if (m[1].includes('modelos-atomicos')) assert.equal(m[2], '?v=modelos-20261202-1');
       else assert.equal(m[2], `?v=${VERSION}`, `${f} → ${m[1]}`);

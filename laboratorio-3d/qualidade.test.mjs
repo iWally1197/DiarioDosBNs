@@ -41,3 +41,23 @@ test('adaptador ignora picos isolados abaixo do p95', () => {
   for (let i = 0; i < 100; i++) r = a.registrar(i < 3 ? 200 : 17, 50000);
   assert.notEqual(r, 'baixar');
 });
+
+test('ControleQualidade: Baixo pula quadros acima de 30 por segundo e só mede quadros seguidos', async () => {
+  const mem = new Map();
+  globalThis.localStorage = { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, String(v)) };
+  globalThis.devicePixelRatio = 3; globalThis.matchMedia = () => ({ matches: false }); globalThis.innerWidth = 1280;
+  const { ControleQualidade } = await import('./qualidade.js');
+  const mudou = [];
+  const q = new ControleQualidade({ chave: 't', inicial: 'baixo', aoMudar: (n) => mudou.push(n) });
+  assert.equal(q.nivel, 'baixo'); assert.equal(q.dpr(), 1);
+  assert.equal(q.esperar(0), false); q.desenhou(0, true);
+  assert.equal(q.esperar(16.7), true); assert.equal(q.esperar(33.4), false);
+  // pausa longa entre animações não conta como quadro lento
+  q.desenhou(33.4, false); q.desenhou(5000, true); assert.equal(q.adaptador.custos.length, 0);
+  q.escolher('equilibrada'); assert.equal(q.nivel, 'medio'); assert.equal(q.dpr(), 1.5); assert.equal(mem.get('t'), 'medio');
+  assert.deepEqual(mudou, ['medio']);
+  // automático baixa com quadros lentos seguidos
+  q.escolher('auto'); q.trocar('alto');
+  let t = 20000; for (let i = 0; i < 95; i++) { t += 60; q.desenhou(t, true); }
+  assert.equal(q.nivel, 'medio');
+});

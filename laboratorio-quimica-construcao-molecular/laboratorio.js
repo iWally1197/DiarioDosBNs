@@ -1,21 +1,22 @@
 /* Diário dos BNs — Laboratório de Construção Molecular 3D: controlador da página.
    Liga a tabela periódica, a bancada (estado químico), o palco 3D e o painel. A química fica em ./quimica/,
    o desenho em ./render/ e as partes da interface em ./ui/. */
-import { Bancada, rotEixo, multR, aplicarR } from './quimica/bancada.js?v=construcao-20261208-2';
-import { analisarBancada } from './quimica/analise.js?v=construcao-20261208-2';
-import { opcoesLigacao, podeFormarMetal } from './quimica/regras.js?v=construcao-20261208-2';
-import { Geometria, posicoesIniciais, raioBola, vet as v } from './quimica/geometria.js?v=construcao-20261208-2';
-import { dipolos, cargasParciais } from './quimica/polaridade.js?v=construcao-20261208-2';
-import { interacoes } from './quimica/intermolecular.js?v=construcao-20261208-2';
-import { sitiosMetal, cristalIonico, tipoCristal } from './quimica/cristais.js?v=construcao-20261208-2';
-import { MOLECULAS, IONICOS, lerSpec, molecula, supCarga } from './quimica/biblioteca.js?v=construcao-20261208-2';
-import { byZ, zOf, cor, corHex, raioVdW, raioIonico, raioMetalico, raioAtomico, estruturaMetal, cargaIonPadrao, eletronsDeslocalizados, comprimentoLigacao, en } from './quimica/dados.js?v=construcao-20261208-2';
-import { Palco } from './render/palco.js?v=construcao-20261208-2';
-import { TabelaLateral } from './ui/tabela.js?v=construcao-20261208-2';
-import { painelAtomo, painelLigacao, painelEstrutura, painelForcas, painelGeral, painelExperimento } from './ui/painel.js?v=construcao-20261208-2';
-import { svgEstrutural } from './ui/estrutural.js?v=construcao-20261208-2';
-import { EXPERIMENTOS, experimento } from './ui/experimentos.js?v=construcao-20261208-2';
-import { painelRessonancia, LEGENDAS } from './ui/ressonancia.js?v=construcao-20261208-2';
+import { Bancada, rotEixo, multR, aplicarR } from './quimica/bancada.js?v=construcao-20261209-1';
+import { analisarBancada } from './quimica/analise.js?v=construcao-20261209-1';
+import { opcoesLigacao, podeFormarMetal } from './quimica/regras.js?v=construcao-20261209-1';
+import { Geometria, posicoesIniciais, raioBola, vet as v } from './quimica/geometria.js?v=construcao-20261209-1';
+import { dipolos, cargasParciais } from './quimica/polaridade.js?v=construcao-20261209-1';
+import { interacoes } from './quimica/intermolecular.js?v=construcao-20261209-1';
+import { sitiosMetal, cristalIonico, tipoCristal } from './quimica/cristais.js?v=construcao-20261209-1';
+import { MOLECULAS, IONICOS, lerSpec, molecula, supCarga } from './quimica/biblioteca.js?v=construcao-20261209-1';
+import { byZ, zOf, cor, corHex, raioVdW, raioIonico, raioMetalico, raioAtomico, estruturaMetal, cargaIonPadrao, eletronsDeslocalizados, comprimentoLigacao, en } from './quimica/dados.js?v=construcao-20261209-1';
+import { Palco } from './render/palco.js?v=construcao-20261209-1';
+import { ControleQualidade } from '../laboratorio-3d/qualidade.js?v=lab3d-20261209-2';
+import { TabelaLateral } from './ui/tabela.js?v=construcao-20261209-1';
+import { painelAtomo, painelLigacao, painelEstrutura, painelForcas, painelGeral, painelExperimento } from './ui/painel.js?v=construcao-20261209-1';
+import { svgEstrutural } from './ui/estrutural.js?v=construcao-20261209-1';
+import { EXPERIMENTOS, experimento } from './ui/experimentos.js?v=construcao-20261209-1';
+import { painelRessonancia, LEGENDAS } from './ui/ressonancia.js?v=construcao-20261209-1';
 
 const $ = (s) => document.querySelector(s);
 const Y0 = 1.8; // altura do plano onde os átomos são colocados (Å acima da bancada)
@@ -43,6 +44,16 @@ const S = {
 const cv = $('#cm-canvas');
 const palco = new Palco(cv, $('#cm-rotulos'));
 if (!palco.ok) { $('#cm-nogl').hidden = false; }
+/* qualidade gráfica: só muda a resolução e o ritmo de quadros; a química não depende do nível */
+const qualidade = new ControleQualidade({ chave: 'diario-bns-construcao-qualidade', aoMudar: () => { palco.ajustar(); palco.kick(); mostrarQualidade(); } });
+palco.q = qualidade; palco.ajustar();
+function mostrarQualidade() {
+  const sel = $('#cm-qualidade'), nota = $('#cm-qualidade-nota');
+  if (sel) sel.value = qualidade.escolha;
+  if (nota) nota.textContent = qualidade.descricao;
+}
+$('#cm-qualidade')?.addEventListener('change', (e) => qualidade.escolher(e.target.value));
+mostrarQualidade();
 const tabela = new TabelaLateral($('#cm-tabela-painel'), { onPressionar: pressionarElemento, onAdicionar: (z) => { pressionarElemento(z, null); toast(`${byZ(z).name} adicionado à bancada.${S.sel.size === 1 ? '' : ' Clique nele e depois em outro átomo para ligá-los.'}`); } });
 const painel = $('#cm-painel-corpo');
 const toastEl = $('#cm-toast');

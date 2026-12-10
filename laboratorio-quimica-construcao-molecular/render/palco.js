@@ -172,7 +172,7 @@ export class Palco {
   }
 
   ajustar() {
-    const dpr = Math.min(devicePixelRatio || 1, 2);
+    const dpr = this.q ? this.q.dpr(2) : Math.min(devicePixelRatio || 1, 2); // q: ControleQualidade (Alto/Médio/Baixo)
     const w = Math.max(1, Math.round(this.canvas.clientWidth * dpr)), h = Math.max(1, Math.round(this.canvas.clientHeight * dpr));
     if (this.canvas.width !== w || this.canvas.height !== h) { this.canvas.width = w; this.canvas.height = h; }
     this.dpr = dpr;
@@ -285,13 +285,16 @@ export class Palco {
   kick() { if (!this.raf && this.ok && !document.hidden) { this.t0 = performance.now(); this.raf = requestAnimationFrame(this.loop); } }
   loop(t) {
     this.raf = 0;
+    if (this.q?.esperar(t)) { this.raf = requestAnimationFrame(this.loop); return; } // Baixo: no máximo 30 quadros por segundo
     const dt = Math.min(0.05, Math.max(0, (t - this.t0) / 1000));
     this.t0 = t;
     this.tempo += dt;
     const st = this.estado(dt);
     let mov = this.orb.passo(dt);
     if (st) { if (this.desenhar(st, dt)) mov = true; }
-    if (mov || st?.animando) this.raf = requestAnimationFrame(this.loop);
+    const continua = !!(mov || st?.animando);
+    this.q?.desenhou(t, continua);
+    if (continua) this.raf = requestAnimationFrame(this.loop);
   }
 
   desenhar(st, dt) {
