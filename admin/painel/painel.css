@@ -473,3 +473,10 @@ small[data-estado="erro"] { color: var(--ds-danger, #e5484d); }
 .adm-c-curso-topo { display: grid; }
 .adm-pagina .adm-filtros select { width: auto; min-width: 160px; flex: 0 1 auto; }
 .adm-pagina .adm-filtros .adm-t-busca { flex: 1 1 260px; }
+
+/* Usuários: última visita e "online agora" ao vivo */
+.adm-visita { white-space: nowrap; }
+.adm-online::before { content: ""; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: currentColor; }
+.adm-vivo { display: flex; align-items: center; gap: 8px; }
+.adm-vivo::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex: none; }
+.adm-vivo[data-estado="ok"]::before { background: var(--ds-success, #2fb391); }

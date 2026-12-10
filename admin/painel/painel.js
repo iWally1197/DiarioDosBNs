@@ -5,7 +5,7 @@
    Monitoramento e Configurações são novos e leem o banco por funções que exigem administrador.
    Todo texto vindo do banco entra por textContent. */
 
-const VERSAO = 'painel-20261209-1';
+const VERSAO = 'painel-20261209-2';
 
 const ICONES = {
   painel: '<path d="M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z"/>',
@@ -95,6 +95,19 @@ function svg(nome, classe = 'adm-ic') {
 const nf = new Intl.NumberFormat('pt-BR');
 const num = (v) => (v === null || v === undefined || Number.isNaN(Number(v)) ? '—' : nf.format(Number(v)));
 const data = (v, o = { day: '2-digit', month: 'short', year: 'numeric' }) => { const d = v ? new Date(v) : null; return d && !Number.isNaN(d.getTime()) ? d.toLocaleDateString('pt-BR', o) : '—'; };
+/* "online agora": o site avisa a cada minuto com a página visível; 150 s de folga cobrem um aviso atrasado */
+const ONLINE_MS = 150000;
+const hora = (d) => d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+function visitaTexto(t, agora) {
+  if (!t) return 'nunca';
+  const d = new Date(t), min = Math.floor((agora - t) / 60000);
+  if (min < 1) return 'há menos de 1 min';
+  if (min < 60) return `há ${min} min`;
+  const hoje = new Date(agora); hoje.setHours(0, 0, 0, 0);
+  if (t >= hoje.getTime()) return `hoje às ${hora(d)}`;
+  if (t >= hoje.getTime() - 864e5) return `ontem às ${hora(d)}`;
+  return d.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' });
+}
 const dataHora = (v) => { const d = v ? new Date(v) : null; return d && !Number.isNaN(d.getTime()) ? d.toLocaleString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—'; };
 const semanaRotulo = (v) => data(v, { day: '2-digit', month: '2-digit' });
 const lerPref = (k, p) => { try { const v = localStorage.getItem(`diario-bns-admin-${k}`); return v === null ? p : JSON.parse(v); } catch { return p; } };
@@ -512,11 +525,11 @@ export function montarPainel({ supabase, user, main, h }) {
 
   /* ---------- Usuários */
   const usuarios = (() => {
-    const estado = { busca: '', papel: '', situacao: '', pagina: 0, total: 0, linhas: [] };
+    const estado = { busca: '', papel: '', situacao: '', pagina: 0, total: 0, linhas: [], visitas: new Map(), desvio: 0 };
     const fBusca = el('input', { type: 'search', id: 'adm-u-busca', placeholder: 'Nome ou e-mail' });
     const fPapel = el('select', { id: 'adm-u-papel' }, el('option', { value: '', text: 'Todos os tipos' }), ...Object.entries(PAPEL).map(([v, t]) => el('option', { value: v, text: t })));
     const fSit = el('select', { id: 'adm-u-situacao' }, el('option', { value: '', text: 'Todas as situações' }),
-      el('option', { value: 'active', text: 'Ativas' }), el('option', { value: 'pending', text: 'Pendentes' }), el('option', { value: 'blocked', text: 'Bloqueadas' }),
+      el('option', { value: 'online', text: 'Online agora' }), el('option', { value: 'active', text: 'Ativas' }), el('option', { value: 'pending', text: 'Pendentes' }), el('option', { value: 'blocked', text: 'Bloqueadas' }),
       el('option', { value: 'sem_confirmar', text: 'E-mail não confirmado' }), el('option', { value: 'exclusao', text: 'Exclusão agendada' }));
     const corpo = el('tbody');
     const info = el('p', { class: 'adm-nota', role: 'status', 'aria-live': 'polite' });
@@ -536,8 +549,8 @@ export function montarPainel({ supabase, user, main, h }) {
       carregando(exportar, true, 'Gerando…');
       try {
         const todas = await rpc('admin_listar_usuarios', { p_busca: fBusca.value, p_papel: fPapel.value, p_situacao: fSit.value, p_limite: 5000, p_deslocamento: 0 });
-        baixarCsv('usuarios-diario-dos-bns', [['Nome', 'E-mail', 'Tipo', 'Situação', 'Verificação docente', 'Cadastro', 'Último acesso', 'E-mail confirmado', 'Exclusão agendada para'],
-          ...todas.map((x) => [x.nome, x.email, PAPEL[x.papel] || x.papel || '', SITUACAO[x.situacao] || x.situacao || '', VERIFICACAO[x.verificacao] || '', x.criado_em, x.ultimo_acesso || '', x.email_confirmado ? 'sim' : 'não', x.exclusao_em || ''])]);
+        baixarCsv('usuarios-diario-dos-bns', [['Nome', 'E-mail', 'Tipo', 'Situação', 'Verificação docente', 'Cadastro', 'Última visita', 'Último login', 'E-mail confirmado', 'Exclusão agendada para'],
+          ...todas.map((x) => [x.nome, x.email, PAPEL[x.papel] || x.papel || '', SITUACAO[x.situacao] || x.situacao || '', VERIFICACAO[x.verificacao] || '', x.criado_em, x.ultima_visita || '', x.ultimo_acesso || '', x.email_confirmado ? 'sim' : 'não', x.exclusao_em || ''])]);
       } catch (e) { alert(erroTexto(e)); }
       carregando(exportar, false);
     });
@@ -546,22 +559,68 @@ export function montarPainel({ supabase, user, main, h }) {
       x.papel === 'professor' && x.verificacao ? selo(VERIFICACAO[x.verificacao] || x.verificacao, x.verificacao === 'verified' ? 'ok' : ['rejected', 'blocked'].includes(x.verificacao) ? 'erro' : 'aviso') : null,
       x.email_confirmado ? null : selo('E-mail não confirmado', 'aviso'),
       x.exclusao_em ? selo(`Exclusão em ${data(x.exclusao_em, { day: '2-digit', month: 'short' })}`, 'erro') : null];
-    async function buscarAgora() {
+    /* ---- última visita e "online agora", ao vivo */
+    const agoraServidor = () => Date.now() + estado.desvio;
+    const vivo = el('p', { class: 'adm-nota adm-vivo', 'data-estado': 'parado', text: 'Atualização ao vivo: conectando…' });
+    function pintarVisita(td) {
+      const t = estado.visitas.get(td.dataset.conta) || 0, agora = agoraServidor();
+      const online = t && agora - t < ONLINE_MS;
+      const login = td.dataset.login ? `Último login: ${dataHora(td.dataset.login)}` : 'Nunca fez login';
+      td.title = t ? `Último sinal: ${dataHora(t)} · ${login}` : login;
+      const novo = online ? 'online' : visitaTexto(t, agora);
+      if (td.dataset.mostra === novo) return;
+      td.dataset.mostra = novo;
+      td.replaceChildren(online ? selo('Online agora', 'ok adm-online') : document.createTextNode(novo));
+    }
+    const repintar = (id) => corpo.querySelectorAll(id ? `td[data-conta="${CSS.escape(id)}"]` : 'td[data-conta]').forEach(pintarVisita);
+    let canal = null, relogio = 0, ultimaBusca = 0, atrasada = 0;
+    const naTela = () => document.visibilityState === 'visible' && corpo.isConnected && !document.querySelector('dialog.adm-ficha[open]');
+    const atualizarDepois = () => { clearTimeout(atrasada); atrasada = setTimeout(() => { if (naTela() && !corpo.contains(document.activeElement)) buscarAgora(true); }, 1500); };
+    function ligarAoVivo() {
+      if (!relogio) relogio = setInterval(() => {
+        if (!corpo.isConnected) return;
+        repintar();
+        // novas contas, mudanças de situação e quem saiu do filtro "online": nova leitura a cada minuto
+        if (naTela() && Date.now() - ultimaBusca > 60000 && !corpo.contains(document.activeElement)) buscarAgora(true);
+      }, 20000);
+      if (canal || !supabase.channel) return;
+      canal = supabase.channel('admin-atividade-contas')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'usage_days' }, (m) => {
+          const r = m.new || {}, t = Date.parse(r.last_ping || '');
+          if (!r.user_id || !t) return;
+          estado.desvio = Math.max(estado.desvio, t - Date.now()); // o aviso nunca vem do futuro: corrige relógio atrasado
+          const conhecida = estado.visitas.has(r.user_id);
+          if (t > (estado.visitas.get(r.user_id) || 0)) { estado.visitas.set(r.user_id, t); repintar(r.user_id); }
+          if (!conhecida && estado.situacao === 'online') atualizarDepois();
+        })
+        .subscribe((status) => {
+          const ok = status === 'SUBSCRIBED';
+          vivo.dataset.estado = ok ? 'ok' : 'parado';
+          vivo.textContent = ok ? 'Atualização ao vivo ativa.' : 'Atualização ao vivo indisponível agora; a lista é relida a cada minuto.';
+        });
+      addEventListener('pagehide', () => { if (canal) supabase.removeChannel(canal); canal = null; clearInterval(relogio); relogio = 0; }, { once: true });
+    }
+    async function buscarAgora(silencioso = false) {
+      ultimaBusca = Date.now();
       estado.busca = fBusca.value; estado.papel = fPapel.value; estado.situacao = fSit.value;
-      info.textContent = 'Carregando…';
+      if (!silencioso) info.textContent = 'Carregando…';
       try {
+        const pedido = Date.now();
         const linhas = await rpc('admin_listar_usuarios', { p_busca: estado.busca, p_papel: estado.papel, p_situacao: estado.situacao, p_limite: POR_PAGINA, p_deslocamento: estado.pagina * POR_PAGINA });
         estado.linhas = linhas || []; estado.total = Number(linhas?.[0]?.total || 0);
+        if (linhas?.[0]?.agora) estado.desvio = Date.parse(linhas[0].agora) - (pedido + Date.now()) / 2;
+        for (const x of estado.linhas) { const t = Date.parse(x.ultima_visita || ''); if (t && t > (estado.visitas.get(x.id) || 0)) estado.visitas.set(x.id, t); }
         corpo.replaceChildren(...estado.linhas.map((x) => el('tr', {},
           el('td', {}, el('button', { type: 'button', class: 'adm-link adm-nome', text: x.nome || 'Sem nome', onclick: () => abrirFicha(x.id) }), el('small', { text: x.email })),
           el('td', { text: PAPEL[x.papel] || '—' }), el('td', {}, el('div', { class: 'adm-selos' }, ...selosDe(x))),
-          el('td', { text: data(x.criado_em) }), el('td', { text: x.ultimo_acesso ? data(x.ultimo_acesso) : 'nunca' }),
+          el('td', { text: data(x.criado_em) }), el('td', { class: 'adm-visita', 'data-conta': x.id, 'data-login': x.ultimo_acesso || '' }),
           el('td', { class: 'num' }, el('button', { type: 'button', class: 'button button-outline adm-botao-p', text: 'Abrir', 'aria-label': `Abrir ficha de ${x.nome || x.email}`, onclick: () => abrirFicha(x.id) })))));
+        repintar();
         if (!estado.linhas.length) corpo.append(el('tr', {}, el('td', { colspan: '6', class: 'adm-vazio', text: 'Nenhuma conta com esses filtros.' })));
         const ini = estado.total ? estado.pagina * POR_PAGINA + 1 : 0;
         info.textContent = `${nf.format(ini)}–${nf.format(Math.min(estado.total, (estado.pagina + 1) * POR_PAGINA))} de ${nf.format(estado.total)} conta(s)`;
         ant.disabled = estado.pagina === 0; prox.disabled = (estado.pagina + 1) * POR_PAGINA >= estado.total;
-      } catch (e) { corpo.replaceChildren(); info.textContent = erroTexto(e); }
+      } catch (e) { if (!silencioso) { corpo.replaceChildren(); info.textContent = erroTexto(e); } }
     }
     async function abrirFicha(id) {
       const corpoFicha = el('div', { class: 'adm-ficha-corpo' }, el('p', { class: 'adm-nota', text: 'Carregando a ficha…' }));
@@ -596,7 +655,9 @@ export function montarPainel({ supabase, user, main, h }) {
           el('div', { class: 'adm-selos' }, selo(PAPEL[papel] || 'Sem papel'), sit ? selo(SITUACAO[sit] || sit, sit === 'active' ? 'ok' : sit === 'pending' ? 'aviso' : 'erro') : null,
             f.segundo_fator ? selo('Verificação em duas etapas', 'ok') : null, f.exclusao ? selo(`Exclusão em ${data(f.exclusao.excluir_em)}`, 'erro') : null),
           el('h3', { text: 'Conta' }),
-          dl([['E-mail', f.email], ['E-mail confirmado em', f.email_confirmado_em ? dataHora(f.email_confirmado_em) : 'não confirmado'], ['Cadastro', dataHora(f.criado_em)], ['Último acesso', f.ultimo_acesso ? dataHora(f.ultimo_acesso) : 'nunca'],
+          dl([['E-mail', f.email], ['E-mail confirmado em', f.email_confirmado_em ? dataHora(f.email_confirmado_em) : 'não confirmado'], ['Cadastro', dataHora(f.criado_em)],
+            ['Última visita', f.ultima_visita ? (Date.parse(f.agora) - Date.parse(f.ultima_visita) < ONLINE_MS ? 'online agora' : dataHora(f.ultima_visita)) : 'nunca'],
+            ['Último login', f.ultimo_acesso ? dataHora(f.ultimo_acesso) : 'nunca'],
             ['Faixa etária', p.age_range], ['Etapa de ensino', [p.education_level, p.education_detail].filter(Boolean).join(' · ')], ['Formação', [p.teacher_degree_level, p.teacher_degree_program].filter(Boolean).join(' · ')], ['Instituição', p.teacher_institution],
             ['Termos aceitos', p.terms_accepted_at ? `${data(p.terms_accepted_at)} (versão ${p.terms_version || '—'})` : null]]),
           v ? el('h3', { text: 'Verificação docente' }) : null,
@@ -615,9 +676,10 @@ export function montarPainel({ supabase, user, main, h }) {
     carregar.usuarios = () => {
       paginas.usuarios.replaceChildren(el('article', { class: 'adm-cartao' }, filtros,
         el('div', { class: 'adm-tabela-rolagem' }, el('table', { class: 'adm-tabela adm-tabela-usuarios' },
-          el('thead', {}, el('tr', {}, ...['Conta', 'Tipo', 'Situação', 'Cadastro', 'Último acesso'].map((t) => el('th', { text: t })), el('th', { class: 'num' }, el('span', { class: 'adm-sr', text: 'Ações' })))), corpo)),
-        el('div', { class: 'adm-paginacao' }, info, el('div', { class: 'adm-acoes' }, ant, prox)),
-        el('p', { class: 'adm-nota', text: 'O painel não lê nem altera senhas. Novos administradores são configurados pelo proprietário, direto no banco.' })));
+          el('thead', {}, el('tr', {}, ...['Conta', 'Tipo', 'Situação', 'Cadastro', 'Última visita'].map((t) => el('th', { text: t })), el('th', { class: 'num' }, el('span', { class: 'adm-sr', text: 'Ações' })))), corpo)),
+        el('div', { class: 'adm-paginacao' }, info, el('div', { class: 'adm-acoes' }, ant, prox)), vivo,
+        el('p', { class: 'adm-nota', text: '“Online agora”: a pessoa está com uma página do site aberta e visível (sinal nos últimos 2 min e meio). “Última visita”: o último sinal enviado com a conta conectada. O painel não lê nem altera senhas. Novos administradores são configurados pelo proprietário, direto no banco.' })));
+      ligarAoVivo();
       return buscarAgora();
     };
     return { abrirFicha, buscar: (t) => { fBusca.value = t || ''; estado.pagina = 0; if (carregadas.has('usuarios')) buscarAgora(); } };

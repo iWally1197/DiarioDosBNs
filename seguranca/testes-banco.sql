@@ -652,3 +652,52 @@ begin
   execute 'reset role';
   raise exception 'RESULTADO (% falha(s)): %', falhas, r;
 end $$;
+
+-- Painel: última visita e "online agora" (migração 20261209233000). Transação sempre desfeita.
+do $$
+declare
+  r text := ''; falhas int := 0; n int; n2 int; ok boolean; v_adm uuid; v_al uuid; v_al2 uuid; ca text; cl text;
+begin
+  select user_id into v_adm from public.user_roles where role = 'admin' and status = 'active' limit 1;
+  select user_id into v_al from public.user_roles where role = 'aluno' and status = 'active' order by created_at limit 1;
+  select user_id into v_al2 from public.user_roles where role <> 'admin' and user_id <> v_al order by created_at desc limit 1;
+  ca := json_build_object('sub', v_adm, 'role', 'authenticated', 'aal', 'aal2')::text;
+  cl := json_build_object('sub', v_al, 'role', 'authenticated', 'aal', 'aal1')::text;
+  -- dados de teste: aluno ativo agora, outra conta com último aviso há 1 hora
+  insert into public.usage_days (user_id, day, minutes, last_ping) values (v_al, '2000-01-01', 1, now())
+    on conflict (user_id, day) do update set last_ping = now();
+  insert into public.usage_days (user_id, day, minutes, last_ping) values (v_al2, '2000-01-02', 1, now() - interval '1 hour')
+    on conflict (user_id, day) do update set last_ping = now() - interval '1 hour';
+  update public.usage_days set last_ping = least(last_ping, now() - interval '1 hour') where user_id = v_al2;
+
+  select count(*) into n from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'usage_days';
+  if n = 1 then r := r || 'P1 OK usage_days no tempo real; '; else r := r || 'P1 FALHA publicação; '; falhas := falhas + 1; end if;
+
+  -- administrador
+  execute 'set local role authenticated'; perform set_config('request.jwt.claims', ca, true);
+  select count(distinct user_id) into n from public.usage_days where user_id in (v_al, v_al2);
+  if n = 2 then r := r || 'P2 OK admin lê a atividade das contas; '; else r := r || 'P2 FALHA admin leu ' || n || '; '; falhas := falhas + 1; end if;
+  select (ultima_visita is not null and agora is not null) into ok from public.admin_listar_usuarios('', '', '', 5000, 0) where id = v_al;
+  if ok then r := r || 'P3 OK lista com última visita; '; else r := r || 'P3 FALHA lista; '; falhas := falhas + 1; end if;
+  select count(*) filter (where id = v_al), count(*) filter (where id = v_al2) into n, n2
+    from (select id from public.admin_listar_usuarios('', '', 'online', 5000, 0)) x;
+  if n = 1 and n2 = 0 then r := r || 'P4 OK filtro online; '; else r := r || 'P4 FALHA filtro online ' || n || '/' || n2 || '; '; falhas := falhas + 1; end if;
+  select (public.admin_usuario_detalhe(v_al) ? 'ultima_visita') into ok;
+  if ok then r := r || 'P5 OK ficha com última visita; '; else r := r || 'P5 FALHA ficha; '; falhas := falhas + 1; end if;
+
+  -- aluno
+  perform set_config('request.jwt.claims', cl, true);
+  select count(*) into n from public.usage_days where user_id <> v_al;
+  if n = 0 then r := r || 'P6 OK aluno só vê a própria atividade; '; else r := r || 'P6 FALHA aluno viu ' || n || '; '; falhas := falhas + 1; end if;
+  begin perform public.admin_listar_usuarios(); r := r || 'P7 FALHA aluno listou contas; '; falhas := falhas + 1;
+  exception when others then r := r || 'P7 OK aluno barrado na lista; '; end;
+
+  -- visitante
+  execute 'reset role'; execute 'set local role anon'; perform set_config('request.jwt.claims', '{"role":"anon"}', true);
+  begin perform public.admin_listar_usuarios(); r := r || 'P8 FALHA visitante executou a lista; '; falhas := falhas + 1;
+  exception when insufficient_privilege then r := r || 'P8 OK visitante sem a lista; '; end;
+  begin select count(*) into n from public.usage_days; r := r || 'P9 FALHA visitante leu usage_days; '; falhas := falhas + 1;
+  exception when insufficient_privilege then r := r || 'P9 OK visitante sem usage_days; '; end;
+  execute 'reset role';
+  raise exception 'RESULTADO (% falha(s)): %', falhas, r;
+end $$;

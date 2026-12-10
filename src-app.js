@@ -594,7 +594,7 @@ async function loadTeacherTools(root,user) {
 async function renderAdmin(user) {
   // painel novo (menu lateral e páginas); as ferramentas antigas continuam dentro de #admin-tools
   try {
-    const m=await import('/admin/painel/painel.js?v=painel-20261209-1');
+    const m=await import('/admin/painel/painel.js?v=painel-20261209-2');
     const root=m.montarPainel({supabase,user,main,h:{mensagemSegura,wireLogout}});
     await loadAdminTools(root,user);
     return;
