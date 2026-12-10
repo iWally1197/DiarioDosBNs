@@ -3,6 +3,8 @@
 import { Engine, Camera, v3, raySphere } from './engine.js';
 import { World, PLACES, PLANETS, planetPosition, pickables } from './world.js';
 import * as S from './shaders.js';
+import { normalizar, nivelInicial, Adaptador, abaixo, acima, ROTULOS } from '../laboratorio-3d/qualidade.js?v=lab3d-20261209-1';
+import { criarCiclo } from '../laboratorio-3d/ciclo.js?v=lab3d-20261209-1';
 
 const SETTINGS_KEY = 'diario-bns-cosmos-settings:v1';
 const EXPERIENCE_KEY = 'diario-bns-experiencia';
@@ -15,32 +17,17 @@ const systemReduced = matchMedia('(prefers-reduced-motion: reduce)').matches ||
 const defaults = { quality: 'auto', motion: systemReduced ? 0 : 0.8, paused: systemReduced, fx: !systemReduced, sound: false, nav: 'scroll' };
 let settings = { ...defaults };
 try { settings = { ...defaults, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}') }; } catch {}
+settings.quality = normalizar(settings.quality); // aceita os nomes antigos (alta/equilibrada/leve)
 const saveSettings = () => { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch {} };
 try { localStorage.setItem(EXPERIENCE_KEY, 'interativo'); } catch {}
 
+/* O nível (Alto/Médio/Baixo) vem de /laboratorio-3d/qualidade.js; aqui está só o que cada nível significa no Universo. */
 const QUALITY = {
-  alta: { scale: 1, particles: 1, octaves: 5, bhSteps: 170, bloom: true, maxPx: 2 },
-  equilibrada: { scale: 0.8, particles: 0.65, octaves: 4, bhSteps: 120, bloom: true, maxPx: 1.5 },
-  leve: { scale: 0.6, particles: 0.35, octaves: 3, bhSteps: 70, bloom: false, maxPx: 1 }
+  alto: { scale: 1, particles: 1, octaves: 5, bhSteps: 170, bloom: true, maxPx: 2 },
+  medio: { scale: 0.8, particles: 0.65, octaves: 4, bhSteps: 120, bloom: true, maxPx: 1.5 },
+  baixo: { scale: 0.6, particles: 0.35, octaves: 3, bhSteps: 70, bloom: false, maxPx: 1 }
 };
-function gpuName() {
-  try {
-    const gl = document.createElement('canvas').getContext('webgl2');
-    const ext = gl?.getExtension('WEBGL_debug_renderer_info');
-    const name = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : (gl?.getParameter(gl.RENDERER) || '');
-    gl?.getExtension('WEBGL_lose_context')?.loseContext();
-    return String(name);
-  } catch { return ''; }
-}
-function autoQuality() {
-  const mobile = matchMedia('(pointer: coarse)').matches || innerWidth < 760;
-  const gpu = gpuName();
-  // GPUs integradas e de celular começam leves; a qualidade sobe sozinha se houver folga
-  if (mobile || /swiftshader|llvmpipe|software|mali|adreno|powervr|intel.*(uhd|hd) graphics/i.test(gpu)) return 'leve';
-  if (/intel|iris|apple|radeon\(tm\) graphics|vega/i.test(gpu)) return 'equilibrada';
-  if (/nvidia|geforce|rtx|gtx|radeon rx|quadro/i.test(gpu)) return 'alta';
-  return (navigator.hardwareConcurrency || 4) > 8 ? 'equilibrada' : 'leve';
-}
+const autoQuality = () => nivelInicial();
 
 /* ---------------- Elementos da página ---------------- */
 const canvas = document.getElementById('cosmos-canvas');
@@ -118,21 +105,25 @@ const chapterAt = (p) => { let c = 0; for (let i = 0; i < 6; i++) if (p >= chapt
 
 /* ---------------- Estado ---------------- */
 let engine, world, cam = new Camera(), targets = {}, post = {}, quality, qualityName;
-let simTime = 0, last = performance.now(), raf = 0, running = true;
+let simTime = 0, last = performance.now(), running = true;
 let progressTarget = 0, progressSmooth = 0, activeChapter = -1;
 let mouse = [0, 0], mouseSmooth = [0, 0], hovered = null, selected = null;
 let explore = null; // { id, center, radius, az, el, dist, blend }
-let renderScale = 1, frameTimes = [], lastAdapt = 0;
+let renderScale = 1, tetoEscala = 1, ultimaSubida = -Infinity, adaptador = new Adaptador();
+let subidaDeNivel = null, tetoNivel = 'alto'; // { de, em }: nível anterior e quando subiu
+let ultimoMovimento = 0, acordadoAte = 0;
+const acordar = (ms = 600) => { acordadoAte = Math.max(acordadoAte, performance.now() + ms); };
+let ciclo = null;
 let audio = null;
 
 /* ---------------- Inicialização gráfica ---------------- */
 function initGraphics() {
   qualityName = settings.quality === 'auto' ? autoQuality() : settings.quality;
   quality = { ...QUALITY[qualityName] };
-  renderScale = quality.scale;
+  renderScale = quality.scale; tetoEscala = 1;
   engine = new Engine(canvas, {
-    onLost: () => { running = false; body.classList.add('cosmos-gl-lost'); announce('A cena 3D foi pausada pelo navegador. Tentando recuperar…'); },
-    onRestored: () => { body.classList.remove('cosmos-gl-lost'); buildAll(); running = true; loop(); }
+    onLost: () => { running = false; ciclo?.parar(); body.classList.add('cosmos-gl-lost'); announce('A cena 3D foi pausada pelo navegador. Tentando recuperar…'); },
+    onRestored: () => { body.classList.remove('cosmos-gl-lost'); buildAll(); running = true; acordar(); ciclo?.iniciar(); }
   });
   buildAll();
 }
@@ -166,17 +157,21 @@ function resize(force = false) {
 }
 
 /* ---------------- Quadro ---------------- */
-function frame(now) {
-  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+function frame(now, dtCiclo) {
+  const dt = dtCiclo ?? Math.min(0.05, (now - last) / 1000); last = now;
   const motion = settings.paused ? 0 : settings.motion;
   simTime += dt * motion;
+  introFade = Math.min(1, introFade + dt * 1.25);
+  const antes = [progressSmooth, mouseSmooth[0], mouseSmooth[1]];
 
   // progresso da rolagem (suavizado) → câmera
   const follow = systemReduced ? 6 : 3.2;
   progressSmooth += (progressTarget - progressSmooth) * (1 - Math.exp(-dt * follow));
+  if (Math.abs(progressTarget - progressSmooth) < 2e-5) progressSmooth = progressTarget; // assenta de vez
   const path = pathAt(progressSmooth, simTime);
   mouseSmooth[0] += (mouse[0] - mouseSmooth[0]) * (1 - Math.exp(-dt * 4));
   mouseSmooth[1] += (mouse[1] - mouseSmooth[1]) * (1 - Math.exp(-dt * 4));
+  if (Math.abs(mouse[0] - mouseSmooth[0]) < 1e-3 && Math.abs(mouse[1] - mouseSmooth[1]) < 1e-3) mouseSmooth = [mouse[0], mouse[1]];
 
   let pos = path.pos, tgt = path.tgt, fov = path.fov;
   // paralaxe sutil com o cursor
@@ -206,15 +201,26 @@ function frame(now) {
 
   // destaque de seleção
   pickList = pickables(simTime);
+  let destaqueMexeu = false;
   for (const p of pickList) {
     const want = (hovered?.id === p.id || selected?.id === p.id) ? 1 : 0;
-    world.highlight[p.id] = (world.highlight[p.id] || 0) + (want - (world.highlight[p.id] || 0)) * (1 - Math.exp(-dt * 6));
+    const h0 = world.highlight[p.id] || 0, h1 = h0 + (want - h0) * (1 - Math.exp(-dt * 6));
+    world.highlight[p.id] = h1;
+    if (Math.abs(h1 - h0) > 1e-4) destaqueMexeu = true;
   }
 
   render(now / 1000);
-  trackFrame(dt);
   updateSound(dt);
+
+  // a cena só fica parada sem movimento automático, câmera assentada e nada em transição
+  const assentou = Math.abs(progressSmooth - antes[0]) < 1e-6 && Math.abs(mouseSmooth[0] - antes[1]) < 1e-5 && Math.abs(mouseSmooth[1] - antes[2]) < 1e-5;
+  if (motion > 0 || !assentou || destaqueMexeu || explore || introFade < 1) ultimoMovimento = performance.now();
 }
+/* desenho sob demanda: com a viagem pausada e nada mudando, não redesenha o mesmo quadro */
+const precisaDesenhar = () => {
+  if ((!settings.paused && settings.motion > 0) || explore || introFade < 1) return true;
+  const t = performance.now(); return t - ultimoMovimento < 300 || t < acordadoAte;
+};
 
 let pickList = [];
 function render() {
@@ -257,38 +263,48 @@ function render() {
 let introFade = 0;
 function loop() {
   if (!running) return;
-  raf = requestAnimationFrame((t) => {
-    if (document.hidden) { last = t; loop(); return; }
-    introFade = Math.min(1, introFade + 0.02);
-    try { frame(t); } catch (error) { console.error('[cosmos]', error); fail(error); return; }
-    loop();
+  ciclo ||= criarCiclo({
+    quadro: (t, dt) => frame(t, dt),
+    nivel: () => qualityName,
+    precisaDesenhar,
+    aoMedir: trackFrame,
+    aoFalhar: (error) => { console.error('[cosmos]', error); fail(error); }
   });
+  acordar(); ciclo.iniciar();
 }
 
 /* ---------------- Qualidade adaptativa ---------------- */
-function trackFrame(dt) {
+function trackFrame(custoMs) {
   if (settings.quality !== 'auto') return;
-  frameTimes.push(dt);
-  if (frameTimes.length < 90) return;
-  const avg = frameTimes.reduce((a, b) => a + b, 0) / frameTimes.length;
-  frameTimes = [];
+  const decisao = adaptador.registrar(custoMs);
+  if (!decisao) return;
   const now = performance.now();
-  if (now - lastAdapt < 2500) return;
-  if (avg > 1 / 34) {
-    lastAdapt = now;
+  if (decisao === 'baixar' && subidaDeNivel && now - subidaDeNivel.em < 12000) {
+    // subiu de nível e não aguentou: volta na hora e não tenta mais esse nível nesta visita
+    tetoNivel = subidaDeNivel.de; const volta = subidaDeNivel.de; subidaDeNivel = null;
+    trocarNivel(volta); renderScale = QUALITY[volta].scale; resize(true);
+  } else if (decisao === 'baixar') {
+    // se acabou de subir e já pesou, aquela resolução fica como teto
+    if (now - ultimaSubida < 12000) tetoEscala = Math.max(0.5, renderScale - 0.1);
     if (renderScale > 0.55) { renderScale = Math.max(0.5, renderScale - 0.15); resize(true); }
     else if (quality.bloom) quality.bloom = false;
     else if (quality.bhSteps > 60) quality.bhSteps = Math.max(60, quality.bhSteps - 30);
-    updateQualityNote();
-  } else if (avg < 1 / 58 && renderScale < QUALITY[qualityName].scale) {
-    lastAdapt = now; renderScale = Math.min(QUALITY[qualityName].scale, renderScale + 0.1); resize(true); updateQualityNote();
-  } else if (avg < 1 / 58 && qualityName === 'leve' && now - lastAdapt > 8000) {
-    lastAdapt = now; qualityName = 'equilibrada'; quality = { ...QUALITY.equilibrada }; renderScale = quality.scale; buildAll(); activeChapter = -1; updateQualityNote();
+    else if (qualityName !== 'baixo') trocarNivel(abaixo(qualityName));
+  } else if (renderScale < Math.min(tetoEscala, QUALITY[qualityName].scale) - 1e-3) {
+    ultimaSubida = now; renderScale = Math.min(tetoEscala, QUALITY[qualityName].scale, renderScale + 0.1); resize(true);
+  } else if (qualityName !== tetoNivel && qualityName !== 'alto' && tetoEscala >= QUALITY[qualityName].scale) {
+    ultimaSubida = now; subidaDeNivel = { de: qualityName, em: now }; trocarNivel(acima(qualityName));
   }
+  updateQualityNote();
+}
+function trocarNivel(nome) {
+  qualityName = nome; quality = { ...QUALITY[nome] };
+  renderScale = Math.min(quality.scale, tetoEscala); adaptador.reiniciar();
+  buildAll(); activeChapter = -1; acordar();
 }
 function updateQualityNote() {
   const note = document.getElementById('cosmos-quality-note');
-  if (note) note.textContent = `Resolução em ${Math.round(renderScale * 100)}%${quality.bloom ? '' : ', brilho simplificado'}.`;
+  if (note) note.textContent = `Nível ${ROTULOS[qualityName]}${settings.quality === 'auto' ? ' (automático)' : ''} · resolução em ${Math.round(renderScale * 100)}%${quality.bloom ? '' : ', brilho simplificado'}${qualityName === 'baixo' ? ', até 30 quadros por segundo' : ''}.`;
 }
 
 /* ---------------- Rolagem e capítulos ---------------- */
@@ -296,6 +312,7 @@ function onScroll() {
   if (settings.nav !== 'scroll') return;
   const max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
   progressTarget = Math.min(1, Math.max(0, scrollY / max));
+  acordar();
 }
 function goToChapter(i) {
   i = Math.max(0, Math.min(5, i));
@@ -330,7 +347,7 @@ function pickAt(e) {
   return best;
 }
 function onPointerMove(e) {
-  mouse = ndc(e);
+  mouse = ndc(e); acordar();
   if (down && explore && !explore.leaving) {
     const dx = e.clientX - down.x, dy = e.clientY - down.y;
     if (Math.hypot(dx, dy) > 3) down.moved = true;
@@ -376,7 +393,7 @@ function pinch(e) {
 const clampDist = (d) => Math.max(explore.radius * 1.6, Math.min(explore.radius * 14, d));
 function onWheel(e) {
   if (!explore) return;
-  e.preventDefault();
+  e.preventDefault(); acordar();
   explore.dist = clampDist(explore.dist * Math.exp(e.deltaY * 0.0012));
 }
 
@@ -416,6 +433,7 @@ function leaveExplore() {
 
 /* ---------------- Teclado ---------------- */
 function onKey(e) {
+  acordar();
   if (e.target.closest?.('input, select, textarea, [contenteditable]')) return;
   if (e.key === 'Escape') {
     if (!settingsDialog.hidden) { closeSettings(); return; }
@@ -465,12 +483,13 @@ function syncSettingsUI() {
 }
 function applySetting(name, value) {
   const before = settings.quality;
+  if (name === 'quality') value = normalizar(value);
   settings[name] = value;
+  acordar();
   saveSettings(); syncSettingsUI();
   if (name === 'quality' && value !== before && engine) {
-    qualityName = value === 'auto' ? autoQuality() : value;
-    quality = { ...QUALITY[qualityName] }; renderScale = quality.scale;
-    buildAll(); activeChapter = -1; updateQualityNote();
+    tetoEscala = 1; ultimaSubida = -Infinity; subidaDeNivel = null; tetoNivel = 'alto';
+    trocarNivel(value === 'auto' ? autoQuality() : value); updateQualityNote();
   }
   if (name === 'sound') value ? startSound() : stopSound();
   if (name === 'nav') {
@@ -509,7 +528,7 @@ function updateSound(dt) {
 
 /* ---------------- Falhas ---------------- */
 function fail(error) {
-  running = false;
+  running = false; ciclo?.parar();
   body.classList.add('cosmos-nogl');
   const note = document.getElementById('cosmos-fallback');
   if (note) note.hidden = false;
@@ -518,7 +537,7 @@ function fail(error) {
 
 /* ---------------- Liberação de memória ---------------- */
 function teardown() {
-  running = false; cancelAnimationFrame(raf);
+  running = false; ciclo?.parar();
   stopSound();
   try { world?.dispose(); engine?.dispose(); } catch {}
   window.__cosmosDisposed = engine ? engine.resources.size : 0;
@@ -527,7 +546,7 @@ function teardown() {
 /* ---------------- Ligações ---------------- */
 function bind() {
   addEventListener('scroll', onScroll, { passive: true });
-  addEventListener('resize', () => { resize(); measureChapters(); onScroll(); }, { passive: true });
+  addEventListener('resize', () => { resize(); measureChapters(); onScroll(); acordar(); }, { passive: true });
   addEventListener('pointermove', onPointerMove, { passive: true });
   addEventListener('pointerdown', onPointerDown);
   addEventListener('pointerup', onPointerUp);
