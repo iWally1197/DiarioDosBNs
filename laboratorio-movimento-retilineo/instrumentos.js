@@ -2,7 +2,7 @@
    Sensores de passagem (fotoportas) em duas posições, registro de medições, dados em CSV,
    configuração salva no dispositivo e link do experimento. Os números vêm de modelo.js: o sensor
    "acende" quando o instante da pista passa pelo instante exato do cruzamento. */
-import * as M from './modelo.js?v=movimento-20261210-4';
+import * as M from './modelo.js?v=movimento-20261210-6';
 
 const $ = (id) => document.getElementById(id);
 const CHAVE = 'diario-bns-movimento-config';

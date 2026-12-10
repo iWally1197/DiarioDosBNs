@@ -1,7 +1,7 @@
 /* Diário dos BNs — Movimento retilíneo: cena 3D da bancada (motor WebGL2 do site, /cosmos/engine.js).
    Só desenha o estado que recebe (posições e velocidades vêm de modelo.js); não calcula física.
    Escala: x em metros; alturas e larguras multiplicadas por vista.esc (ver vista.js). */
-import { Engine, Camera, m4 } from '../cosmos/engine.js?v=movimento-20261210-4';
+import { Engine, Camera, m4 } from '../cosmos/engine.js?v=movimento-20261210-6';
 
 /* ---------------- shaders ---------------- */
 const COMUM = `
@@ -220,14 +220,9 @@ export class Cena3D {
     // sensores de passagem: dois postes finos, um de cada lado da pista, e o feixe entre eles
     for (const xs of s.sensores || []) if (xs > xEsq && xs < xDir) {
       const zA = zFrente + zP * 0.75, zB = zFundo - zP * 0.75, alto = 0.62 * e, yF = hP + 0.04 * e + 0.32 * e;
-      for (const z of [zA, zB]) {
-        peca([xs, alto / 2, z], [0.04 * e, alto, 0.04 * e], P.trilho, { brilho: 0.4, aspereza: 0.4 });
-        peca([xs, alto, z], [0.07 * e, 0.07 * e, 0.07 * e], P.latao, { brilho: 0.7, aspereza: 0.3, emissao: 0.2 });
-      }
-      for (let k = 0; k < 7; k++) { // feixe tracejado (não depende só da cor para ser visto)
-        const z = zA + (zB - zA) * (k + 0.5) / 7;
-        peca([xs, yF, z], [0.012 * e, 0.012 * e, (zA - zB) / 14], P.setaA, { brilho: 0, aspereza: 1, emissao: 0.6 });
-      }
+      // três peças por sensor (dois postes e o feixe): o rótulo S1/S2 identifica cada um
+      for (const z of [zA, zB]) peca([xs, alto / 2, z], [0.04 * e, alto, 0.04 * e], P.trilho, { brilho: 0.4, aspereza: 0.4 });
+      peca([xs, yF, (zA + zB) / 2], [0.012 * e, 0.012 * e, zA - zB], P.setaA, { brilho: 0, aspereza: 1, emissao: 0.6 });
     }
     // encontros já acontecidos: poste fino de latão entre as faixas
     for (const en of s.encontros || []) if (en.x > xEsq && en.x < xDir) {

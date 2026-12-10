@@ -1,7 +1,7 @@
 /* Diário dos BNs — Movimento retilíneo: experimentos guiados (Prever → Observar → Explicar), desafios
    com meta e exemplos resolvidos. Cada resposta certa e cada número das explicações saem de modelo.js
    (aprendizagem.test.mjs confere as respostas com as fórmulas de livro). */
-import * as M from './modelo.js?v=movimento-20261210-4';
+import * as M from './modelo.js?v=movimento-20261210-6';
 
 const $ = (id) => document.getElementById(id);
 const fmtN = new Map();

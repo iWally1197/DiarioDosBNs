@@ -168,7 +168,7 @@ function desenharFrente(c, spec, cores, { X, Y, m, pw, ph }) {
     c.strokeStyle = cores.texto2; c.lineWidth = 1; c.setLineDash([2, 3]); c.beginPath(); c.moveTo(x, m.t); c.lineTo(x, m.t + ph); c.stroke(); c.setLineDash([]);
     for (const y of q.ys || []) if (Number.isFinite(y)) { c.strokeStyle = cores.texto; c.lineWidth = 1.5; c.beginPath(); c.arc(x, Y(y), 4, 0, Math.PI * 2); c.stroke(); }
   }
-  c.font = 'bold 12px "DM Sans", system-ui, sans-serif'; c.textBaseline = 'middle';
+  if (spec.rotulos?.length) { c.font = 'bold 12px "DM Sans", system-ui, sans-serif'; c.textBaseline = 'middle'; } // trocar a fonte custa: só quando há nomes
   const usados = [];
   for (const r of spec.rotulos || []) {
     const w = c.measureText(r.texto).width; let x = X(r.x) - w - 6; let y = Math.min(m.t + ph - 8, Math.max(m.t + 8, Y(r.y) - 10));

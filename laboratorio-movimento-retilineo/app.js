@@ -2,14 +2,14 @@
    Fonte única dos números: modelo.js. A pista, as leituras, os gráficos e a tabela leem o mesmo estado
    no mesmo instante t. Modos: Explorar (carrinho A) e Comparar (carrinhos A e B, cada um com seu tipo
    de movimento). Desenha só quando algo muda. */
-import * as M from './modelo.js?v=movimento-20261210-4';
-import { Vista, FAIXA_PADRAO, FAIXA_MIN } from './vista.js?v=movimento-20261210-4';
-import { Cena3D, corHex, linear, mistura } from './cena3d.js?v=movimento-20261210-4';
-import { Cena2D } from './cena2d.js?v=movimento-20261210-4';
+import * as M from './modelo.js?v=movimento-20261210-6';
+import { Vista, FAIXA_PADRAO, FAIXA_MIN } from './vista.js?v=movimento-20261210-6';
+import { Cena3D, corHex, linear, mistura } from './cena3d.js?v=movimento-20261210-6';
+import { Cena2D } from './cena2d.js?v=movimento-20261210-6';
 import { ControleQualidade } from '../laboratorio-3d/qualidade.js?v=lab3d-20261209-2';
-import { criarGraficos } from './graficos.js?v=movimento-20261210-4';
-import { criarInstrumentos, parametrosParaConfig } from './instrumentos.js?v=movimento-20261210-4';
-import { criarAprendizagem } from './aprendizagem.js?v=movimento-20261210-4';
+import { criarGraficos } from './graficos.js?v=movimento-20261210-6';
+import { criarInstrumentos, parametrosParaConfig } from './instrumentos.js?v=movimento-20261210-6';
+import { criarAprendizagem } from './aprendizagem.js?v=movimento-20261210-6';
 
 const $ = (id) => document.getElementById(id);
 const raiz = document.documentElement, body = document.body;
@@ -174,6 +174,15 @@ function desenhar(es) {
   posicionarRotulos(ms, encontros, sensores);
 }
 
+/* texto que muda a cada quadro: troca o conteúdo do nó de texto (characterData) em vez de recriá-lo,
+   porque a troca de filhos aciona os observadores de mutação do site (ds.js refaz buscas na página a cada uma) */
+function texto(el, txt) {
+  if (!el) return;
+  const n = el.firstChild;
+  if (n && n.nodeType === 3 && !n.nextSibling) { if (n.data !== txt) n.data = txt; }
+  else if (el.textContent !== txt) el.textContent = txt;
+}
+
 /* ---------------- rótulos em HTML sobre o canvas (nítidos e legíveis) ---------------- */
 const poolMarcas = [];
 function rotulo(cls) { const el = document.createElement('span'); el.className = cls; rotulos.append(el); return el; }
@@ -198,7 +207,7 @@ function posicionarRotulos(ms, encontros, sensores) {
   for (let k = x0; k <= x1; k++, i++) {
     const el = poolMarcas[i] || (poolMarcas[i] = rotulo('mr-rot mr-rot-marca'));
     const x = k * passo, txt = fmtCurto(x);
-    if (el.textContent !== txt) el.textContent = txt;
+    texto(el, txt);
     colocar(el, cena.projetar([x, 0.03 * esc, alt.frente], w, h));
   }
   for (; i < poolMarcas.length; i++) poolMarcas[i].hidden = true;
@@ -211,7 +220,7 @@ function posicionarRotulos(ms, encontros, sensores) {
   });
   encontros.forEach((en, k) => {
     const el = rotEncontros[k] || (rotEncontros[k] = rotulo('mr-rot mr-rot-encontro'));
-    const txt = `encontro · t = ${fmt(en.t)} s`; if (el.textContent !== txt) el.textContent = txt;
+    const txt = `encontro · t = ${fmt(en.t)} s`; texto(el, txt);
     colocar(el, cena.projetar([en.x, 1.15 * esc, (alt.zFaixas[0] + alt.zFaixas[1]) / 2], w, h));
   });
   for (let k = encontros.length; k < rotEncontros.length; k++) rotEncontros[k].hidden = true;
@@ -221,8 +230,7 @@ function posicionarRotulos(ms, encontros, sensores) {
     const z = cena.zFaixa(m.faixa, nF, esc), nome = nF > 1 ? id : '';
     colocar(r.chip, cena.projetar([m.x, alt.topo + 0.08 * esc, z], w, h));
     const tV = `v${nome} = ${vel.fmt(m.v, 1)} ${vel.unidade()}`, tA = `a${nome} = ${fmt(m.a, 1)} m/s²`;
-    if (r.v.textContent !== tV) r.v.textContent = tV;
-    if (r.a.textContent !== tA) r.a.textContent = tA;
+    texto(r.v, tV); texto(r.a, tA);
     colocarSeta(r.v, cena.projetar([m.x + m.v * m.kv, alt.seta, z], w, h), m.v < 0, S.vetores.v);
     colocarSeta(r.a, cena.projetar([m.x + m.a * m.ka, alt.seta + alt.passo, z], w, h), m.a < 0, S.vetores.a && movel(id).tipo === 'mruv');
   }
@@ -239,7 +247,7 @@ function colocarSeta(el, p, esquerda, visivel) {
 
 /* ---------------- leituras e descrição ---------------- */
 const L = { t: $('mr-l-t'), x: $('mr-l-x'), v: $('mr-l-v'), a: $('mr-l-a'), dx: $('mr-l-dx'), d: $('mr-l-d') };
-const texto = (el, txt) => { if (el && el.textContent !== txt) el.textContent = txt; };
+
 function atualizarLeituras(es) {
   const e = es.A;
   if (S.modo === 'comparar') {
@@ -254,7 +262,7 @@ function atualizarLeituras(es) {
     for (const [el, txt] of [[L.t, fmt(e.t)], [L.x, fmt(e.x)], [L.v, vel.fmt(e.v)], [L.a, fmt(e.a)], [L.dx, fmt(e.deslocamento)], [L.d, fmt(e.distancia)]]) texto(el, txt);
     texto($('mr-classe'), classificar(e, 'A'));
   }
-  $('mr-tempo').value = `t = ${fmt(S.t)} s`;
+  texto($('mr-tempo'), `t = ${fmt(S.t)} s`);
   const linha = $('mr-linha'); if (Math.abs(Number(linha.value) - S.t) > 0.004) linha.value = String(S.t);
 }
 function classificar(e, id) {

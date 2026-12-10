@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const ler = (p) => readFile(new URL(p, import.meta.url), 'utf8');
-const VERSAO = 'movimento-20261210-4';
+const VERSAO = 'movimento-20261210-6';
 const ARQUIVOS = ['app.js', 'cena3d.js', 'cena2d.js', 'vista.js', 'modelo.js', 'grafico.js', 'graficos.js', 'instrumentos.js', 'aprendizagem.js'];
 
 test('as duas cópias da página são iguais e carregam o laboratório na versão atual', async () => {

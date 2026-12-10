@@ -2,8 +2,8 @@
    Todos os pontos vêm de modelo.js (série exata, com o vértice e a parada incluídos); o cursor é o
    mesmo instante t da pista. Com dois carrinhos, as curvas de A e B ficam sobrepostas, com o nome escrito
    junto de cada uma. Zoom e deslocamento valem para o eixo do tempo dos três gráficos. */
-import * as M from './modelo.js?v=movimento-20261210-4';
-import { desenharGrafico, faixaBonita, numero, MARGEM } from './grafico.js?v=movimento-20261210-4';
+import * as M from './modelo.js?v=movimento-20261210-6';
+import { desenharGrafico, faixaBonita, numero, MARGEM } from './grafico.js?v=movimento-20261210-6';
 
 const $ = (id) => document.getElementById(id);
 const GRAFICOS = [
@@ -169,8 +169,8 @@ export function criarGraficos({ obter, irPara, avisar }) {
     $('mr-tabela-cabeca').replaceChildren(cab);
     const linhas = [];
     for (const t of M.instantesAmostra(d.duracao, passo, 64)) {
-      const tr = document.createElement('tr'), c0 = document.createElement('th'); c0.scope = 'row'; c0.textContent = f2(t); tr.append(c0);
-      for (const m of d.moveis) { const e = M.estado(m, t, d.op); for (const k of ['x', 'v', 'a']) { const c = document.createElement('td'); c.textContent = f2(e[k]); tr.append(c); } }
+      const tr = document.createElement('tr'), c0 = document.createElement('th'); c0.scope = 'row'; c0.textContent = fixo(t); tr.append(c0);
+      for (const m of d.moveis) { const e = M.estado(m, t, d.op); for (const k of ['x', 'v', 'a']) { const c = document.createElement('td'); c.textContent = fixo(e[k]); tr.append(c); } }
       linhas.push(tr);
     }
     $('mr-tabela-corpo').replaceChildren(...linhas);
