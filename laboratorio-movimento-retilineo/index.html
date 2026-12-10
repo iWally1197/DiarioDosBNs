@@ -11,10 +11,10 @@
   <link rel="stylesheet" href="styles.css?v=agenda-20261209-1">
   <link rel="stylesheet" href="/design/tokens.css?v=ds2-20261209-1">
   <link rel="stylesheet" href="/design/componentes.css?v=ds2-20261209-1">
-  <link rel="stylesheet" href="laboratorio-movimento-retilineo/estilo.css?v=movimento-20261210-2">
+  <link rel="stylesheet" href="laboratorio-movimento-retilineo/estilo.css?v=movimento-20261210-3">
   <script src="script.js?v=menu-button-20261014-2" defer></script>
   <script src="quick-menu.js?v=nav-20261209-1" defer></script>
-  <script type="module" src="laboratorio-movimento-retilineo/app.js?v=movimento-20261210-2"></script>
+  <script type="module" src="laboratorio-movimento-retilineo/app.js?v=movimento-20261210-3"></script>
   <script type="module" src="src-app.js?v=atividade-20261209-1"></script>
   <script defer data-diario-accessibility="true" src="accessibility.js?v=accessibility-20261013-1"></script>
 <!-- ds:start --><script>try{var d=document.documentElement;if(!d.dataset.theme){d.dataset.theme=localStorage.getItem('diario-bns-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}}catch(e){}</script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=JetBrains+Mono:wght@400;500&display=swap" media="print" data-fonte-assincrona><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=JetBrains+Mono:wght@400;500&display=swap"></noscript><link rel="stylesheet" href="/ds.css?v=caderno-20261204-1"><script defer src="/ds.js?v=fix-20261208-1"></script><link rel="stylesheet" href="/navegacao/navegacao.css?v=nav-20261209-1"><script type="module" src="/navegacao/navegacao.js?v=nav-20261209-1"></script><!-- ds:end -->
@@ -50,6 +50,7 @@
             <button type="button" class="bn-botao-icone mr-texto-botao" id="mr-enquadrar" aria-label="Mostrar o percurso inteiro" title="Mostrar todo o percurso do experimento (atalho: E)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M6 9l-3 3 3 3M18 9l3 3-3 3M9 7v10M15 7v10"/></svg><span class="mr-txt">Percurso inteiro</span></button>
             <span class="mr-barra-sep" aria-hidden="true"></span>
             <button type="button" class="bn-botao-icone" id="mr-vetor-v" aria-pressed="true" aria-label="Mostrar a seta da velocidade" title="Seta da velocidade"><span class="mr-letra" aria-hidden="true">v</span></button>
+            <button type="button" class="bn-botao-icone" id="mr-sensores-ver" aria-pressed="true" aria-label="Mostrar os sensores de passagem na pista" title="Sensores de passagem S1 e S2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 20V5M17 20V5M7 9h10" stroke-dasharray="2 2"/></svg></button>
             <button type="button" class="bn-botao-icone" id="mr-vetor-a" aria-pressed="true" aria-label="Mostrar a seta da aceleração" title="Seta da aceleração"><span class="mr-letra" aria-hidden="true">a</span></button>
             <span class="bn-espaco"></span>
             <label class="mr-qualidade" id="mr-qualidade-campo"><span class="mr-txt">Qualidade</span> <select id="mr-qualidade" aria-label="Qualidade gráfica"><option value="auto">Automática</option><option value="alto">Alto</option><option value="medio">Médio</option><option value="baixo">Baixo</option></select></label>
@@ -64,6 +65,9 @@
           <div class="mr-relogio" role="group" aria-label="Relógio do experimento">
             <button type="button" class="bn-botao-icone" id="mr-reiniciar" aria-label="Voltar ao instante zero" title="Voltar ao instante zero"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg></button>
             <button type="button" class="bn-botao bn-botao--primario mr-tocar" id="mr-tocar" aria-pressed="false"><svg class="mr-ic-tocar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 5 11 7-11 7z"/></svg><svg class="mr-ic-pausar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M8 5v14M16 5v14"/></svg><span>Iniciar</span></button>
+            <button type="button" class="bn-botao-icone" id="mr-recuar" aria-label="Recuar 0,1 segundo" title="Recuar 0,1 s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 6 5 12l6 6M19 6l-6 6 6 6"/></svg></button>
+            <button type="button" class="bn-botao-icone" id="mr-avancar" aria-label="Avançar 0,1 segundo" title="Avançar 0,1 s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13 6 6 6-6 6M5 6l6 6-6 6"/></svg></button>
+            <button type="button" class="bn-botao-icone" id="mr-repetir" aria-pressed="false" aria-label="Repetir ao terminar" title="Repetir o experimento sem parar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/></svg></button>
             <label class="mr-ritmo">Ritmo <select id="mr-ritmo"><option value="0.25">0,25×</option><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
             <div class="mr-linha"><input type="range" id="mr-linha" min="0" max="10" step="0.01" value="0" aria-label="Instante do experimento, em segundos"><output class="mr-tempo" id="mr-tempo" for="mr-linha">t = 0,00 s</output></div>
             <p class="mr-status" id="mr-status" role="status"></p>
@@ -122,11 +126,16 @@
           </section>
 
           <section class="mr-bloco" aria-labelledby="mr-agora-t">
-            <h2 id="mr-agora-t">Agora</h2>
+            <div class="mr-bloco-topo"><h2 id="mr-agora-t">Agora</h2>
+              <div class="bn-segmentado mr-unidade-v" role="radiogroup" aria-label="Unidade da velocidade nas leituras">
+                <button type="button" role="radio" data-mr-unidade="ms" aria-checked="true" tabindex="0">m/s</button>
+                <button type="button" role="radio" data-mr-unidade="kmh" aria-checked="false" tabindex="-1">km/h</button>
+              </div>
+            </div>
             <dl class="bn-leitura mr-leituras" aria-live="off" data-so-explorar>
               <div><dt>Tempo <var>t</var></dt><dd><span id="mr-l-t">0,00</span><small>s</small></dd></div>
               <div><dt>Posição <var>x</var></dt><dd><span id="mr-l-x">0,00</span><small>m</small></dd></div>
-              <div><dt>Velocidade <var>v</var></dt><dd><span id="mr-l-v">0,00</span><small>m/s</small></dd></div>
+              <div><dt>Velocidade <var>v</var></dt><dd><span id="mr-l-v">0,00</span><small id="mr-l-v-un">m/s</small></dd></div>
               <div><dt>Aceleração <var>a</var></dt><dd><span id="mr-l-a">0,00</span><small>m/s²</small></dd></div>
               <div><dt>Deslocamento Δ<var>x</var></dt><dd><span id="mr-l-dx">0,00</span><small>m</small></dd></div>
               <div><dt>Distância percorrida</dt><dd><span id="mr-l-d">0,00</span><small>m</small></dd></div>
@@ -137,7 +146,7 @@
                 <thead><tr><th scope="col">No instante <var>t</var> = <span id="mr-c-t">0,00</span> s</th><th scope="col"><span class="mr-chip mr-chip-A" aria-hidden="true">A</span><span class="sr-only">Carrinho A</span></th><th scope="col"><span class="mr-chip mr-chip-B" aria-hidden="true">B</span><span class="sr-only">Carrinho B</span></th><th scope="col" class="mr-comp-un">unid.</th></tr></thead>
                 <tbody>
                   <tr><th scope="row">Posição <var>x</var></th><td id="mr-c-x-A">0,00</td><td id="mr-c-x-B">0,00</td><td class="mr-comp-un">m</td></tr>
-                  <tr><th scope="row">Velocidade <var>v</var></th><td id="mr-c-v-A">0,00</td><td id="mr-c-v-B">0,00</td><td class="mr-comp-un">m/s</td></tr>
+                  <tr><th scope="row">Velocidade <var>v</var></th><td id="mr-c-v-A">0,00</td><td id="mr-c-v-B">0,00</td><td class="mr-comp-un" id="mr-c-v-un">m/s</td></tr>
                   <tr><th scope="row">Aceleração <var>a</var></th><td id="mr-c-a-A">0,00</td><td id="mr-c-a-B">0,00</td><td class="mr-comp-un">m/s²</td></tr>
                   <tr><th scope="row">Deslocamento Δ<var>x</var></th><td id="mr-c-dx-A">0,00</td><td id="mr-c-dx-B">0,00</td><td class="mr-comp-un">m</td></tr>
                   <tr><th scope="row">Distância percorrida</th><td id="mr-c-d-A">0,00</td><td id="mr-c-d-B">0,00</td><td class="mr-comp-un">m</td></tr>
@@ -217,6 +226,70 @@
           <p>Os três gráficos usam as mesmas equações e o mesmo relógio da pista: a linha dourada é o instante atual. No modo Comparar, A e B aparecem juntos, com o nome escrito no fim de cada curva, e os círculos marcam os encontros. Clique num gráfico para levar o carrinho até aquele instante. Para ampliar o tempo, use os botões de lupa, a pinça ou Ctrl + roda do mouse; ampliado, arraste para os lados.</p>
         </figcaption>
       </figure>
+      <section class="mr-bancada" id="mr-bancada" aria-labelledby="mr-bancada-t">
+        <div class="mr-bancada-topo">
+          <h2 id="mr-bancada-t">Bancada de medição</h2>
+          <p>Dois sensores de passagem marcam o instante em que cada carrinho os atravessa. Registre leituras e baixe os dados para usar numa planilha.</p>
+        </div>
+        <div class="mr-bancada-grade">
+          <section class="mr-instr" aria-labelledby="mr-sens-t">
+            <h3 id="mr-sens-t">Sensores de passagem</h3>
+            <div class="mr-sens-campos">
+              <div class="mr-campo">
+                <label class="mr-campo-rotulo" for="mr-s1"><span>Sensor S1 em <var>x</var><sub>1</sub></span></label>
+                <div class="mr-entrada"><input id="mr-s1" type="text" inputmode="decimal" autocomplete="off" aria-describedby="mr-s1-erro"><span class="mr-unidade" aria-hidden="true">m</span></div>
+                <p class="bn-campo-erro" id="mr-s1-erro" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 4h.01"/></svg><span></span></p>
+              </div>
+              <div class="mr-campo">
+                <label class="mr-campo-rotulo" for="mr-s2"><span>Sensor S2 em <var>x</var><sub>2</sub></span></label>
+                <div class="mr-entrada"><input id="mr-s2" type="text" inputmode="decimal" autocomplete="off" aria-describedby="mr-s2-erro"><span class="mr-unidade" aria-hidden="true">m</span></div>
+                <p class="bn-campo-erro" id="mr-s2-erro" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 4h.01"/></svg><span></span></p>
+              </div>
+            </div>
+            <div class="mr-tab-rolagem" tabindex="0" role="region" aria-labelledby="mr-sens-t">
+              <table class="mr-tab">
+                <caption class="sr-only">Instantes de passagem pelos sensores e médias entre eles</caption>
+                <thead><tr><th scope="col"><span class="sr-only">Carrinho</span></th><th scope="col">passa em S1</th><th scope="col">passa em S2</th><th scope="col">Δ<var>t</var></th><th scope="col"><var>v</var> média</th><th scope="col"><var>a</var> média</th></tr></thead>
+                <tbody id="mr-sensores-corpo"></tbody>
+              </table>
+            </div>
+            <p class="mr-instr-nota" id="mr-sensores-resumo" aria-live="polite"></p>
+            <p class="mr-instr-nota"><var>v</var> média = (<var>x</var><sub>2</sub> − <var>x</var><sub>1</sub>) ÷ Δ<var>t</var>; <var>a</var> média = (<var>v</var><sub>2</sub> − <var>v</var><sub>1</sub>) ÷ Δ<var>t</var>, com as velocidades medidas na passagem. “—” enquanto o carrinho não passou.</p>
+          </section>
+          <section class="mr-instr" aria-labelledby="mr-reg-t">
+            <h3 id="mr-reg-t">Registro de medições</h3>
+            <div class="mr-acoes">
+              <button type="button" class="bn-botao bn-botao--secundario bn-botao--pequeno" id="mr-registrar" title="Atalho na pista: R"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Registrar o instante atual</button>
+              <button type="button" class="bn-botao bn-botao--discreto bn-botao--pequeno" id="mr-reg-csv" disabled>Baixar registro (CSV)</button>
+              <button type="button" class="bn-botao bn-botao--discreto bn-botao--pequeno" id="mr-reg-apagar" disabled>Apagar</button>
+            </div>
+            <p class="mr-instr-nota" id="mr-reg-vazio">Pause num instante (ou use a linha do tempo) e registre: cada linha guarda <var>t</var>, <var>x</var>, <var>v</var> e <var>a</var> de cada carrinho.</p>
+            <div class="mr-tab-rolagem" tabindex="0" role="region" aria-labelledby="mr-reg-t" id="mr-reg-tabela" hidden>
+              <table class="mr-tab">
+                <caption class="sr-only">Medições registradas</caption>
+                <thead><tr><th scope="col">nº</th><th scope="col">carro</th><th scope="col"><var>t</var> (s)</th><th scope="col"><var>x</var> (m)</th><th scope="col" id="mr-reg-v">v (m/s)</th><th scope="col"><var>a</var> (m/s²)</th></tr></thead>
+                <tbody id="mr-reg-corpo"></tbody>
+              </table>
+            </div>
+          </section>
+          <section class="mr-instr" aria-labelledby="mr-arq-t">
+            <h3 id="mr-arq-t">Dados e arquivo</h3>
+            <div class="mr-arq-linha">
+              <label class="mr-ritmo" for="mr-dados-passo">Uma linha a cada</label>
+              <select id="mr-dados-passo"><option value="0.05">0,05 s</option><option value="0.1">0,1 s</option><option value="0.2">0,2 s</option><option value="0.5" selected>0,5 s</option><option value="1">1 s</option><option value="2">2 s</option></select>
+            </div>
+            <button type="button" class="bn-botao bn-botao--secundario bn-botao--pequeno" id="mr-dados-csv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14"/></svg>Baixar dados do experimento (CSV)</button>
+            <p class="mr-instr-nota">Ponto e vírgula como separador e vírgula decimal: abre direto no Excel, no LibreOffice ou no Google Planilhas. Valores no SI.</p>
+            <div class="mr-acoes">
+              <button type="button" class="bn-botao bn-botao--discreto bn-botao--pequeno" id="mr-salvar">Salvar neste dispositivo</button>
+              <button type="button" class="bn-botao bn-botao--discreto bn-botao--pequeno" id="mr-abrir-salvo" disabled>Abrir o salvo</button>
+              <button type="button" class="bn-botao bn-botao--discreto bn-botao--pequeno" id="mr-link">Copiar link deste experimento</button>
+            </div>
+            <input class="mr-link-texto" id="mr-link-texto" type="text" readonly aria-label="Link deste experimento" hidden>
+          </section>
+        </div>
+      </section>
+
       <p class="sr-only" id="mr-g-instrucoes">Com o foco num gráfico: setas esquerda e direita mudam o instante em 0,1 segundo (com Shift, 1 segundo); mais e menos ampliam e reduzem o tempo; zero mostra o experimento inteiro.</p>
 
       <div class="bn-nota mr-nota">
@@ -224,7 +297,7 @@
         <strong>Sobre este modelo</strong>
         <p>Movimento numa reta, com aceleração constante durante todo o experimento, sem atrito e sem resistência do ar. Cada número vem direto das equações, no instante <var>t</var>, por isso o resultado não depende da velocidade do seu computador. O carrinho e as setas aparecem maiores do que a escala da pista para ficarem visíveis em qualquer aproximação.</p>
       </div>
-      <p class="sr-only" id="mr-instrucoes">Com o foco na pista: setas esquerda e direita mudam a posição inicial em 0,1 metro (com Shift, 1 metro); espaço inicia ou pausa; Home volta ao instante zero; mais e menos aproximam e afastam; F liga ou desliga o acompanhamento; E mostra o percurso inteiro.</p>
+      <p class="sr-only" id="mr-instrucoes">Com o foco na pista: setas esquerda e direita mudam a posição inicial em 0,1 metro (com Shift, 1 metro); espaço inicia ou pausa; Home volta ao instante zero; mais e menos aproximam e afastam; F liga ou desliga o acompanhamento; E mostra o percurso inteiro; R registra o instante atual.</p>
       <p class="sr-only" id="mr-descricao" aria-live="polite"></p>
     </div>
   </main>

@@ -173,3 +173,31 @@ html body #mr .mr-entrada input:disabled { opacity: 0.6; cursor: not-allowed; }
 .mr-tabela thead th { position: sticky; inset-block-start: 0; background: var(--bn-superficie-2); font-family: var(--bn-fonte-texto); font-weight: var(--bn-peso-forte); color: var(--bn-texto); }
 .mr-tabela tbody th { font-weight: var(--bn-peso-normal); color: var(--bn-texto-2); }
 @media (max-width: 599px) { .mr-g canvas { block-size: 200px; } .mr-graficos { padding: var(--bn-esp-3); gap: var(--bn-esp-4); } }
+
+/* ---------- bancada de medição ---------- */
+.mr-unidade-v button { min-block-size: 36px; padding-inline: var(--bn-esp-3); font: var(--bn-peso-medio) var(--bn-fs-pequeno) var(--bn-fonte-dados); }
+.mr-bancada { margin-block-start: var(--bn-esp-5); padding: var(--bn-esp-5); border: var(--bn-borda-largura) solid var(--bn-borda); border-radius: var(--bn-raio-3); background: var(--bn-superficie); }
+.mr-bancada-topo { display: grid; gap: var(--bn-esp-2); max-inline-size: 72ch; margin-block-end: var(--bn-esp-4); }
+#mr .mr-bancada-topo h2 { font-family: var(--bn-fonte-titulo); font-size: var(--bn-fs-t3); font-weight: var(--bn-peso-titulo); line-height: var(--bn-lh-titulo); letter-spacing: 0; color: var(--bn-texto); }
+.mr-bancada-topo p { font-size: var(--bn-fs-pequeno); line-height: var(--bn-lh-corpo); color: var(--bn-texto-2); }
+.mr-bancada-grade { display: grid; grid-template-columns: 1.25fr 1.1fr 0.9fr; gap: var(--bn-esp-5); align-items: start; }
+@media (max-width: 1199px) { .mr-bancada-grade { grid-template-columns: 1fr 1fr; } .mr-bancada-grade > :first-child { grid-column: 1 / -1; } }
+@media (max-width: 699px) { .mr-bancada-grade { grid-template-columns: minmax(0, 1fr); } .mr-bancada { padding: var(--bn-esp-4); } }
+.mr-instr { display: grid; gap: var(--bn-esp-3); align-content: start; min-inline-size: 0; }
+#mr .mr-instr h3 { font-family: var(--bn-fonte-texto); font-size: var(--bn-fs-corpo); font-weight: var(--bn-peso-forte); line-height: var(--bn-lh-compacto); letter-spacing: 0; color: var(--bn-texto); }
+.mr-instr-nota { font-size: var(--bn-fs-pequeno); line-height: var(--bn-lh-corpo); color: var(--bn-texto-2); }
+.mr-instr-nota:empty { display: none; }
+.mr-sens-campos { display: grid; grid-template-columns: 1fr 1fr; gap: var(--bn-esp-3); }
+.mr-tab-rolagem { max-block-size: 300px; overflow: auto; border: var(--bn-borda-largura) solid var(--bn-borda); border-radius: var(--bn-raio-2); }
+.mr-tab-rolagem:focus-visible { outline: var(--bn-foco-largura) solid var(--bn-foco); }
+#mr .mr-tab { inline-size: 100%; border-collapse: collapse; font-size: var(--bn-fs-pequeno); }
+#mr .mr-tab th, #mr .mr-tab td { padding: var(--bn-esp-2); border-block-end: var(--bn-borda-largura) solid var(--bn-borda); text-align: end; text-transform: none; letter-spacing: 0; font-size: var(--bn-fs-pequeno); background: none; white-space: nowrap; }
+#mr .mr-tab thead th { position: sticky; inset-block-start: 0; background: var(--bn-superficie-2); font-family: var(--bn-fonte-texto); font-weight: var(--bn-peso-forte); color: var(--bn-texto); }
+#mr .mr-tab tbody th { text-align: start; font-weight: var(--bn-peso-normal); color: var(--bn-texto-2); font-family: var(--bn-fonte-dados); }
+#mr .mr-tab td { font-family: var(--bn-fonte-dados); font-variant-numeric: tabular-nums; color: var(--bn-texto); }
+.mr-arq-linha { display: flex; flex-wrap: wrap; align-items: center; gap: var(--bn-esp-2); }
+html body #mr-dados-passo { min-block-size: 36px; padding: 0 var(--bn-esp-2); border: var(--bn-borda-largura) solid var(--bn-borda-campo); border-radius: var(--bn-raio-2); background-color: var(--bn-superficie); color: var(--bn-texto); font: var(--bn-peso-medio) var(--bn-fs-pequeno) var(--bn-fonte-dados); }
+html body #mr .mr-link-texto { inline-size: 100%; min-block-size: var(--bn-alvo); padding: 0 var(--bn-esp-3); border: var(--bn-borda-largura) solid var(--bn-borda-campo); border-radius: var(--bn-raio-2); background-color: var(--bn-fundo); color: var(--bn-texto); font: var(--bn-fs-pequeno) var(--bn-fonte-dados); }
+.mr-rot-sensor { translate: -50% -100%; padding: 1px 5px; border: var(--bn-borda-largura) dashed var(--bn-borda-forte); border-radius: var(--bn-raio-1); background: var(--bn-superficie); font-family: var(--bn-fonte-texto); color: var(--bn-texto); }
+.mr-rot-sensor.is-ativo { border-style: solid; border-color: var(--bn-destaque); }
+#mr .mr-relogio .bn-botao-icone[aria-pressed="true"] { color: var(--bn-destaque); }

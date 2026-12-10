@@ -12,7 +12,7 @@
      triangulo: { x1, x2, y1, y2, cor }        // triângulo de inclinação (Δt, Δv)
      cursor: { x, y, cor, pontos: [{ y, cor }] }, // instante atual (pontos: um por carrinho)
      inspecao: { x, ys: [y…], linhas: ['t = …', 'x = …'] },
-     pontos: [{ x, y, cor }],                  // marcas fixas (encontros)
+     pontos: [{ x, y, cor, forma }],           // marcas fixas: círculo (encontro) ou 'losango' (inversão/parada)
      rotulos: [{ x, y, texto, cor }]           // nome da curva escrito junto dela (não depender só da cor)
    }
    cores = { texto, texto2, grade, eixo, zero, fundo, destaque } — cadeias CSS lidas dos tokens */
@@ -158,7 +158,11 @@ function desenharFrente(c, spec, cores, { X, Y, m, pw, ph }) {
       c.fillStyle = p.cor; c.beginPath(); c.arc(X(k.x), Y(p.y), 4.5, 0, Math.PI * 2); c.fill(); c.strokeStyle = cores.fundo; c.lineWidth = 2; c.stroke();
     }
   }
-  for (const p of spec.pontos || []) { c.strokeStyle = p.cor; c.fillStyle = cores.fundo; c.lineWidth = 2; c.beginPath(); c.arc(X(p.x), Y(p.y), 5, 0, Math.PI * 2); c.fill(); c.stroke(); }
+  for (const p of spec.pontos || []) {
+    const px = X(p.x), py = Y(p.y); c.strokeStyle = p.cor; c.fillStyle = cores.fundo; c.lineWidth = 2; c.beginPath();
+    if (p.forma === 'losango') { c.moveTo(px, py - 6); c.lineTo(px + 6, py); c.lineTo(px, py + 6); c.lineTo(px - 6, py); c.closePath(); } else c.arc(px, py, 5, 0, Math.PI * 2);
+    c.fill(); c.stroke();
+  }
   if (spec.inspecao) {
     const q = spec.inspecao, x = X(q.x);
     c.strokeStyle = cores.texto2; c.lineWidth = 1; c.setLineDash([2, 3]); c.beginPath(); c.moveTo(x, m.t); c.lineTo(x, m.t + ph); c.stroke(); c.setLineDash([]);

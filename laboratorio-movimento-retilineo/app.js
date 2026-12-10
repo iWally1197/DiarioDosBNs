@@ -2,12 +2,13 @@
    Fonte única dos números: modelo.js. A pista, as leituras, os gráficos e a tabela leem o mesmo estado
    no mesmo instante t. Modos: Explorar (carrinho A) e Comparar (carrinhos A e B, cada um com seu tipo
    de movimento). Desenha só quando algo muda. */
-import * as M from './modelo.js?v=movimento-20261210-2';
-import { Vista, FAIXA_PADRAO, FAIXA_MIN } from './vista.js?v=movimento-20261210-2';
-import { Cena3D, corHex, linear, mistura } from './cena3d.js?v=movimento-20261210-2';
-import { Cena2D } from './cena2d.js?v=movimento-20261210-2';
+import * as M from './modelo.js?v=movimento-20261210-3';
+import { Vista, FAIXA_PADRAO, FAIXA_MIN } from './vista.js?v=movimento-20261210-3';
+import { Cena3D, corHex, linear, mistura } from './cena3d.js?v=movimento-20261210-3';
+import { Cena2D } from './cena2d.js?v=movimento-20261210-3';
 import { ControleQualidade } from '../laboratorio-3d/qualidade.js?v=lab3d-20261209-2';
-import { criarGraficos } from './graficos.js?v=movimento-20261210-2';
+import { criarGraficos } from './graficos.js?v=movimento-20261210-3';
+import { criarInstrumentos, parametrosParaConfig } from './instrumentos.js?v=movimento-20261210-3';
 
 const $ = (id) => document.getElementById(id);
 const raiz = document.documentElement, body = document.body;
@@ -30,17 +31,34 @@ const PADRAO = {
     A: { tipo: 'mru', mru: { x0: -4, v0: 2 }, mruv: { x0: -4, v0: 0, a: 1 } },
     B: { tipo: 'mruv', mru: { x0: -3, v0: 3 }, mruv: { x0: -3, v0: 0, a: 1 } } // B parte do repouso logo à frente de A: A ultrapassa e depois é ultrapassado
   },
-  duracao: 10, frenagem: false, chegada: 30
+  duracao: 10, frenagem: false, chegada: 30, sensores: [0, 10]
 };
 const S = {
   modo: 'explorar', editando: 'A', carros: copia(PADRAO.carros), duracao: PADRAO.duracao, frenagem: false, chegada: PADRAO.chegada,
+  sensores: PADRAO.sensores.slice(), verSensores: true, unidade: 'ms', repetir: false,
   t: 0, tocando: false, ritmo: 1, seguir: true, vetores: { v: true, a: true }
 };
+/** aplica uma configuração já validada (do endereço, do link ou do salvo no dispositivo) */
+function carregarConfig(c) {
+  for (const [id, r] of Object.entries(c.carros || {})) { S.carros[id].tipo = r.tipo; Object.assign(S.carros[id][r.tipo], r.valores); }
+  if (c.modo) S.modo = c.modo;
+  if (c.duracao) S.duracao = c.duracao;
+  if (c.frenagem !== undefined) S.frenagem = c.frenagem;
+  if (c.chegada !== undefined) S.chegada = c.chegada;
+  if (c.sensores) S.sensores = c.sensores.slice();
+}
 try {
   const q = new URLSearchParams(location.search), m = q.get('modo');
-  if (m === 'mru' || m === 'mruv') S.carros.A.tipo = m;
-  if (q.get('aba') === 'comparar') S.modo = 'comparar';
+  if (m === 'mru' || m === 'mruv') S.carros.A.tipo = m; // endereços antigos /laboratorio-mru/ e /laboratorio-mruv/
+  carregarConfig(parametrosParaConfig(location.search));
 } catch {}
+const configAtual = () => ({ modo: S.modo, carros: copia(S.carros), duracao: S.duracao, frenagem: S.frenagem, chegada: S.chegada, sensores: S.sensores.slice() });
+
+/* velocidade nas leituras: m/s (SI) ou km/h */
+const vel = {
+  fmt: (v, casas = 2) => fmt(S.unidade === 'kmh' ? M.msParaKmh(v) : v, S.unidade === 'kmh' ? Math.min(casas, 1) : casas),
+  unidade: () => (S.unidade === 'kmh' ? 'km/h' : 'm/s')
+};
 
 const ids = () => (S.modo === 'comparar' ? ['A', 'B'] : ['A']);
 function movel(id) { const c = S.carros[id], p = c[c.tipo]; return { id, tipo: c.tipo, x0: p.x0, v0: p.v0, a: c.tipo === 'mru' ? 0 : p.a }; }
@@ -49,7 +67,7 @@ const ed = () => S.carros[S.editando];
 const opcoes = () => ({ frenagem: S.frenagem && moveis().some((m) => m.tipo === 'mruv') });
 const estadoDe = (id, t = S.t) => M.estado(movel(id), t, opcoes());
 
-let ext = null, enc = null, graficos = null;
+let ext = null, enc = null, graficos = null, instrumentos = null;
 /* extremos (escala comum das setas e enquadramento) e encontros: mudam só com o experimento */
 function recalcular() {
   const op = opcoes(), es = moveis().map((m) => M.extremos(m, S.duracao, op));
@@ -111,7 +129,7 @@ function lerPaleta() {
 }
 
 /* ---------------- quadro: avança o relógio, move a câmera e desenha ---------------- */
-let raf = 0, tAnterior = 0, arrastando = null;
+let raf = 0, tAnterior = 0, arrastando = null, faixaBase = FAIXA_PADRAO; // faixaBase: aproximação escolhida por quem usa
 function kick() { if (!raf && !document.hidden) { tAnterior = performance.now(); raf = requestAnimationFrame(quadro); } }
 function quadro(agora) {
   raf = 0;
@@ -120,7 +138,7 @@ function quadro(agora) {
   const dt = Math.min(0.1, Math.max(0, (agora - tAnterior) / 1000)); tAnterior = agora;
   if (S.tocando) {
     S.t = Math.min(S.duracao, S.t + dt * S.ritmo);
-    if (S.t >= S.duracao) terminar();
+    if (S.t >= S.duracao) { if (S.repetir) S.t = 0; else terminar(); }
   }
   const es = Object.fromEntries(ids().map((id) => [id, estadoDe(id)]));
   if (S.seguir && !arrastando) seguir(es);
@@ -128,6 +146,7 @@ function quadro(agora) {
   desenhar(es);
   atualizarLeituras(es);
   try { graficos?.atualizar(); } catch (erro) { console.error('[movimento] gráficos:', erro); } // um erro nos gráficos não para a pista
+  try { instrumentos?.atualizar(); } catch (erro) { console.error('[movimento] sensores:', erro); }
   const continua = S.tocando || camMexe || !!arrastando;
   if (em3D) qualidade.desenhou(agora, continua);
   if (continua) raf = requestAnimationFrame(quadro);
@@ -140,7 +159,7 @@ function seguir(es) {
   // dois carrinhos: a câmera fica entre eles e se afasta o bastante para mostrar os dois
   const xa = es.A.x, xb = es.B.x, precisa = (Math.abs(xa - xb) + 3) * 1.3;
   vista.alvoCx = (xa + xb) / 2;
-  if (vista.alvoFaixa < precisa) vista.alvoFaixa = Math.min(600, precisa);
+  vista.alvoFaixa = Math.min(600, Math.max(faixaBase, precisa));
 }
 
 function desenhar(es) {
@@ -148,8 +167,9 @@ function desenhar(es) {
   const vmax = Math.max(0.5, Math.abs(ext.v[0]), Math.abs(ext.v[1])), amax = Math.max(0.2, Math.abs(ext.a[0]), Math.abs(ext.a[1]));
   const ms = ids().map((id, i) => ({ id, x: es[id].x, v: es[id].v, a: es[id].a, giro: es[id].x, kv: 1.6 * esc / vmax, ka: 1.15 * esc / amax, faixa: i }));
   const encontros = enc && !enc.mesmaTrajetoria ? enc.lista.filter((e) => e.t <= S.t + 1e-9) : [];
-  cena.desenhar({ vista, paleta, moveis: ms, vetores: S.vetores, passo: vista.passoMarcas(), faixas: ms.length, chegada: S.modo === 'comparar' ? S.chegada : null, encontros });
-  posicionarRotulos(ms, encontros);
+  const sensores = S.verSensores ? S.sensores : [];
+  cena.desenhar({ vista, paleta, moveis: ms, vetores: S.vetores, passo: vista.passoMarcas(), faixas: ms.length, chegada: S.modo === 'comparar' ? S.chegada : null, encontros, sensores });
+  posicionarRotulos(ms, encontros, sensores);
 }
 
 /* ---------------- rótulos em HTML sobre o canvas (nítidos e legíveis) ---------------- */
@@ -161,13 +181,15 @@ for (const id of ['A', 'B']) {
   rot[id].chip.textContent = id;
 }
 const rotOrigem = rotulo('mr-rot mr-rot-origem'), rotChegada = rotulo('mr-rot mr-rot-chegada');
+const rotSensores = [rotulo('mr-rot mr-rot-sensor'), rotulo('mr-rot mr-rot-sensor')];
+rotSensores.forEach((el, i) => { el.textContent = `S${i + 1}`; });
 rotChegada.textContent = 'chegada';
 const rotEncontros = [];
 function colocar(el, p, visivel = true) {
   if (!visivel || p.atras || p.x < -80 || p.x > vista.w + 80) { el.hidden = true; return; }
   el.hidden = false; el.style.transform = `translate(${Math.round(p.x)}px, ${Math.round(p.y)}px)`;
 }
-function posicionarRotulos(ms, encontros) {
+function posicionarRotulos(ms, encontros, sensores) {
   const w = vista.w, h = vista.h, esc = vista.esc, nF = ms.length, alt = cena.alturas(esc, nF), passo = vista.passoMarcas();
   const x0 = Math.ceil((vista.cx - vista.faixa * 0.6) / passo), x1 = Math.floor((vista.cx + vista.faixa * 0.6) / passo);
   let i = 0;
@@ -180,6 +202,11 @@ function posicionarRotulos(ms, encontros) {
   for (; i < poolMarcas.length; i++) poolMarcas[i].hidden = true;
   colocar(rotOrigem, cena.projetar([0, 0.03 * esc, alt.frente], w, h));
   colocar(rotChegada, cena.projetar([S.chegada, 1.3 * esc, alt.fundo], w, h), S.modo === 'comparar');
+  rotSensores.forEach((el, i) => {
+    const x = S.sensores[i], ativo = ms.some((m) => Math.abs(m.x - x) < 0.35 * esc); // carrinho sob o feixe
+    el.classList.toggle('is-ativo', ativo);
+    colocar(el, cena.projetar([x, 1.02 * esc, alt.fundo], w, h), sensores.length > 0);
+  });
   encontros.forEach((en, k) => {
     const el = rotEncontros[k] || (rotEncontros[k] = rotulo('mr-rot mr-rot-encontro'));
     const txt = `encontro · t = ${fmt(en.t)} s`; if (el.textContent !== txt) el.textContent = txt;
@@ -191,7 +218,7 @@ function posicionarRotulos(ms, encontros) {
     if (!m) { r.chip.hidden = r.v.hidden = r.a.hidden = true; continue; }
     const z = cena.zFaixa(m.faixa, nF, esc), nome = nF > 1 ? id : '';
     colocar(r.chip, cena.projetar([m.x, alt.topo + 0.08 * esc, z], w, h));
-    const tV = `v${nome} = ${fmt(m.v, 1)} m/s`, tA = `a${nome} = ${fmt(m.a, 1)} m/s²`;
+    const tV = `v${nome} = ${vel.fmt(m.v, 1)} ${vel.unidade()}`, tA = `a${nome} = ${fmt(m.a, 1)} m/s²`;
     if (r.v.textContent !== tV) r.v.textContent = tV;
     if (r.a.textContent !== tA) r.a.textContent = tA;
     colocarSeta(r.v, cena.projetar([m.x + m.v * m.kv, alt.seta, z], w, h), m.v < 0, S.vetores.v);
@@ -216,13 +243,13 @@ function atualizarLeituras(es) {
   if (S.modo === 'comparar') {
     for (const id of ['A', 'B']) {
       const x = es[id];
-      for (const [k, v] of [['x', x.x], ['v', x.v], ['a', x.a], ['dx', x.deslocamento], ['d', x.distancia]]) texto($(`mr-c-${k}-${id}`), fmt(v));
+      for (const [k, v] of [['x', fmt(x.x)], ['v', vel.fmt(x.v)], ['a', fmt(x.a)], ['dx', fmt(x.deslocamento)], ['d', fmt(x.distancia)]]) texto($(`mr-c-${k}-${id}`), v);
     }
     texto($('mr-c-t'), fmt(S.t));
     texto($('mr-c-sep'), fmt(es.B.x - es.A.x));
     texto($('mr-classe'), `A: ${classificar(es.A, 'A')} B: ${classificar(es.B, 'B')}`);
   } else {
-    for (const [el, txt] of [[L.t, fmt(e.t)], [L.x, fmt(e.x)], [L.v, fmt(e.v)], [L.a, fmt(e.a)], [L.dx, fmt(e.deslocamento)], [L.d, fmt(e.distancia)]]) texto(el, txt);
+    for (const [el, txt] of [[L.t, fmt(e.t)], [L.x, fmt(e.x)], [L.v, vel.fmt(e.v)], [L.a, fmt(e.a)], [L.dx, fmt(e.deslocamento)], [L.d, fmt(e.distancia)]]) texto(el, txt);
     texto($('mr-classe'), classificar(e, 'A'));
   }
   $('mr-tempo').value = `t = ${fmt(S.t)} s`;
@@ -279,12 +306,17 @@ function reiniciar() { S.tocando = false; S.t = 0; rotuloTocar(); status('De vol
 function irPara(t, msg) { S.tocando = false; S.t = Math.min(S.duracao, Math.max(0, t)); rotuloTocar(); if (msg) status(msg); descrever(); kick(); }
 function status(msg) { $('mr-status').textContent = msg; }
 /** depois de mudar o experimento: volta ao instante zero e atualiza tudo que depende dele */
-function experimentoMudou() { S.tocando = false; S.t = 0; recalcular(); rotuloTocar(); equacoes(); resumoComparacao(); descrever(); kick(); }
+function experimentoMudou() { S.tocando = false; S.t = 0; recalcular(); rotuloTocar(); equacoes(); resumoComparacao(); instrumentos?.reiniciar(); descrever(); kick(); }
 
 btTocar.addEventListener('click', () => (S.tocando ? pausar() : tocar()));
 $('mr-reiniciar').addEventListener('click', reiniciar);
 $('mr-ritmo').addEventListener('change', (ev) => { S.ritmo = Number(ev.target.value) || 1; });
 $('mr-linha').addEventListener('input', (ev) => irPara(Number(ev.target.value)));
+const passoTempo = (d) => irPara(Math.round((S.t + d) * 100) / 100, `t = ${fmt(Math.min(S.duracao, Math.max(0, S.t + d)))} s`);
+$('mr-recuar').addEventListener('click', () => passoTempo(-0.1));
+$('mr-avancar').addEventListener('click', () => passoTempo(0.1));
+$('mr-repetir').addEventListener('click', (ev) => { S.repetir = !S.repetir; ev.currentTarget.setAttribute('aria-pressed', String(S.repetir)); status(S.repetir ? 'Repetição ligada: ao terminar, o experimento recomeça.' : 'Repetição desligada.'); });
+$('mr-sensores-ver').addEventListener('click', (ev) => { S.verSensores = !S.verSensores; ev.currentTarget.setAttribute('aria-pressed', String(S.verSensores)); kick(); });
 
 /* ---------------- grupos de escolha com setas do teclado (role="radio" / "tab") ---------------- */
 function grupoEscolha(botoes, atributo, aoEscolher) {
@@ -307,6 +339,11 @@ function grupoEscolha(botoes, atributo, aoEscolher) {
 }
 const marcarTipo = grupoEscolha([...document.querySelectorAll('[data-mr-tipo]')], 'mrTipo', (v, o) => aplicarTipo(v, o));
 const marcarEditando = grupoEscolha([...document.querySelectorAll('[data-mr-editar]')], 'mrEditar', (v, o) => editar(v, o));
+const marcarUnidade = grupoEscolha([...document.querySelectorAll('[data-mr-unidade]')], 'mrUnidade', (v, o) => {
+  S.unidade = v; marcarUnidade(v, o?.foco);
+  $('mr-l-v-un').textContent = $('mr-c-v-un').textContent = vel.unidade();
+  instrumentos?.unidadeMudou(); kick(); status(`Velocidades nas leituras em ${vel.unidade()}.`);
+});
 const marcarModo = grupoEscolha([...document.querySelectorAll('[data-mr-modo]')], 'mrModo', (v, o) => aplicarModo(v, o));
 
 /* ---------------- modo: Explorar / Comparar ---------------- */
@@ -319,7 +356,7 @@ function aplicarModo(modo, { foco = false, inicial = false } = {}) {
   if (!comparar && S.editando === 'B') editar('A');
   try { const u = new URL(location.href); if (comparar) u.searchParams.set('aba', 'comparar'); else u.searchParams.delete('aba'); history.replaceState(null, '', u); } catch {}
   experimentoMudou(); atualizarEditando();
-  if (!inicial) { vista.alvoFaixa = FAIXA_PADRAO; definirSeguir(true); }
+  if (!inicial) enquadrarPadrao();
   if (!inicial) status(comparar ? 'Comparar: os carrinhos A e B andam ao mesmo tempo, em faixas paralelas da pista.' : 'Explorar: um carrinho na pista.');
 }
 function editar(id, { foco = false } = {}) {
@@ -402,7 +439,7 @@ $('mr-inverter').addEventListener('click', () => {
 });
 $('mr-frenagem').addEventListener('change', (ev) => { S.frenagem = ev.target.checked; experimentoMudou(); });
 $('mr-restaurar').addEventListener('click', () => {
-  S.carros = copia(PADRAO.carros); S.duracao = PADRAO.duracao; S.frenagem = false; S.chegada = PADRAO.chegada; S.ritmo = 1; $('mr-ritmo').value = '1';
+  S.carros = copia(PADRAO.carros); S.duracao = PADRAO.duracao; S.frenagem = false; S.chegada = PADRAO.chegada; S.sensores = PADRAO.sensores.slice(); S.ritmo = 1; $('mr-ritmo').value = '1';
   atualizarEditando(); experimentoMudou(); enquadrarPadrao(); status('Condições iniciais restauradas.');
 });
 $('mr-c-exemplo').addEventListener('click', () => {
@@ -410,7 +447,7 @@ $('mr-c-exemplo').addEventListener('click', () => {
   S.carros.A.tipo = 'mru'; S.carros.A.mru = { x0: 0, v0: 4 };
   S.carros.B.tipo = 'mruv'; S.carros.B.mruv = { x0: 0, v0: 0, a: 1 };
   S.duracao = 12; S.chegada = 40; S.frenagem = false;
-  atualizarEditando(); experimentoMudou(); vista.alvoFaixa = FAIXA_PADRAO; definirSeguir(true);
+  atualizarEditando(); experimentoMudou(); enquadrarPadrao();
   status('Exemplo carregado: A em MRU a 4 m/s; B parte do repouso com aceleração de 1 m/s². Quem chega primeiro aos 40 m?');
 });
 
@@ -444,7 +481,7 @@ function equacoes() {
 const btSeguir = $('mr-seguir');
 function definirSeguir(v) { S.seguir = v; btSeguir.setAttribute('aria-pressed', String(v)); kick(); }
 btSeguir.addEventListener('click', () => definirSeguir(!S.seguir));
-function enquadrarPadrao() { vista.alvoFaixa = FAIXA_PADRAO; definirSeguir(true); }
+function enquadrarPadrao() { vista.alvoFaixa = faixaBase = FAIXA_PADRAO; definirSeguir(true); }
 $('mr-enquadrar').addEventListener('click', () => {
   // mostra todo o percurso do experimento (e a chegada, no modo Comparar) de uma vez
   let [xmin, xmax] = ext.x;
@@ -499,7 +536,7 @@ tela().addEventListener('pointermove', (ev) => {
   if (ponteiros.has(ev.pointerId)) ponteiros.set(ev.pointerId, [px, py]);
   if (pinca && ponteiros.size === 2) {
     const [a, b] = [...ponteiros.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
-    vista.alvoFaixa = vista.faixa = Math.min(600, Math.max(FAIXA_MIN, pinca.faixa * pinca.d / Math.max(20, d))); kick(); return;
+    vista.alvoFaixa = vista.faixa = faixaBase = Math.min(600, Math.max(FAIXA_MIN, pinca.faixa * pinca.d / Math.max(20, d))); kick(); return;
   }
   if (!arrastando) { tela().style.cursor = sobreCarrinho(px, py) ? 'ew-resize' : 'grab'; return; }
   if (arrastando.tipo === 'carrinho') {
@@ -524,7 +561,7 @@ tela().addEventListener('wheel', (ev) => {
   ev.preventDefault();
   const [px, py] = local(ev), xp = cena.xNaTela(px, py, vista.w, vista.h) ?? vista.cx;
   const nova = Math.min(600, Math.max(FAIXA_MIN, vista.alvoFaixa * Math.exp(ev.deltaY * 0.0015)));
-  vista.alvoFaixa = vista.faixa = nova;
+  vista.alvoFaixa = vista.faixa = faixaBase = nova;
   if (!S.seguir) vista.alvoCx = vista.cx = xp - (px - vista.w / 2) * nova / vista.w;
   kick();
 }, { passive: false });
@@ -532,8 +569,8 @@ tela().addEventListener('keydown', (ev) => {
   const p = ed()[ed().tipo], passo = ev.shiftKey ? 1 : 0.1;
   const acoes = {
     ArrowLeft: () => definir('x0', Math.round((p.x0 - passo) * 10) / 10), ArrowRight: () => definir('x0', Math.round((p.x0 + passo) * 10) / 10),
-    '+': () => { vista.alvoFaixa /= 1.25; kick(); }, '=': () => { vista.alvoFaixa /= 1.25; kick(); }, '-': () => { vista.alvoFaixa *= 1.25; kick(); },
-    ' ': () => (S.tocando ? pausar() : tocar()), Home: reiniciar, f: () => definirSeguir(!S.seguir), F: () => definirSeguir(!S.seguir), e: () => $('mr-enquadrar').click(), E: () => $('mr-enquadrar').click()
+    '+': () => { faixaBase = vista.alvoFaixa /= 1.25; kick(); }, '=': () => { faixaBase = vista.alvoFaixa /= 1.25; kick(); }, '-': () => { faixaBase = vista.alvoFaixa *= 1.25; kick(); },
+    ' ': () => (S.tocando ? pausar() : tocar()), Home: reiniciar, r: () => $('mr-registrar').click(), R: () => $('mr-registrar').click(), f: () => definirSeguir(!S.seguir), F: () => definirSeguir(!S.seguir), e: () => $('mr-enquadrar').click(), E: () => $('mr-enquadrar').click()
   };
   const acao = acoes[ev.key]; if (!acao) return;
   ev.preventDefault(); acao();
@@ -552,6 +589,13 @@ graficos = criarGraficos({
   irPara: (t) => irPara(t, `Instante escolhido no gráfico: t = ${fmt(Math.min(S.duracao, Math.max(0, t)))} s.`),
   avisar: status
 });
+instrumentos = criarInstrumentos({
+  obter: () => ({ moveis: moveis(), op: opcoes(), duracao: S.duracao, t: S.t, modo: S.modo }),
+  config: configAtual,
+  aplicarConfig: (c) => { S.carros = copia(PADRAO.carros); carregarConfig(c); aplicarModo(S.modo, { inicial: true }); enquadrarPadrao(); },
+  sensores: () => S.sensores, definirSensores: (s) => { S.sensores = s; kick(); },
+  vel, fmt, avisar: status
+});
 lerPaleta(); ajustar(); mostrarQualidade();
 aplicarModo(S.modo, { inicial: true });
 vista.cx = vista.alvoCx = estadoDe('A').x;
@@ -563,7 +607,7 @@ window.__movimento = {
   get estado() {
     const e = estadoDe('A'), c = movel('A');
     const B = S.modo === 'comparar' ? (() => { const b = estadoDe('B'), m = movel('B'); return { tipo: m.tipo, x: b.x, v: b.v, a: b.a, x0: m.x0, v0: m.v0 }; })() : null;
-    return { modo: S.modo, editando: S.editando, tipo: c.tipo, t: S.t, tocando: S.tocando, x: e.x, v: e.v, a: e.a, x0: c.x0, v0: c.v0, duracao: S.duracao, chegada: S.chegada, B, encontros: enc?.lista ?? [], faixa: vista.faixa, cx: vista.cx, seguir: S.seguir, em3D, nivel: qualidade.nivel };
+    return { modo: S.modo, editando: S.editando, sensores: S.sensores.slice(), unidade: S.unidade, repetir: S.repetir, registro: instrumentos.registro, tipo: c.tipo, t: S.t, tocando: S.tocando, x: e.x, v: e.v, a: e.a, x0: c.x0, v0: c.v0, duracao: S.duracao, chegada: S.chegada, B, encontros: enc?.lista ?? [], faixa: vista.faixa, cx: vista.cx, seguir: S.seguir, em3D, nivel: qualidade.nivel };
   },
   irPara(t) { irPara(t); }
 };

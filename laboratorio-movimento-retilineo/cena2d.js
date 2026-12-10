@@ -40,6 +40,7 @@ export class Cena2D {
     }
     if (V.cx - V.faixa < 0 && V.cx + V.faixa > 0) { c.fillStyle = css(P.latao); const yTop = this._y(0.9 * e, e, this.zFaixa(this.nF - 1, this.nF, e)); c.fillRect(this._x(0) - 1.5, yTop, 3, this.h * 0.7 - yTop); }
     if (s.chegada !== null && s.chegada !== undefined) { c.fillStyle = css(P.marca); c.fillRect(this._x(s.chegada) - 1.5, this.h * 0.18, 3, this.h * 0.62); }
+    for (const xs of s.sensores || []) { c.strokeStyle = css(P.setaA); c.lineWidth = 2; c.setLineDash([4, 4]); c.beginPath(); c.moveTo(this._x(xs), this.h * 0.3); c.lineTo(this._x(xs), this.h * 0.78); c.stroke(); c.setLineDash([]); }
     for (const en of s.encontros || []) { c.fillStyle = css(P.latao); c.fillRect(this._x(en.x) - 1, this.h * 0.36, 2, this.h * 0.4); }
     // carrinhos
     for (const m of s.moveis) {

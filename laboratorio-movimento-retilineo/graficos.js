@@ -2,8 +2,8 @@
    Todos os pontos vêm de modelo.js (série exata, com o vértice e a parada incluídos); o cursor é o
    mesmo instante t da pista. Com dois carrinhos, as curvas de A e B ficam sobrepostas, com o nome escrito
    junto de cada uma. Zoom e deslocamento valem para o eixo do tempo dos três gráficos. */
-import * as M from './modelo.js?v=movimento-20261210-2';
-import { desenharGrafico, faixaBonita, numero, MARGEM } from './grafico.js?v=movimento-20261210-2';
+import * as M from './modelo.js?v=movimento-20261210-3';
+import { desenharGrafico, faixaBonita, numero, MARGEM } from './grafico.js?v=movimento-20261210-3';
 
 const $ = (id) => document.getElementById(id);
 const GRAFICOS = [
@@ -21,7 +21,7 @@ const fixo = (n) => (Math.abs(n) < 0.005 ? 0 : n).toLocaleString('pt-BR', { mini
 export function criarGraficos({ obter, irPara, avisar }) {
   const els = GRAFICOS.map((g) => ({ ...g, canvas: $(g.id), resumo: $(`${g.id}-resumo`), analise: $(`${g.id}-analise`) }));
   let janela = null;            // { t0, t1 } ou null = experimento inteiro
-  let chave = '', chaveExp = '', series = {}, faixasY = {}, encontros = [], desenhado = '', cores = null;
+  let chave = '', chaveExp = '', series = {}, faixasY = {}, encontros = [], inversoes = [], desenhado = '', cores = null;
   let inspecao = null;          // { t, g } instante sob o ponteiro e o gráfico
   let completa = true, analise = false, pedido = 0, tamanhoVersao = 0;
 
@@ -49,6 +49,8 @@ export function criarGraficos({ obter, irPara, avisar }) {
       const todos = d.moveis.flatMap((m) => series[m.id][g.k]);
       faixasY[g.k] = faixaBonita(Math.min(...todos), Math.max(...todos), g.faixa);
     }
+    inversoes = d.moveis.map((m) => ({ id: m.id, t: M.tempoInversao(m, d.op) })).filter((x) => x.t !== null && x.t <= d.duracao)
+      .map((x) => ({ ...x, e: M.estado(d.moveis.find((m) => m.id === x.id), x.t, d.op) }));
     encontros = d.moveis.length === 2 ? M.encontros(d.moveis[0], d.moveis[1], d.duracao, d.op) : { mesmaTrajetoria: false, lista: [] };
     if (novoExperimento) { descrever(d); tabela(d); }
     desenhado = '';
@@ -87,7 +89,9 @@ export function criarGraficos({ obter, irPara, avisar }) {
         x: { simbolo: 't', unidade: 's', min: t0, max: t1 }, y: { simbolo: g.simbolo, unidade: g.unidade, min: ymin, max: ymax }, curvas, rotulos,
         chaveFundo: `${chave}|${completa}|${cores.A}|${cores.B}|${cores.texto}|${cores.grade}`
       };
-      if (g.k === 'x' && dois) spec.pontos = encontros.lista.filter((e) => e.t >= t0 && e.t <= t1 && e.t <= d.t + 1e-9).map((e) => ({ x: e.t, y: e.x, cor: cores.destaque }));
+      spec.pontos = [];
+      if (g.k === 'x' && dois) spec.pontos.push(...encontros.lista.filter((e) => e.t >= t0 && e.t <= t1 && e.t <= d.t + 1e-9).map((e) => ({ x: e.t, y: e.x, cor: cores.destaque })));
+      if (g.k !== 'a') for (const iv of inversoes) if (iv.t >= t0 && iv.t <= t1 && iv.t <= d.t + 1e-9) spec.pontos.push({ x: iv.t, y: iv.e[g.k], cor: cores[iv.id] || cores.A, forma: 'losango' });
       if (visivel) spec.cursor = { x: d.t, cor: cores.destaque, pontos: dois ? d.moveis.map((m) => ({ y: agora[m.id][g.k], cor: cores[m.id] })) : [{ y: eF[g.k], cor: cores.destaque }] };
       if (analise && d.t > 0) {
         const cor = cores[foco.id] || cores.A;
@@ -251,6 +255,6 @@ export function criarGraficos({ obter, irPara, avisar }) {
     tema() { lerCores(); pedir(); },
     /** curva completa visível ou não (os experimentos guiados escondem até a previsão) */
     mostrarCompleta(v) { completa = v; $('mr-g-completa').setAttribute('aria-pressed', String(v)); desenhado = ''; pedir(); },
-    get estado() { const d = obter(), [t0, t1] = limites(d); return { t0, t1, completa, analise, faixasY: { ...faixasY }, pontos: Object.values(series)[0]?.t.length || 0, encontros: encontros.lista.map((e) => ({ ...e })) }; }
+    get estado() { const d = obter(), [t0, t1] = limites(d); return { t0, t1, completa, analise, faixasY: { ...faixasY }, pontos: Object.values(series)[0]?.t.length || 0, encontros: encontros.lista.map((e) => ({ ...e })), inversoes: inversoes.map((x) => ({ id: x.id, t: x.t })) }; }
   };
 }
