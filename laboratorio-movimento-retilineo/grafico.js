@@ -10,8 +10,10 @@
      area:  { t: [], y: [], n, fim, cor, alfa }  // preenchimento entre a curva e y = 0
      tangente: { x, y, inclinacao, cor }       // reta tangente que passa por (x, y)
      triangulo: { x1, x2, y1, y2, cor }        // triângulo de inclinação (Δt, Δv)
-     cursor: { x, y, cor },                    // instante atual
-     inspecao: { x, y, linhas: ['t = …', 'x = …'] }
+     cursor: { x, y, cor, pontos: [{ y, cor }] }, // instante atual (pontos: um por carrinho)
+     inspecao: { x, ys: [y…], linhas: ['t = …', 'x = …'] },
+     pontos: [{ x, y, cor }],                  // marcas fixas (encontros)
+     rotulos: [{ x, y, texto, cor }]           // nome da curva escrito junto dela (não depender só da cor)
    }
    cores = { texto, texto2, grade, eixo, zero, fundo, destaque } — cadeias CSS lidas dos tokens */
 
@@ -151,12 +153,24 @@ function desenharFrente(c, spec, cores, { X, Y, m, pw, ph }) {
   if (spec.cursor) {
     const k = spec.cursor, x = Math.round(X(k.x)) + 0.5;
     c.strokeStyle = k.cor; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x, m.t); c.lineTo(x, m.t + ph); c.stroke();
-    if (Number.isFinite(k.y)) { c.fillStyle = k.cor; c.beginPath(); c.arc(X(k.x), Y(k.y), 4.5, 0, Math.PI * 2); c.fill(); c.strokeStyle = cores.fundo; c.lineWidth = 2; c.stroke(); }
+    for (const p of k.pontos || [{ y: k.y, cor: k.cor }]) {
+      if (!Number.isFinite(p.y)) continue;
+      c.fillStyle = p.cor; c.beginPath(); c.arc(X(k.x), Y(p.y), 4.5, 0, Math.PI * 2); c.fill(); c.strokeStyle = cores.fundo; c.lineWidth = 2; c.stroke();
+    }
   }
+  for (const p of spec.pontos || []) { c.strokeStyle = p.cor; c.fillStyle = cores.fundo; c.lineWidth = 2; c.beginPath(); c.arc(X(p.x), Y(p.y), 5, 0, Math.PI * 2); c.fill(); c.stroke(); }
   if (spec.inspecao) {
     const q = spec.inspecao, x = X(q.x);
     c.strokeStyle = cores.texto2; c.lineWidth = 1; c.setLineDash([2, 3]); c.beginPath(); c.moveTo(x, m.t); c.lineTo(x, m.t + ph); c.stroke(); c.setLineDash([]);
-    if (Number.isFinite(q.y)) { c.strokeStyle = cores.texto; c.lineWidth = 1.5; c.beginPath(); c.arc(x, Y(q.y), 4, 0, Math.PI * 2); c.stroke(); }
+    for (const y of q.ys || []) if (Number.isFinite(y)) { c.strokeStyle = cores.texto; c.lineWidth = 1.5; c.beginPath(); c.arc(x, Y(y), 4, 0, Math.PI * 2); c.stroke(); }
+  }
+  c.font = 'bold 12px "DM Sans", system-ui, sans-serif'; c.textBaseline = 'middle';
+  const usados = [];
+  for (const r of spec.rotulos || []) {
+    const w = c.measureText(r.texto).width; let x = X(r.x) - w - 6; let y = Math.min(m.t + ph - 8, Math.max(m.t + 8, Y(r.y) - 10));
+    for (const u of usados) if (Math.abs(u - y) < 16) y = u + (u > m.t + ph / 2 ? -16 : 16); // dois nomes no mesmo lugar: afasta
+    usados.push(y); x = Math.max(m.l + 4, x);
+    c.fillStyle = cores.fundo; c.fillRect(x - 3, y - 8, w + 6, 16); c.fillStyle = r.cor; c.textAlign = 'left'; c.fillText(r.texto, x, y);
   }
   c.restore();
 

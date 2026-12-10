@@ -1,7 +1,7 @@
 /* Diário dos BNs — Movimento retilíneo: cena 3D da bancada (motor WebGL2 do site, /cosmos/engine.js).
    Só desenha o estado que recebe (posições e velocidades vêm de modelo.js); não calcula física.
    Escala: x em metros; alturas e larguras multiplicadas por vista.esc (ver vista.js). */
-import { Engine, Camera, m4 } from '../cosmos/engine.js?v=movimento-20261210-1';
+import { Engine, Camera, m4 } from '../cosmos/engine.js?v=movimento-20261210-2';
 
 /* ---------------- shaders ---------------- */
 const COMUM = `
@@ -48,7 +48,8 @@ const VS_PLANO = `
 in vec2 aPos;
 uniform mat4 uVP; uniform vec4 uRet;  // retângulo no plano y = uRet.w: centro x, meia-largura, meia-profundidade
 out vec3 vW;
-void main() { vW = vec3(uRet.x + aPos.x * uRet.y, uRet.w, aPos.y * uRet.z); gl_Position = uVP * vec4(vW, 1.0); }`;
+uniform float uZ;
+void main() { vW = vec3(uRet.x + aPos.x * uRet.y, uRet.w, aPos.y * uRet.z + uZ); gl_Position = uVP * vec4(vW, 1.0); }`;
 /* papel quadriculado da bancada: linhas finas a cada passo/5 e linhas principais a cada passo da escala */
 const FS_PAPEL = `
 in vec3 vW;
@@ -64,10 +65,10 @@ void main() {
 }`;
 const FS_SOMBRA = `
 in vec3 vW;
-uniform vec4 uRet; uniform float uForca;
+uniform vec4 uRet; uniform float uForca, uZ;
 out vec4 o;
 void main() {
-  vec2 q = vec2((vW.x - uRet.x) / uRet.y, vW.z / uRet.z);
+  vec2 q = vec2((vW.x - uRet.x) / uRet.y, (vW.z - uZ) / uRet.z);
   float a = smoothstep(1.0, 0.15, length(q)) * uForca;
   o = vec4(0.0, 0.0, 0.0, a);
 }`;
@@ -154,7 +155,9 @@ export class Cena3D {
   /**
    * @param {object} s estado da cena:
    *  vista (Vista), paleta { papel, linha, forcaGrade, pista, trilho, marca, latao, tinta, roda, cores: {A, B}, setaV, setaA, fundo },
-   *  moveis [{ id, x, v, a, giro, kv, ka, selecionado }], vetores { v, a }, passo (m)
+   *  moveis [{ id, x, v, a, giro, kv, ka, faixa }], vetores { v, a }, passo (m),
+   *  faixas: quantas faixas de pista (1 ou 2; faixa 0 na frente), chegada: x da linha de chegada ou null,
+   *  encontros: [{ x }] já acontecidos
    */
   desenhar(s) {
     if (this.perdido) return;
@@ -176,11 +179,15 @@ export class Cena3D {
     const peca = (pos, tam, cor, { brilho = 0.25, aspereza = 0.6, emissao = 0, rotX = 0, rotZ = 0, geo = this.G.caixa } = {}) =>
       E.draw(geo, this.P.malha, { ...comum, uModelo: m4.compose(pos, 0, rotX, tam, rotZ), uCor: cor, uBrilho: brilho, uAspereza: aspereza, uEmissao: emissao });
 
-    // pista: perfil de alumínio com duas canaletas, apoiada em pés
-    const hP = 0.09 * e, zP = 0.34 * e;
-    peca([V.cx, hP / 2 + 0.04 * e, 0], [meiaLarg * 2, hP, zP], P.pista, { brilho: 0.55, aspereza: 0.35 });
-    for (const z of [-0.09 * e, 0.09 * e]) peca([V.cx, hP + 0.04 * e + 0.002 * e, z], [meiaLarg * 2, 0.006 * e, 0.035 * e], P.trilho, { brilho: 0.2, aspereza: 0.7 });
-    peca([V.cx, 0.02 * e, 0], [meiaLarg * 2, 0.04 * e, zP * 0.6], P.trilho, { brilho: 0.1 });
+    // pista: perfil de alumínio com duas canaletas, apoiada em pés; com dois carrinhos, duas faixas paralelas
+    const hP = 0.09 * e, zP = 0.34 * e, nF = s.faixas || 1;
+    for (let f = 0; f < nF; f++) {
+      const zc = this.zFaixa(f, nF, e);
+      peca([V.cx, hP / 2 + 0.04 * e, zc], [meiaLarg * 2, hP, zP], P.pista, { brilho: 0.55, aspereza: 0.35 });
+      for (const z of [-0.09 * e, 0.09 * e]) peca([V.cx, hP + 0.04 * e + 0.002 * e, zc + z], [meiaLarg * 2, 0.006 * e, 0.035 * e], P.trilho, { brilho: 0.2, aspereza: 0.7 });
+      peca([V.cx, 0.02 * e, zc], [meiaLarg * 2, 0.04 * e, zP * 0.6], P.trilho, { brilho: 0.1 });
+    }
+    const zFrente = this.zFaixa(0, nF, e), zFundo = this.zFaixa(nF - 1, nF, e);
 
     // escala na face frontal da pista: marcas principais (altura 1) e intermediárias (0,5)
     const passo = s.passo, sub = passo / 5;
@@ -192,21 +199,41 @@ export class Cena3D {
     }
     gl.bindBuffer(gl.ARRAY_BUFFER, this.G.marcas.buffers.aOff.buf);
     gl.bufferData(gl.ARRAY_BUFFER, this.marcas.subarray(0, n * 2), gl.DYNAMIC_DRAW);
-    if (n > 0) E.draw(this.G.marcas, this.P.inst, { ...comum, uTam: [0.012 * e, hP * 0.8, 0.004 * e], uBase: [0, 0.04 * e + hP * 0.1, zP / 2 + 0.002 * e], uCor: P.marca, uBrilho: 0, uAspereza: 1, uEmissao: 0.2 }, { instances: n });
+    if (n > 0) E.draw(this.G.marcas, this.P.inst, { ...comum, uTam: [0.012 * e, hP * 0.8, 0.004 * e], uBase: [0, 0.04 * e + hP * 0.1, zFrente + zP / 2 + 0.002 * e], uCor: P.marca, uBrilho: 0, uAspereza: 1, uEmissao: 0.2 }, { instances: n });
 
     // origem: poste de latão atrás da pista em x = 0
     if (0 > xEsq && 0 < xDir) {
-      peca([0, 0.45 * e, -zP * 0.9], [0.05 * e, 0.9 * e, 0.05 * e], P.latao, { brilho: 0.9, aspereza: 0.25 });
-      peca([0, 0.9 * e, -zP * 0.9], [0.14 * e, 0.03 * e, 0.14 * e], P.latao, { brilho: 0.9, aspereza: 0.25 });
-      peca([0, hP + 0.045 * e, 0], [0.012 * e, 0.012 * e, zP * 1.02], P.latao, { brilho: 0.6, aspereza: 0.3, emissao: 0.25 });
+      peca([0, 0.45 * e, zFundo - zP * 0.9], [0.05 * e, 0.9 * e, 0.05 * e], P.latao, { brilho: 0.9, aspereza: 0.25 });
+      peca([0, 0.9 * e, zFundo - zP * 0.9], [0.14 * e, 0.03 * e, 0.14 * e], P.latao, { brilho: 0.9, aspereza: 0.25 });
+      for (let f = 0; f < nF; f++) peca([0, hP + 0.045 * e, this.zFaixa(f, nF, e)], [0.012 * e, 0.012 * e, zP * 1.02], P.latao, { brilho: 0.6, aspereza: 0.3, emissao: 0.25 });
+    }
+    // linha de chegada: pórtico de tinta sobre as faixas, com faixa quadriculada no chão da pista
+    if (s.chegada !== null && s.chegada !== undefined && s.chegada > xEsq && s.chegada < xDir) {
+      const xc = s.chegada, zA = zFrente + zP * 0.62, zB = zFundo - zP * 0.62, alto = 1.25 * e;
+      for (const z of [zA, zB]) peca([xc, alto / 2, z], [0.035 * e, alto, 0.035 * e], P.marca, { brilho: 0.2, aspereza: 0.6 });
+      peca([xc, alto, (zA + zB) / 2], [0.035 * e, 0.035 * e, zA - zB], P.marca, { brilho: 0.2, aspereza: 0.6 });
+      for (let f = 0; f < nF; f++) for (let k = 0; k < 6; k++) {
+        const z = this.zFaixa(f, nF, e) - zP / 2 + (k + 0.5) * zP / 6;
+        peca([xc + (k % 2 ? 0.03 : -0.03) * e, hP + 0.04 * e + 0.006 * e, z], [0.06 * e, 0.004 * e, zP / 6], k % 2 ? P.marca : P.pista, { brilho: 0.1, aspereza: 0.8 });
+      }
+    }
+    // encontros já acontecidos: poste fino de latão entre as faixas
+    for (const en of s.encontros || []) if (en.x > xEsq && en.x < xDir) {
+      peca([en.x, 0.55 * e, (zFrente + zFundo) / 2], [0.025 * e, 1.1 * e, 0.025 * e], P.latao, { brilho: 0.8, aspereza: 0.3, emissao: 0.3 });
     }
 
     // sombras suaves dos carrinhos (antes dos carrinhos, sem escrever profundidade)
     const L = 1.25 * e;
-    for (const m of s.moveis) E.draw(this.G.plano, this.P.sombra, { uVP: vp, uRet: [m.x, L * 0.6, zP * 0.5, hP + 0.04 * e + 0.007 * e], uForca: 0.35 }, { blend: 'alpha', depthWrite: false, cull: 'none' });
+    for (const m of s.moveis) E.draw(this.G.plano, this.P.sombra, { uVP: vp, uRet: [m.x, L * 0.6, zP * 0.5, hP + 0.04 * e + 0.007 * e], uForca: 0.35, uZ: this.zFaixa(m.faixa || 0, nF, e) }, { blend: 'alpha', depthWrite: false, cull: 'none' });
 
-    for (const m of s.moveis) this.carrinho(m, s, peca, comum, e, hP, zP, L);
+    for (const m of s.moveis) {
+      const z = this.zFaixa(m.faixa || 0, nF, e);
+      const pecaZ = (pos, tam, cor, op) => peca([pos[0], pos[1], pos[2] + z], tam, cor, op);
+      this.carrinho(m, s, pecaZ, comum, e, hP, zP, L);
+    }
   }
+  /** centro (z) de cada faixa da pista: com uma, z = 0; com duas, A na frente e B atrás */
+  zFaixa(f, n, e) { return n < 2 ? 0 : (f === 0 ? 0.36 : -0.36) * e; }
 
   carrinho(m, s, peca, comum, e, hP, zP, L) {
     const P = s.paleta, cor = P.cores[m.id] || P.cores.A, y0 = hP + 0.04 * e;
@@ -245,14 +272,15 @@ export class Cena3D {
   /** posição na tela (px CSS) de um ponto do mundo */
   projetar(p, w, h) { const c = this.cam.project(p); return { x: (c.x * 0.5 + 0.5) * w, y: (0.5 - c.y * 0.5) * h, atras: c.behind }; }
   /** x da pista sob o ponteiro (interseção do raio com o plano vertical z = 0) */
-  xNaTela(px, py, w, h) {
+  xNaTela(px, py, w, h, z = 0) {
     const r = this.cam.ray(px / w * 2 - 1, 1 - py / h * 2);
     if (Math.abs(r.dir[2]) < 1e-6) return null;
-    const t = -r.origin[2] / r.dir[2];
+    const t = (z - r.origin[2]) / r.dir[2];
     return r.origin[0] + r.dir[0] * t;
   }
   /** altura de referência do topo do carrinho (para rótulos) */
-  alturas(e) { const hP = 0.09 * e, y0 = hP + 0.04 * e, r = 0.1 * e, hC = 0.2 * e, yC = y0 + r * 1.2; return { pista: y0, frente: 0.34 * e / 2, topo: yC + hC * 1.18 + 0.32 * e, seta: yC + hC * 1.18 + 0.48 * e, passo: 0.3 * e }; }
+  alturas(e, nF = 1) { const zf = this.zFaixa(0, nF, e), zb = this.zFaixa(nF - 1, nF, e); return { ...this._alturas(e), frente: zf + 0.34 * e / 2, zFaixas: [zf, zb], fundo: zb }; }
+  _alturas(e) { const hP = 0.09 * e, y0 = hP + 0.04 * e, r = 0.1 * e, hC = 0.2 * e, yC = y0 + r * 1.2; return { pista: y0, frente: 0.34 * e / 2, topo: yC + hC * 1.18 + 0.32 * e, seta: yC + hC * 1.18 + 0.48 * e, passo: 0.3 * e }; }
   descartar() { try { this.E.dispose(); } catch {} }
 }
 

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const ler = (p) => readFile(new URL(p, import.meta.url), 'utf8');
-const VERSAO = 'movimento-20261210-1';
+const VERSAO = 'movimento-20261210-2';
 const ARQUIVOS = ['app.js', 'cena3d.js', 'cena2d.js', 'vista.js', 'modelo.js', 'grafico.js', 'graficos.js'];
 
 test('as duas cópias da página são iguais e carregam o laboratório na versão atual', async () => {
@@ -30,7 +30,7 @@ test('todo id usado pelo app existe na página', async () => {
   const html = await ler('./index.html'), app = (await ler('./app.js')) + (await ler('./graficos.js'));
   const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
   const usados = new Set([...app.matchAll(/\$\('([\w-]+)'\)/g)].map((m) => m[1]));
-  for (const k of ['x0', 'v0', 'a', 'duracao']) for (const suf of ['', '-faixa', '-erro']) usados.add(`mr-${k}${suf}`);
+  for (const k of ['x0', 'v0', 'a', 'duracao', 'chegada']) for (const suf of ['', '-faixa', '-erro']) usados.add(`mr-${k}${suf}`);
   for (const id of usados) assert.ok(ids.has(id), `#${id} não existe no HTML`);
 });
 
@@ -46,8 +46,18 @@ test('acessibilidade básica: rótulos, região viva e instruções do teclado',
   assert.match(html, /<canvas id="mr-canvas" tabindex="0" role="img" aria-label="[^"]+"/);
   assert.match(html, /id="mr-descricao" aria-live="polite"/);
   assert.match(html, /id="mr-instrucoes"/);
-  assert.match(html, /role="radiogroup" aria-label="Tipo de movimento"/);
-  for (const id of ['mr-x0', 'mr-v0', 'mr-a', 'mr-duracao']) assert.match(html, new RegExp(`<label[^>]*for="${id}"`));
+  assert.match(html, /role="radiogroup" aria-label="Modo do laboratório"/);
+  assert.match(html, /role="radiogroup" aria-labelledby="mr-tipo-rotulo"/);
+  assert.match(html, /role="radiogroup" aria-labelledby="mr-editar-rotulo"/);
+  for (const id of ['mr-x0', 'mr-v0', 'mr-a', 'mr-duracao', 'mr-chegada']) assert.match(html, new RegExp(`<label[^>]*for="${id}"`));
+});
+
+test('modo Comparar: leituras de A e B, encontros e chegada existem na página', async () => {
+  const html = await ler('./index.html');
+  for (const k of ['x', 'v', 'a', 'dx', 'd']) for (const c of ['A', 'B']) assert.match(html, new RegExp(`id="mr-c-${k}-${c}"`));
+  for (const id of ['mr-c-t', 'mr-c-sep', 'mr-c-encontros', 'mr-c-chegada-res', 'mr-c-exemplo', 'mr-tabela-cabeca']) assert.match(html, new RegExp(`id="${id}"`));
+  assert.match(html, /data-mr-modo="comparar"/);
+  assert.equal((html.match(/data-mr-editar="[AB]"/g) || []).length, 2);
 });
 
 test('estilo usa só tokens do sistema de design (sem cores fixas)', async () => {

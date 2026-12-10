@@ -11,10 +11,10 @@
   <link rel="stylesheet" href="styles.css?v=agenda-20261209-1">
   <link rel="stylesheet" href="/design/tokens.css?v=ds2-20261209-1">
   <link rel="stylesheet" href="/design/componentes.css?v=ds2-20261209-1">
-  <link rel="stylesheet" href="laboratorio-movimento-retilineo/estilo.css?v=movimento-20261210-1">
+  <link rel="stylesheet" href="laboratorio-movimento-retilineo/estilo.css?v=movimento-20261210-2">
   <script src="script.js?v=menu-button-20261014-2" defer></script>
   <script src="quick-menu.js?v=nav-20261209-1" defer></script>
-  <script type="module" src="laboratorio-movimento-retilineo/app.js?v=movimento-20261210-1"></script>
+  <script type="module" src="laboratorio-movimento-retilineo/app.js?v=movimento-20261210-2"></script>
   <script type="module" src="src-app.js?v=atividade-20261209-1"></script>
   <script defer data-diario-accessibility="true" src="accessibility.js?v=accessibility-20261013-1"></script>
 <!-- ds:start --><script>try{var d=document.documentElement;if(!d.dataset.theme){d.dataset.theme=localStorage.getItem('diario-bns-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}}catch(e){}</script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=JetBrains+Mono:wght@400;500&display=swap" media="print" data-fonte-assincrona><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=JetBrains+Mono:wght@400;500&display=swap"></noscript><link rel="stylesheet" href="/ds.css?v=caderno-20261204-1"><script defer src="/ds.js?v=fix-20261208-1"></script><link rel="stylesheet" href="/navegacao/navegacao.css?v=nav-20261209-1"><script type="module" src="/navegacao/navegacao.js?v=nav-20261209-1"></script><!-- ds:end -->
@@ -37,9 +37,9 @@
           <h1 class="mr-h1">Movimento retilíneo</h1>
           <p class="mr-lide">Escolha a posição inicial, a velocidade e a aceleração de um carrinho e acompanhe, na pista e nos números, como o movimento acontece.</p>
         </div>
-        <div class="bn-segmentado mr-tipo" role="radiogroup" aria-label="Tipo de movimento">
-          <button type="button" role="radio" data-mr-tipo="mru" aria-checked="true" tabindex="0"><b>MRU</b><small>velocidade constante</small></button>
-          <button type="button" role="radio" data-mr-tipo="mruv" aria-checked="false" tabindex="-1"><b>MRUV</b><small>aceleração constante</small></button>
+        <div class="bn-segmentado mr-modo" role="radiogroup" aria-label="Modo do laboratório">
+          <button type="button" role="radio" data-mr-modo="explorar" aria-checked="true" tabindex="0"><b>Explorar</b><small>um carrinho</small></button>
+          <button type="button" role="radio" data-mr-modo="comparar" aria-checked="false" tabindex="-1"><b>Comparar A × B</b><small>dois carrinhos</small></button>
         </div>
       </header>
 
@@ -56,7 +56,7 @@
             <button type="button" class="bn-botao-icone" id="mr-tela-cheia" aria-pressed="false" aria-label="Tela cheia" title="Tela cheia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
           </div>
           <div class="mr-palco" id="mr-palco">
-            <canvas id="mr-canvas" tabindex="0" role="img" aria-label="Pista de laboratório com o carrinho A. Arraste o carrinho para mudar a posição inicial; arraste o fundo para mover a vista; use a roda do mouse ou a pinça para aproximar." aria-describedby="mr-instrucoes mr-descricao"></canvas>
+            <canvas id="mr-canvas" tabindex="0" role="img" aria-label="Pista de laboratório com um carrinho (ou dois, no modo Comparar). Arraste um carrinho para mudar a posição inicial; arraste o fundo para mover a vista; use a roda do mouse ou a pinça para aproximar." aria-describedby="mr-instrucoes mr-descricao"></canvas>
             <div class="mr-rotulos" id="mr-rotulos" aria-hidden="true"></div>
             <span class="mr-sentido" aria-hidden="true">x (m)<svg viewBox="0 0 28 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1 6h25m-5-4 5 4-5 4"/></svg></span>
             <div class="bn-nota bn-nota--aviso mr-aviso-3d" id="mr-aviso-3d" role="status" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 2.5 20h19z"/><path d="M12 10v4m0 3h.01"/></svg><strong>Visualização</strong><p id="mr-aviso-3d-texto"></p></div>
@@ -77,7 +77,21 @@
 
         <aside class="mr-painel" aria-label="Condições e leituras do experimento">
           <section class="mr-bloco" aria-labelledby="mr-cond-t">
-            <div class="mr-bloco-topo"><h2 id="mr-cond-t">Condições iniciais</h2><span class="mr-movel">Carrinho A</span></div>
+            <div class="mr-bloco-topo"><h2 id="mr-cond-t">Condições iniciais</h2><span class="mr-movel" id="mr-cond-movel" data-carro="A">Carrinho A</span></div>
+            <div class="mr-escolha" data-so-comparar hidden>
+              <p class="mr-escolha-rotulo" id="mr-editar-rotulo">Carrinho em edição</p>
+              <div class="bn-segmentado mr-editar" role="radiogroup" aria-labelledby="mr-editar-rotulo">
+                <button type="button" role="radio" data-mr-editar="A" aria-checked="true" tabindex="0"><span class="mr-chip mr-chip-A" aria-hidden="true">A</span>Carrinho A</button>
+                <button type="button" role="radio" data-mr-editar="B" aria-checked="false" tabindex="-1"><span class="mr-chip mr-chip-B" aria-hidden="true">B</span>Carrinho B</button>
+              </div>
+            </div>
+            <div class="mr-escolha">
+              <p class="mr-escolha-rotulo" id="mr-tipo-rotulo">Tipo de movimento</p>
+              <div class="bn-segmentado mr-tipo" role="radiogroup" aria-labelledby="mr-tipo-rotulo">
+                <button type="button" role="radio" data-mr-tipo="mru" aria-checked="true" tabindex="0"><b>MRU</b><small>velocidade constante</small></button>
+                <button type="button" role="radio" data-mr-tipo="mruv" aria-checked="false" tabindex="-1"><b>MRUV</b><small>aceleração constante</small></button>
+              </div>
+            </div>
             <div class="mr-campo">
               <label class="mr-campo-rotulo" for="mr-x0"><span>Posição inicial <var>x</var>₀</span><small>−50 a 50 m</small></label>
               <div class="mr-campo-linha"><div class="mr-entrada"><input id="mr-x0" type="text" inputmode="decimal" autocomplete="off" aria-describedby="mr-x0-erro"><span class="mr-unidade" aria-hidden="true">m</span></div><input id="mr-x0-faixa" type="range" min="-50" max="50" step="0.1" aria-label="Posição inicial (controle deslizante), em metros"></div>
@@ -96,7 +110,7 @@
               <p class="bn-campo-erro" id="mr-a-erro" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 4h.01"/></svg><span></span></p>
             </div>
             <div class="mr-campo">
-              <label class="mr-campo-rotulo" for="mr-duracao"><span>Duração do experimento</span><small>1 a 60 s</small></label>
+              <label class="mr-campo-rotulo" for="mr-duracao"><span>Duração do experimento</span><small data-so-comparar hidden>vale para A e B</small><small data-so-explorar>1 a 60 s</small></label>
               <div class="mr-campo-linha"><div class="mr-entrada"><input id="mr-duracao" type="text" inputmode="decimal" autocomplete="off" aria-describedby="mr-duracao-erro"><span class="mr-unidade" aria-hidden="true">s</span></div><input id="mr-duracao-faixa" type="range" min="1" max="60" step="0.5" aria-label="Duração (controle deslizante), em segundos"></div>
               <p class="bn-campo-erro" id="mr-duracao-erro" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 4h.01"/></svg><span></span></p>
             </div>
@@ -109,7 +123,7 @@
 
           <section class="mr-bloco" aria-labelledby="mr-agora-t">
             <h2 id="mr-agora-t">Agora</h2>
-            <dl class="bn-leitura mr-leituras" aria-live="off">
+            <dl class="bn-leitura mr-leituras" aria-live="off" data-so-explorar>
               <div><dt>Tempo <var>t</var></dt><dd><span id="mr-l-t">0,00</span><small>s</small></dd></div>
               <div><dt>Posição <var>x</var></dt><dd><span id="mr-l-x">0,00</span><small>m</small></dd></div>
               <div><dt>Velocidade <var>v</var></dt><dd><span id="mr-l-v">0,00</span><small>m/s</small></dd></div>
@@ -117,7 +131,32 @@
               <div><dt>Deslocamento Δ<var>x</var></dt><dd><span id="mr-l-dx">0,00</span><small>m</small></dd></div>
               <div><dt>Distância percorrida</dt><dd><span id="mr-l-d">0,00</span><small>m</small></dd></div>
             </dl>
+            <div class="mr-comp-rolagem" data-so-comparar hidden>
+              <table class="mr-comp">
+                <caption class="sr-only">Leituras dos carrinhos A e B no instante atual</caption>
+                <thead><tr><th scope="col">No instante <var>t</var> = <span id="mr-c-t">0,00</span> s</th><th scope="col"><span class="mr-chip mr-chip-A" aria-hidden="true">A</span><span class="sr-only">Carrinho A</span></th><th scope="col"><span class="mr-chip mr-chip-B" aria-hidden="true">B</span><span class="sr-only">Carrinho B</span></th><th scope="col" class="mr-comp-un">unid.</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Posição <var>x</var></th><td id="mr-c-x-A">0,00</td><td id="mr-c-x-B">0,00</td><td class="mr-comp-un">m</td></tr>
+                  <tr><th scope="row">Velocidade <var>v</var></th><td id="mr-c-v-A">0,00</td><td id="mr-c-v-B">0,00</td><td class="mr-comp-un">m/s</td></tr>
+                  <tr><th scope="row">Aceleração <var>a</var></th><td id="mr-c-a-A">0,00</td><td id="mr-c-a-B">0,00</td><td class="mr-comp-un">m/s²</td></tr>
+                  <tr><th scope="row">Deslocamento Δ<var>x</var></th><td id="mr-c-dx-A">0,00</td><td id="mr-c-dx-B">0,00</td><td class="mr-comp-un">m</td></tr>
+                  <tr><th scope="row">Distância percorrida</th><td id="mr-c-d-A">0,00</td><td id="mr-c-d-B">0,00</td><td class="mr-comp-un">m</td></tr>
+                </tbody>
+              </table>
+              <p class="mr-sep">Separação <var>x</var><sub>B</sub> − <var>x</var><sub>A</sub> = <span id="mr-c-sep">0,00</span> m</p>
+            </div>
             <p class="mr-classe" id="mr-classe"></p>
+          </section>
+
+          <section class="mr-bloco" aria-labelledby="mr-comp-t" data-so-comparar hidden>
+            <div class="mr-bloco-topo"><h2 id="mr-comp-t">Encontros e chegada</h2><button type="button" class="bn-botao bn-botao--discreto bn-botao--pequeno" id="mr-c-exemplo">Carregar exemplo</button></div>
+            <ul class="mr-encontros" id="mr-c-encontros"></ul>
+            <div class="mr-campo">
+              <label class="mr-campo-rotulo" for="mr-chegada"><span>Linha de chegada em <var>x</var></span><small>−1000 a 1000 m</small></label>
+              <div class="mr-campo-linha"><div class="mr-entrada"><input id="mr-chegada" type="text" inputmode="decimal" autocomplete="off" aria-describedby="mr-chegada-erro"><span class="mr-unidade" aria-hidden="true">m</span></div><input id="mr-chegada-faixa" type="range" min="-50" max="100" step="0.5" aria-label="Linha de chegada (controle deslizante), em metros"></div>
+              <p class="bn-campo-erro" id="mr-chegada-erro" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 4h.01"/></svg><span></span></p>
+            </div>
+            <p class="mr-chegada-res" id="mr-c-chegada-res"></p>
           </section>
 
           <section class="mr-bloco" aria-labelledby="mr-eq-t">
@@ -166,8 +205,8 @@
           <p class="mr-tabela-passo" id="mr-tabela-passo"></p>
           <div class="mr-tabela-rolagem" tabindex="0" role="region" aria-label="Tabela dos gráficos">
             <table>
-              <caption class="sr-only">Tempo, posição, velocidade e aceleração do carrinho A</caption>
-              <thead><tr><th scope="col"><var>t</var> (s)</th><th scope="col"><var>x</var> (m)</th><th scope="col"><var>v</var> (m/s)</th><th scope="col"><var>a</var> (m/s²)</th></tr></thead>
+              <caption class="sr-only">Tempo, posição, velocidade e aceleração dos carrinhos</caption>
+              <thead id="mr-tabela-cabeca"><tr><th scope="col"><var>t</var> (s)</th><th scope="col"><var>x</var> (m)</th><th scope="col"><var>v</var> (m/s)</th><th scope="col"><var>a</var> (m/s²)</th></tr></thead>
               <tbody id="mr-tabela-corpo"></tbody>
             </table>
           </div>
@@ -175,7 +214,7 @@
         <figcaption class="bn-figura-legenda">
           <span class="bn-rotulo">Fig. 2</span>
           <strong id="mr-g-titulo">Gráficos do movimento</strong>
-          <p>Os três gráficos usam as mesmas equações e o mesmo relógio da pista: o ponto dourado é o instante atual. Clique num gráfico para levar o carrinho até aquele instante. Para ampliar o tempo, use os botões de lupa, a pinça ou Ctrl + roda do mouse; ampliado, arraste para os lados.</p>
+          <p>Os três gráficos usam as mesmas equações e o mesmo relógio da pista: a linha dourada é o instante atual. No modo Comparar, A e B aparecem juntos, com o nome escrito no fim de cada curva, e os círculos marcam os encontros. Clique num gráfico para levar o carrinho até aquele instante. Para ampliar o tempo, use os botões de lupa, a pinça ou Ctrl + roda do mouse; ampliado, arraste para os lados.</p>
         </figcaption>
       </figure>
       <p class="sr-only" id="mr-g-instrucoes">Com o foco num gráfico: setas esquerda e direita mudam o instante em 0,1 segundo (com Shift, 1 segundo); mais e menos ampliam e reduzem o tempo; zero mostra o experimento inteiro.</p>

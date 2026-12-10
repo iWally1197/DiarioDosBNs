@@ -10,9 +10,10 @@
 .mr-titulo { display: grid; gap: var(--bn-esp-2); max-inline-size: 62ch; }
 #mr .mr-h1 { font-family: var(--bn-fonte-titulo); font-size: clamp(30px, 3.4vw, 42px); font-weight: var(--bn-peso-titulo); line-height: var(--bn-lh-titulo); letter-spacing: var(--bn-tracking-titulo); color: var(--bn-texto); }
 .mr-lide { font-size: var(--bn-fs-corpo); line-height: var(--bn-lh-corpo); color: var(--bn-texto-2); }
-#mr .mr-tipo button { display: grid; justify-items: start; gap: 2px; min-block-size: var(--bn-alvo); padding: var(--bn-esp-2) var(--bn-esp-4); text-align: start; }
-#mr .mr-tipo button b { font-size: var(--bn-fs-corpo); font-weight: var(--bn-peso-forte); }
-#mr .mr-tipo button small { font-size: var(--bn-fs-pequeno); font-weight: var(--bn-peso-normal); opacity: 0.85; }
+#mr [data-so-comparar][hidden], #mr [data-so-explorar][hidden] { display: none; }
+#mr .mr-modo button, #mr .mr-tipo button { display: grid; justify-items: start; gap: 2px; min-block-size: var(--bn-alvo); padding: var(--bn-esp-2) var(--bn-esp-4); text-align: start; }
+#mr .mr-modo button b, #mr .mr-tipo button b { font-size: var(--bn-fs-corpo); font-weight: var(--bn-peso-forte); }
+#mr .mr-modo button small, #mr .mr-tipo button small { font-size: var(--bn-fs-pequeno); font-weight: var(--bn-peso-normal); opacity: 0.85; }
 
 /* ---------- área do experimento ---------- */
 .mr-area { display: grid; grid-template-columns: minmax(0, 1fr) 352px; gap: var(--bn-esp-5); align-items: start; }
@@ -41,6 +42,9 @@ html body #mr-qualidade { min-block-size: 36px; padding: 0 28px 0 var(--bn-esp-3
 .mr-rot-origem::after { content: "origem"; }
 .mr-rot-movel { translate: -50% calc(-100% - 2px); padding: 2px var(--bn-esp-2); border: var(--bn-borda-largura) solid var(--bn-borda-forte); border-radius: var(--bn-raio-1); background: var(--bn-superficie); color: var(--bn-texto); font: var(--bn-peso-forte) var(--bn-fs-pequeno)/1.2 var(--bn-fonte-texto); }
 .mr-rot-movel::before { content: ""; display: inline-block; inline-size: 8px; block-size: 8px; margin-inline-end: 6px; border-radius: var(--bn-raio-pilula); background: var(--bn-serie-1); vertical-align: 1px; }
+.mr-rot-B::before { background: var(--bn-serie-2); }
+.mr-rot-chegada { translate: -50% -100%; padding: 1px 6px; border-radius: var(--bn-raio-1); background: color-mix(in srgb, var(--bn-fundo-2) 82%, transparent); font-family: var(--bn-fonte-texto); color: var(--bn-texto); }
+.mr-rot-encontro { translate: -50% -100%; padding: 1px 6px; border: var(--bn-borda-largura) solid var(--bn-destaque); border-radius: var(--bn-raio-1); background: var(--bn-superficie); color: var(--bn-texto); }
 .mr-rot-seta { translate: 0 -50%; padding: 1px 6px; border-radius: var(--bn-raio-1); background: color-mix(in srgb, var(--bn-fundo-2) 82%, transparent); color: var(--bn-texto); }
 .mr-rot-seta-a::before { content: ""; display: inline-block; inline-size: 10px; block-size: 3px; margin-inline-end: 6px; background: var(--bn-serie-5); vertical-align: 3px; }
 .mr-sentido { position: absolute; inset-inline-end: var(--bn-esp-3); inset-block-end: var(--bn-esp-2); display: inline-flex; align-items: center; gap: var(--bn-esp-1); padding: 2px var(--bn-esp-2); border-radius: var(--bn-raio-1); background: color-mix(in srgb, var(--bn-fundo-2) 85%, transparent); font: var(--bn-peso-medio) var(--bn-fs-rotulo)/1.2 var(--bn-fonte-dados); color: var(--bn-texto-2); pointer-events: none; }
@@ -64,6 +68,32 @@ html body #mr-ritmo { min-block-size: 36px; padding: 0 var(--bn-esp-2); border: 
 .mr-bloco-topo { display: flex; align-items: center; justify-content: space-between; gap: var(--bn-esp-2); }
 .mr-movel { display: inline-flex; align-items: center; gap: var(--bn-esp-2); font-size: var(--bn-fs-pequeno); color: var(--bn-texto-2); }
 .mr-movel::before { content: ""; inline-size: 10px; block-size: 10px; border-radius: var(--bn-raio-pilula); background: var(--bn-serie-1); }
+.mr-movel[data-carro="B"]::before { background: var(--bn-serie-2); }
+
+/* escolhas dentro do painel: carrinho em edição e tipo de movimento */
+.mr-escolha { display: grid; gap: var(--bn-esp-2); }
+.mr-escolha-rotulo { font-size: var(--bn-fs-pequeno); font-weight: var(--bn-peso-forte); color: var(--bn-texto); }
+#mr .mr-escolha .bn-segmentado { display: grid; grid-template-columns: 1fr 1fr; inline-size: 100%; }
+#mr .mr-escolha .bn-segmentado button { padding: var(--bn-esp-2) var(--bn-esp-3); }
+#mr .mr-editar button { display: inline-flex; align-items: center; justify-content: center; gap: var(--bn-esp-2); min-block-size: var(--bn-alvo); font-size: var(--bn-fs-pequeno); font-weight: var(--bn-peso-forte); }
+.mr-chip { display: inline-grid; place-items: center; inline-size: 22px; block-size: 22px; border: 2px solid var(--bn-serie-1); border-radius: var(--bn-raio-pilula); background: var(--bn-superficie); color: var(--bn-texto); font: var(--bn-peso-forte) 12px/1 var(--bn-fonte-texto); font-style: normal; }
+.mr-chip-B { border-color: var(--bn-serie-2); border-style: dashed; }
+
+/* comparação A × B */
+.mr-comp-rolagem { display: grid; gap: var(--bn-esp-2); }
+#mr .mr-comp { inline-size: 100%; border-collapse: collapse; font-size: var(--bn-fs-pequeno); }
+#mr .mr-comp th, #mr .mr-comp td { text-transform: none; letter-spacing: 0; font-family: var(--bn-fonte-texto); font-size: var(--bn-fs-pequeno); padding: var(--bn-esp-2) var(--bn-esp-2); border-block-end: var(--bn-borda-largura) solid var(--bn-borda); text-align: end; background: none; }
+#mr .mr-comp thead th { font-weight: var(--bn-peso-medio); color: var(--bn-texto-2); text-align: center; }
+#mr .mr-comp thead th:first-child { text-align: start; font-family: var(--bn-fonte-dados); }
+#mr .mr-comp tbody th { text-align: start; font-weight: var(--bn-peso-normal); color: var(--bn-texto-2); }
+#mr .mr-comp td { font: var(--bn-peso-medio) var(--bn-fs-corpo) var(--bn-fonte-dados); font-variant-numeric: tabular-nums; color: var(--bn-texto); }
+#mr .mr-comp .mr-comp-un { inline-size: 3.2em; padding-inline-start: var(--bn-esp-2); text-align: start; font: var(--bn-fs-rotulo) var(--bn-fonte-dados); color: var(--bn-texto-3); }
+.mr-sep { font-size: var(--bn-fs-pequeno); color: var(--bn-texto-2); }
+.mr-sep span { font: var(--bn-peso-medio) var(--bn-fs-corpo) var(--bn-fonte-dados); font-variant-numeric: tabular-nums; color: var(--bn-texto); }
+#mr .mr-encontros { display: grid; gap: var(--bn-esp-1); margin: 0; padding: 0; list-style: none; }
+#mr .mr-encontros li { position: relative; padding: var(--bn-esp-2) var(--bn-esp-3) var(--bn-esp-2) calc(var(--bn-esp-3) + 16px); border-radius: var(--bn-raio-2); background: var(--bn-fundo-2); font-size: var(--bn-fs-pequeno); line-height: var(--bn-lh-corpo); }
+#mr .mr-encontros li::before { content: ""; position: absolute; inset-inline-start: var(--bn-esp-3); inset-block-start: calc(var(--bn-esp-2) + 0.45em); inline-size: 9px; block-size: 9px; border: 2px solid var(--bn-destaque); border-radius: var(--bn-raio-pilula); }
+.mr-chegada-res { font-size: var(--bn-fs-pequeno); line-height: var(--bn-lh-corpo); color: var(--bn-texto); padding: var(--bn-esp-3); border-radius: var(--bn-raio-2); background: var(--bn-fundo-2); }
 
 .mr-campo { display: grid; gap: var(--bn-esp-2); }
 .mr-campo-rotulo { display: flex; align-items: baseline; justify-content: space-between; gap: var(--bn-esp-2); font-size: var(--bn-fs-pequeno); font-weight: var(--bn-peso-forte); color: var(--bn-texto); }
@@ -104,8 +134,8 @@ html body #mr .mr-entrada input:disabled { opacity: 0.6; cursor: not-allowed; }
 /* ---------- telas estreitas ---------- */
 @media (max-width: 599px) {
   .mr-topo { margin-block: var(--bn-esp-3) var(--bn-esp-4); }
-  #mr .mr-tipo { display: grid; grid-template-columns: 1fr 1fr; inline-size: 100%; border-radius: var(--bn-raio-3); }
-  #mr .mr-tipo button { border-radius: var(--bn-raio-2); padding: var(--bn-esp-2) var(--bn-esp-3); }
+  #mr .mr-modo { display: grid; grid-template-columns: 1fr 1fr; inline-size: 100%; border-radius: var(--bn-raio-3); }
+  #mr .mr-modo button { border-radius: var(--bn-raio-2); padding: var(--bn-esp-2) var(--bn-esp-3); }
   .mr-barra { gap: var(--bn-esp-1); padding: var(--bn-esp-2); }
   .mr-barra .mr-txt { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .mr-barra .mr-texto-botao { padding-inline: 0; inline-size: var(--bn-alvo); justify-content: center; }

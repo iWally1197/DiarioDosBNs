@@ -1,8 +1,9 @@
 /* Diário dos BNs — Movimento retilíneo: os três gráficos sincronizados (x × t, v × t, a × t) e a tabela.
    Todos os pontos vêm de modelo.js (série exata, com o vértice e a parada incluídos); o cursor é o
-   mesmo instante t da pista. Zoom e deslocamento valem para o eixo do tempo dos três gráficos. */
-import * as M from './modelo.js?v=movimento-20261210-1';
-import { desenharGrafico, faixaBonita, numero, MARGEM } from './grafico.js?v=movimento-20261210-1';
+   mesmo instante t da pista. Com dois carrinhos, as curvas de A e B ficam sobrepostas, com o nome escrito
+   junto de cada uma. Zoom e deslocamento valem para o eixo do tempo dos três gráficos. */
+import * as M from './modelo.js?v=movimento-20261210-2';
+import { desenharGrafico, faixaBonita, numero, MARGEM } from './grafico.js?v=movimento-20261210-2';
 
 const $ = (id) => document.getElementById(id);
 const GRAFICOS = [
@@ -10,17 +11,17 @@ const GRAFICOS = [
   { k: 'v', simbolo: 'v', unidade: 'm/s', id: 'mr-g-v', faixa: { comZero: true, minimo: 1 } },
   { k: 'a', simbolo: 'a', unidade: 'm/s²', id: 'mr-g-a', faixa: { comZero: true, minimo: 1 }, degrau: true }
 ];
-const UNID = { x: 'm', v: 'm/s', a: 'm/s²' };
 const f2 = (n) => numero(n, 2);
 const fixo = (n) => (Math.abs(n) < 0.005 ? 0 : n).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace('-', '−');
 
 /**
- * @param {{ obter: () => ({ movel, op, duracao, t, tipo }), irPara: (t:number) => void, avisar: (msg:string) => void }} op
+ * @param {{ obter: () => ({ moveis: [{ id, tipo, x0, v0, a }], op, duracao, t, foco }), irPara: (t:number) => void, avisar: (msg:string) => void }} op
+ *   foco: id do carrinho usado na análise (tangente e áreas)
  */
 export function criarGraficos({ obter, irPara, avisar }) {
   const els = GRAFICOS.map((g) => ({ ...g, canvas: $(g.id), resumo: $(`${g.id}-resumo`), analise: $(`${g.id}-analise`) }));
   let janela = null;            // { t0, t1 } ou null = experimento inteiro
-  let chave = '', chaveExp = '', serie = null, faixasY = {}, desenhado = '', cores = null;
+  let chave = '', chaveExp = '', series = {}, faixasY = {}, encontros = [], desenhado = '', cores = null;
   let inspecao = null;          // { t, g } instante sob o ponteiro e o gráfico
   let completa = true, analise = false, pedido = 0, tamanhoVersao = 0;
 
@@ -29,31 +30,37 @@ export function criarGraficos({ obter, irPara, avisar }) {
     cores = {
       texto: v('--bn-texto', '#ece8df'), texto2: v('--bn-texto-2', '#b0b5c2'), grade: v('--bn-borda', 'rgba(236,232,223,.12)'),
       eixo: v('--bn-borda-forte', 'rgba(236,232,223,.24)'), zero: v('--bn-texto-3', '#9198a8'), fundo: v('--bn-superficie', '#131a2a'),
-      destaque: v('--bn-destaque', '#e3b65e'), serie: v('--bn-serie-1', '#5b9cf0')
+      destaque: v('--bn-destaque', '#e3b65e'), A: v('--bn-serie-1', '#5b9cf0'), B: v('--bn-serie-2', '#f0955a')
     };
     desenhado = '';
   }
   const limites = (d) => (janela ? [janela.t0, janela.t1] : [0, d.duracao]);
 
-  /* recalcula a série quando muda o experimento ou a janela de tempo */
+  /* recalcula as séries quando muda o experimento ou a janela de tempo */
   function preparar(d) {
     const [t0, t1] = limites(d);
-    const k = JSON.stringify([d.movel, d.op, d.duracao, t0, t1]);
+    const k = JSON.stringify([d.moveis, d.op, d.duracao, t0, t1]);
     if (k === chave) return;
-    const exp = JSON.stringify([d.movel, d.op, d.duracao]), novoExperimento = exp !== chaveExp;
+    const exp = JSON.stringify([d.moveis, d.op, d.duracao]), novoExperimento = exp !== chaveExp;
     chave = k; chaveExp = exp;
-    serie = M.serie(d.movel, t0, t1, 400, d.op);
-    for (const g of GRAFICOS) faixasY[g.k] = faixaBonita(Math.min(...serie[g.k]), Math.max(...serie[g.k]), g.faixa);
+    series = {};
+    for (const m of d.moveis) series[m.id] = M.serie(m, t0, t1, 400, d.op);
+    for (const g of GRAFICOS) {
+      const todos = d.moveis.flatMap((m) => series[m.id][g.k]);
+      faixasY[g.k] = faixaBonita(Math.min(...todos), Math.max(...todos), g.faixa);
+    }
+    encontros = d.moveis.length === 2 ? M.encontros(d.moveis[0], d.moveis[1], d.duracao, d.op) : { mesmaTrajetoria: false, lista: [] };
     if (novoExperimento) { descrever(d); tabela(d); }
     desenhado = '';
   }
 
   /* trecho já percorrido: os n primeiros pontos da série (t ≤ agora) e o ponto exato do instante atual */
-  function ate(k, t, d) {
-    const ts = serie.t; let lo = 0, hi = ts.length;
+  function ate(id, k, t, d) {
+    const S = series[id], ts = S.t; let lo = 0, hi = ts.length;
     while (lo < hi) { const mid = (lo + hi) >> 1; if (ts[mid] < t) lo = mid + 1; else hi = mid; }
-    const e = M.estado(d.movel, Math.min(d.duracao, Math.max(0, t)), d.op);
-    return { t: ts, y: serie[k], n: lo, fim: [t, e[k]] };
+    const m = d.moveis.find((x) => x.id === id);
+    const e = M.estado(m, Math.min(d.duracao, Math.max(0, t)), d.op);
+    return { t: ts, y: S[k], n: lo, fim: [t, e[k]] };
   }
 
   function atualizar(forcar = false) {
@@ -61,66 +68,83 @@ export function criarGraficos({ obter, irPara, avisar }) {
     const d = obter();
     preparar(d);
     const [t0, t1] = limites(d);
-    const assinatura = [chave, d.t, completa, analise, inspecao?.t, inspecao?.g, tamanhoVersao].join('|');
+    const assinatura = [chave, d.t, d.foco, completa, analise, inspecao?.t, inspecao?.g, tamanhoVersao].join('|');
     if (!forcar && assinatura === desenhado) return;
     desenhado = assinatura;
-    const agora = M.estado(d.movel, d.t, d.op);
-    const visivel = d.t >= t0 && d.t <= t1;
+    const agora = Object.fromEntries(d.moveis.map((m) => [m.id, M.estado(m, d.t, d.op)]));
+    const visivel = d.t >= t0 && d.t <= t1, dois = d.moveis.length > 1;
+    const foco = d.moveis.find((m) => m.id === d.foco) || d.moveis[0], eF = agora[foco.id];
     for (const g of els) {
       const [ymin, ymax] = faixasY[g.k];
-      const curvas = [];
-      if (completa) curvas.push({ t: serie.t, y: serie[g.k], cor: cores.serie, largura: 1.5, tracejado: true, alfa: 0.45, degrau: g.degrau, fixa: true });
-      if (d.t > t0) { const p = ate(g.k, Math.min(d.t, t1), d); curvas.push({ ...p, cor: cores.serie, largura: 2.5, degrau: g.degrau }); }
-      const spec = { x: { simbolo: 't', unidade: 's', min: t0, max: t1 }, y: { simbolo: g.simbolo, unidade: g.unidade, min: ymin, max: ymax }, curvas, chaveFundo: `${chave}|${completa}|${cores.serie}|${cores.texto}|${cores.grade}` };
-      if (visivel) spec.cursor = { x: d.t, y: agora[g.k], cor: cores.destaque };
+      const curvas = [], rotulos = [];
+      for (const m of d.moveis) {
+        const S = series[m.id], cor = cores[m.id] || cores.A;
+        if (completa) curvas.push({ t: S.t, y: S[g.k], cor, largura: 1.5, tracejado: true, alfa: 0.45, degrau: g.degrau, fixa: true });
+        if (d.t > t0) curvas.push({ ...ate(m.id, g.k, Math.min(d.t, t1), d), cor, largura: 2.5, degrau: g.degrau });
+        if (dois) { const i = S.t.length - 1; rotulos.push({ x: S.t[i], y: S[g.k][i], texto: m.id, cor }); }
+      }
+      const spec = {
+        x: { simbolo: 't', unidade: 's', min: t0, max: t1 }, y: { simbolo: g.simbolo, unidade: g.unidade, min: ymin, max: ymax }, curvas, rotulos,
+        chaveFundo: `${chave}|${completa}|${cores.A}|${cores.B}|${cores.texto}|${cores.grade}`
+      };
+      if (g.k === 'x' && dois) spec.pontos = encontros.lista.filter((e) => e.t >= t0 && e.t <= t1 && e.t <= d.t + 1e-9).map((e) => ({ x: e.t, y: e.x, cor: cores.destaque }));
+      if (visivel) spec.cursor = { x: d.t, cor: cores.destaque, pontos: dois ? d.moveis.map((m) => ({ y: agora[m.id][g.k], cor: cores[m.id] })) : [{ y: eF[g.k], cor: cores.destaque }] };
       if (analise && d.t > 0) {
-        if (g.k === 'x') spec.tangente = { x: d.t, y: agora.x, inclinacao: agora.v, cor: cores.texto };
+        const cor = cores[foco.id] || cores.A;
+        if (g.k === 'x') spec.tangente = { x: d.t, y: eF.x, inclinacao: eF.v, cor: cores.texto };
         if (g.k === 'v') {
-          spec.area = { ...ate('v', d.t, d), cor: cores.serie, alfa: 0.2 };
-          const dt = Math.min(d.t, (t1 - t0) * 0.25), e1 = M.estado(d.movel, d.t - dt, d.op);
-          if (Math.abs(agora.v - e1.v) > 1e-9) spec.triangulo = { x1: d.t - dt, x2: d.t, y1: e1.v, y2: agora.v, cor: cores.texto };
+          spec.area = { ...ate(foco.id, 'v', d.t, d), cor, alfa: 0.2 };
+          const dt = Math.min(d.t, (t1 - t0) * 0.25), e1 = M.estado(foco, d.t - dt, d.op);
+          if (Math.abs(eF.v - e1.v) > 1e-9) spec.triangulo = { x1: d.t - dt, x2: d.t, y1: e1.v, y2: eF.v, cor: cores.texto };
         }
-        if (g.k === 'a') spec.area = { ...ate('a', d.t, d), cor: cores.serie, alfa: 0.2, degrau: true };
+        if (g.k === 'a') spec.area = { ...ate(foco.id, 'a', d.t, d), cor, alfa: 0.2, degrau: true };
       }
       if (inspecao && inspecao.g === g.k) {
-        const e = M.estado(d.movel, inspecao.t, d.op);
-        spec.inspecao = { x: inspecao.t, y: e[g.k], linhas: [`t = ${fixo(inspecao.t)} s`, `${g.simbolo} = ${fixo(e[g.k])} ${g.unidade}`] };
+        const linhas = [`t = ${fixo(inspecao.t)} s`], ys = [];
+        for (const m of d.moveis) { const e = M.estado(m, inspecao.t, d.op); ys.push(e[g.k]); linhas.push(`${g.simbolo}${dois ? m.id : ''} = ${fixo(e[g.k])} ${g.unidade}`); }
+        spec.inspecao = { x: inspecao.t, ys, linhas };
       }
       if (!g.w) { g.w = g.canvas.clientWidth; g.h = g.canvas.clientHeight; }
       g.geo = desenharGrafico(g.canvas, spec, cores, g.w, g.h);
-      g.spec = spec;
     }
-    notasAnalise(d, agora);
+    notasAnalise(d, eF, dois ? foco.id : '');
   }
   const pedir = () => { if (!pedido) pedido = requestAnimationFrame(() => { pedido = 0; atualizar(); }); };
 
   /* ---------- descrições em texto (mudam só com o experimento) ---------- */
-  function descrever(d) {
-    const p = M.parametros(d.movel), inv = M.tempoInversao(d.movel, d.op), freio = d.op.frenagem && M.tempoParada(d.movel) !== null;
-    const dentro = inv !== null && inv <= d.duracao, eInv = dentro ? M.estado(d.movel, inv, d.op) : null;
-    let x, v, a;
-    if (Math.abs(p.a) < 1e-12) {
-      x = Math.abs(p.v0) < 1e-12 ? `Reta horizontal em x = ${f2(p.x0)} m: o carrinho está em repouso.` : `Reta: a inclinação é a velocidade, ${f2(p.v0)} m/s. Ela ${p.v0 > 0 ? 'sobe' : 'desce'} porque o carrinho vai no sentido ${p.v0 > 0 ? 'positivo' : 'negativo'}.`;
-      v = `Reta horizontal em v = ${f2(p.v0)} m/s: a velocidade não muda.`;
-      a = d.tipo === 'mru' ? 'Reta sobre o zero: no MRU a aceleração é nula.' : 'Reta sobre o zero: com a = 0, o MRUV vira MRU.';
-    } else {
-      const conc = p.a > 0 ? 'para cima (a > 0)' : 'para baixo (a < 0)';
-      x = freio && dentro ? `Parábola com a concavidade ${conc} até t = ${f2(inv)} s; depois, reta horizontal em x = ${f2(eInv.x)} m: o freio segurou o carrinho.`
+  function descreverUm(m, d) {
+    const p = M.parametros(m), inv = M.tempoInversao(m, d.op), freio = d.op.frenagem && M.tempoParada(m) !== null;
+    const dentro = inv !== null && inv <= d.duracao, eInv = dentro ? M.estado(m, inv, d.op) : null;
+    if (Math.abs(p.a) < 1e-12) return {
+      x: Math.abs(p.v0) < 1e-12 ? `Reta horizontal em x = ${f2(p.x0)} m: o carrinho está em repouso.` : `Reta: a inclinação é a velocidade, ${f2(p.v0)} m/s. Ela ${p.v0 > 0 ? 'sobe' : 'desce'} porque o carrinho vai no sentido ${p.v0 > 0 ? 'positivo' : 'negativo'}.`,
+      v: `Reta horizontal em v = ${f2(p.v0)} m/s: a velocidade não muda.`,
+      a: p.tipo === 'mru' ? 'Reta sobre o zero: no MRU a aceleração é nula.' : 'Reta sobre o zero: com a = 0, o MRUV vira MRU.'
+    };
+    const conc = p.a > 0 ? 'para cima (a > 0)' : 'para baixo (a < 0)';
+    return {
+      x: freio && dentro ? `Parábola com a concavidade ${conc} até t = ${f2(inv)} s; depois, reta horizontal em x = ${f2(eInv.x)} m: o freio segurou o carrinho.`
         : dentro ? `Parábola com a concavidade ${conc}. O vértice, em t = ${f2(inv)} s e x = ${f2(eInv.x)} m, é onde o carrinho para e inverte o sentido.`
-          : `Arco de parábola com a concavidade ${conc}. A inclinação em cada ponto é a velocidade naquele instante.`;
-      v = freio && dentro ? `Reta com inclinação a = ${f2(p.a)} m/s² até chegar a zero em t = ${f2(inv)} s; depois, v = 0.`
-        : `Reta com inclinação a = ${f2(p.a)} m/s²${dentro ? `. Ela cruza v = 0 em t = ${f2(inv)} s: ali o sentido do movimento se inverte` : ''}.`;
-      a = freio && dentro ? `Reta horizontal em a = ${f2(p.a)} m/s² até t = ${f2(inv)} s; depois, zero (parado).` : `Reta horizontal em a = ${f2(p.a)} m/s²: a aceleração é constante.`;
-    }
-    const txt = { x, v, a };
-    for (const g of els) if (g.resumo.textContent !== txt[g.k]) g.resumo.textContent = txt[g.k];
+          : `Arco de parábola com a concavidade ${conc}. A inclinação em cada ponto é a velocidade naquele instante.`,
+      v: freio && dentro ? `Reta com inclinação a = ${f2(p.a)} m/s² até chegar a zero em t = ${f2(inv)} s; depois, v = 0.`
+        : `Reta com inclinação a = ${f2(p.a)} m/s²${dentro ? `. Ela cruza v = 0 em t = ${f2(inv)} s: ali o sentido do movimento se inverte` : ''}.`,
+      a: freio && dentro ? `Reta horizontal em a = ${f2(p.a)} m/s² até t = ${f2(inv)} s; depois, zero (parado).` : `Reta horizontal em a = ${f2(p.a)} m/s²: a aceleração é constante.`
+    };
   }
-  function notasAnalise(d, e) {
-    const txt = { x: '', v: '', a: '' };
+  function descrever(d) {
+    const partes = d.moveis.map((m) => ({ id: m.id, ...descreverUm(m, d) })), dois = partes.length > 1;
+    for (const g of els) {
+      let txt = dois ? partes.map((p) => `${p.id}: ${p[g.k]}`).join(' ') : partes[0][g.k];
+      if (g.k === 'x' && dois) txt += encontros.mesmaTrajetoria ? ' As duas curvas coincidem: os carrinhos andam juntos.'
+        : encontros.lista.length ? ` As curvas se cruzam ${encontros.lista.map((e) => `em t = ${f2(e.t)} s (x = ${f2(e.x)} m)`).join(' e ')}: são os encontros.` : ' As curvas não se cruzam: os carrinhos não se encontram nesse intervalo.';
+      if (g.resumo.textContent !== txt) g.resumo.textContent = txt;
+    }
+  }
+  function notasAnalise(d, e, id) {
+    const txt = { x: '', v: '', a: '' }, de = id ? ` do carrinho ${id}` : '';
     if (analise && d.t > 0) {
-      txt.x = `Tangente em t = ${fixo(d.t)} s: inclinação = v = ${fixo(e.v)} m/s.`;
-      txt.v = `Área sob o gráfico de 0 a ${fixo(d.t)} s = Δx = ${fixo(e.deslocamento)} m (área abaixo do zero conta negativa). No triângulo, Δv ÷ Δt = a = ${fixo(e.a)} m/s².`;
-      txt.a = `Área sob o gráfico de 0 a ${fixo(d.t)} s = Δv = ${fixo(e.v - e.v0)} m/s.`;
+      txt.x = `Tangente${de} em t = ${fixo(d.t)} s: inclinação = v = ${fixo(e.v)} m/s.`;
+      txt.v = `Área sob o gráfico${de} de 0 a ${fixo(d.t)} s = Δx = ${fixo(e.deslocamento)} m (área abaixo do zero conta negativa). No triângulo, Δv ÷ Δt = a = ${fixo(e.a)} m/s².`;
+      txt.a = `Área sob o gráfico${de} de 0 a ${fixo(d.t)} s = Δv = ${fixo(e.v - e.v0)} m/s.`;
     } else if (analise) txt.x = 'Inicie o movimento ou mova a linha do tempo para ver a tangente e as áreas.';
     for (const g of els) { if (g.analise.textContent !== txt[g.k]) g.analise.textContent = txt[g.k]; g.analise.hidden = !txt[g.k]; }
   }
@@ -129,13 +153,23 @@ export function criarGraficos({ obter, irPara, avisar }) {
   function tabela(d) {
     const passos = [0.1, 0.2, 0.25, 0.5, 1, 2, 5, 10, 20, 30, 60];
     const passo = passos.find((s) => d.duracao / s <= 20) || 60;
-    const corpo = $('mr-tabela-corpo'), linhas = [];
+    const dois = d.moveis.length > 1;
+    const cab = document.createElement('tr');
+    const th = (txt, simb, unid, id) => {
+      const c = document.createElement('th'); c.scope = 'col';
+      if (simb) { const v = document.createElement('var'); v.textContent = simb; c.append(v); if (id) { const sb = document.createElement('sub'); sb.textContent = id; c.append(sb); } c.append(` (${unid})`); } else c.textContent = txt;
+      return c;
+    };
+    cab.append(th('', 't', 's'));
+    for (const m of d.moveis) for (const [s, u] of [['x', 'm'], ['v', 'm/s'], ['a', 'm/s²']]) cab.append(th('', s, u, dois ? m.id : ''));
+    $('mr-tabela-cabeca').replaceChildren(cab);
+    const linhas = [];
     for (const t of M.instantesAmostra(d.duracao, passo, 64)) {
-      const e = M.estado(d.movel, t, d.op), tr = document.createElement('tr');
-      for (const [val, cab] of [[f2(t), 'th'], [f2(e.x)], [f2(e.v)], [f2(e.a)]]) { const c = document.createElement(cab || 'td'); if (cab) c.scope = 'row'; c.textContent = val; tr.append(c); }
+      const tr = document.createElement('tr'), c0 = document.createElement('th'); c0.scope = 'row'; c0.textContent = f2(t); tr.append(c0);
+      for (const m of d.moveis) { const e = M.estado(m, t, d.op); for (const k of ['x', 'v', 'a']) { const c = document.createElement('td'); c.textContent = f2(e[k]); tr.append(c); } }
       linhas.push(tr);
     }
-    corpo.replaceChildren(...linhas);
+    $('mr-tabela-corpo').replaceChildren(...linhas);
     $('mr-tabela-passo').textContent = `Valores a cada ${numero(passo)} s, calculados pelas mesmas equações dos gráficos.`;
   }
 
@@ -215,6 +249,8 @@ export function criarGraficos({ obter, irPara, avisar }) {
     /** o experimento mudou: a janela de zoom volta ao experimento inteiro */
     reiniciar() { janela = null; $('mr-g-restaurar').disabled = true; chave = ''; chaveExp = ''; pedir(); },
     tema() { lerCores(); pedir(); },
-    get estado() { const d = obter(), [t0, t1] = limites(d); return { t0, t1, completa, analise, faixasY: { ...faixasY }, pontos: serie?.t.length || 0 }; }
+    /** curva completa visível ou não (os experimentos guiados escondem até a previsão) */
+    mostrarCompleta(v) { completa = v; $('mr-g-completa').setAttribute('aria-pressed', String(v)); desenhado = ''; pedir(); },
+    get estado() { const d = obter(), [t0, t1] = limites(d); return { t0, t1, completa, analise, faixasY: { ...faixasY }, pontos: Object.values(series)[0]?.t.length || 0, encontros: encontros.lista.map((e) => ({ ...e })) }; }
   };
 }

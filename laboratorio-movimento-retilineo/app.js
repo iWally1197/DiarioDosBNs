@@ -1,12 +1,13 @@
 /* Diário dos BNs — laboratório de Movimento retilíneo (MRU e MRUV).
-   Fonte única dos números: modelo.js. A cena, os indicadores (e, nas próximas etapas, gráficos e
-   tabela) leem o mesmo estado no mesmo instante t. Desenha só quando algo muda. */
-import * as M from './modelo.js?v=movimento-20261210-1';
-import { Vista, FAIXA_PADRAO, FAIXA_MIN } from './vista.js?v=movimento-20261210-1';
-import { Cena3D, corHex, linear, mistura } from './cena3d.js?v=movimento-20261210-1';
-import { Cena2D } from './cena2d.js?v=movimento-20261210-1';
+   Fonte única dos números: modelo.js. A pista, as leituras, os gráficos e a tabela leem o mesmo estado
+   no mesmo instante t. Modos: Explorar (carrinho A) e Comparar (carrinhos A e B, cada um com seu tipo
+   de movimento). Desenha só quando algo muda. */
+import * as M from './modelo.js?v=movimento-20261210-2';
+import { Vista, FAIXA_PADRAO, FAIXA_MIN } from './vista.js?v=movimento-20261210-2';
+import { Cena3D, corHex, linear, mistura } from './cena3d.js?v=movimento-20261210-2';
+import { Cena2D } from './cena2d.js?v=movimento-20261210-2';
 import { ControleQualidade } from '../laboratorio-3d/qualidade.js?v=lab3d-20261209-2';
-import { criarGraficos } from './graficos.js?v=movimento-20261210-1';
+import { criarGraficos } from './graficos.js?v=movimento-20261210-2';
 
 const $ = (id) => document.getElementById(id);
 const raiz = document.documentElement, body = document.body;
@@ -14,27 +15,49 @@ const reduzido = () => matchMedia('(prefers-reduced-motion: reduce)').matches ||
 
 /* ---------------- formatação (pt-BR, sinal de menos tipográfico) ---------------- */
 const formatos = new Map();
-function fmt(n, casas = 2) {
+export function fmt(n, casas = 2) {
   if (!formatos.has(casas)) formatos.set(casas, new Intl.NumberFormat('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas }));
   const v = Math.abs(n) < 0.5 * 10 ** -casas ? 0 : n;
   return formatos.get(casas).format(v).replace('-', '−');
 }
 const fmtCurto = (n) => fmt(n, Number.isInteger(Math.round(n * 100) / 100) ? 0 : Math.abs(n * 10 - Math.round(n * 10)) < 1e-9 ? 1 : 2);
 const lerNumero = (txt) => { const s = String(txt).trim().replace(/\s/g, '').replace('−', '-').replace(',', '.'); return s === '' || s === '-' ? NaN : Number(s); };
+const copia = (o) => JSON.parse(JSON.stringify(o));
 
 /* ---------------- estado do experimento ---------------- */
-const PADRAO = { tipo: 'mru', mru: { x0: -4, v0: 2, a: 0 }, mruv: { x0: -4, v0: 0, a: 1 }, duracao: 10, frenagem: false };
+const PADRAO = {
+  carros: {
+    A: { tipo: 'mru', mru: { x0: -4, v0: 2 }, mruv: { x0: -4, v0: 0, a: 1 } },
+    B: { tipo: 'mruv', mru: { x0: -3, v0: 3 }, mruv: { x0: -3, v0: 0, a: 1 } } // B parte do repouso logo à frente de A: A ultrapassa e depois é ultrapassado
+  },
+  duracao: 10, frenagem: false, chegada: 30
+};
 const S = {
-  tipo: PADRAO.tipo, param: { mru: { ...PADRAO.mru }, mruv: { ...PADRAO.mruv } }, duracao: PADRAO.duracao, frenagem: false,
+  modo: 'explorar', editando: 'A', carros: copia(PADRAO.carros), duracao: PADRAO.duracao, frenagem: false, chegada: PADRAO.chegada,
   t: 0, tocando: false, ritmo: 1, seguir: true, vetores: { v: true, a: true }
 };
-try { const m = new URLSearchParams(location.search).get('modo'); if (m === 'mru' || m === 'mruv') S.tipo = m; } catch {}
+try {
+  const q = new URLSearchParams(location.search), m = q.get('modo');
+  if (m === 'mru' || m === 'mruv') S.carros.A.tipo = m;
+  if (q.get('aba') === 'comparar') S.modo = 'comparar';
+} catch {}
 
-const movel = () => ({ id: 'A', tipo: S.tipo, ...S.param[S.tipo], a: S.tipo === 'mru' ? 0 : S.param.mruv.a });
-const opcoes = () => ({ frenagem: S.tipo === 'mruv' && S.frenagem });
-let ext = null; // extremos de x, v e a no experimento (escala das setas e enquadramento)
-let graficos = null;
-function recalcular() { ext = M.extremos(movel(), S.duracao, opcoes()); graficos?.reiniciar(); }
+const ids = () => (S.modo === 'comparar' ? ['A', 'B'] : ['A']);
+function movel(id) { const c = S.carros[id], p = c[c.tipo]; return { id, tipo: c.tipo, x0: p.x0, v0: p.v0, a: c.tipo === 'mru' ? 0 : p.a }; }
+const moveis = () => ids().map(movel);
+const ed = () => S.carros[S.editando];
+const opcoes = () => ({ frenagem: S.frenagem && moveis().some((m) => m.tipo === 'mruv') });
+const estadoDe = (id, t = S.t) => M.estado(movel(id), t, opcoes());
+
+let ext = null, enc = null, graficos = null;
+/* extremos (escala comum das setas e enquadramento) e encontros: mudam só com o experimento */
+function recalcular() {
+  const op = opcoes(), es = moveis().map((m) => M.extremos(m, S.duracao, op));
+  const junta = (k) => [Math.min(...es.map((e) => e[k][0])), Math.max(...es.map((e) => e[k][1]))];
+  ext = { x: junta('x'), v: junta('v'), a: junta('a') };
+  enc = S.modo === 'comparar' ? M.encontros(movel('A'), movel('B'), S.duracao, op) : null;
+  graficos?.reiniciar();
+}
 
 /* ---------------- palco: cena 3D, ou 2D se não houver WebGL2 ---------------- */
 const canvas = $('mr-canvas'), palco = $('mr-palco'), rotulos = $('mr-rotulos');
@@ -77,12 +100,12 @@ function lerPaleta() {
   const papel = lerCor('--bn-fundo-2', [0.06, 0.08, 0.13]).c, tinta = lerCor('--bn-texto', [0.92, 0.9, 0.87]).c;
   const grade = lerCor('--bn-grade', [0.54, 0.64, 1]), latao = lerCor('--bn-destaque', [0.89, 0.71, 0.37]).c;
   const contraste = body.classList.contains('a11y-high-contrast'), claro = raiz.dataset.theme === 'light' && !contraste;
-  const metal = mistura(papel, tinta, contraste ? 0.55 : 0.32);
+  const metal = mistura(papel, tinta, contraste ? 0.55 : 0.32), serie5 = lerCor('--bn-serie-5', [0.85, 0.4, 0.75]).c;
   paleta = {
     fundo: papel, papel, linha: grade.c, forcaGrade: Math.min(0.75, grade.a * (contraste ? 3 : 3.2)),
     pista: linear(metal), trilho: linear(mistura(metal, [0, 0, 0], 0.45)), marca: linear(tinta), latao: linear(latao),
     roda: [0.012, 0.012, 0.015], ceu: linear(mistura(papel, [1, 1, 1], 0.55)).map((x) => x * 0.9), chaoLuz: linear(papel).map((x) => x * 0.6 + 0.02),
-    setaV: linear(tinta), setaA: linear(claro ? mistura(lerCor('--bn-serie-5', [0.85, 0.4, 0.75]).c, tinta, 0.5) : lerCor('--bn-serie-5', [0.85, 0.4, 0.75]).c),
+    setaV: linear(tinta), setaA: linear(claro ? mistura(serie5, tinta, 0.5) : serie5),
     cores: { A: linear(lerCor('--bn-serie-1', [0.36, 0.61, 0.94]).c), B: linear(lerCor('--bn-serie-2', [0.94, 0.58, 0.3]).c) }
   };
 }
@@ -99,40 +122,53 @@ function quadro(agora) {
     S.t = Math.min(S.duracao, S.t + dt * S.ritmo);
     if (S.t >= S.duracao) terminar();
   }
-  const e = estado();
-  if (S.seguir && !arrastando) {
-    const avanco = Math.max(-0.22, Math.min(0.22, e.v * 0.06)) * vista.alvoFaixa;
-    vista.alvoCx = e.x + avanco;
-  }
+  const es = Object.fromEntries(ids().map((id) => [id, estadoDe(id)]));
+  if (S.seguir && !arrastando) seguir(es);
   const camMexe = vista.passo(dt, reduzido());
-  desenhar(e);
-  atualizarLeituras(e);
+  desenhar(es);
+  atualizarLeituras(es);
   try { graficos?.atualizar(); } catch (erro) { console.error('[movimento] gráficos:', erro); } // um erro nos gráficos não para a pista
   const continua = S.tocando || camMexe || !!arrastando;
   if (em3D) qualidade.desenhou(agora, continua);
   if (continua) raf = requestAnimationFrame(quadro);
 }
-const estado = () => M.estado(movel(), S.t, opcoes());
+function seguir(es) {
+  if (S.modo !== 'comparar') {
+    const e = es.A, avanco = Math.max(-0.22, Math.min(0.22, e.v * 0.06)) * vista.alvoFaixa;
+    vista.alvoCx = e.x + avanco; return;
+  }
+  // dois carrinhos: a câmera fica entre eles e se afasta o bastante para mostrar os dois
+  const xa = es.A.x, xb = es.B.x, precisa = (Math.abs(xa - xb) + 3) * 1.3;
+  vista.alvoCx = (xa + xb) / 2;
+  if (vista.alvoFaixa < precisa) vista.alvoFaixa = Math.min(600, precisa);
+}
 
-function desenhar(e) {
+function desenhar(es) {
   const esc = vista.esc;
   const vmax = Math.max(0.5, Math.abs(ext.v[0]), Math.abs(ext.v[1])), amax = Math.max(0.2, Math.abs(ext.a[0]), Math.abs(ext.a[1]));
-  const m = { id: 'A', x: e.x, v: e.v, a: e.a, giro: e.x, kv: 1.6 * esc / vmax, ka: 1.15 * esc / amax };
-  cena.desenhar({ vista, paleta, moveis: [m], vetores: S.vetores, passo: vista.passoMarcas() });
-  posicionarRotulos(e, m);
+  const ms = ids().map((id, i) => ({ id, x: es[id].x, v: es[id].v, a: es[id].a, giro: es[id].x, kv: 1.6 * esc / vmax, ka: 1.15 * esc / amax, faixa: i }));
+  const encontros = enc && !enc.mesmaTrajetoria ? enc.lista.filter((e) => e.t <= S.t + 1e-9) : [];
+  cena.desenhar({ vista, paleta, moveis: ms, vetores: S.vetores, passo: vista.passoMarcas(), faixas: ms.length, chegada: S.modo === 'comparar' ? S.chegada : null, encontros });
+  posicionarRotulos(ms, encontros);
 }
 
 /* ---------------- rótulos em HTML sobre o canvas (nítidos e legíveis) ---------------- */
 const poolMarcas = [];
 function rotulo(cls) { const el = document.createElement('span'); el.className = cls; rotulos.append(el); return el; }
-const rotA = rotulo('mr-rot mr-rot-movel'), rotV = rotulo('mr-rot mr-rot-seta'), rotAc = rotulo('mr-rot mr-rot-seta mr-rot-seta-a'), rotOrigem = rotulo('mr-rot mr-rot-origem');
-rotA.textContent = 'A';
+const rot = {};
+for (const id of ['A', 'B']) {
+  rot[id] = { chip: rotulo(`mr-rot mr-rot-movel mr-rot-${id}`), v: rotulo('mr-rot mr-rot-seta'), a: rotulo('mr-rot mr-rot-seta mr-rot-seta-a') };
+  rot[id].chip.textContent = id;
+}
+const rotOrigem = rotulo('mr-rot mr-rot-origem'), rotChegada = rotulo('mr-rot mr-rot-chegada');
+rotChegada.textContent = 'chegada';
+const rotEncontros = [];
 function colocar(el, p, visivel = true) {
   if (!visivel || p.atras || p.x < -80 || p.x > vista.w + 80) { el.hidden = true; return; }
   el.hidden = false; el.style.transform = `translate(${Math.round(p.x)}px, ${Math.round(p.y)}px)`;
 }
-function posicionarRotulos(e, m) {
-  const w = vista.w, h = vista.h, esc = vista.esc, alt = cena.alturas(esc), passo = vista.passoMarcas();
+function posicionarRotulos(ms, encontros) {
+  const w = vista.w, h = vista.h, esc = vista.esc, nF = ms.length, alt = cena.alturas(esc, nF), passo = vista.passoMarcas();
   const x0 = Math.ceil((vista.cx - vista.faixa * 0.6) / passo), x1 = Math.floor((vista.cx + vista.faixa * 0.6) / passo);
   let i = 0;
   for (let k = x0; k <= x1; k++, i++) {
@@ -143,12 +179,24 @@ function posicionarRotulos(e, m) {
   }
   for (; i < poolMarcas.length; i++) poolMarcas[i].hidden = true;
   colocar(rotOrigem, cena.projetar([0, 0.03 * esc, alt.frente], w, h));
-  colocar(rotA, cena.projetar([m.x, alt.topo + 0.08 * esc, 0], w, h));
-  const tV = `v = ${fmt(m.v, 1)} m/s`, tA = `a = ${fmt(m.a, 1)} m/s²`;
-  if (rotV.textContent !== tV) rotV.textContent = tV;
-  if (rotAc.textContent !== tA) rotAc.textContent = tA;
-  colocarSeta(rotV, cena.projetar([m.x + m.v * m.kv, alt.seta, 0], w, h), m.v < 0, S.vetores.v);
-  colocarSeta(rotAc, cena.projetar([m.x + m.a * m.ka, alt.seta + alt.passo, 0], w, h), m.a < 0, S.vetores.a && S.tipo === 'mruv');
+  colocar(rotChegada, cena.projetar([S.chegada, 1.3 * esc, alt.fundo], w, h), S.modo === 'comparar');
+  encontros.forEach((en, k) => {
+    const el = rotEncontros[k] || (rotEncontros[k] = rotulo('mr-rot mr-rot-encontro'));
+    const txt = `encontro · t = ${fmt(en.t)} s`; if (el.textContent !== txt) el.textContent = txt;
+    colocar(el, cena.projetar([en.x, 1.15 * esc, (alt.zFaixas[0] + alt.zFaixas[1]) / 2], w, h));
+  });
+  for (let k = encontros.length; k < rotEncontros.length; k++) rotEncontros[k].hidden = true;
+  for (const id of ['A', 'B']) {
+    const m = ms.find((x) => x.id === id), r = rot[id];
+    if (!m) { r.chip.hidden = r.v.hidden = r.a.hidden = true; continue; }
+    const z = cena.zFaixa(m.faixa, nF, esc), nome = nF > 1 ? id : '';
+    colocar(r.chip, cena.projetar([m.x, alt.topo + 0.08 * esc, z], w, h));
+    const tV = `v${nome} = ${fmt(m.v, 1)} m/s`, tA = `a${nome} = ${fmt(m.a, 1)} m/s²`;
+    if (r.v.textContent !== tV) r.v.textContent = tV;
+    if (r.a.textContent !== tA) r.a.textContent = tA;
+    colocarSeta(r.v, cena.projetar([m.x + m.v * m.kv, alt.seta, z], w, h), m.v < 0, S.vetores.v);
+    colocarSeta(r.a, cena.projetar([m.x + m.a * m.ka, alt.seta + alt.passo, z], w, h), m.a < 0, S.vetores.a && movel(id).tipo === 'mruv');
+  }
 }
 /* etiqueta ao lado da ponta da seta, sempre dentro do palco */
 function colocarSeta(el, p, esquerda, visivel) {
@@ -162,18 +210,27 @@ function colocarSeta(el, p, esquerda, visivel) {
 
 /* ---------------- leituras e descrição ---------------- */
 const L = { t: $('mr-l-t'), x: $('mr-l-x'), v: $('mr-l-v'), a: $('mr-l-a'), dx: $('mr-l-dx'), d: $('mr-l-d') };
-let classeAnterior = '';
-function atualizarLeituras(e) {
-  const pares = [[L.t, fmt(e.t)], [L.x, fmt(e.x)], [L.v, fmt(e.v)], [L.a, fmt(e.a)], [L.dx, fmt(e.deslocamento)], [L.d, fmt(e.distancia)]];
-  for (const [el, txt] of pares) if (el.textContent !== txt) el.textContent = txt;
-  $('mr-tempo').value = `t = ${fmt(e.t)} s`;
+const texto = (el, txt) => { if (el && el.textContent !== txt) el.textContent = txt; };
+function atualizarLeituras(es) {
+  const e = es.A;
+  if (S.modo === 'comparar') {
+    for (const id of ['A', 'B']) {
+      const x = es[id];
+      for (const [k, v] of [['x', x.x], ['v', x.v], ['a', x.a], ['dx', x.deslocamento], ['d', x.distancia]]) texto($(`mr-c-${k}-${id}`), fmt(v));
+    }
+    texto($('mr-c-t'), fmt(S.t));
+    texto($('mr-c-sep'), fmt(es.B.x - es.A.x));
+    texto($('mr-classe'), `A: ${classificar(es.A, 'A')} B: ${classificar(es.B, 'B')}`);
+  } else {
+    for (const [el, txt] of [[L.t, fmt(e.t)], [L.x, fmt(e.x)], [L.v, fmt(e.v)], [L.a, fmt(e.a)], [L.dx, fmt(e.deslocamento)], [L.d, fmt(e.distancia)]]) texto(el, txt);
+    texto($('mr-classe'), classificar(e, 'A'));
+  }
+  $('mr-tempo').value = `t = ${fmt(S.t)} s`;
   const linha = $('mr-linha'); if (Math.abs(Number(linha.value) - S.t) > 0.004) linha.value = String(S.t);
-  const c = classificar(e);
-  if (c !== classeAnterior) { $('mr-classe').textContent = c; classeAnterior = c; }
 }
-function classificar(e) {
+function classificar(e, id) {
   if (e.fase === 'parado') return `Parado: o freio segurou o carrinho em t = ${fmt(e.tParada)} s.`;
-  if (e.sentido === 'repouso') return S.tipo === 'mru' || Math.abs(e.a) < 1e-9 ? 'Repouso: a posição não muda.' : 'Repouso instantâneo: a velocidade está trocando de sinal.';
+  if (e.sentido === 'repouso') return movel(id).tipo === 'mru' || Math.abs(e.a) < 1e-9 ? 'Repouso: a posição não muda.' : 'Repouso instantâneo: a velocidade está trocando de sinal.';
   const sentido = e.sentido === 'positivo' ? 'Progressivo (v > 0, para a direita)' : 'Retrógrado (v < 0, para a esquerda)';
   const modo = e.comportamento === 'uniforme' ? 'uniforme: a velocidade não muda' : e.comportamento === 'acelerado' ? 'acelerado: v e a têm o mesmo sinal, a rapidez aumenta' : 'retardado: v e a têm sinais opostos, a rapidez diminui';
   return `${sentido} e ${modo}.`;
@@ -182,9 +239,25 @@ let descTimer = 0;
 function descrever(prefixo = '') {
   clearTimeout(descTimer);
   descTimer = setTimeout(() => {
-    const e = estado();
-    $('mr-descricao').textContent = `${prefixo}Instante ${fmt(e.t)} segundos. Carrinho A na posição ${fmt(e.x)} metros, velocidade ${fmt(e.v)} metros por segundo, aceleração ${fmt(e.a)} metros por segundo ao quadrado. ${classificar(e)}`;
+    const partes = ids().map((id) => { const e = estadoDe(id); return `Carrinho ${id} na posição ${fmt(e.x)} metros, velocidade ${fmt(e.v)} metros por segundo, aceleração ${fmt(e.a)} metros por segundo ao quadrado. ${classificar(e, id)}`; });
+    $('mr-descricao').textContent = `${prefixo}Instante ${fmt(S.t)} segundos. ${partes.join(' ')}`;
   }, 350);
+}
+
+/* ---------------- comparação: encontros e linha de chegada ---------------- */
+function resumoComparacao() {
+  if (S.modo !== 'comparar') return;
+  const op = opcoes(), lista = $('mr-c-encontros');
+  const itens = enc.mesmaTrajetoria ? ['Os dois carrinhos fazem exatamente o mesmo movimento: estão sempre juntos.']
+    : enc.lista.length ? enc.lista.map((e) => (e.t < 1e-9 ? `Em t = 0 os dois partem juntos, de x = ${fmt(e.x)} m.` : `Encontro em t = ${fmt(e.t)} s, na posição x = ${fmt(e.x)} m.`))
+      : [`Os carrinhos não se encontram até t = ${fmt(S.duracao)} s.`];
+  lista.replaceChildren(...itens.map((t) => { const li = document.createElement('li'); li.textContent = t; return li; }));
+  const tA = M.tempoAte(movel('A'), S.chegada, S.duracao, op), tB = M.tempoAte(movel('B'), S.chegada, S.duracao, op);
+  const quando = (t) => (t === null ? 'não chega até o fim do experimento' : `chega em t = ${fmt(t)} s`);
+  let txt = `Marca x = ${fmt(S.chegada)} m: A ${quando(tA)}; B ${quando(tB)}.`;
+  if (tA !== null && tB !== null) txt += Math.abs(tA - tB) < 0.005 ? ' Chegam juntos.' : ` ${tA < tB ? 'A' : 'B'} chega primeiro, ${fmt(Math.abs(tA - tB))} s antes.`;
+  else if (tA !== null || tB !== null) txt += ` Só ${tA !== null ? 'A' : 'B'} chega.`;
+  $('mr-c-chegada-res').textContent = txt;
 }
 
 /* ---------------- relógio ---------------- */
@@ -203,42 +276,88 @@ function tocar() {
 function pausar(msg = 'Pausado.') { S.tocando = false; rotuloTocar(); status(msg); descrever(); kick(); }
 function terminar() { S.t = S.duracao; S.tocando = false; rotuloTocar(); status(`Fim do experimento em t = ${fmt(S.duracao)} s.`); descrever('Fim do experimento. '); }
 function reiniciar() { S.tocando = false; S.t = 0; rotuloTocar(); status('De volta ao instante zero.'); descrever(); kick(); }
+function irPara(t, msg) { S.tocando = false; S.t = Math.min(S.duracao, Math.max(0, t)); rotuloTocar(); if (msg) status(msg); descrever(); kick(); }
 function status(msg) { $('mr-status').textContent = msg; }
+/** depois de mudar o experimento: volta ao instante zero e atualiza tudo que depende dele */
+function experimentoMudou() { S.tocando = false; S.t = 0; recalcular(); rotuloTocar(); equacoes(); resumoComparacao(); descrever(); kick(); }
 
 btTocar.addEventListener('click', () => (S.tocando ? pausar() : tocar()));
 $('mr-reiniciar').addEventListener('click', reiniciar);
 $('mr-ritmo').addEventListener('change', (ev) => { S.ritmo = Number(ev.target.value) || 1; });
-$('mr-linha').addEventListener('input', (ev) => { S.tocando = false; S.t = Math.min(S.duracao, Math.max(0, Number(ev.target.value))); rotuloTocar(); descrever(); kick(); });
+$('mr-linha').addEventListener('input', (ev) => irPara(Number(ev.target.value)));
 
-/* ---------------- tipo de movimento: MRU / MRUV ---------------- */
-const botoesTipo = [...document.querySelectorAll('[data-mr-tipo]')];
-function aplicarTipo(tipo, { foco = false } = {}) {
-  S.tipo = tipo; S.tocando = false; S.t = 0;
-  for (const b of botoesTipo) { const sel = b.dataset.mrTipo === tipo; b.setAttribute('aria-checked', String(sel)); b.tabIndex = sel ? 0 : -1; if (sel && foco) b.focus(); }
-  $('mr').dataset.tipo = tipo;
-  $('mr-a').disabled = $('mr-a-faixa').disabled = tipo === 'mru';
-  $('mr-frenagem-campo').hidden = tipo === 'mru';
-  $('mr-a-ajuda').textContent = tipo === 'mru' ? 'No MRU a aceleração é sempre zero.' : 'Mesmo sinal de v₀: a rapidez aumenta. Sinal oposto: diminui.';
-  try { const u = new URL(location.href); u.searchParams.set('modo', tipo); history.replaceState(null, '', u); } catch {}
-  preencherCampos(); recalcular(); equacoes(); rotuloTocar(); status(tipo === 'mru' ? 'MRU: velocidade constante e aceleração zero.' : 'MRUV: aceleração constante.'); descrever(); kick();
-}
-botoesTipo.forEach((b, i) => {
-  b.addEventListener('click', () => aplicarTipo(b.dataset.mrTipo));
-  b.addEventListener('keydown', (ev) => {
-    if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(ev.key)) return;
-    ev.preventDefault(); const j = (i + (ev.key === 'ArrowRight' || ev.key === 'ArrowDown' ? 1 : -1) + botoesTipo.length) % botoesTipo.length;
-    aplicarTipo(botoesTipo[j].dataset.mrTipo, { foco: true });
+/* ---------------- grupos de escolha com setas do teclado (role="radio" / "tab") ---------------- */
+function grupoEscolha(botoes, atributo, aoEscolher) {
+  const marcar = (valor, foco) => {
+    for (const b of botoes) {
+      const sel = b.dataset[atributo] === valor;
+      b.setAttribute(b.getAttribute('role') === 'tab' ? 'aria-selected' : 'aria-checked', String(sel)); b.tabIndex = sel ? 0 : -1;
+      if (sel && foco) b.focus();
+    }
+  };
+  botoes.forEach((b, i) => {
+    b.addEventListener('click', () => aoEscolher(b.dataset[atributo]));
+    b.addEventListener('keydown', (ev) => {
+      if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(ev.key)) return;
+      ev.preventDefault(); const j = (i + (ev.key === 'ArrowRight' || ev.key === 'ArrowDown' ? 1 : -1) + botoes.length) % botoes.length;
+      aoEscolher(botoes[j].dataset[atributo], { foco: true });
+    });
   });
-});
+  return marcar;
+}
+const marcarTipo = grupoEscolha([...document.querySelectorAll('[data-mr-tipo]')], 'mrTipo', (v, o) => aplicarTipo(v, o));
+const marcarEditando = grupoEscolha([...document.querySelectorAll('[data-mr-editar]')], 'mrEditar', (v, o) => editar(v, o));
+const marcarModo = grupoEscolha([...document.querySelectorAll('[data-mr-modo]')], 'mrModo', (v, o) => aplicarModo(v, o));
+
+/* ---------------- modo: Explorar / Comparar ---------------- */
+function aplicarModo(modo, { foco = false, inicial = false } = {}) {
+  S.modo = modo; marcarModo(modo, foco);
+  const comparar = modo === 'comparar';
+  $('mr').dataset.modo = modo;
+  for (const el of document.querySelectorAll('[data-so-comparar]')) el.hidden = !comparar;
+  for (const el of document.querySelectorAll('[data-so-explorar]')) el.hidden = comparar;
+  if (!comparar && S.editando === 'B') editar('A');
+  try { const u = new URL(location.href); if (comparar) u.searchParams.set('aba', 'comparar'); else u.searchParams.delete('aba'); history.replaceState(null, '', u); } catch {}
+  experimentoMudou(); atualizarEditando();
+  if (!inicial) { vista.alvoFaixa = FAIXA_PADRAO; definirSeguir(true); }
+  if (!inicial) status(comparar ? 'Comparar: os carrinhos A e B andam ao mesmo tempo, em faixas paralelas da pista.' : 'Explorar: um carrinho na pista.');
+}
+function editar(id, { foco = false } = {}) {
+  S.editando = id; marcarEditando(id, foco); atualizarEditando();
+}
+function atualizarEditando() {
+  const id = S.editando, comparar = S.modo === 'comparar';
+  texto($('mr-cond-movel'), `Carrinho ${id}`);
+  $('mr-cond-movel').dataset.carro = id;
+  texto($('mr-tipo-rotulo'), comparar ? `Movimento do carrinho ${id}` : 'Tipo de movimento');
+  texto($('mr-eq-t'), comparar ? `Equações do carrinho ${id}` : 'Equações deste movimento');
+  marcarTipo(ed().tipo); aplicarTipoUI(); preencherCampos(); equacoes();
+}
+
+/* ---------------- tipo de movimento do carrinho em edição: MRU / MRUV ---------------- */
+function aplicarTipo(tipo, { foco = false } = {}) {
+  ed().tipo = tipo; marcarTipo(tipo, foco); aplicarTipoUI();
+  if (S.editando === 'A') try { const u = new URL(location.href); u.searchParams.set('modo', tipo); history.replaceState(null, '', u); } catch {}
+  preencherCampos(); experimentoMudou();
+  status(`${S.modo === 'comparar' ? `Carrinho ${S.editando}: ` : ''}${tipo === 'mru' ? 'MRU, velocidade constante e aceleração zero.' : 'MRUV, aceleração constante.'}`);
+}
+function aplicarTipoUI() {
+  const mru = ed().tipo === 'mru';
+  $('mr').dataset.tipo = S.carros.A.tipo;
+  $('mr-a').disabled = $('mr-a-faixa').disabled = mru;
+  $('mr-frenagem-campo').hidden = !moveis().some((m) => m.tipo === 'mruv');
+  $('mr-a-ajuda').textContent = mru ? 'No MRU a aceleração é sempre zero.' : 'Mesmo sinal de v₀: a rapidez aumenta. Sinal oposto: diminui.';
+}
 
 /* ---------------- condições iniciais: campo numérico + controle deslizante ---------------- */
 const CAMPOS = {
   x0: { faixa: [-50, 50], limite: [-1000, 1000], casas: 1, rotulo: 'A posição inicial' },
   v0: { faixa: [-20, 20], limite: [-100, 100], casas: 1, rotulo: 'A velocidade inicial' },
   a: { faixa: [-5, 5], limite: [-20, 20], casas: 2, rotulo: 'A aceleração' },
-  duracao: { faixa: [1, 60], limite: [0.5, 600], casas: 1, rotulo: 'A duração' }
+  duracao: { faixa: [1, 60], limite: [0.5, 600], casas: 1, rotulo: 'A duração' },
+  chegada: { faixa: [-50, 100], limite: [-1000, 1000], casas: 1, rotulo: 'A posição da chegada' }
 };
-const valorDe = (k) => (k === 'duracao' ? S.duracao : k === 'a' && S.tipo === 'mru' ? 0 : S.param[S.tipo][k]);
+const valorDe = (k) => (k === 'duracao' ? S.duracao : k === 'chegada' ? S.chegada : k === 'a' && ed().tipo === 'mru' ? 0 : ed()[ed().tipo][k] ?? 0);
 function preencherCampos() {
   for (const k of Object.keys(CAMPOS)) {
     const v = valorDe(k);
@@ -259,15 +378,16 @@ function definir(k, v, { origem } = {}) {
   const c = CAMPOS[k];
   if (!Number.isFinite(v)) { erroCampo(k, `${c.rotulo} precisa ser um número (use vírgula para decimais).`); return false; }
   if (v < c.limite[0] || v > c.limite[1]) { erroCampo(k, `${c.rotulo} deve ficar entre ${fmtCurto(c.limite[0])} e ${fmtCurto(c.limite[1])}.`); return false; }
-  if (k === 'duracao') S.duracao = v; else S.param[S.tipo][k] = v;
-  try { recalcular(); } catch (erro) { erroCampo(k, erro.message); return false; }
+  const antes = copia({ carros: S.carros, duracao: S.duracao, chegada: S.chegada });
+  if (k === 'duracao') S.duracao = v; else if (k === 'chegada') S.chegada = v; else ed()[ed().tipo][k] = v;
+  try { recalcular(); } catch (erro) { Object.assign(S, antes); recalcular(); erroCampo(k, erro.message); return false; }
   erroCampo(k, '');
   if (origem !== 'texto') $(`mr-${k}`).value = fmt(v, c.casas).replace('−', '-');
   if (origem !== 'faixa') $(`mr-${k}-faixa`).value = String(Math.min(c.faixa[1], Math.max(c.faixa[0], v)));
   if (k === 'v0') $('mr-kmh').textContent = `= ${fmt(M.msParaKmh(v), 1)} km/h`;
   if (k === 'duracao') $('mr-linha').max = String(S.duracao);
-  // mudar uma condição inicial recomeça o experimento do instante zero
-  S.tocando = false; S.t = 0; rotuloTocar(); equacoes(); descrever(); kick();
+  if (k === 'chegada') { resumoComparacao(); kick(); return true; } // a chegada não muda o movimento
+  experimentoMudou(); // mudar uma condição inicial recomeça o experimento do instante zero
   return true;
 }
 for (const k of Object.keys(CAMPOS)) {
@@ -276,18 +396,25 @@ for (const k of Object.keys(CAMPOS)) {
   $(`mr-${k}`).addEventListener('keydown', (ev) => { if (ev.key === 'Enter') definir(k, lerNumero(ev.target.value), { origem: 'texto' }); });
 }
 $('mr-inverter').addEventListener('click', () => {
-  const p = S.param[S.tipo];
-  p.v0 = -p.v0; if (S.tipo === 'mruv') p.a = -p.a;
-  preencherCampos(); recalcular(); equacoes();
-  S.tocando = false; S.t = 0; rotuloTocar(); status('Sentido invertido: o mesmo movimento, para o outro lado.'); descrever(); kick();
+  const c = ed(), p = c[c.tipo];
+  p.v0 = -p.v0; if (c.tipo === 'mruv') p.a = -p.a;
+  preencherCampos(); experimentoMudou(); status('Sentido invertido: o mesmo movimento, para o outro lado.');
 });
-$('mr-frenagem').addEventListener('change', (ev) => { S.frenagem = ev.target.checked; recalcular(); S.tocando = false; S.t = 0; rotuloTocar(); equacoes(); descrever(); kick(); });
+$('mr-frenagem').addEventListener('change', (ev) => { S.frenagem = ev.target.checked; experimentoMudou(); });
 $('mr-restaurar').addEventListener('click', () => {
-  S.param = { mru: { ...PADRAO.mru }, mruv: { ...PADRAO.mruv } }; S.duracao = PADRAO.duracao; S.frenagem = false; S.ritmo = 1; $('mr-ritmo').value = '1';
-  preencherCampos(); recalcular(); equacoes(); reiniciar(); enquadrarPadrao(); status('Condições iniciais restauradas.');
+  S.carros = copia(PADRAO.carros); S.duracao = PADRAO.duracao; S.frenagem = false; S.chegada = PADRAO.chegada; S.ritmo = 1; $('mr-ritmo').value = '1';
+  atualizarEditando(); experimentoMudou(); enquadrarPadrao(); status('Condições iniciais restauradas.');
+});
+$('mr-c-exemplo').addEventListener('click', () => {
+  // exemplo de livro: A em MRU a 4 m/s e B partindo do repouso com 1 m/s², lado a lado na origem
+  S.carros.A.tipo = 'mru'; S.carros.A.mru = { x0: 0, v0: 4 };
+  S.carros.B.tipo = 'mruv'; S.carros.B.mruv = { x0: 0, v0: 0, a: 1 };
+  S.duracao = 12; S.chegada = 40; S.frenagem = false;
+  atualizarEditando(); experimentoMudou(); vista.alvoFaixa = FAIXA_PADRAO; definirSeguir(true);
+  status('Exemplo carregado: A em MRU a 4 m/s; B parte do repouso com aceleração de 1 m/s². Quem chega primeiro aos 40 m?');
 });
 
-/* ---------------- equações com os valores atuais (MathML) ---------------- */
+/* ---------------- equações do carrinho em edição (MathML) ---------------- */
 const MML = 'http://www.w3.org/1998/Math/MathML';
 function mm(tag, ...filhos) { const el = document.createElementNS(MML, tag); for (const f of filhos) el.append(typeof f === 'string' ? document.createTextNode(f) : f); return el; }
 const mi = (t) => mm('mi', t), mn = (n) => mm('mn', fmtCurto(Math.abs(n)));
@@ -299,18 +426,18 @@ function termo(lista, coef, ...fator) { // acrescenta " ± |coef|·fator" omitin
   lista.push(mn(coef)); if (fator.length) lista.push(...fator);
 }
 function equacoes() {
-  const { x0, v0 } = S.param[S.tipo], a = S.tipo === 'mru' ? 0 : S.param.mruv.a;
+  const m = movel(S.editando), { x0, v0, a, tipo } = m;
   const geral = $('mr-eq-geral'), num = $('mr-eq-num'), vel = $('mr-eq-vel');
   geral.replaceChildren(mm('mrow', mi('x'), mo('('), mi('t'), mo(')'), mo('='), sub('x', '0'), mo('+'), sub('v', '0'), mi('t'),
-    ...(S.tipo === 'mruv' ? [mo('+'), mm('mfrac', mn(1), mn(2)), mi('a'), mm('msup', mi('t'), mn(2))] : [])));
-  const ladoX = []; termo(ladoX, x0); termo(ladoX, v0, mi('t')); if (S.tipo === 'mruv') termo(ladoX, a / 2, mm('msup', mi('t'), mn(2)));
+    ...(tipo === 'mruv' ? [mo('+'), mm('mfrac', mn(1), mn(2)), mi('a'), mm('msup', mi('t'), mn(2))] : [])));
+  const ladoX = []; termo(ladoX, x0); termo(ladoX, v0, mi('t')); if (tipo === 'mruv') termo(ladoX, a / 2, mm('msup', mi('t'), mn(2)));
   if (!ladoX.length) ladoX.push(mn(0));
   num.replaceChildren(mm('mrow', mi('x'), mo('('), mi('t'), mo(')'), mo('='), ...ladoX));
-  const ladoV = []; termo(ladoV, v0); if (S.tipo === 'mruv') termo(ladoV, a, mi('t'));
+  const ladoV = []; termo(ladoV, v0); if (tipo === 'mruv') termo(ladoV, a, mi('t'));
   if (!ladoV.length) ladoV.push(mn(0));
   vel.replaceChildren(mm('mrow', mi('v'), mo('('), mi('t'), mo(')'), mo('='), ...ladoV));
-  $('mr-eq-nota').textContent = S.tipo === 'mru' ? 'x em metros, t em segundos. A velocidade é constante e a aceleração é zero.'
-    : S.frenagem ? 'Com o freio, as equações valem até o carrinho parar; depois, x fica constante e v = 0.' : 'x em metros, t em segundos, v em m/s.';
+  $('mr-eq-nota').textContent = tipo === 'mru' ? 'x em metros, t em segundos. A velocidade é constante e a aceleração é zero.'
+    : opcoes().frenagem ? 'Com o freio, as equações valem até o carrinho parar; depois, x fica constante e v = 0.' : 'x em metros, t em segundos, v em m/s.';
 }
 
 /* ---------------- ferramentas do palco ---------------- */
@@ -319,9 +446,10 @@ function definirSeguir(v) { S.seguir = v; btSeguir.setAttribute('aria-pressed', 
 btSeguir.addEventListener('click', () => definirSeguir(!S.seguir));
 function enquadrarPadrao() { vista.alvoFaixa = FAIXA_PADRAO; definirSeguir(true); }
 $('mr-enquadrar').addEventListener('click', () => {
-  // mostra todo o percurso do experimento de uma vez
-  const [xmin, xmax] = ext.x, largura = Math.max(FAIXA_MIN, (xmax - xmin) * 1.18 + 3);
-  vista.alvoFaixa = largura; vista.alvoCx = (xmin + xmax) / 2; definirSeguir(false);
+  // mostra todo o percurso do experimento (e a chegada, no modo Comparar) de uma vez
+  let [xmin, xmax] = ext.x;
+  if (S.modo === 'comparar') { xmin = Math.min(xmin, S.chegada); xmax = Math.max(xmax, S.chegada); }
+  vista.alvoFaixa = Math.max(FAIXA_MIN, (xmax - xmin) * 1.18 + 3); vista.alvoCx = (xmin + xmax) / 2; definirSeguir(false);
   status('Enquadramento: todo o percurso do experimento.');
 });
 for (const [id, k] of [['mr-vetor-v', 'v'], ['mr-vetor-a', 'a']]) {
@@ -335,26 +463,32 @@ document.addEventListener('fullscreenchange', () => { $('mr-tela-cheia').setAttr
 function mostrarQualidade() { const s = $('mr-qualidade'); if (s) { s.value = qualidade.escolha; s.title = qualidade.descricao; } }
 $('mr-qualidade')?.addEventListener('change', (ev) => qualidade.escolher(ev.target.value));
 
-/* ---------------- arrastar o carrinho, mover a vista, zoom ---------------- */
+/* ---------------- arrastar um carrinho, mover a vista, zoom ---------------- */
 const ponteiros = new Map();
 let pinca = null;
 const local = (ev) => { const r = palco.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; };
 function sobreCarrinho(px, py) {
-  const e = estado(), alt = cena.alturas(vista.esc);
-  const c = cena.projetar([e.x, (alt.pista + alt.topo) / 2, 0], vista.w, vista.h);
-  const meio = cena.projetar([e.x + 0.62 * vista.esc, (alt.pista + alt.topo) / 2, 0], vista.w, vista.h);
-  const lx = Math.abs(meio.x - c.x) + 14, ly = Math.max(28, lx * 0.7);
-  return Math.abs(px - c.x) <= lx && Math.abs(py - c.y) <= ly ? e : null;
+  const nF = ids().length, alt = cena.alturas(vista.esc, nF);
+  let melhor = null;
+  ids().forEach((id, i) => {
+    const e = estadoDe(id), z = cena.zFaixa(i, nF, vista.esc);
+    const c = cena.projetar([e.x, (alt.pista + alt.topo) / 2, z], vista.w, vista.h);
+    const meio = cena.projetar([e.x + 0.62 * vista.esc, (alt.pista + alt.topo) / 2, z], vista.w, vista.h);
+    const lx = Math.abs(meio.x - c.x) + 14, ly = Math.max(24, lx * 0.6), dist = Math.hypot((px - c.x) / lx, (py - c.y) / ly);
+    if (dist <= 1 && (!melhor || dist < melhor.dist)) melhor = { id, e, z, dist };
+  });
+  return melhor;
 }
 tela().addEventListener('pointerdown', (ev) => {
   const [px, py] = local(ev);
   ponteiros.set(ev.pointerId, [px, py]);
   tela().setPointerCapture?.(ev.pointerId);
   if (ponteiros.size === 2) { const [a, b] = [...ponteiros.values()]; pinca = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), faixa: vista.alvoFaixa }; arrastando = null; return; }
-  const e = sobreCarrinho(px, py);
-  if (e) {
-    const xp = cena.xNaTela(px, py, vista.w, vista.h);
-    arrastando = { tipo: 'carrinho', desvio: xp - e.x, seguia: S.seguir };
+  const alvo = sobreCarrinho(px, py);
+  if (alvo) {
+    if (alvo.id !== S.editando) editar(alvo.id);
+    const xp = cena.xNaTela(px, py, vista.w, vista.h, alvo.z);
+    arrastando = { tipo: 'carrinho', id: alvo.id, z: alvo.z, desvio: xp - alvo.e.x, seguia: S.seguir };
     S.seguir = false; if (S.tocando) pausar();
     tela().classList.add('is-arrastando');
   } else arrastando = { tipo: 'vista', ultimo: px };
@@ -369,7 +503,7 @@ tela().addEventListener('pointermove', (ev) => {
   }
   if (!arrastando) { tela().style.cursor = sobreCarrinho(px, py) ? 'ew-resize' : 'grab'; return; }
   if (arrastando.tipo === 'carrinho') {
-    const xp = cena.xNaTela(px, py, vista.w, vista.h);
+    const xp = cena.xNaTela(px, py, vista.w, vista.h, arrastando.z);
     if (xp === null) return;
     const passo = ev.shiftKey ? 1 : 0.1;
     definir('x0', Math.round((xp - arrastando.desvio) / passo) * passo);
@@ -381,7 +515,7 @@ tela().addEventListener('pointermove', (ev) => {
 function soltar(ev) {
   ponteiros.delete(ev.pointerId);
   if (ponteiros.size < 2) pinca = null;
-  if (arrastando?.tipo === 'carrinho') { if (arrastando.seguia) definirSeguir(true); status(`Posição inicial: x₀ = ${fmt(S.param[S.tipo].x0)} m.`); descrever(); }
+  if (arrastando?.tipo === 'carrinho') { if (arrastando.seguia) definirSeguir(true); status(`Carrinho ${arrastando.id}: posição inicial x₀ = ${fmt(movel(arrastando.id).x0)} m.`); descrever(); }
   arrastando = null; tela().classList.remove('is-arrastando'); kick();
 }
 tela().addEventListener('pointerup', soltar);
@@ -395,7 +529,7 @@ tela().addEventListener('wheel', (ev) => {
   kick();
 }, { passive: false });
 tela().addEventListener('keydown', (ev) => {
-  const p = S.param[S.tipo], passo = ev.shiftKey ? 1 : 0.1;
+  const p = ed()[ed().tipo], passo = ev.shiftKey ? 1 : 0.1;
   const acoes = {
     ArrowLeft: () => definir('x0', Math.round((p.x0 - passo) * 10) / 10), ArrowRight: () => definir('x0', Math.round((p.x0 + passo) * 10) / 10),
     '+': () => { vista.alvoFaixa /= 1.25; kick(); }, '=': () => { vista.alvoFaixa /= 1.25; kick(); }, '-': () => { vista.alvoFaixa *= 1.25; kick(); },
@@ -414,18 +548,22 @@ new MutationObserver(aoMudarTema).observe(body, { attributes: true, attributeFil
 addEventListener('pagehide', () => { cancelAnimationFrame(raf); raf = 0; });
 
 graficos = criarGraficos({
-  obter: () => ({ movel: movel(), op: opcoes(), duracao: S.duracao, t: S.t, tipo: S.tipo }),
-  irPara: (t) => { S.tocando = false; S.t = Math.min(S.duracao, Math.max(0, t)); rotuloTocar(); status(`Instante escolhido no gráfico: t = ${fmt(S.t)} s.`); descrever(); kick(); },
+  obter: () => ({ moveis: moveis(), op: opcoes(), duracao: S.duracao, t: S.t, foco: S.editando }),
+  irPara: (t) => irPara(t, `Instante escolhido no gráfico: t = ${fmt(Math.min(S.duracao, Math.max(0, t)))} s.`),
   avisar: status
 });
-lerPaleta(); recalcular(); ajustar(); mostrarQualidade();
-aplicarTipo(S.tipo);
-vista.cx = vista.alvoCx = estado().x;
+lerPaleta(); ajustar(); mostrarQualidade();
+aplicarModo(S.modo, { inicial: true });
+vista.cx = vista.alvoCx = estadoDe('A').x;
 $('mr').classList.add('is-pronto');
 
 /* gancho para testes automatizados (somente leitura e ações da própria interface) */
 window.__movimento = {
   get graficos() { return graficos.estado; },
-  get estado() { const e = estado(); return { tipo: S.tipo, t: S.t, tocando: S.tocando, x: e.x, v: e.v, a: e.a, x0: S.param[S.tipo].x0, v0: S.param[S.tipo].v0, duracao: S.duracao, faixa: vista.faixa, cx: vista.cx, seguir: S.seguir, em3D, nivel: qualidade.nivel }; },
-  irPara(t) { S.tocando = false; S.t = Math.min(S.duracao, Math.max(0, t)); rotuloTocar(); kick(); }
+  get estado() {
+    const e = estadoDe('A'), c = movel('A');
+    const B = S.modo === 'comparar' ? (() => { const b = estadoDe('B'), m = movel('B'); return { tipo: m.tipo, x: b.x, v: b.v, a: b.a, x0: m.x0, v0: m.v0 }; })() : null;
+    return { modo: S.modo, editando: S.editando, tipo: c.tipo, t: S.t, tocando: S.tocando, x: e.x, v: e.v, a: e.a, x0: c.x0, v0: c.v0, duracao: S.duracao, chegada: S.chegada, B, encontros: enc?.lista ?? [], faixa: vista.faixa, cx: vista.cx, seguir: S.seguir, em3D, nivel: qualidade.nivel };
+  },
+  irPara(t) { irPara(t); }
 };
