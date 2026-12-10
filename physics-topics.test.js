@@ -51,7 +51,7 @@ test("o piloto de Faraday aparece como 2D/3D e abre sua página própria",()=>{
 test("apenas tópicos com experimento existente recebem um link",()=>{
   const existing=topics.find((item)=>item.number===8);
   const planned=topics.find((item)=>item.number===7);
-  assert.match(physicsTopicCardMarkup(existing),/laboratorio-experimento\.html\?topico=mru/);
+  assert.match(physicsTopicCardMarkup(existing),/href="\/laboratorio-movimento-retilineo\/\?modo=mru"/);
   assert.doesNotMatch(physicsTopicCardMarkup(planned),/<a class="text-link"/);
 });
 

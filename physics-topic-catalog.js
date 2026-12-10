@@ -13,7 +13,9 @@ export function physicsTopicCardMarkup(topic) {
   const available=topic.implementationStatus==="implemented-awaiting-validation"&&/^[a-z0-9-]+$/.test(topic.linkedExperimentId||"");
   const state=available?"Simulação existente · aguardando validação":"Planejado";
   const cardClass=available?"is-existing":"is-planned";
-  const target=topic.linkedExperimentId==="faraday-induction"
+  const target=topic.linkedExperimentId==="mru"||topic.linkedExperimentId==="muv"
+    ?"/laboratorio-movimento-retilineo/?modo="+(topic.linkedExperimentId==="mru"?"mru":"mruv")
+    :topic.linkedExperimentId==="faraday-induction"
     ?"laboratorio-faraday.html"
     :topic.linkedExperimentId==="freefall"
       ?"laboratorio-queda-livre.html"

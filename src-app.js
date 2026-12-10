@@ -594,7 +594,7 @@ async function loadTeacherTools(root,user) {
 async function renderAdmin(user) {
   // painel novo (menu lateral e páginas); as ferramentas antigas continuam dentro de #admin-tools
   try {
-    const m=await import('/admin/painel/painel.js?v=painel-20261209-2');
+    const m=await import('/admin/painel/painel.js?v=painel-20261210-1');
     const root=m.montarPainel({supabase,user,main,h:{mensagemSegura,wireLogout}});
     await loadAdminTools(root,user);
     return;
@@ -638,7 +638,7 @@ async function renderAdminLaboratories(user) {
 }
 
 async function loadAdminLaboratoryRecords(root) {
-  const {laboratoryPublicationRecords,laboratoryPublicationSlugs}=await import('./laboratorio-publicacao.js?v=laboratory-publication-sync-20261023-1');
+  const {laboratoryPublicationRecords,laboratoryPublicationSlugs}=await import('./laboratorio-publicacao.js?v=laboratory-publication-sync-20261210-1');
   const {data:authData,error:authError}=await withDeadline(supabase.auth.getUser(),'A validação da conta de administrador demorou demais.');
   if(authError)throw authError;
   if(!authData.user?.id)throw new Error('Entre novamente na conta de administrador para gerenciar os laboratórios.');

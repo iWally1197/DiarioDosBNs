@@ -6,7 +6,7 @@ import "./questoes-data.js?v=questoes-sem-autoral-20261029-1";
   "use strict";
 
   let allQuestions = Array.isArray(window.DIARIO_QUESTIONS) ? window.DIARIO_QUESTIONS.flat(Infinity) : [];
-  const allowedLabs = new Set(["/laboratorio-mru/","/laboratorio-mruv/","/laboratorio-espelhos/","/laboratorio-magnetismo/"]);
+  const allowedLabs = new Set(["/laboratorio-movimento-retilineo/","/laboratorio-mru/","/laboratorio-mruv/","/laboratorio-espelhos/","/laboratorio-magnetismo/"]);
   const localQuestionFigures = {
     "419cde9d-839c-49c4-b111-a1d1cfd95f75":[{src:"/questoes/imagens/ita-misseis-2020.svg",alt:"Esquema didático do alvo em movimento e das trajetórias dos dois mísseis; fora de escala."}],
     "5513e8aa-0cae-4bc5-92ca-96f8b3311fe8":[{src:"/questoes/imagens/fuvest-ciclo-pv-2015.svg",alt:"Diagrama p-V do ciclo triangular descrito no enunciado."}],

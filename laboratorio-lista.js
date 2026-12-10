@@ -3,8 +3,8 @@
    (lab-antigo/labs.js): os mesmos laboratórios, na mesma ordem e com os mesmos endereços.
    Um laboratório aparece quando está liberado aqui (registro de publicação ou exceção abaixo)
    e publicado no painel administrativo (tabela "animations"); o de vetores fica sempre disponível. */
-import { experiments } from "./laboratorio-catalogo.js?v=mirror-catalog-tabs-20261023-1";
-import { laboratoryPublicationByExperimentId, laboratoryPublicationSlugs } from "./laboratorio-publicacao.js?v=laboratory-publication-sync-20261023-1";
+import { experiments } from "./laboratorio-catalogo.js?v=movimento-20261210-1";
+import { laboratoryPublicationByExperimentId, laboratoryPublicationSlugs } from "./laboratorio-publicacao.js?v=laboratory-publication-sync-20261210-1";
 
 export { laboratoryPublicationSlugs };
 
@@ -42,7 +42,7 @@ export function isPublishedCatalogExperiment(item, publishedSlugs) {
 }
 
 /* página onde a simulação de cada tópico funciona */
-export const experimentPageUrl = (id) => id === "lab-magnetic-field" ? "/laboratorio-magnetismo/" : id === "mru" ? "/laboratorio-mru/" : id === "muv" ? "/laboratorio-mruv/" : id === "freefall" ? "/laboratorio-queda-livre/" : id === "faraday-induction" ? "/laboratorio-faraday/" : `/laboratorio-experimento/?topico=${encodeURIComponent(id)}`;
+export const experimentPageUrl = (id) => id === "lab-magnetic-field" ? "/laboratorio-magnetismo/" : id === "movimento-retilineo" ? "/laboratorio-movimento-retilineo/" : id === "mru" ? "/laboratorio-movimento-retilineo/?modo=mru" : id === "muv" ? "/laboratorio-movimento-retilineo/?modo=mruv" : id === "freefall" ? "/laboratorio-queda-livre/" : id === "faraday-induction" ? "/laboratorio-faraday/" : `/laboratorio-experimento/?topico=${encodeURIComponent(id)}`;
 
 /* endereço usado por todos os atalhos (cartões do catálogo, central, mapa e objetos 3D) */
 export const labUrl = (item) => item.destination || experimentPageUrl(item.id);
@@ -57,6 +57,7 @@ export const labDiagrams = {
   "optics-convex-mirror": '<path d="M48 12q-19 26 0 52"/><path class="secondary" d="M14 39h30m0 0-6-6m6 6-6 6M52 25l20 14-20 14"/>',
   "lens-diverging": '<path d="M36 13q7 25 0 50m12-50q-7 25 0 50"/><path class="secondary" d="M10 39h25m0 0-6-6m6 6-6 6M49 39h25m-25-12-11-8m11 32-11 8"/>',
   projectile: '<path d="M12 56 Q39 4 72 37"/><circle cx="12" cy="56" r="3"/><circle class="secondary" cx="72" cy="37" r="4"/><path class="secondary" d="M16 57h62M16 59v-8"/>',
+  'movimento-retilineo': '<path d="M9 48h64"/><path d="m60 38 13 10-13 10"/><circle cx="24" cy="48" r="7"/><path class="secondary" d="M10 30c14-2 26-8 40-20"/>',
   mru: '<path d="M9 48h64"/><path d="m60 38 13 10-13 10"/><circle cx="24" cy="48" r="7"/><circle class="secondary" cx="49" cy="48" r="7"/>',
   muv: '<path d="M10 56 28 46l18-13 22-21"/><path class="secondary" d="M10 59h64M10 59V12"/>',
   "lab-vectors": '<path d="M43 65V11m0 0-5 8m5-8 5 8M12 39h62m0 0-8-5m8 5-8 5"/><path class="secondary" d="M21 57 61 23m0 0-1 10m1-10-10 1M21 57h40M21 57V23"/>'

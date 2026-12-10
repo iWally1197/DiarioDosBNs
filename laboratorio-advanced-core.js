@@ -28,7 +28,11 @@ function inclineAcceleration(angleDegrees) {
   return G * Math.sin(angle * Math.PI / 180);
 }
 
+/* o laboratório Movimento retilíneo tem página própria; no espaço de trabalho genérico ele usa o modelo do MRUV */
+const apelido = (id) => (id === "movimento-retilineo" ? "muv" : id);
+
 export function durationFor(id, p) {
+  id = apelido(id);
   switch (id) {
     case "mru":
     case "muv": return 40;
@@ -79,6 +83,7 @@ function collisionResult(p) {
 }
 
 export function stateAt(id, p, time = 0) {
+  id = apelido(id);
   const duration = durationFor(id, p);
   const t = duration > 0 ? Math.max(0, Math.min(duration, finite(time, "Tempo"))) : 0;
   switch (id) {
@@ -223,6 +228,7 @@ function line(id, p, time, yKey, yLabel, yUnit, count = 121) {
 }
 
 export function graphFor(id, p, time = 0, chart = "") {
+  id = apelido(id);
   if (["optics-reflection", "optics-refraction", "optics-concave-mirror", "optics-concave-parabolic-mirror", "optics-convex-mirror"].includes(id)) {
     if ((id === "optics-concave-mirror" || id === "optics-concave-parabolic-mirror") && chart === "image") {
       const radius = positive(p.radius, "Raio de curvatura");
@@ -339,6 +345,7 @@ export function graphFor(id, p, time = 0, chart = "") {
 }
 
 export function sampleValues(id, p, time = 0) {
+  id = apelido(id);
   const state = stateAt(id, p, time);
   return { ...state.values, time: state.time };
 }

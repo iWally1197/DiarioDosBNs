@@ -11,7 +11,7 @@ Você escreve o **núcleo físico** dos laboratórios: funções puras que receb
 
 - Site estático, HTML/CSS/JS puros com módulos ES, **sem build e sem npm de produção**. `package.json` só tem scripts de teste.
 - Padrão já usado e que deve ser seguido:
-  - `laboratorio-mru-core.js`, `laboratorio-mruv-core.js`, `laboratorio-core.js`, `laboratorio-advanced-core.js`, `laboratorio-optica-core.js`, `laboratorio-magnetismo-sim.js`, `physics-freefall-model.js`, `physics-faraday-model.js` → modelos puros.
+  - `laboratorio-movimento-retilineo/modelo.js`, `laboratorio-core.js`, `laboratorio-advanced-core.js`, `laboratorio-optica-core.js`, `laboratorio-magnetismo-sim.js`, `physics-freefall-model.js`, `physics-faraday-model.js` → modelos puros.
   - `laboratorio-quimica-experimentos-atomicos/fisica.js` é a referência de qualidade: constantes num objeto `K`, gerador aleatório com semente (`rng(seed)`), integrador de Boris para carga em campo E/B, fórmula fechada ao lado do integrador e testes que comparam os dois.
   - Testes ao lado do módulo: `*.test.js` / `*.test.mjs` com `node:test` e `node:assert/strict`. Rodar com `node --test <arquivo>` ou `npm run test:physics`.
 - Não há Math.js instalado. Use `Math` nativo; escreva funções pequenas de vetores (ou reaproveite `v3` de `/cosmos/engine.js` quando o módulo já depende dele). Não adicione biblioteca para álgebra simples.

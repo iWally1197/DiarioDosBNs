@@ -2,10 +2,10 @@
    Lista (tela de acesso rápido), mapa e objetos 3D usam a mesma lista e os mesmos endereços:
    os laboratórios da página /laboratorio/ (laboratorio-lista.js), filtrados pela mesma consulta
    de publicação do catálogo. Somente leitura: nada é gravado no banco. */
-import { allowedExperiments, isPublishedCatalogExperiment, labUrl, labDiagramSvg, laboratoryPublicationSlugs } from '../laboratorio-lista.js?v=central-20261201-1';
+import { allowedExperiments, isPublishedCatalogExperiment, labUrl, labDiagramSvg, laboratoryPublicationSlugs } from '../laboratorio-lista.js?v=central-20261210-1';
 import { supabaseConfig } from '../supabase-config.js';
 
-const SHORT = { mru: 'MRU', muv: 'MRUV', projectile: 'Lançamento oblíquo', 'optics-mirrors': 'Espelhos', 'lens-diverging': 'Lente divergente', 'lab-magnetic-field': 'Ímãs e eletroímãs', 'lab-vectors': 'Vetores' };
+const SHORT = { 'movimento-retilineo': 'Movimento retilíneo', mru: 'MRU', muv: 'MRUV', projectile: 'Lançamento oblíquo', 'optics-mirrors': 'Espelhos', 'lens-diverging': 'Lente divergente', 'lab-magnetic-field': 'Ímãs e eletroímãs', 'lab-vectors': 'Vetores' };
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const decorate = (item) => ({ id: item.id, title: item.title, short: SHORT[item.id] || String(item.title).split(' — ')[0], category: item.category, description: item.description, url: labUrl(item), symbol: item.symbol || '•', svg: labDiagramSvg(item.id) });
 

@@ -174,6 +174,8 @@ function generic(w, x, z, lab, assets) {
 
 /* ---------- estações ---------- */
 /* place(lab, i) devolve a posição { x, z } de cada estação no mundo (piso em y = FY) */
+MODELS['movimento-retilineo'] = MODELS.mru;
+
 export function buildLabStations(w, assets, labs, { place }) {
   const pos = labs.map((lab, i) => place(lab, i)), anim = [], rings = [], K = MODEL_SCALE;
   // coluna torneada que se abre num tampo largo (o modelo ampliado cabe nele)

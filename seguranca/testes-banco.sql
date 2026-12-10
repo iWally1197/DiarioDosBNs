@@ -701,3 +701,26 @@ begin
   execute 'reset role';
   raise exception 'RESULTADO (% falha(s)): %', falhas, r;
 end $$;
+
+-- Movimento retilíneo (10/12/2026). Precisa da migração 20261210120000. Transação sempre desfeita.
+do $$
+declare v_aluno uuid; n int; r text := ''; falhas int := 0;
+begin
+  select user_id into v_aluno from public.user_roles where role = 'aluno' and status = 'active' order by created_at limit 1;
+  delete from public.lab_usage where user_id = v_aluno and lab in ('movimento-retilineo', 'inventado-mr');
+  perform set_config('request.jwt.claims', json_build_object('sub', v_aluno, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  perform public.registrar_uso_laboratorio('movimento-retilineo'); perform public.registrar_uso_laboratorio('movimento-retilineo');
+  perform public.registrar_uso_laboratorio('inventado-mr');
+  execute 'reset role';
+  select coalesce(sum(visits), 0) into n from public.lab_usage where user_id = v_aluno and lab = 'movimento-retilineo';
+  if n = 1 then r := r || 'M1 OK uso do Movimento retilíneo registrado sem duplicar; '; else r := r || 'M1 FALHA visitas ' || n || '; '; falhas := falhas + 1; end if;
+  select count(*) into n from public.lab_usage where user_id = v_aluno and lab = 'inventado-mr';
+  if n = 0 then r := r || 'M2 OK nome fora da lista ignorado; '; else r := r || 'M2 FALHA aceitou nome inventado; '; falhas := falhas + 1; end if;
+  perform set_config('request.jwt.claims', '{"role":"anon"}', true);
+  execute 'set local role anon';
+  begin perform public.registrar_uso_laboratorio('movimento-retilineo'); r := r || 'M3 FALHA visitante executou; '; falhas := falhas + 1;
+  exception when insufficient_privilege then r := r || 'M3 OK visitante não registra uso; '; end;
+  execute 'reset role';
+  raise exception 'RESULTADO (% falha(s)): %', falhas, r;
+end $$;

@@ -5,7 +5,7 @@
    Monitoramento e Configurações são novos e leem o banco por funções que exigem administrador.
    Todo texto vindo do banco entra por textContent. */
 
-const VERSAO = 'painel-20261209-2';
+const VERSAO = 'painel-20261210-1';
 
 const ICONES = {
   painel: '<path d="M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z"/>',
@@ -406,7 +406,7 @@ export function montarPainel({ supabase, user, main, h }) {
   async function contarLaboratorios() {
     if (catalogoLabs) return catalogoLabs;
     try {
-      const [nav, mapa] = await Promise.all([import('/navegacao/navegacao.js?v=nav-20261208-2'), import('/navegacao/mapa-do-site.js?v=nav-20261204-2')]);
+      const [nav, mapa] = await Promise.all([import('/navegacao/navegacao.js?v=nav-20261210-1'), import('/navegacao/mapa-do-site.js?v=nav-20261210-1')]);
       const fisica = await nav.laboratoriosDeFisica();
       const quimica = Object.values(mapa.PAGINAS).filter((p) => p.pai === 'lab-quimica').length;
       catalogoLabs = { fisica: fisica.length, quimica, nomes: mapa.PAGINAS };

@@ -45,11 +45,11 @@ test("banco impede alteração direta por quem não é administrador",()=>{
 });
 
 test("aba Laboratórios conecta todos os nove experimentos gerenciáveis ao Supabase",()=>{
-  assert.deepEqual(laboratoryPublicationRecords.map((item)=>item.id),["mru","muv","projectile","optics-reflection","optics-concave-mirror","optics-concave-parabolic-mirror","optics-convex-mirror","lens-diverging","lab-magnetic-field"]);
+  assert.deepEqual(laboratoryPublicationRecords.map((item)=>item.id),["movimento-retilineo","projectile","optics-reflection","optics-concave-mirror","optics-concave-parabolic-mirror","optics-convex-mirror","lens-diverging","lab-magnetic-field"]);
   assert.deepEqual(experiments.filter((item)=>laboratoryPublicationRecords.some((record)=>record.id===item.id)).map((item)=>item.id),laboratoryPublicationRecords.map((item)=>item.id));
   assert.match(ui,/from\("animations"\)\.select\("slug"\)\.in\("slug", laboratoryPublicationSlugs\)/);
   assert.match(panel,/\.insert\(seeds\)/);
   assert.match(panel,/data-admin-lab-action/);
-  assert.match(app,/laboratorio-publicacao\.js\?v=laboratory-publication-sync-20261023-1/);
-  assert.match(ui,/laboratorio-publicacao\.js\?v=laboratory-publication-sync-20261023-1/);
+  assert.match(app,/laboratorio-publicacao\.js\?v=laboratory-publication-sync-20261210-1/);
+  assert.match(ui,/laboratorio-publicacao\.js\?v=laboratory-publication-sync-20261210-1/);
 });

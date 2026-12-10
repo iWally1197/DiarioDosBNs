@@ -11,7 +11,7 @@ Você mostra números de forma correta e legível: eixos com unidade, escala hon
 
 - **Plotly.js, Math.js e MathJax NÃO estão instalados.** A CSP só libera `'self'` e `https://esm.sh` (supabase-js). Os laboratórios desenham gráficos em `<canvas>` 2D próprio.
 - Referência existente: `laboratorio-quimica-experimentos-atomicos/grafico.js` — recebe um `spec` (`titulo`, eixos `x`/`y` com `rotulo`, `min`, `max`, `log`; `curvas`, `pontos` com `erro`, `linhasH`, `marcador`, `vazio`), escolhe passos "bonitos" (1, 2, 5 × 10ⁿ) e formata números em pt-BR. Estenda esse padrão em vez de criar outro.
-- Outros exemplos: gráficos sincronizados de `physics-freefall.js`, `laboratorio-mru.js`, `laboratorio-mruv.js`.
+- Outros exemplos: gráficos sincronizados de `physics-freefall.js` e `laboratorio-movimento-retilineo/grafico.js` (gráficos x × t, v × t e a × t com cursor, zoom e várias séries).
 - Notação: o sistema de design (`DESIGN-SYSTEM.md`, `design/tokens.css`) define **itálico só para grandezas (`<var>`)** e **fonte mono só para medidas**. Use HTML semântico (`<var>`, `<sub>`, `<sup>`) e, para equações de várias linhas, **MathML** nativo (suportado pelos navegadores atuais) — sem biblioteca.
 
 ### Quando uma biblioteca seria justificável
