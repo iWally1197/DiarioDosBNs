@@ -11,10 +11,10 @@
   <link rel="stylesheet" href="styles.css?v=agenda-20261209-1">
   <link rel="stylesheet" href="/design/tokens.css?v=ds2-20261209-1">
   <link rel="stylesheet" href="/design/componentes.css?v=ds2-20261209-1">
-  <link rel="stylesheet" href="laboratorio-movimento-retilineo/estilo.css?v=movimento-20261209-1">
+  <link rel="stylesheet" href="laboratorio-movimento-retilineo/estilo.css?v=movimento-20261210-1">
   <script src="script.js?v=menu-button-20261014-2" defer></script>
   <script src="quick-menu.js?v=nav-20261209-1" defer></script>
-  <script type="module" src="laboratorio-movimento-retilineo/app.js?v=movimento-20261209-1"></script>
+  <script type="module" src="laboratorio-movimento-retilineo/app.js?v=movimento-20261210-1"></script>
   <script type="module" src="src-app.js?v=atividade-20261209-1"></script>
   <script defer data-diario-accessibility="true" src="accessibility.js?v=accessibility-20261013-1"></script>
 <!-- ds:start --><script>try{var d=document.documentElement;if(!d.dataset.theme){d.dataset.theme=localStorage.getItem('diario-bns-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}}catch(e){}</script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=JetBrains+Mono:wght@400;500&display=swap" media="print" data-fonte-assincrona><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=JetBrains+Mono:wght@400;500&display=swap"></noscript><link rel="stylesheet" href="/ds.css?v=caderno-20261204-1"><script defer src="/ds.js?v=fix-20261208-1"></script><link rel="stylesheet" href="/navegacao/navegacao.css?v=nav-20261209-1"><script type="module" src="/navegacao/navegacao.js?v=nav-20261209-1"></script><!-- ds:end -->
@@ -131,6 +131,54 @@
           </section>
         </aside>
       </div>
+
+      <figure class="bn-figura mr-graficos-fig" id="mr-graficos" aria-labelledby="mr-g-titulo">
+        <div class="bn-figura-barra mr-barra" role="toolbar" aria-label="Gráficos">
+          <button type="button" class="bn-botao-icone mr-texto-botao" id="mr-g-completa" aria-pressed="true" aria-label="Mostrar a curva completa do experimento" title="Curva do experimento inteiro, tracejada"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19c4-1 6-5 8-9s5-6 10-6" stroke-dasharray="3 3"/></svg><span class="mr-txt">Curva completa</span></button>
+          <button type="button" class="bn-botao-icone mr-texto-botao" id="mr-g-analise" aria-pressed="false" aria-label="Mostrar inclinação e área" title="Tangente no gráfico da posição e área sob os gráficos da velocidade e da aceleração"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18M3 20 19 6M13 11.5V20"/></svg><span class="mr-txt">Inclinação e área</span></button>
+          <span class="bn-espaco"></span>
+          <button type="button" class="bn-botao-icone" id="mr-g-reduzir" aria-label="Mostrar mais tempo nos gráficos" title="Mostrar mais tempo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5M8 11h6"/></svg></button>
+          <button type="button" class="bn-botao-icone" id="mr-g-ampliar" aria-label="Ampliar o tempo nos gráficos" title="Ampliar o tempo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5M8 11h6M11 8v6"/></svg></button>
+          <button type="button" class="bn-botao-icone mr-texto-botao" id="mr-g-restaurar" aria-label="Mostrar o experimento inteiro nos gráficos" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg><span class="mr-txt">Tempo inteiro</span></button>
+        </div>
+        <div class="mr-graficos">
+          <section class="mr-g" aria-labelledby="mr-g-x-t">
+            <h3 id="mr-g-x-t">Posição × tempo</h3>
+            <canvas id="mr-g-x" tabindex="0" role="img" aria-label="Gráfico da posição x, em metros, em função do tempo t, em segundos" aria-describedby="mr-g-x-resumo mr-g-instrucoes"></canvas>
+            <p class="mr-g-resumo" id="mr-g-x-resumo"></p>
+            <p class="mr-g-analise" id="mr-g-x-analise" hidden></p>
+          </section>
+          <section class="mr-g" aria-labelledby="mr-g-v-t">
+            <h3 id="mr-g-v-t">Velocidade × tempo</h3>
+            <canvas id="mr-g-v" tabindex="0" role="img" aria-label="Gráfico da velocidade v, em metros por segundo, em função do tempo t, em segundos" aria-describedby="mr-g-v-resumo mr-g-instrucoes"></canvas>
+            <p class="mr-g-resumo" id="mr-g-v-resumo"></p>
+            <p class="mr-g-analise" id="mr-g-v-analise" hidden></p>
+          </section>
+          <section class="mr-g" aria-labelledby="mr-g-a-t">
+            <h3 id="mr-g-a-t">Aceleração × tempo</h3>
+            <canvas id="mr-g-a" tabindex="0" role="img" aria-label="Gráfico da aceleração a, em metros por segundo ao quadrado, em função do tempo t, em segundos" aria-describedby="mr-g-a-resumo mr-g-instrucoes"></canvas>
+            <p class="mr-g-resumo" id="mr-g-a-resumo"></p>
+            <p class="mr-g-analise" id="mr-g-a-analise" hidden></p>
+          </section>
+        </div>
+        <details class="mr-tabela" id="mr-tabela-det">
+          <summary>Ver os dados dos gráficos em tabela</summary>
+          <p class="mr-tabela-passo" id="mr-tabela-passo"></p>
+          <div class="mr-tabela-rolagem" tabindex="0" role="region" aria-label="Tabela dos gráficos">
+            <table>
+              <caption class="sr-only">Tempo, posição, velocidade e aceleração do carrinho A</caption>
+              <thead><tr><th scope="col"><var>t</var> (s)</th><th scope="col"><var>x</var> (m)</th><th scope="col"><var>v</var> (m/s)</th><th scope="col"><var>a</var> (m/s²)</th></tr></thead>
+              <tbody id="mr-tabela-corpo"></tbody>
+            </table>
+          </div>
+        </details>
+        <figcaption class="bn-figura-legenda">
+          <span class="bn-rotulo">Fig. 2</span>
+          <strong id="mr-g-titulo">Gráficos do movimento</strong>
+          <p>Os três gráficos usam as mesmas equações e o mesmo relógio da pista: o ponto dourado é o instante atual. Clique num gráfico para levar o carrinho até aquele instante. Para ampliar o tempo, use os botões de lupa, a pinça ou Ctrl + roda do mouse; ampliado, arraste para os lados.</p>
+        </figcaption>
+      </figure>
+      <p class="sr-only" id="mr-g-instrucoes">Com o foco num gráfico: setas esquerda e direita mudam o instante em 0,1 segundo (com Shift, 1 segundo); mais e menos ampliam e reduzem o tempo; zero mostra o experimento inteiro.</p>
 
       <div class="bn-nota mr-nota">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10h.01"/></svg>

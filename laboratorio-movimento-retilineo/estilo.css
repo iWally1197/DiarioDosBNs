@@ -120,3 +120,26 @@ html body #mr .mr-entrada input:disabled { opacity: 0.6; cursor: not-allowed; }
   #mr .mr-tocar { min-inline-size: 0; flex: 1; }
   .mr-campo-linha { grid-template-columns: 7rem minmax(0, 1fr); }
 }
+
+/* ---------- gráficos (Fig. 2) ---------- */
+.mr-graficos-fig { margin-block-start: var(--bn-esp-5); }
+.mr-graficos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--bn-esp-5); padding: var(--bn-esp-4); }
+@media (max-width: 1199px) { .mr-graficos { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); } }
+.mr-g { display: grid; gap: var(--bn-esp-2); align-content: start; min-inline-size: 0; }
+#mr .mr-g h3 { font-family: var(--bn-fonte-texto); font-size: var(--bn-fs-corpo); font-weight: var(--bn-peso-forte); line-height: var(--bn-lh-compacto); letter-spacing: 0; color: var(--bn-texto); }
+.mr-g canvas { display: block; inline-size: 100%; block-size: 220px; border-radius: var(--bn-raio-2); background: var(--bn-superficie); cursor: crosshair; touch-action: pan-y; outline: none; }
+.mr-g canvas:focus-visible { box-shadow: 0 0 0 var(--bn-foco-largura) var(--bn-foco); }
+.mr-g-resumo { font-size: var(--bn-fs-pequeno); line-height: var(--bn-lh-corpo); color: var(--bn-texto-2); }
+.mr-g-analise { font-size: var(--bn-fs-pequeno); line-height: var(--bn-lh-corpo); color: var(--bn-texto); padding: var(--bn-esp-2) var(--bn-esp-3); border-radius: var(--bn-raio-2); background: var(--bn-fundo-2); }
+.mr-g-analise[hidden] { display: none; }
+.mr-barra .bn-botao-icone:disabled { opacity: 0.45; cursor: default; }
+.mr-tabela { padding: 0 var(--bn-esp-4) var(--bn-esp-4); }
+.mr-tabela summary { display: flex; align-items: center; min-block-size: var(--bn-alvo); font-size: var(--bn-fs-pequeno); font-weight: var(--bn-peso-forte); color: var(--bn-texto); cursor: pointer; }
+.mr-tabela-passo { margin-block-end: var(--bn-esp-2); font-size: var(--bn-fs-pequeno); color: var(--bn-texto-2); }
+.mr-tabela-rolagem { max-block-size: 360px; overflow: auto; border: var(--bn-borda-largura) solid var(--bn-borda); border-radius: var(--bn-raio-2); }
+.mr-tabela-rolagem:focus-visible { outline: var(--bn-foco-largura) solid var(--bn-foco); }
+.mr-tabela table { inline-size: 100%; border-collapse: collapse; font-size: var(--bn-fs-pequeno); }
+.mr-tabela th, .mr-tabela td { padding: var(--bn-esp-2) var(--bn-esp-3); text-align: end; border-block-end: var(--bn-borda-largura) solid var(--bn-borda); font-family: var(--bn-fonte-dados); font-variant-numeric: tabular-nums; }
+.mr-tabela thead th { position: sticky; inset-block-start: 0; background: var(--bn-superficie-2); font-family: var(--bn-fonte-texto); font-weight: var(--bn-peso-forte); color: var(--bn-texto); }
+.mr-tabela tbody th { font-weight: var(--bn-peso-normal); color: var(--bn-texto-2); }
+@media (max-width: 599px) { .mr-g canvas { block-size: 200px; } .mr-graficos { padding: var(--bn-esp-3); gap: var(--bn-esp-4); } }

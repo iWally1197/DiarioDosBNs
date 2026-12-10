@@ -1,11 +1,12 @@
 /* Diário dos BNs — laboratório de Movimento retilíneo (MRU e MRUV).
    Fonte única dos números: modelo.js. A cena, os indicadores (e, nas próximas etapas, gráficos e
    tabela) leem o mesmo estado no mesmo instante t. Desenha só quando algo muda. */
-import * as M from './modelo.js?v=movimento-20261209-1';
-import { Vista, FAIXA_PADRAO, FAIXA_MIN } from './vista.js?v=movimento-20261209-1';
-import { Cena3D, corHex, linear, mistura } from './cena3d.js?v=movimento-20261209-1';
-import { Cena2D } from './cena2d.js?v=movimento-20261209-1';
+import * as M from './modelo.js?v=movimento-20261210-1';
+import { Vista, FAIXA_PADRAO, FAIXA_MIN } from './vista.js?v=movimento-20261210-1';
+import { Cena3D, corHex, linear, mistura } from './cena3d.js?v=movimento-20261210-1';
+import { Cena2D } from './cena2d.js?v=movimento-20261210-1';
 import { ControleQualidade } from '../laboratorio-3d/qualidade.js?v=lab3d-20261209-2';
+import { criarGraficos } from './graficos.js?v=movimento-20261210-1';
 
 const $ = (id) => document.getElementById(id);
 const raiz = document.documentElement, body = document.body;
@@ -32,7 +33,8 @@ try { const m = new URLSearchParams(location.search).get('modo'); if (m === 'mru
 const movel = () => ({ id: 'A', tipo: S.tipo, ...S.param[S.tipo], a: S.tipo === 'mru' ? 0 : S.param.mruv.a });
 const opcoes = () => ({ frenagem: S.tipo === 'mruv' && S.frenagem });
 let ext = null; // extremos de x, v e a no experimento (escala das setas e enquadramento)
-function recalcular() { ext = M.extremos(movel(), S.duracao, opcoes()); }
+let graficos = null;
+function recalcular() { ext = M.extremos(movel(), S.duracao, opcoes()); graficos?.reiniciar(); }
 
 /* ---------------- palco: cena 3D, ou 2D se não houver WebGL2 ---------------- */
 const canvas = $('mr-canvas'), palco = $('mr-palco'), rotulos = $('mr-rotulos');
@@ -105,6 +107,7 @@ function quadro(agora) {
   const camMexe = vista.passo(dt, reduzido());
   desenhar(e);
   atualizarLeituras(e);
+  try { graficos?.atualizar(); } catch (erro) { console.error('[movimento] gráficos:', erro); } // um erro nos gráficos não para a pista
   const continua = S.tocando || camMexe || !!arrastando;
   if (em3D) qualidade.desenhou(agora, continua);
   if (continua) raf = requestAnimationFrame(quadro);
@@ -151,7 +154,7 @@ function posicionarRotulos(e, m) {
 function colocarSeta(el, p, esquerda, visivel) {
   if (!visivel || p.atras) { el.hidden = true; return; }
   el.hidden = false;
-  const larg = el.offsetWidth || 90;
+  const larg = el.textContent.length * 7.3 + 14; // fonte mono de 12 px: estimar evita medir (que forçaria o layout a cada quadro)
   let x = esquerda ? p.x - 12 - larg : p.x + 12;
   x = Math.max(4, Math.min(vista.w - larg - 4, x));
   el.style.transform = `translate(${Math.round(x)}px, ${Math.round(p.y)}px)`;
@@ -405,10 +408,16 @@ tela().addEventListener('keydown', (ev) => {
 /* ---------------- ciclo de vida ---------------- */
 new ResizeObserver(() => { ajustar(); kick(); }).observe(palco);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(); });
-new MutationObserver(() => { lerPaleta(); kick(); }).observe(raiz, { attributes: true, attributeFilter: ['data-theme', 'class'] });
-new MutationObserver(() => { lerPaleta(); kick(); }).observe(body, { attributes: true, attributeFilter: ['class'] });
+const aoMudarTema = () => { lerPaleta(); graficos?.tema(); kick(); };
+new MutationObserver(aoMudarTema).observe(raiz, { attributes: true, attributeFilter: ['data-theme', 'class'] });
+new MutationObserver(aoMudarTema).observe(body, { attributes: true, attributeFilter: ['class'] });
 addEventListener('pagehide', () => { cancelAnimationFrame(raf); raf = 0; });
 
+graficos = criarGraficos({
+  obter: () => ({ movel: movel(), op: opcoes(), duracao: S.duracao, t: S.t, tipo: S.tipo }),
+  irPara: (t) => { S.tocando = false; S.t = Math.min(S.duracao, Math.max(0, t)); rotuloTocar(); status(`Instante escolhido no gráfico: t = ${fmt(S.t)} s.`); descrever(); kick(); },
+  avisar: status
+});
 lerPaleta(); recalcular(); ajustar(); mostrarQualidade();
 aplicarTipo(S.tipo);
 vista.cx = vista.alvoCx = estado().x;
@@ -416,6 +425,7 @@ $('mr').classList.add('is-pronto');
 
 /* gancho para testes automatizados (somente leitura e ações da própria interface) */
 window.__movimento = {
+  get graficos() { return graficos.estado; },
   get estado() { const e = estado(); return { tipo: S.tipo, t: S.t, tocando: S.tocando, x: e.x, v: e.v, a: e.a, x0: S.param[S.tipo].x0, v0: S.param[S.tipo].v0, duracao: S.duracao, faixa: vista.faixa, cx: vista.cx, seguir: S.seguir, em3D, nivel: qualidade.nivel }; },
   irPara(t) { S.tocando = false; S.t = Math.min(S.duracao, Math.max(0, t)); rotuloTocar(); kick(); }
 };

@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const ler = (p) => readFile(new URL(p, import.meta.url), 'utf8');
-const VERSAO = 'movimento-20261209-1';
-const ARQUIVOS = ['app.js', 'cena3d.js', 'cena2d.js', 'vista.js', 'modelo.js'];
+const VERSAO = 'movimento-20261210-1';
+const ARQUIVOS = ['app.js', 'cena3d.js', 'cena2d.js', 'vista.js', 'modelo.js', 'grafico.js', 'graficos.js'];
 
 test('as duas cópias da página são iguais e carregam o laboratório na versão atual', async () => {
   const a = await ler('./index.html'), b = await ler('../laboratorio-movimento-retilineo.html');
@@ -27,7 +27,7 @@ test('importações internas com a mesma versão', async () => {
 });
 
 test('todo id usado pelo app existe na página', async () => {
-  const html = await ler('./index.html'), app = await ler('./app.js');
+  const html = await ler('./index.html'), app = (await ler('./app.js')) + (await ler('./graficos.js'));
   const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
   const usados = new Set([...app.matchAll(/\$\('([\w-]+)'\)/g)].map((m) => m[1]));
   for (const k of ['x0', 'v0', 'a', 'duracao']) for (const suf of ['', '-faixa', '-erro']) usados.add(`mr-${k}${suf}`);
