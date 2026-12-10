@@ -10,7 +10,8 @@
     "test:seguranca": "node --test seguranca/seguranca.test.mjs",
     "seguranca": "node ferramentas/seguranca/segredos.mjs --historico && node ferramentas/seguranca/auditar.mjs && node ferramentas/seguranca/sbom.mjs --verificar && node --test seguranca/seguranca.test.mjs",
     "test:design": "node --test design/design.test.mjs",
-    "test:lab3d": "node --test laboratorio-3d/qualidade.test.mjs"
+    "test:lab3d": "node --test laboratorio-3d/qualidade.test.mjs",
+    "test:movimento": "node --test laboratorio-movimento-retilineo/modelo.test.mjs"
   },
   "engines": {
     "node": ">=20"
