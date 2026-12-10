@@ -4,7 +4,7 @@
    qualquer zoom; por isso o carrinho aparece fora de escala, e a legenda avisa. A posição física
    é sempre a do ponto de referência (centro do carrinho), marcado sobre a pista. */
 
-import { m4 } from '../cosmos/engine.js?v=movimento-20261210-3';
+import { m4 } from '../cosmos/engine.js?v=movimento-20261210-4';
 
 export const FAIXA_PADRAO = 14;           // m visíveis na largura do palco
 export const FAIXA_MIN = 3, FAIXA_MAX = 600;

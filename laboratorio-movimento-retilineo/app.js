@@ -2,13 +2,14 @@
    Fonte única dos números: modelo.js. A pista, as leituras, os gráficos e a tabela leem o mesmo estado
    no mesmo instante t. Modos: Explorar (carrinho A) e Comparar (carrinhos A e B, cada um com seu tipo
    de movimento). Desenha só quando algo muda. */
-import * as M from './modelo.js?v=movimento-20261210-3';
-import { Vista, FAIXA_PADRAO, FAIXA_MIN } from './vista.js?v=movimento-20261210-3';
-import { Cena3D, corHex, linear, mistura } from './cena3d.js?v=movimento-20261210-3';
-import { Cena2D } from './cena2d.js?v=movimento-20261210-3';
+import * as M from './modelo.js?v=movimento-20261210-4';
+import { Vista, FAIXA_PADRAO, FAIXA_MIN } from './vista.js?v=movimento-20261210-4';
+import { Cena3D, corHex, linear, mistura } from './cena3d.js?v=movimento-20261210-4';
+import { Cena2D } from './cena2d.js?v=movimento-20261210-4';
 import { ControleQualidade } from '../laboratorio-3d/qualidade.js?v=lab3d-20261209-2';
-import { criarGraficos } from './graficos.js?v=movimento-20261210-3';
-import { criarInstrumentos, parametrosParaConfig } from './instrumentos.js?v=movimento-20261210-3';
+import { criarGraficos } from './graficos.js?v=movimento-20261210-4';
+import { criarInstrumentos, parametrosParaConfig } from './instrumentos.js?v=movimento-20261210-4';
+import { criarAprendizagem } from './aprendizagem.js?v=movimento-20261210-4';
 
 const $ = (id) => document.getElementById(id);
 const raiz = document.documentElement, body = document.body;
@@ -35,7 +36,7 @@ const PADRAO = {
 };
 const S = {
   modo: 'explorar', editando: 'A', carros: copia(PADRAO.carros), duracao: PADRAO.duracao, frenagem: false, chegada: PADRAO.chegada,
-  sensores: PADRAO.sensores.slice(), verSensores: true, unidade: 'ms', repetir: false,
+  guiado: false, pararEm: null, sensores: PADRAO.sensores.slice(), verSensores: true, unidade: 'ms', repetir: false,
   t: 0, tocando: false, ritmo: 1, seguir: true, vetores: { v: true, a: true }
 };
 /** aplica uma configuração já validada (do endereço, do link ou do salvo no dispositivo) */
@@ -67,7 +68,7 @@ const ed = () => S.carros[S.editando];
 const opcoes = () => ({ frenagem: S.frenagem && moveis().some((m) => m.tipo === 'mruv') });
 const estadoDe = (id, t = S.t) => M.estado(movel(id), t, opcoes());
 
-let ext = null, enc = null, graficos = null, instrumentos = null;
+let ext = null, enc = null, graficos = null, instrumentos = null, aprendizagem = null;
 /* extremos (escala comum das setas e enquadramento) e encontros: mudam só com o experimento */
 function recalcular() {
   const op = opcoes(), es = moveis().map((m) => M.extremos(m, S.duracao, op));
@@ -138,7 +139,8 @@ function quadro(agora) {
   const dt = Math.min(0.1, Math.max(0, (agora - tAnterior) / 1000)); tAnterior = agora;
   if (S.tocando) {
     S.t = Math.min(S.duracao, S.t + dt * S.ritmo);
-    if (S.t >= S.duracao) { if (S.repetir) S.t = 0; else terminar(); }
+    if (S.pararEm !== null && S.t >= S.pararEm) { S.t = S.pararEm; S.pararEm = null; pausar(`Parado em t = ${fmt(S.t)} s.`); }
+    else if (S.t >= S.duracao) { if (S.repetir) S.t = 0; else terminar(); }
   }
   const es = Object.fromEntries(ids().map((id) => [id, estadoDe(id)]));
   if (S.seguir && !arrastando) seguir(es);
@@ -298,12 +300,12 @@ function rotuloTocar() {
 }
 function tocar() {
   if (S.t >= S.duracao - 1e-9) S.t = 0;
-  S.tocando = true; rotuloTocar(); status('Movimento em andamento.'); kick();
+  S.pararEm = null; S.tocando = true; rotuloTocar(); status('Movimento em andamento.'); kick();
 }
-function pausar(msg = 'Pausado.') { S.tocando = false; rotuloTocar(); status(msg); descrever(); kick(); }
+function pausar(msg = 'Pausado.') { S.tocando = false; S.pararEm = null; rotuloTocar(); status(msg); descrever(); kick(); }
 function terminar() { S.t = S.duracao; S.tocando = false; rotuloTocar(); status(`Fim do experimento em t = ${fmt(S.duracao)} s.`); descrever('Fim do experimento. '); }
-function reiniciar() { S.tocando = false; S.t = 0; rotuloTocar(); status('De volta ao instante zero.'); descrever(); kick(); }
-function irPara(t, msg) { S.tocando = false; S.t = Math.min(S.duracao, Math.max(0, t)); rotuloTocar(); if (msg) status(msg); descrever(); kick(); }
+function reiniciar() { S.tocando = false; S.pararEm = null; S.t = 0; rotuloTocar(); status('De volta ao instante zero.'); descrever(); kick(); }
+function irPara(t, msg) { S.tocando = false; S.pararEm = null; S.t = Math.min(S.duracao, Math.max(0, t)); rotuloTocar(); if (msg) status(msg); descrever(); kick(); }
 function status(msg) { $('mr-status').textContent = msg; }
 /** depois de mudar o experimento: volta ao instante zero e atualiza tudo que depende dele */
 function experimentoMudou() { S.tocando = false; S.t = 0; recalcular(); rotuloTocar(); equacoes(); resumoComparacao(); instrumentos?.reiniciar(); descrever(); kick(); }
@@ -347,17 +349,31 @@ const marcarUnidade = grupoEscolha([...document.querySelectorAll('[data-mr-unida
 const marcarModo = grupoEscolha([...document.querySelectorAll('[data-mr-modo]')], 'mrModo', (v, o) => aplicarModo(v, o));
 
 /* ---------------- modo: Explorar / Comparar ---------------- */
-function aplicarModo(modo, { foco = false, inicial = false } = {}) {
-  S.modo = modo; marcarModo(modo, foco);
-  const comparar = modo === 'comparar';
-  $('mr').dataset.modo = modo;
+/** escolha nas abas do topo: Explorar, Comparar ou Experimentos guiados */
+function aplicarModo(modo, { foco = false, inicial = false, exp } = {}) {
+  marcarModo(modo, foco);
+  if (modo === 'guiado') {
+    S.guiado = true; mostrarGuia();
+    aprendizagem.abrir(exp); // carrega o experimento, que decide se há um ou dois carrinhos
+    if (!inicial) $('mr-guia').scrollIntoView({ block: 'nearest' });
+    return;
+  }
+  const vinhaDoGuia = S.guiado;
+  S.guiado = false; aprendizagem?.fechar(); mostrarGuia();
+  if (vinhaDoGuia && modo === 'explorar' && S.modo === 'comparar') S.carros = copia(PADRAO.carros);
+  S.modo = modo; aplicarLab();
+  try { const u = new URL(location.href); if (modo === 'comparar') u.searchParams.set('aba', 'comparar'); else u.searchParams.delete('aba'); history.replaceState(null, '', u); } catch {}
+  if (!inicial) { enquadrarPadrao(); status(modo === 'comparar' ? 'Comparar: os carrinhos A e B andam ao mesmo tempo, em faixas paralelas da pista.' : 'Explorar: um carrinho na pista.'); }
+}
+function mostrarGuia() { for (const el of document.querySelectorAll('[data-so-guiado]')) el.hidden = !S.guiado; $('mr').dataset.guiado = String(S.guiado); }
+/** mostra um ou dois carrinhos conforme S.modo e recomeça o experimento */
+function aplicarLab() {
+  const comparar = S.modo === 'comparar';
+  $('mr').dataset.modo = S.modo;
   for (const el of document.querySelectorAll('[data-so-comparar]')) el.hidden = !comparar;
   for (const el of document.querySelectorAll('[data-so-explorar]')) el.hidden = comparar;
   if (!comparar && S.editando === 'B') editar('A');
-  try { const u = new URL(location.href); if (comparar) u.searchParams.set('aba', 'comparar'); else u.searchParams.delete('aba'); history.replaceState(null, '', u); } catch {}
   experimentoMudou(); atualizarEditando();
-  if (!inicial) enquadrarPadrao();
-  if (!inicial) status(comparar ? 'Comparar: os carrinhos A e B andam ao mesmo tempo, em faixas paralelas da pista.' : 'Explorar: um carrinho na pista.');
 }
 function editar(id, { foco = false } = {}) {
   S.editando = id; marcarEditando(id, foco); atualizarEditando();
@@ -592,12 +608,26 @@ graficos = criarGraficos({
 instrumentos = criarInstrumentos({
   obter: () => ({ moveis: moveis(), op: opcoes(), duracao: S.duracao, t: S.t, modo: S.modo }),
   config: configAtual,
-  aplicarConfig: (c) => { S.carros = copia(PADRAO.carros); carregarConfig(c); aplicarModo(S.modo, { inicial: true }); enquadrarPadrao(); },
+  aplicarConfig: (c) => aplicarConfig(c),
   sensores: () => S.sensores, definirSensores: (s) => { S.sensores = s; kick(); },
   vel, fmt, avisar: status
 });
+/** carrega uma configuração completa (salvo, experimento guiado, desafio ou exemplo); o que faltar volta ao padrão */
+function aplicarConfig(c, { editar: id = 'A' } = {}) {
+  Object.assign(S, { carros: copia(PADRAO.carros), duracao: PADRAO.duracao, frenagem: false, chegada: PADRAO.chegada, sensores: PADRAO.sensores.slice(), pararEm: null });
+  carregarConfig(c);
+  if (!S.guiado) { marcarModo(S.modo); try { const u = new URL(location.href); if (S.modo === 'comparar') u.searchParams.set('aba', 'comparar'); else u.searchParams.delete('aba'); history.replaceState(null, '', u); } catch {} }
+  aplicarLab(); editar(S.modo === 'comparar' ? id : 'A'); enquadrarPadrao();
+}
+aprendizagem = criarAprendizagem({
+  aplicarConfig,
+  leitura: () => ({ moveis: moveis(), op: opcoes(), duracao: S.duracao, sensores: S.sensores.slice() }),
+  rodarAte: (t) => { S.t = 0; S.pararEm = Math.min(t, S.duracao); if (S.pararEm >= S.duracao) S.pararEm = null; S.tocando = true; rotuloTocar(); status('Movimento em andamento.'); kick(); },
+  mostrarCompleta: (v) => graficos.mostrarCompleta(v),
+  avisar: status
+});
 lerPaleta(); ajustar(); mostrarQualidade();
-aplicarModo(S.modo, { inicial: true });
+{ const q = new URLSearchParams(location.search); if (q.get('aba') === 'guiado') aplicarModo('guiado', { inicial: true, exp: q.get('exp') }); else aplicarModo(S.modo, { inicial: true }); }
 vista.cx = vista.alvoCx = estadoDe('A').x;
 $('mr').classList.add('is-pronto');
 
@@ -607,7 +637,7 @@ window.__movimento = {
   get estado() {
     const e = estadoDe('A'), c = movel('A');
     const B = S.modo === 'comparar' ? (() => { const b = estadoDe('B'), m = movel('B'); return { tipo: m.tipo, x: b.x, v: b.v, a: b.a, x0: m.x0, v0: m.v0 }; })() : null;
-    return { modo: S.modo, editando: S.editando, sensores: S.sensores.slice(), unidade: S.unidade, repetir: S.repetir, registro: instrumentos.registro, tipo: c.tipo, t: S.t, tocando: S.tocando, x: e.x, v: e.v, a: e.a, x0: c.x0, v0: c.v0, duracao: S.duracao, chegada: S.chegada, B, encontros: enc?.lista ?? [], faixa: vista.faixa, cx: vista.cx, seguir: S.seguir, em3D, nivel: qualidade.nivel };
+    return { modo: S.modo, guiado: S.guiado, guia: aprendizagem.estado, editando: S.editando, sensores: S.sensores.slice(), unidade: S.unidade, repetir: S.repetir, registro: instrumentos.registro, tipo: c.tipo, t: S.t, tocando: S.tocando, x: e.x, v: e.v, a: e.a, x0: c.x0, v0: c.v0, duracao: S.duracao, chegada: S.chegada, B, encontros: enc?.lista ?? [], faixa: vista.faixa, cx: vista.cx, seguir: S.seguir, em3D, nivel: qualidade.nivel };
   },
   irPara(t) { irPara(t); }
 };

@@ -11,10 +11,10 @@
   <link rel="stylesheet" href="styles.css?v=agenda-20261209-1">
   <link rel="stylesheet" href="/design/tokens.css?v=ds2-20261209-1">
   <link rel="stylesheet" href="/design/componentes.css?v=ds2-20261209-1">
-  <link rel="stylesheet" href="laboratorio-movimento-retilineo/estilo.css?v=movimento-20261210-3">
+  <link rel="stylesheet" href="laboratorio-movimento-retilineo/estilo.css?v=movimento-20261210-4">
   <script src="script.js?v=menu-button-20261014-2" defer></script>
   <script src="quick-menu.js?v=nav-20261209-1" defer></script>
-  <script type="module" src="laboratorio-movimento-retilineo/app.js?v=movimento-20261210-3"></script>
+  <script type="module" src="laboratorio-movimento-retilineo/app.js?v=movimento-20261210-4"></script>
   <script type="module" src="src-app.js?v=atividade-20261209-1"></script>
   <script defer data-diario-accessibility="true" src="accessibility.js?v=accessibility-20261013-1"></script>
 <!-- ds:start --><script>try{var d=document.documentElement;if(!d.dataset.theme){d.dataset.theme=localStorage.getItem('diario-bns-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}}catch(e){}</script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=JetBrains+Mono:wght@400;500&display=swap" media="print" data-fonte-assincrona><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=JetBrains+Mono:wght@400;500&display=swap"></noscript><link rel="stylesheet" href="/ds.css?v=caderno-20261204-1"><script defer src="/ds.js?v=fix-20261208-1"></script><link rel="stylesheet" href="/navegacao/navegacao.css?v=nav-20261209-1"><script type="module" src="/navegacao/navegacao.js?v=nav-20261209-1"></script><!-- ds:end -->
@@ -40,8 +40,45 @@
         <div class="bn-segmentado mr-modo" role="radiogroup" aria-label="Modo do laboratório">
           <button type="button" role="radio" data-mr-modo="explorar" aria-checked="true" tabindex="0"><b>Explorar</b><small>um carrinho</small></button>
           <button type="button" role="radio" data-mr-modo="comparar" aria-checked="false" tabindex="-1"><b>Comparar A × B</b><small>dois carrinhos</small></button>
+          <button type="button" role="radio" data-mr-modo="guiado" aria-checked="false" tabindex="-1"><b>Guiado</b><small>prever e conferir</small></button>
         </div>
       </header>
+
+      <section class="mr-guia" id="mr-guia" aria-labelledby="mr-guia-t" data-so-guiado hidden>
+        <div class="mr-guia-topo">
+          <h2 id="mr-guia-t">Experimento guiado</h2>
+          <label class="mr-guia-escolha"><span class="sr-only">Escolher o experimento</span><select id="mr-guia-lista"></select></label>
+          <span class="mr-guia-posicao" id="mr-guia-posicao"></span>
+        </div>
+        <ol class="mr-guia-etapas" aria-label="Etapas">
+          <li data-mr-etapa="prever"><b>1</b> Prever</li>
+          <li data-mr-etapa="observar"><b>2</b> Observar</li>
+          <li data-mr-etapa="explicar"><b>3</b> Explicar</li>
+        </ol>
+        <div class="mr-guia-corpo">
+          <p class="mr-guia-contexto" id="mr-guia-contexto"></p>
+          <fieldset class="mr-guia-prever" id="mr-guia-prever">
+            <legend id="mr-guia-pergunta"></legend>
+            <div class="mr-guia-opcoes" id="mr-guia-opcoes"></div>
+            <button type="button" class="bn-botao bn-botao--primario bn-botao--pequeno" id="mr-guia-confirmar" disabled>Confirmar previsão</button>
+          </fieldset>
+          <div class="mr-guia-observar" id="mr-guia-observar" hidden>
+            <p id="mr-guia-observar-txt"></p>
+            <div class="mr-acoes">
+              <button type="button" class="bn-botao bn-botao--primario bn-botao--pequeno" id="mr-guia-rodar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 5 11 7-11 7z"/></svg>Rodar o experimento</button>
+              <button type="button" class="bn-botao bn-botao--secundario bn-botao--pequeno" id="mr-guia-ver">Ver a explicação</button>
+            </div>
+          </div>
+          <div class="mr-guia-explicar" id="mr-guia-explicar" role="status" hidden>
+            <p class="mr-guia-veredito" id="mr-guia-veredito"></p>
+            <p id="mr-guia-explicacao"></p>
+          </div>
+        </div>
+        <div class="mr-guia-nav">
+          <button type="button" class="bn-botao bn-botao--discreto bn-botao--pequeno" id="mr-guia-anterior">← Anterior</button>
+          <button type="button" class="bn-botao bn-botao--secundario bn-botao--pequeno" id="mr-guia-proximo">Próximo experimento →</button>
+        </div>
+      </section>
 
       <div class="mr-area">
         <figure class="bn-figura mr-figura" id="mr-figura" aria-labelledby="mr-fig-titulo">
@@ -288,6 +325,122 @@
             <input class="mr-link-texto" id="mr-link-texto" type="text" readonly aria-label="Link deste experimento" hidden>
           </section>
         </div>
+      </section>
+
+      <section class="mr-aprender" id="mr-aprender" aria-labelledby="mr-aprender-t">
+        <h2 id="mr-aprender-t">Para estudar</h2>
+        <div class="mr-aprender-grade">
+          <details class="mr-det" open>
+            <summary>MRU e MRUV: as diferenças</summary>
+            <div class="mr-det-corpo">
+              <div class="mr-tab-rolagem">
+                <table class="mr-tab mr-tab-texto">
+                  <caption class="sr-only">Comparação entre MRU e MRUV</caption>
+                  <thead><tr><th scope="col"><span class="sr-only">Característica</span></th><th scope="col">MRU</th><th scope="col">MRUV</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">Velocidade</th><td>constante</td><td>muda o mesmo tanto a cada segundo</td></tr>
+                    <tr><th scope="row">Aceleração</th><td>zero</td><td>constante, diferente de zero</td></tr>
+                    <tr><th scope="row">Gráfico <var>x</var> × <var>t</var></th><td>reta</td><td>parábola</td></tr>
+                    <tr><th scope="row">Gráfico <var>v</var> × <var>t</var></th><td>reta horizontal</td><td>reta inclinada</td></tr>
+                    <tr><th scope="row">Distância a cada segundo</th><td>sempre a mesma</td><td>cresce (ou diminui) a·(1 s)² por segundo</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p><strong>Progressivo ou retrógrado</strong> depende do sinal de <var>v</var> (para a direita ou para a esquerda). <strong>Acelerado ou retardado</strong> depende de <var>v</var> e <var>a</var> terem o mesmo sinal (a rapidez aumenta) ou sinais opostos (diminui). Aceleração negativa não quer dizer “freando”.</p>
+              <p><strong>Deslocamento</strong> (Δ<var>x</var> = <var>x</var> − <var>x</var><sub>0</sub>) pode ser negativo e não conta as idas e vindas; a <strong>distância percorrida</strong> soma todo o caminho e nunca diminui.</p>
+            </div>
+          </details>
+          <details class="mr-det">
+            <summary>As equações</summary>
+            <div class="mr-det-corpo mr-eqs">
+              <p>MRU</p>
+              <math display="block"><mrow><mi>x</mi><mo>=</mo><msub><mi>x</mi><mn>0</mn></msub><mo>+</mo><mi>v</mi><mi>t</mi></mrow></math>
+              <p>MRUV</p>
+              <math display="block"><mrow><mi>v</mi><mo>=</mo><msub><mi>v</mi><mn>0</mn></msub><mo>+</mo><mi>a</mi><mi>t</mi></mrow></math>
+              <math display="block"><mrow><mi>x</mi><mo>=</mo><msub><mi>x</mi><mn>0</mn></msub><mo>+</mo><msub><mi>v</mi><mn>0</mn></msub><mi>t</mi><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>a</mi><msup><mi>t</mi><mn>2</mn></msup></mrow></math>
+              <math display="block"><mrow><msup><mi>v</mi><mn>2</mn></msup><mo>=</mo><msubsup><mi>v</mi><mn>0</mn><mn>2</mn></msubsup><mo>+</mo><mn>2</mn><mi>a</mi><mi mathvariant="normal">Δ</mi><mi>x</mi></mrow></math>
+              <p>A última é a equação de Torricelli: liga velocidade e deslocamento sem passar pelo tempo. No MRUV, a velocidade média num intervalo é a média das velocidades das pontas: (<var>v</var><sub>0</sub> + <var>v</var>) ÷ 2.</p>
+            </div>
+          </details>
+          <details class="mr-det">
+            <summary>Como ler os gráficos</summary>
+            <div class="mr-det-corpo">
+              <ul>
+                <li>A <strong>inclinação</strong> de <var>x</var> × <var>t</var> num instante é a velocidade naquele instante (a tangente, no botão “Inclinação e área”).</li>
+                <li>A <strong>inclinação</strong> de <var>v</var> × <var>t</var> é a aceleração.</li>
+                <li>A <strong>área</strong> sob <var>v</var> × <var>t</var> é o deslocamento; abaixo do eixo, conta negativa.</li>
+                <li>A <strong>área</strong> sob <var>a</var> × <var>t</var> é a variação da velocidade.</li>
+                <li>O vértice da parábola de <var>x</var> × <var>t</var> (o losango) é onde <var>v</var> = 0 e o sentido se inverte.</li>
+                <li>Onde as curvas de dois carrinhos se cruzam em <var>x</var> × <var>t</var>, eles se encontram. Cruzar em <var>v</var> × <var>t</var> só quer dizer “mesma velocidade”.</li>
+              </ul>
+            </div>
+          </details>
+          <details class="mr-det">
+            <summary>Exemplos resolvidos</summary>
+            <div class="mr-det-corpo mr-exemplos">
+              <article>
+                <h4>O carro e o caminhão</h4>
+                <p>Um caminhão passa a 4 m/s por um carro parado; no mesmo instante o carro parte com 1 m/s². Quando e onde o carro alcança o caminhão?</p>
+                <p class="mr-resolucao">Igualando as posições: 4<var>t</var> = <var>t</var>²/2, então <var>t</var> = 8 s e <var>x</var> = 32 m. Nesse instante o carro está a 8 m/s, o dobro da velocidade do caminhão.</p>
+                <button type="button" class="bn-botao bn-botao--discreto bn-botao--pequeno" data-mr-exemplo="caminhao">Carregar no laboratório</button>
+              </article>
+              <article>
+                <h4>A freada</h4>
+                <p>Um carrinho a 20 m/s freia com 4 m/s². Quanto tempo e que distância leva até parar?</p>
+                <p class="mr-resolucao"><var>t</var> = 20 ÷ 4 = 5 s. Por Torricelli, 0 = 20² − 2 · 4 · Δ<var>x</var>, então Δ<var>x</var> = 50 m. O sensor S2 está em 50 m.</p>
+                <button type="button" class="bn-botao bn-botao--discreto bn-botao--pequeno" data-mr-exemplo="freada">Carregar no laboratório</button>
+              </article>
+              <article>
+                <h4>Passando pela origem</h4>
+                <p>Em MRU, um carrinho está em <var>x</var> = −10 m com 5 m/s. Quando passa pela origem? E por <var>x</var> = 10 m?</p>
+                <p class="mr-resolucao">0 = −10 + 5<var>t</var> dá <var>t</var> = 2 s; 10 = −10 + 5<var>t</var> dá <var>t</var> = 4 s. Os sensores S1 e S2 estão nessas posições.</p>
+                <button type="button" class="bn-botao bn-botao--discreto bn-botao--pequeno" data-mr-exemplo="origem">Carregar no laboratório</button>
+              </article>
+            </div>
+          </details>
+        </div>
+        <div class="mr-desafios">
+          <h3 id="mr-des-t">Desafios</h3>
+          <ol class="mr-des-lista" aria-labelledby="mr-des-t">
+            <li class="mr-des">
+              <h4>Pare sobre a marca</h4>
+              <p>Partindo de <var>x</var> = 0, ajuste <var>v</var><sub>0</sub> e <var>a</var> para o carrinho parar (com o freio) exatamente em <var>x</var> = 12 m, com tolerância de 0,1 m.</p>
+              <div class="mr-acoes">
+                <button type="button" class="bn-botao bn-botao--secundario bn-botao--pequeno" id="mr-des-parar-carregar">Começar</button>
+                <button type="button" class="bn-botao bn-botao--discreto bn-botao--pequeno" id="mr-des-parar-conferir">Conferir</button>
+              </div>
+              <p class="mr-des-res" id="mr-des-parar-res" role="status"></p>
+            </li>
+            <li class="mr-des">
+              <h4>Alcance na chegada</h4>
+              <p>A anda em MRU a 5 m/s a partir de <var>x</var> = 0. B parte do repouso, também de <var>x</var> = 0. Ajuste a aceleração de B para ele alcançar A exatamente na chegada, em <var>x</var> = 40 m (tolerância de 0,2 m).</p>
+              <div class="mr-acoes">
+                <button type="button" class="bn-botao bn-botao--secundario bn-botao--pequeno" id="mr-des-alcancar-carregar">Começar</button>
+                <button type="button" class="bn-botao bn-botao--discreto bn-botao--pequeno" id="mr-des-alcancar-conferir">Conferir</button>
+              </div>
+              <p class="mr-des-res" id="mr-des-alcancar-res" role="status"></p>
+            </li>
+            <li class="mr-des">
+              <h4>Passe no horário</h4>
+              <p>Em MRU, partindo de <var>x</var> = −10 m, escolha a velocidade para o carrinho passar pelo sensor S2 (<var>x</var> = 15 m) exatamente em <var>t</var> = 5 s (tolerância de 0,05 s).</p>
+              <div class="mr-acoes">
+                <button type="button" class="bn-botao bn-botao--secundario bn-botao--pequeno" id="mr-des-horario-carregar">Começar</button>
+                <button type="button" class="bn-botao bn-botao--discreto bn-botao--pequeno" id="mr-des-horario-conferir">Conferir</button>
+              </div>
+              <p class="mr-des-res" id="mr-des-horario-res" role="status"></p>
+            </li>
+          </ol>
+        </div>
+        <details class="mr-det mr-professor">
+          <summary>Para o professor</summary>
+          <div class="mr-det-corpo">
+            <p><strong>Objetivos.</strong> Ao final, o estudante deve: diferenciar MRU de MRUV pela velocidade e pelos gráficos; usar as equações horárias para prever posição e velocidade; interpretar inclinação e área nos gráficos; classificar o movimento (progressivo ou retrógrado, acelerado ou retardado); resolver problemas de encontro.</p>
+            <p><strong>Sugestão de uso (duas aulas de 50 min).</strong> Na primeira, os experimentos guiados 1 a 5, com as previsões feitas em dupla antes de rodar. Na segunda, os experimentos 6 a 10 e os desafios. O link do experimento (bancada de medição) permite enviar a mesma configuração para a turma.</p>
+            <p><strong>Ideias comuns para confrontar.</strong> “Aceleração negativa é sempre freada” (experimento 4); “parado quer dizer aceleração zero” (experimento 8); “dois carrinhos com a mesma velocidade estão no mesmo lugar” (cruzamento em <var>v</var> × <var>t</var> no modo Comparar); “deslocamento e distância são a mesma coisa” (experimento 8, compare Δ<var>x</var> e a distância).</p>
+            <p><strong>Perguntas para a turma.</strong> Por que dobrar o tempo quadruplica a distância a partir do repouso? Em que situação a velocidade média do MRUV é a média de <var>v</var><sub>0</sub> e <var>v</var>? Como os sensores medem a aceleração sem saber o valor configurado?</p>
+            <p><strong>Limites do modelo.</strong> Movimento numa reta, aceleração constante, sem atrito nem resistência do ar; o “freio” apenas mantém o carrinho parado quando a velocidade chega a zero. O carrinho é desenhado maior que a escala da pista; a posição é a do centro dele.</p>
+          </div>
+        </details>
       </section>
 
       <p class="sr-only" id="mr-g-instrucoes">Com o foco num gráfico: setas esquerda e direita mudam o instante em 0,1 segundo (com Shift, 1 segundo); mais e menos ampliam e reduzem o tempo; zero mostra o experimento inteiro.</p>

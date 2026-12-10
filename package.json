@@ -11,7 +11,7 @@
     "seguranca": "node ferramentas/seguranca/segredos.mjs --historico && node ferramentas/seguranca/auditar.mjs && node ferramentas/seguranca/sbom.mjs --verificar && node --test seguranca/seguranca.test.mjs",
     "test:design": "node --test design/design.test.mjs",
     "test:lab3d": "node --test laboratorio-3d/qualidade.test.mjs",
-    "test:movimento": "node --test laboratorio-movimento-retilineo/modelo.test.mjs laboratorio-movimento-retilineo/pagina.test.mjs laboratorio-movimento-retilineo/instrumentos.test.mjs"
+    "test:movimento": "node --test laboratorio-movimento-retilineo/modelo.test.mjs laboratorio-movimento-retilineo/pagina.test.mjs laboratorio-movimento-retilineo/instrumentos.test.mjs laboratorio-movimento-retilineo/aprendizagem.test.mjs"
   },
   "engines": {
     "node": ">=20"

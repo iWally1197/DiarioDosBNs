@@ -201,3 +201,58 @@ html body #mr .mr-link-texto { inline-size: 100%; min-block-size: var(--bn-alvo)
 .mr-rot-sensor { translate: -50% -100%; padding: 1px 5px; border: var(--bn-borda-largura) dashed var(--bn-borda-forte); border-radius: var(--bn-raio-1); background: var(--bn-superficie); font-family: var(--bn-fonte-texto); color: var(--bn-texto); }
 .mr-rot-sensor.is-ativo { border-style: solid; border-color: var(--bn-destaque); }
 #mr .mr-relogio .bn-botao-icone[aria-pressed="true"] { color: var(--bn-destaque); }
+
+/* ---------- experimento guiado ---------- */
+#mr .mr-modo { flex-wrap: wrap; }
+.mr-guia { display: grid; gap: var(--bn-esp-4); margin-block-end: var(--bn-esp-5); padding: var(--bn-esp-5); border: var(--bn-borda-largura) solid var(--bn-destaque); border-radius: var(--bn-raio-3); background: var(--bn-superficie); }
+.mr-guia-topo { display: flex; flex-wrap: wrap; align-items: center; gap: var(--bn-esp-3); }
+#mr .mr-guia-topo h2 { font-family: var(--bn-fonte-texto); font-size: var(--bn-fs-destaque); font-weight: var(--bn-peso-forte); letter-spacing: 0; color: var(--bn-texto); }
+html body #mr-guia-lista { min-block-size: var(--bn-alvo); max-inline-size: 100%; padding: 0 var(--bn-esp-6) 0 var(--bn-esp-3); border: var(--bn-borda-largura) solid var(--bn-borda-campo); border-radius: var(--bn-raio-2); background-color: var(--bn-fundo); color: var(--bn-texto); font: var(--bn-peso-medio) var(--bn-fs-corpo) var(--bn-fonte-texto); }
+.mr-guia-posicao { margin-inline-start: auto; font: var(--bn-fs-pequeno) var(--bn-fonte-dados); color: var(--bn-texto-2); }
+#mr .mr-guia-etapas { display: flex; gap: var(--bn-esp-2); margin: 0; padding: 0; list-style: none; }
+.mr-guia-etapas li { display: inline-flex; align-items: center; gap: var(--bn-esp-2); padding: var(--bn-esp-1) var(--bn-esp-3); border: var(--bn-borda-largura) solid var(--bn-borda); border-radius: var(--bn-raio-pilula); font-size: var(--bn-fs-pequeno); color: var(--bn-texto-2); }
+.mr-guia-etapas li b { display: inline-grid; place-items: center; inline-size: 20px; block-size: 20px; border-radius: var(--bn-raio-pilula); background: var(--bn-fundo-2); font: var(--bn-peso-forte) var(--bn-fs-rotulo) var(--bn-fonte-dados); }
+.mr-guia-etapas li.is-atual { border-color: var(--bn-destaque); color: var(--bn-texto); font-weight: var(--bn-peso-forte); }
+.mr-guia-etapas li.is-atual b { background: var(--bn-destaque); color: var(--bn-fundo); }
+.mr-guia-corpo { display: grid; gap: var(--bn-esp-4); max-inline-size: 80ch; }
+.mr-guia-contexto { font-size: var(--bn-fs-corpo); line-height: var(--bn-lh-corpo); color: var(--bn-texto); }
+#mr .mr-guia-prever { display: grid; gap: var(--bn-esp-3); margin: 0; padding: 0; border: 0; min-inline-size: 0; }
+#mr .mr-guia-prever legend { padding: 0; margin-block-end: var(--bn-esp-2); font-size: var(--bn-fs-corpo); font-weight: var(--bn-peso-forte); color: var(--bn-texto); }
+.mr-guia-opcoes { display: grid; gap: var(--bn-esp-2); }
+.mr-guia-opcao { display: flex; align-items: center; gap: var(--bn-esp-3); min-block-size: var(--bn-alvo); padding: var(--bn-esp-2) var(--bn-esp-3); border: var(--bn-borda-largura) solid var(--bn-borda); border-radius: var(--bn-raio-2); background: var(--bn-fundo-2); font-size: var(--bn-fs-corpo); cursor: pointer; }
+.mr-guia-opcao:has(input:checked) { border-color: var(--bn-destaque); }
+.mr-guia-opcao:has(input:disabled) { cursor: default; }
+html body #mr .mr-guia-opcao input { inline-size: 18px; block-size: 18px; margin: 0; accent-color: var(--bn-destaque); }
+#mr .mr-guia-prever .bn-botao { justify-self: start; }
+.mr-guia-observar { display: grid; gap: var(--bn-esp-3); font-size: var(--bn-fs-corpo); line-height: var(--bn-lh-corpo); }
+.mr-guia-explicar { display: grid; gap: var(--bn-esp-2); padding: var(--bn-esp-4); border-radius: var(--bn-raio-2); background: var(--bn-fundo-2); font-size: var(--bn-fs-corpo); line-height: var(--bn-lh-corpo); }
+.mr-guia-veredito, .mr-des-res { font-weight: var(--bn-peso-forte); }
+.mr-guia-veredito.is-certo::before, .mr-des-res.is-certo::before { content: "✓ "; color: var(--bn-sucesso); }
+.mr-guia-veredito.is-errado::before, .mr-des-res.is-errado::before { content: "↺ "; color: var(--bn-aviso); }
+.mr-guia-nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--bn-esp-2); }
+
+/* ---------- para estudar ---------- */
+.mr-aprender { display: grid; gap: var(--bn-esp-4); margin-block-start: var(--bn-esp-5); }
+#mr .mr-aprender > h2 { font-family: var(--bn-fonte-titulo); font-size: var(--bn-fs-t3); font-weight: var(--bn-peso-titulo); line-height: var(--bn-lh-titulo); letter-spacing: 0; color: var(--bn-texto); }
+.mr-aprender-grade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--bn-esp-4); align-items: start; }
+@media (max-width: 899px) { .mr-aprender-grade { grid-template-columns: minmax(0, 1fr); } }
+.mr-det { border: var(--bn-borda-largura) solid var(--bn-borda); border-radius: var(--bn-raio-3); background: var(--bn-superficie); }
+.mr-det > summary { display: flex; align-items: center; min-block-size: var(--bn-alvo); padding: var(--bn-esp-2) var(--bn-esp-4); font-size: var(--bn-fs-corpo); font-weight: var(--bn-peso-forte); color: var(--bn-texto); cursor: pointer; }
+.mr-det-corpo { display: grid; gap: var(--bn-esp-3); padding: 0 var(--bn-esp-4) var(--bn-esp-4); font-size: var(--bn-fs-pequeno); line-height: var(--bn-lh-corpo); color: var(--bn-texto-2); }
+.mr-det-corpo strong { color: var(--bn-texto); }
+#mr .mr-det-corpo ul { display: grid; gap: var(--bn-esp-2); margin: 0; padding-inline-start: 1.2em; }
+#mr .mr-tab-texto td, #mr .mr-tab-texto th, #mr .mr-tab-texto tbody th { white-space: normal; text-align: start; font-family: var(--bn-fonte-texto); }
+.mr-exemplos { gap: var(--bn-esp-4); }
+.mr-exemplos article { display: grid; gap: var(--bn-esp-2); padding-block-end: var(--bn-esp-3); border-block-end: var(--bn-borda-largura) solid var(--bn-borda); }
+.mr-exemplos article:last-child { border: 0; padding: 0; }
+#mr .mr-exemplos h4, #mr .mr-des h4 { margin: 0; font-family: var(--bn-fonte-texto); font-size: var(--bn-fs-corpo); font-weight: var(--bn-peso-forte); letter-spacing: 0; color: var(--bn-texto); }
+.mr-resolucao { padding: var(--bn-esp-2) var(--bn-esp-3); border-inline-start: 3px solid var(--bn-destaque); background: var(--bn-fundo-2); color: var(--bn-texto); }
+#mr .mr-exemplos .bn-botao { justify-self: start; }
+.mr-desafios { display: grid; gap: var(--bn-esp-3); }
+#mr .mr-desafios h3 { font-family: var(--bn-fonte-texto); font-size: var(--bn-fs-destaque); font-weight: var(--bn-peso-forte); letter-spacing: 0; color: var(--bn-texto); }
+#mr .mr-des-lista { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--bn-esp-4); margin: 0; padding: 0; list-style: none; }
+@media (max-width: 1099px) { #mr .mr-des-lista { grid-template-columns: minmax(0, 1fr); } }
+.mr-des { display: grid; gap: var(--bn-esp-3); align-content: start; padding: var(--bn-esp-4); border: var(--bn-borda-largura) solid var(--bn-borda); border-radius: var(--bn-raio-3); background: var(--bn-superficie); font-size: var(--bn-fs-pequeno); line-height: var(--bn-lh-corpo); color: var(--bn-texto-2); }
+.mr-des-res:empty { display: none; }
+.mr-des-res { color: var(--bn-texto); }
+@media (max-width: 599px) { .mr-guia { padding: var(--bn-esp-4); } #mr .mr-modo { grid-template-columns: 1fr 1fr 1fr; } #mr .mr-modo button small { display: none; } }

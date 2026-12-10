@@ -1,7 +1,7 @@
 /* Diário dos BNs — Movimento retilíneo: cena 3D da bancada (motor WebGL2 do site, /cosmos/engine.js).
    Só desenha o estado que recebe (posições e velocidades vêm de modelo.js); não calcula física.
    Escala: x em metros; alturas e larguras multiplicadas por vista.esc (ver vista.js). */
-import { Engine, Camera, m4 } from '../cosmos/engine.js?v=movimento-20261210-3';
+import { Engine, Camera, m4 } from '../cosmos/engine.js?v=movimento-20261210-4';
 
 /* ---------------- shaders ---------------- */
 const COMUM = `

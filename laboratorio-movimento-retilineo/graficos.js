@@ -2,8 +2,8 @@
    Todos os pontos vêm de modelo.js (série exata, com o vértice e a parada incluídos); o cursor é o
    mesmo instante t da pista. Com dois carrinhos, as curvas de A e B ficam sobrepostas, com o nome escrito
    junto de cada uma. Zoom e deslocamento valem para o eixo do tempo dos três gráficos. */
-import * as M from './modelo.js?v=movimento-20261210-3';
-import { desenharGrafico, faixaBonita, numero, MARGEM } from './grafico.js?v=movimento-20261210-3';
+import * as M from './modelo.js?v=movimento-20261210-4';
+import { desenharGrafico, faixaBonita, numero, MARGEM } from './grafico.js?v=movimento-20261210-4';
 
 const $ = (id) => document.getElementById(id);
 const GRAFICOS = [

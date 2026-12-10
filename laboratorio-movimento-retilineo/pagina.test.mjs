@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const ler = (p) => readFile(new URL(p, import.meta.url), 'utf8');
-const VERSAO = 'movimento-20261210-3';
-const ARQUIVOS = ['app.js', 'cena3d.js', 'cena2d.js', 'vista.js', 'modelo.js', 'grafico.js', 'graficos.js', 'instrumentos.js'];
+const VERSAO = 'movimento-20261210-4';
+const ARQUIVOS = ['app.js', 'cena3d.js', 'cena2d.js', 'vista.js', 'modelo.js', 'grafico.js', 'graficos.js', 'instrumentos.js', 'aprendizagem.js'];
 
 test('as duas cópias da página são iguais e carregam o laboratório na versão atual', async () => {
   const a = await ler('./index.html'), b = await ler('../laboratorio-movimento-retilineo.html');
@@ -27,11 +27,12 @@ test('importações internas com a mesma versão', async () => {
 });
 
 test('todo id usado pelo app existe na página', async () => {
-  const html = await ler('./index.html'), app = (await ler('./app.js')) + (await ler('./graficos.js')) + (await ler('./instrumentos.js'));
+  const html = await ler('./index.html'), app = (await ler('./app.js')) + (await ler('./graficos.js')) + (await ler('./instrumentos.js')) + (await ler('./aprendizagem.js'));
   const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
   const usados = new Set([...app.matchAll(/\$\('([\w-]+)'\)/g)].map((m) => m[1]));
   for (const k of ['x0', 'v0', 'a', 'duracao', 'chegada']) for (const suf of ['', '-faixa', '-erro']) usados.add(`mr-${k}${suf}`);
   for (const k of ['s1', 's2']) for (const suf of ['', '-erro']) usados.add(`mr-${k}${suf}`);
+  for (const d of ['parar', 'alcancar', 'horario']) for (const suf of ['carregar', 'conferir', 'res']) usados.add(`mr-des-${d}-${suf}`);
   for (const id of usados) assert.ok(ids.has(id), `#${id} não existe no HTML`);
 });
 
