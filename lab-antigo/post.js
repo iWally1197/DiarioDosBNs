@@ -2,20 +2,49 @@
    compartilhados pelo laboratório antigo e pelo laboratório de Física. */
 import * as S from './shaders.js';
 
+import { nivelInicial, abaixo, acima } from '../laboratorio-3d/qualidade.js?v=lab3d-20261209-1';
+
+/* O nível (Alto/Médio/Baixo) vem de /laboratorio-3d/qualidade.js; aqui está o que cada nível significa nestes laboratórios.
+   Só densidade visual (resolução, luzes, espalhamento, partículas, passos das letras): a física não muda. */
 export const QUALITY = {
-  alta: { scale: 1, maxPx: 2, lights: 8, scatter: 16, particles: 1, bloom: true, letterSteps: 56 },
-  equilibrada: { scale: 0.9, maxPx: 1.5, lights: 7, scatter: 10, particles: 0.7, bloom: true, letterSteps: 44 },
-  leve: { scale: 0.8, maxPx: 1, lights: 5, scatter: 5, particles: 0.4, bloom: false, letterSteps: 32 }
+  alto: { scale: 1, maxPx: 2, lights: 8, scatter: 16, particles: 1, bloom: true, letterSteps: 56 },
+  medio: { scale: 0.9, maxPx: 1.5, lights: 7, scatter: 10, particles: 0.7, bloom: true, letterSteps: 44 },
+  baixo: { scale: 0.8, maxPx: 1, lights: 5, scatter: 5, particles: 0.4, bloom: false, letterSteps: 32 }
 };
-export function gpuName() {
-  try { const gl = document.createElement('canvas').getContext('webgl2'); const ext = gl?.getExtension('WEBGL_debug_renderer_info'); const n = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : (gl?.getParameter(gl.RENDERER) || ''); gl?.getExtension('WEBGL_lose_context')?.loseContext(); return String(n); } catch { return ''; }
+export const autoQuality = () => nivelInicial();
+
+/** Estado do ajuste automático, um por laboratório. */
+export const novoAjuste = (nome) => ({ nome, q: { ...QUALITY[nome] }, escala: QUALITY[nome].scale, teto: 1, tetoNivel: 'alto', subida: null, ultimaSubida: -Infinity });
+
+/**
+ * Aplica a decisão do Adaptador ('baixar' | 'subir') ao estado. Devolve true se algo mudou
+ * (o laboratório então refaz os alvos de desenho com a nova escala e usa a.q).
+ * Ordem ao baixar: resolução → espalhamento de luz → brilho → nível. Ao subir: resolução → nível.
+ * Subida de nível que não aguenta em 12 s volta na hora e não é tentada de novo na visita.
+ */
+export function ajustar(a, decisao, agora = performance.now()) {
+  if (decisao === 'baixar' && a.subida && agora - a.subida.em < 12000) {
+    a.tetoNivel = a.subida.de; trocar(a, a.subida.de); a.subida = null; return true;
+  }
+  if (decisao === 'baixar') {
+    if (agora - a.ultimaSubida < 12000) a.teto = Math.max(0.5, a.escala - 0.08);
+    if (a.escala > 0.55) a.escala = Math.max(0.5, a.escala - 0.12);
+    else if (a.q.scatter > 4) a.q.scatter = Math.max(4, a.q.scatter - 4);
+    else if (a.q.bloom) a.q.bloom = false;
+    else if (a.nome !== 'baixo') trocar(a, abaixo(a.nome));
+    else return false;
+    return true;
+  }
+  if (decisao === 'subir') {
+    const limite = Math.min(a.teto, QUALITY[a.nome].scale);
+    if (a.escala < limite - 1e-3) { a.ultimaSubida = agora; a.escala = Math.min(limite, a.escala + 0.08); return true; }
+    if (a.nome !== 'alto' && a.nome !== a.tetoNivel && a.teto >= QUALITY[a.nome].scale) {
+      a.ultimaSubida = agora; a.subida = { de: a.nome, em: agora }; trocar(a, acima(a.nome)); return true;
+    }
+  }
+  return false;
 }
-export function autoQuality() {
-  const mobile = matchMedia('(pointer: coarse)').matches || innerWidth < 760, gpu = gpuName();
-  if (mobile || /swiftshader|llvmpipe|software|mali|adreno|powervr|intel.*(uhd|hd) graphics/i.test(gpu)) return 'leve';
-  if (/nvidia|geforce|rtx|gtx|radeon rx|quadro|apple m\d (pro|max|ultra)/i.test(gpu)) return 'alta';
-  return 'equilibrada';
-}
+function trocar(a, nome) { a.nome = nome; a.q = { ...QUALITY[nome] }; a.escala = Math.min(QUALITY[nome].scale, a.teto); }
 
 export function createPost(engine) {
   return {

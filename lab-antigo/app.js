@@ -14,7 +14,9 @@ import * as SB2 from './scene-b2.js';
 import { LaunchSim, Scope, nixieAtlas, drawLiveScreen } from './screens.js';
 import { keyCam, sampleKeys, measureLayout as measureFree } from './camera.js';
 import { createPointer } from './pointer.js';
-import { QUALITY, autoQuality, createPost, makeTargets, renderPost } from './post.js';
+import { QUALITY, autoQuality, createPost, makeTargets, renderPost, novoAjuste, ajustar } from './post.js';
+import { normalizar, Adaptador, ROTULOS } from '../laboratorio-3d/qualidade.js?v=lab3d-20261209-1';
+import { criarCiclo } from '../laboratorio-3d/ciclo.js?v=lab3d-20261209-2';
 
 const VERSION = 'antigo-20261201-6';
 /* destinos reais dos botões (um único lugar para mudar) */
@@ -28,6 +30,7 @@ const sysReduced = matchMedia('(prefers-reduced-motion: reduce)').matches || bod
 const defaults = { quality: 'auto', motion: 80, reduce: sysReduced, paused: false, calm: body.matches('.a11y-stimulation-minimal'), contrast: 'normal', text: '1', labels: false, reading: false, sound: false, volume: 60, nav: 'scroll' };
 let settings = { ...defaults };
 try { settings = { ...defaults, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}') }; } catch {}
+settings.quality = normalizar(settings.quality); // aceita os nomes antigos (alta/equilibrada/leve)
 const save = () => { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch {} };
 try { window.DiarioExperiences ? window.DiarioExperiences.remember('interativo') : localStorage.setItem('diario-bns-experiencia', 'interativo'); } catch {}
 
@@ -56,9 +59,9 @@ async function fontsReady() {
 /* ---------------- estado ---------------- */
 let engine, world, cam = new Camera(), targets = {}, post = {}, quality, qualityName, renderScale = 1;
 let assets = {}, scene = {}, phrase = null;
-let raf = 0, running = false, last = performance.now(), simTime = 0, realT0 = performance.now();
+let running = false, last = performance.now(), simTime = 0, realT0 = performance.now();
 let progressTarget = 0, progressSmooth = 0, activeCh = -1, mouseS = [0, 0];
-let readyAt = 0, writeStart = 0, writeP = 0, forceWritten = false, introFade = 0, frameTimes = [], lastAdapt = 0;
+let readyAt = 0, writeStart = 0, writeP = 0, forceWritten = false, introFade = 0, ciclo = null, ajuste = null, adaptador = new Adaptador();
 let audio = null, focusLab = null, leaving = false;
 const env = { up: [0.032, 0.025, 0.018], dn: [0.012, 0.009, 0.006], haze: [0.028, 0.02, 0.014, 0.013], exposure: 1.0, sun: 1 };
 const params = { angle: 45, speed: 14, launchT0: 0, simLen: 0.8, simRamp: 20, simMass: 0.6 };
@@ -184,10 +187,10 @@ function pathAt(p) {
 /* ---------------- construção ---------------- */
 async function build() {
   qualityName = settings.quality === 'auto' ? autoQuality() : settings.quality;
-  quality = { ...QUALITY[qualityName] }; renderScale = quality.scale;
+  ajuste = novoAjuste(qualityName); quality = ajuste.q; renderScale = ajuste.escala;
   await step('Conferindo a placa de vídeo', 8);
   engine = new Engine(canvas, {
-    onLost: () => { running = false; body.classList.add('ol-gl-lost'); announce('A cena 3D foi pausada pelo navegador. Tentando recuperar…'); },
+    onLost: () => { running = false; ciclo?.parar(); body.classList.add('ol-gl-lost'); announce('A cena 3D foi pausada pelo navegador. Tentando recuperar…'); },
     onRestored: () => { body.classList.remove('ol-gl-lost'); rebuild().catch(fail); }
   });
   await step('Carregando as fontes', 14);
@@ -262,7 +265,7 @@ async function makeWorld() {
   resize(true);
 }
 async function rebuild() {
-  cancelAnimationFrame(raf); running = false;
+  ciclo?.parar(); running = false;
   try { world?.dispose(); } catch {}
   targets = {}; post = {};
   await makeWorld();
@@ -312,8 +315,8 @@ function updateEnv(dt, zid) {
 }
 
 /* ---------------- quadro a quadro ---------------- */
-function frame(now) {
-  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+function frame(now, dtCiclo) {
+  const dt = dtCiclo ?? Math.min(0.05, (now - last) / 1000); last = now;
   const motion = settings.paused ? 0 : settings.motion / 100;
   simTime += dt * (settings.paused ? 0 : Math.max(0.15, motion));
   const real = (now - realT0) / 1000;
@@ -351,7 +354,6 @@ function frame(now) {
   updateLetters(st);
   world.update(st);
   render(vis);
-  trackFrame(dt);
   updateSound(dt, vis.id);
   positionOverlays();
 }
@@ -373,12 +375,14 @@ function render(vis) {
 
 function loop() {
   if (!running) return;
-  raf = requestAnimationFrame((t) => {
-    if (document.hidden || settings.reading) { last = t; loop(); return; }
-    introFade = readyAt ? clamp((t - readyAt) / 1400, 0, 1) : 0;
-    try { frame(t); } catch (err) { console.error('[laboratório antigo]', err); fail(err); return; }
-    loop();
+  ciclo ||= criarCiclo({
+    quadro: (t, dt) => { introFade = readyAt ? clamp((t - readyAt) / 1400, 0, 1) : 0; frame(t, dt); },
+    nivel: () => qualityName,
+    precisaDesenhar: () => !settings.reading,
+    aoMedir: trackFrame,
+    aoFalhar: (err) => { console.error('[laboratório antigo]', err); fail(err); }
   });
+  ciclo.iniciar();
 }
 
 /* ---------------- letras: o instante da simulação vem da rolagem ---------------- */
@@ -537,20 +541,17 @@ function solve(A, b) {
 const pointer = createPointer({ canvas, tooltip: $('#ol-tooltip'), getWorld: () => world, getCam: () => cam, showLabels: () => settings.labels });
 
 /* ---------------- qualidade adaptativa ---------------- */
-function trackFrame(dt) {
-  if (settings.quality !== 'auto') return;
-  frameTimes.push(dt); if (frameTimes.length < 90) return;
-  const avg = frameTimes.reduce((a, b) => a + b, 0) / frameTimes.length; frameTimes = [];
-  const now = performance.now(); if (now - lastAdapt < 2500) return;
-  if (avg > 1 / 33) {
-    lastAdapt = now;
-    if (renderScale > 0.55) { renderScale = Math.max(0.5, renderScale - 0.12); resize(true); }
-    else if (quality.scatter > 4) quality.scatter = Math.max(4, quality.scatter - 4);
-    else quality.bloom = false;
-    noteQuality();
-  } else if (avg < 1 / 57 && renderScale < 1) { lastAdapt = now; renderScale = Math.min(1, renderScale + 0.08); resize(true); noteQuality(); } // sobra de tempo: mais nitidez
+function trackFrame(custoMs) {
+  if (settings.quality !== 'auto' || !ajuste) return;
+  const decisao = adaptador.registrar(custoMs);
+  if (!decisao || !ajustar(ajuste, decisao)) return;
+  const trocouNivel = ajuste.nome !== qualityName;
+  qualityName = ajuste.nome; quality = ajuste.q; renderScale = ajuste.escala;
+  if (world) world.q = quality;
+  if (trocouNivel) adaptador.reiniciar();
+  resize(true); noteQuality();
 }
-function noteQuality() { const n = $('#ol-quality-note'); if (n) n.textContent = `Qualidade ${qualityName}; resolução em ${Math.round(renderScale * 100)}%.`; }
+function noteQuality() { const n = $('#ol-quality-note'); if (n) n.textContent = `Nível ${ROTULOS[qualityName]}${settings.quality === 'auto' ? ' (automático)' : ''} · resolução em ${Math.round(renderScale * 100)}%${quality.bloom ? '' : ', brilho simplificado'}${qualityName === 'baixo' ? ', até 30 quadros por segundo' : ''}.`; }
 
 /* ---------------- som ambiente (opcional) ---------------- */
 function startSound() {
@@ -585,9 +586,10 @@ function syncUI() {
   root.style.setProperty('--ol-scale', settings.text);
 }
 function apply(name, value) {
+  if (name === 'quality') value = normalizar(value);
   const before = settings[name]; settings[name] = value; save(); syncUI();
   if (name === 'sound') value ? startSound() : stopSound();
-  if (name === 'quality' && value !== before && engine) { qualityName = value === 'auto' ? autoQuality() : value; quality = { ...QUALITY[qualityName] }; renderScale = quality.scale; if (world) world.q = quality; resize(true); noteQuality(); }
+  if (name === 'quality' && value !== before && engine) { qualityName = value === 'auto' ? autoQuality() : value; ajuste = novoAjuste(qualityName); quality = ajuste.q; renderScale = ajuste.escala; adaptador.reiniciar(); if (world) world.q = quality; resize(true); noteQuality(); }
   if (name === 'reduce' && value !== before && timeline) buildTimeline();
   if (name === 'reading') { requestAnimationFrame(() => { hasGsap ? ScrollTrigger.refresh() : measure(); onScroll(); }); if (!value) { last = performance.now(); } }
   if (name === 'nav') {
@@ -728,7 +730,7 @@ function goLab(url, id, title) {
 
 /* ---------------- falhas e encerramento ---------------- */
 function fail(err) {
-  running = false; body.classList.add('ol-nogl'); loader?.classList.add('is-done');
+  running = false; ciclo?.parar(); body.classList.add('ol-nogl'); loader?.classList.add('is-done');
   $('#ol-fallback').hidden = false;
   try { // a frase do quadro também aparece sem WebGL, desenhada em 2D
     const art = $('#ol-fallback-art'); const c = $('#ol-fallback-board');
@@ -737,7 +739,7 @@ function fail(err) {
   } catch {}
   console.warn('[laboratório antigo] cena 3D indisponível:', err?.message || err);
 }
-function teardown() { running = false; cancelAnimationFrame(raf); stopSound(); stepTween?.kill(); timeline?.scrollTrigger?.kill(); timeline?.kill(); try { world?.dispose(); engine?.dispose(); } catch {} window.__olDisposed = engine ? engine.resources.size : 0; }
+function teardown() { running = false; ciclo?.parar(); stopSound(); stepTween?.kill(); timeline?.scrollTrigger?.kill(); timeline?.kill(); try { world?.dispose(); engine?.dispose(); } catch {} window.__olDisposed = engine ? engine.resources.size : 0; }
 
 /* ---------------- início ---------------- */
 async function start() {

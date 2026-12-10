@@ -3,6 +3,8 @@
 import { Engine, Camera, v3, raySphere } from '../cosmos/engine.js';
 import { World, PLACES } from './world.js';
 import * as S from './shaders.js';
+import { normalizar, nivelInicial, Adaptador, abaixo, acima, ROTULOS } from '../laboratorio-3d/qualidade.js?v=lab3d-20261209-1';
+import { criarCiclo } from '../laboratorio-3d/ciclo.js?v=lab3d-20261209-2';
 
 const SETTINGS_KEY = 'diario-bns-lab-settings:v1';
 const EXPERIENCE_ID = 'interativo';
@@ -14,31 +16,18 @@ const systemReduced = matchMedia('(prefers-reduced-motion: reduce)').matches ||
 const defaults = { quality: 'auto', motion: systemReduced ? 0 : 0.8, paused: systemReduced, fx: !systemReduced, sound: false, nav: 'scroll' };
 let settings = { ...defaults };
 try { settings = { ...defaults, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}') }; } catch {}
+settings.quality = normalizar(settings.quality); // aceita os nomes antigos (alta/equilibrada/leve)
 const saveSettings = () => { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch {} };
 try { window.DiarioExperiences ? window.DiarioExperiences.remember(EXPERIENCE_ID) : localStorage.setItem('diario-bns-experiencia', EXPERIENCE_ID); } catch {}
 
+/* O nível (Alto/Médio/Baixo) vem de /laboratorio-3d/qualidade.js; aqui está só o que cada nível significa neste laboratório.
+   grid e lorenz são só densidade de desenho (malha e pontos do rastro); as equações não mudam. */
 const QUALITY = {
-  alta: { scale: 1, particles: 1, lights: 8, bloom: true, maxPx: 2, grid: 96, lorenz: 7000 },
-  equilibrada: { scale: 0.85, particles: 0.7, lights: 6, bloom: true, maxPx: 1.5, grid: 72, lorenz: 5000 },
-  leve: { scale: 0.65, particles: 0.4, lights: 4, bloom: false, maxPx: 1, grid: 48, lorenz: 3000 }
+  alto: { scale: 1, particles: 1, lights: 8, bloom: true, maxPx: 2, grid: 96, lorenz: 7000 },
+  medio: { scale: 0.85, particles: 0.7, lights: 6, bloom: true, maxPx: 1.5, grid: 72, lorenz: 5000 },
+  baixo: { scale: 0.65, particles: 0.4, lights: 4, bloom: false, maxPx: 1, grid: 48, lorenz: 3000 }
 };
-function gpuName() {
-  try {
-    const gl = document.createElement('canvas').getContext('webgl2');
-    const ext = gl?.getExtension('WEBGL_debug_renderer_info');
-    const name = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : (gl?.getParameter(gl.RENDERER) || '');
-    gl?.getExtension('WEBGL_lose_context')?.loseContext();
-    return String(name);
-  } catch { return ''; }
-}
-function autoQuality() {
-  const mobile = matchMedia('(pointer: coarse)').matches || innerWidth < 760;
-  const gpu = gpuName();
-  if (mobile || /swiftshader|llvmpipe|software|mali|adreno|powervr|intel.*(uhd|hd) graphics/i.test(gpu)) return 'leve';
-  if (/intel|iris|apple|radeon\(tm\) graphics|vega/i.test(gpu)) return 'equilibrada';
-  if (/nvidia|geforce|rtx|gtx|radeon rx|quadro/i.test(gpu)) return 'alta';
-  return (navigator.hardwareConcurrency || 4) > 8 ? 'equilibrada' : 'leve';
-}
+const autoQuality = () => nivelInicial();
 
 const canvas = document.getElementById('lab-canvas');
 const sections = [...document.querySelectorAll('[data-lab-chapter]')];
@@ -111,18 +100,21 @@ const chapterAt = (p) => { let c = 0; for (let i = 0; i < 6; i++) if (p >= chapt
 
 /* ---------------- Estado ---------------- */
 let engine, world, cam = new Camera(), targets = {}, post = {}, quality, qualityName;
-let simTime = 0, last = performance.now(), raf = 0, running = true;
+let simTime = 0, last = performance.now(), running = true;
 let progressTarget = 0, progressSmooth = 0, activeChapter = -1;
 let mouse = [0, 0], mouseSmooth = [0, 0], hovered = null, selected = null;
-let explore = null, renderScale = 1, frameTimes = [], lastAdapt = 0, audio = null, introFade = 0, pickList = [];
+let explore = null, renderScale = 1, audio = null, introFade = 0, pickList = [];
+let tetoEscala = 1, ultimaSubida = -Infinity, subidaDeNivel = null, tetoNivel = 'alto', adaptador = new Adaptador();
+let emMovimento = true, acordadoAte = 0, ciclo = null;
+const acordar = (ms = 600) => { acordadoAte = Math.max(acordadoAte, performance.now() + ms); };
 
 function initGraphics() {
   qualityName = settings.quality === 'auto' ? autoQuality() : settings.quality;
   quality = { ...QUALITY[qualityName] };
-  renderScale = quality.scale;
+  renderScale = quality.scale; tetoEscala = 1;
   engine = new Engine(canvas, {
-    onLost: () => { running = false; body.classList.add('lab-gl-lost'); announce('A cena 3D foi pausada pelo navegador. Tentando recuperar…'); },
-    onRestored: () => { body.classList.remove('lab-gl-lost'); buildAll(); running = true; loop(); }
+    onLost: () => { running = false; ciclo?.parar(); body.classList.add('lab-gl-lost'); announce('A cena 3D foi pausada pelo navegador. Tentando recuperar…'); },
+    onRestored: () => { body.classList.remove('lab-gl-lost'); buildAll(); running = true; acordar(); ciclo?.iniciar(); }
   });
   buildAll();
 }
@@ -157,15 +149,19 @@ function resize(force = false) {
 }
 
 /* ---------------- Quadro ---------------- */
-function frame(now) {
-  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+function frame(now, dtCiclo) {
+  const dt = dtCiclo ?? Math.min(0.05, (now - last) / 1000); last = now;
   const motion = settings.paused ? 0 : settings.motion;
   simTime += dt * motion;
+  introFade = Math.min(1, introFade + dt * 1.5);
+  const antes = [progressSmooth, mouseSmooth[0], mouseSmooth[1]];
   const follow = systemReduced ? 6 : 3.4;
   progressSmooth += (progressTarget - progressSmooth) * (1 - Math.exp(-dt * follow));
+  if (Math.abs(progressTarget - progressSmooth) < 1e-4) progressSmooth = progressTarget; // assenta de vez (≈ 1 px de rolagem)
   const path = pathAt(progressSmooth);
   mouseSmooth[0] += (mouse[0] - mouseSmooth[0]) * (1 - Math.exp(-dt * 4));
   mouseSmooth[1] += (mouse[1] - mouseSmooth[1]) * (1 - Math.exp(-dt * 4));
+  if (Math.abs(mouse[0] - mouseSmooth[0]) < 1e-3 && Math.abs(mouse[1] - mouseSmooth[1]) < 1e-3) mouseSmooth = [mouse[0], mouse[1]];
   let pos = path.pos, tgt = path.tgt, fov = path.fov;
   const par = settings.motion * (explore ? 0 : 1);
   if (par > 0) {
@@ -193,14 +189,23 @@ function frame(now) {
   world.update(simTime, dt * motion, pos);
   pickList = world.pickables();
   const ids = new Set(pickList.map((p) => p.id));
+  let destaqueMexeu = false;
   for (const id of ids) {
     const want = (hovered?.id === id || selected?.id === id) ? 1 : 0;
-    world.highlight[id] = (world.highlight[id] || 0) + (want - (world.highlight[id] || 0)) * (1 - Math.exp(-dt * 6));
+    const h0 = world.highlight[id] || 0, h1 = h0 + (want - h0) * (1 - Math.exp(-dt * 6));
+    world.highlight[id] = h1;
+    if (Math.abs(h1 - h0) > 1e-4) destaqueMexeu = true;
   }
   render();
-  trackFrame(dt);
   updateSound(dt);
+  const assentou = Math.abs(progressSmooth - antes[0]) < 1e-6 && Math.abs(mouseSmooth[0] - antes[1]) < 1e-5 && Math.abs(mouseSmooth[1] - antes[2]) < 1e-5;
+  emMovimento = motion > 0 || !assentou || destaqueMexeu || !!explore || introFade < 1;
 }
+/* desenho sob demanda: com o movimento pausado e nada mudando, não redesenha o mesmo quadro */
+const precisaDesenhar = () => {
+  if ((!settings.paused && settings.motion > 0) || explore || introFade < 1) return true;
+  return emMovimento || performance.now() < acordadoAte; // continua até a câmera assentar, por mais lento que seja o quadro
+};
 
 function render() {
   const gl = engine.gl;
@@ -234,37 +239,46 @@ function render() {
 
 function loop() {
   if (!running) return;
-  raf = requestAnimationFrame((t) => {
-    if (document.hidden) { last = t; loop(); return; }
-    introFade = Math.min(1, introFade + 0.025);
-    try { frame(t); } catch (error) { console.error('[laboratório]', error); fail(error); return; }
-    loop();
+  ciclo ||= criarCiclo({
+    quadro: (t, dt) => frame(t, dt),
+    nivel: () => qualityName,
+    precisaDesenhar,
+    aoMedir: trackFrame,
+    aoFalhar: (error) => { console.error('[laboratório]', error); fail(error); }
   });
+  acordar(); ciclo.iniciar();
 }
 
 /* ---------------- Qualidade adaptativa ---------------- */
-function trackFrame(dt) {
+function trackFrame(custoMs) {
   if (settings.quality !== 'auto') return;
-  frameTimes.push(dt);
-  if (frameTimes.length < 90) return;
-  const avg = frameTimes.reduce((a, b) => a + b, 0) / frameTimes.length;
-  frameTimes = [];
+  const decisao = adaptador.registrar(custoMs);
+  if (!decisao) return;
   const now = performance.now();
-  if (now - lastAdapt < 2500) return;
-  if (avg > 1 / 34) {
-    lastAdapt = now;
+  if (decisao === 'baixar' && subidaDeNivel && now - subidaDeNivel.em < 12000) {
+    // subiu de nível e não aguentou: volta na hora e não tenta mais esse nível nesta visita
+    tetoNivel = subidaDeNivel.de; const volta = subidaDeNivel.de; subidaDeNivel = null;
+    trocarNivel(volta); renderScale = QUALITY[volta].scale; resize(true);
+  } else if (decisao === 'baixar') {
+    if (now - ultimaSubida < 12000) tetoEscala = Math.max(0.5, renderScale - 0.1);
     if (renderScale > 0.55) { renderScale = Math.max(0.5, renderScale - 0.15); resize(true); }
     else if (quality.bloom) quality.bloom = false;
-    updateQualityNote();
-  } else if (avg < 1 / 58 && renderScale < QUALITY[qualityName].scale) {
-    lastAdapt = now; renderScale = Math.min(QUALITY[qualityName].scale, renderScale + 0.1); resize(true); updateQualityNote();
-  } else if (avg < 1 / 58 && qualityName === 'leve' && now - lastAdapt > 8000) {
-    lastAdapt = now; qualityName = 'equilibrada'; quality = { ...QUALITY.equilibrada }; renderScale = quality.scale; buildAll(); activeChapter = -1; updateQualityNote();
+    else if (qualityName !== 'baixo') trocarNivel(abaixo(qualityName));
+  } else if (renderScale < Math.min(tetoEscala, QUALITY[qualityName].scale) - 1e-3) {
+    ultimaSubida = now; renderScale = Math.min(tetoEscala, QUALITY[qualityName].scale, renderScale + 0.1); resize(true);
+  } else if (qualityName !== tetoNivel && qualityName !== 'alto' && tetoEscala >= QUALITY[qualityName].scale) {
+    ultimaSubida = now; subidaDeNivel = { de: qualityName, em: now }; trocarNivel(acima(qualityName));
   }
+  updateQualityNote();
+}
+function trocarNivel(nome) {
+  qualityName = nome; quality = { ...QUALITY[nome] };
+  renderScale = Math.min(quality.scale, tetoEscala); adaptador.reiniciar();
+  buildAll(); activeChapter = -1; acordar();
 }
 function updateQualityNote() {
   const note = document.getElementById('lab-quality-note');
-  if (note) note.textContent = `Resolução em ${Math.round(renderScale * 100)}%${quality.bloom ? '' : ', brilho simplificado'}.`;
+  if (note) note.textContent = `Nível ${ROTULOS[qualityName]}${settings.quality === 'auto' ? ' (automático)' : ''} · resolução em ${Math.round(renderScale * 100)}%${quality.bloom ? '' : ', brilho simplificado'}${qualityName === 'baixo' ? ', até 30 quadros por segundo' : ''}.`;
 }
 
 /* ---------------- Rolagem e capítulos ---------------- */
@@ -441,9 +455,11 @@ function syncSettingsUI() {
 }
 function applySetting(name, value) {
   const before = settings.quality;
+  if (name === 'quality') value = normalizar(value);
   settings[name] = value; saveSettings(); syncSettingsUI();
   if (name === 'quality' && value !== before && engine) {
-    qualityName = value === 'auto' ? autoQuality() : value; quality = { ...QUALITY[qualityName] }; renderScale = quality.scale;
+    tetoEscala = 1; ultimaSubida = -Infinity; subidaDeNivel = null; tetoNivel = 'alto';
+    qualityName = value === 'auto' ? autoQuality() : value; quality = { ...QUALITY[qualityName] }; renderScale = quality.scale; adaptador.reiniciar();
     buildAll(); activeChapter = -1; updateQualityNote();
   }
   if (name === 'sound') value ? startSound() : stopSound();
@@ -472,17 +488,18 @@ function updateSound(dt) {
 }
 
 function fail(error) {
-  running = false; body.classList.add('lab-nogl');
+  running = false; ciclo?.parar(); body.classList.add('lab-nogl');
   const note = document.getElementById('lab-fallback'); if (note) note.hidden = false;
   console.warn('[laboratório] modo interativo indisponível:', error?.message || error);
 }
 function teardown() {
-  running = false; cancelAnimationFrame(raf); stopSound();
+  running = false; ciclo?.parar(); stopSound();
   try { world?.dispose(); engine?.dispose(); } catch {}
   window.__labDisposed = engine ? engine.resources.size : 0;
 }
 
 function bind() {
+  for (const ev of ['scroll', 'pointermove', 'pointerdown', 'wheel', 'keydown', 'input', 'click', 'resize']) addEventListener(ev, () => acordar(), { passive: true, capture: true });
   addEventListener('scroll', onScroll, { passive: true });
   addEventListener('resize', () => { resize(); measureChapters(); onScroll(); }, { passive: true });
   addEventListener('pointermove', onPointerMove, { passive: true });

@@ -7,6 +7,8 @@
 import { percentil } from './qualidade.js?v=lab3d-20261209-1';
 
 const MIN_30FPS = 1000 / 30 - 4; // folga para o relógio do monitor não derrubar para 20 FPS
+// lido ao carregar: alguns laboratórios limpam o endereço antes de começar a desenhar
+const DEBUG_FPS = (() => { try { return new URLSearchParams(location.search).get('debug') === 'fps'; } catch { return false; } })();
 
 /**
  * @param {object} op
@@ -56,9 +58,7 @@ export function criarCiclo({ quadro, nivel = () => 'alto', precisaDesenhar = () 
 }
 
 function criarDebug() {
-  let ligado = false;
-  try { ligado = new URLSearchParams(location.search).get('debug') === 'fps'; } catch {}
-  if (!ligado) return null;
+  if (!DEBUG_FPS) return null;
   const caixa = document.createElement('output');
   caixa.setAttribute('aria-hidden', 'true');
   caixa.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:2147483647;padding:4px 8px;border-radius:6px;background:rgba(0,0,0,.75);color:#9f9;font:12px/1.3 ui-monospace,monospace;pointer-events:none;white-space:pre';

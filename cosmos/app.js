@@ -4,7 +4,7 @@ import { Engine, Camera, v3, raySphere } from './engine.js';
 import { World, PLACES, PLANETS, planetPosition, pickables } from './world.js';
 import * as S from './shaders.js';
 import { normalizar, nivelInicial, Adaptador, abaixo, acima, ROTULOS } from '../laboratorio-3d/qualidade.js?v=lab3d-20261209-1';
-import { criarCiclo } from '../laboratorio-3d/ciclo.js?v=lab3d-20261209-1';
+import { criarCiclo } from '../laboratorio-3d/ciclo.js?v=lab3d-20261209-2';
 
 const SETTINGS_KEY = 'diario-bns-cosmos-settings:v1';
 const EXPERIENCE_KEY = 'diario-bns-experiencia';
@@ -111,7 +111,7 @@ let mouse = [0, 0], mouseSmooth = [0, 0], hovered = null, selected = null;
 let explore = null; // { id, center, radius, az, el, dist, blend }
 let renderScale = 1, tetoEscala = 1, ultimaSubida = -Infinity, adaptador = new Adaptador();
 let subidaDeNivel = null, tetoNivel = 'alto'; // { de, em }: nível anterior e quando subiu
-let ultimoMovimento = 0, acordadoAte = 0;
+let emMovimento = true, acordadoAte = 0;
 const acordar = (ms = 600) => { acordadoAte = Math.max(acordadoAte, performance.now() + ms); };
 let ciclo = null;
 let audio = null;
@@ -167,7 +167,7 @@ function frame(now, dtCiclo) {
   // progresso da rolagem (suavizado) → câmera
   const follow = systemReduced ? 6 : 3.2;
   progressSmooth += (progressTarget - progressSmooth) * (1 - Math.exp(-dt * follow));
-  if (Math.abs(progressTarget - progressSmooth) < 2e-5) progressSmooth = progressTarget; // assenta de vez
+  if (Math.abs(progressTarget - progressSmooth) < 1e-4) progressSmooth = progressTarget; // assenta de vez (≈ 1 px de rolagem)
   const path = pathAt(progressSmooth, simTime);
   mouseSmooth[0] += (mouse[0] - mouseSmooth[0]) * (1 - Math.exp(-dt * 4));
   mouseSmooth[1] += (mouse[1] - mouseSmooth[1]) * (1 - Math.exp(-dt * 4));
@@ -214,12 +214,12 @@ function frame(now, dtCiclo) {
 
   // a cena só fica parada sem movimento automático, câmera assentada e nada em transição
   const assentou = Math.abs(progressSmooth - antes[0]) < 1e-6 && Math.abs(mouseSmooth[0] - antes[1]) < 1e-5 && Math.abs(mouseSmooth[1] - antes[2]) < 1e-5;
-  if (motion > 0 || !assentou || destaqueMexeu || explore || introFade < 1) ultimoMovimento = performance.now();
+  emMovimento = motion > 0 || !assentou || destaqueMexeu || !!explore || introFade < 1;
 }
 /* desenho sob demanda: com a viagem pausada e nada mudando, não redesenha o mesmo quadro */
 const precisaDesenhar = () => {
   if ((!settings.paused && settings.motion > 0) || explore || introFade < 1) return true;
-  const t = performance.now(); return t - ultimoMovimento < 300 || t < acordadoAte;
+  return emMovimento || performance.now() < acordadoAte; // continua até a câmera assentar, por mais lento que seja o quadro
 };
 
 let pickList = [];
