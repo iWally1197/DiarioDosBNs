@@ -111,16 +111,19 @@ function refinar(f, yAnt, h, g) {
 /**
  * Integra a geodésica. opcoes:
  *   lambdaMax (padrão 1e6), rMax (escape; padrão 1e4), rAlvo (para em r = rAlvo exatamente),
+ *   rSuperficie (raio de um corpo com superfície: para com fim 'colidiu'),
  *   tol (1e-11), maxPassos (2e5), guardar (true: guarda os pontos), eventos: ['periastro', 'apoastro'].
- * Devolve { fim: 'capturada' | 'escapou' | 'alvo' | 'limite' | 'passoMinimo' | 'singularidade', lambda, estado, pontos, eventos }.
+ * Devolve { fim: 'capturada' | 'escapou' | 'alvo' | 'limite' | 'passoMinimo' | 'singularidade' | 'colidiu', lambda, estado, pontos, eventos }.
  */
 export function integrarGeodesica(metrica, estado, opcoes = {}) {
-  const { lambdaMax = 1e6, rMax = 1e4, rAlvo = null, tol = 1e-11, maxPassos = 2e5, guardar = true, eventos: quais = [], hMax = Infinity } = opcoes;
+  const { lambdaMax = 1e6, rMax = 1e4, rAlvo = null, tol = 1e-11, maxPassos = 2e5, guardar = true, eventos: quais = [], hMax = Infinity, rSuperficie = null } = opcoes;
   const f = (y) => [y[4], y[5], y[6], y[7], ...aceleracaoGeodesica(metrica, [y[0], y[1], y[2], y[3]], [y[4], y[5], y[6], y[7]])];
   // Kerr–Schild é regular no horizonte: se o alvo estiver lá dentro, a integração atravessa o horizonte
   // (só para mostrar o tempo próprio finito da queda); para perto da singularidade.
   const atravessa = metrica.regularNoHorizonte && rAlvo != null && rAlvo < metrica.horizonte;
   const rCaptura = atravessa ? 0.02 : metrica.horizonte * (metrica.regularNoHorizonte ? 1 : 1.001);
+  // corpo com superfície (estrela, planeta): a geodésica externa só vale até ela
+  const colide = rSuperficie != null && rSuperficie > rCaptura;
   const raio = (y) => metrica.raio(y);
   const vr = (y) => velocidadeRadial(metrica, y);
   const pontos = [], eventos = [];
@@ -149,6 +152,7 @@ export function integrarGeodesica(metrica, estado, opcoes = {}) {
       if (alvo) return 'alvo';
       const r = raio(y);
       if (!Number.isFinite(r)) return 'passoMinimo';
+      if (colide && r < rSuperficie) return 'colidiu';
       if (r < rCaptura) return atravessa ? 'singularidade' : 'capturada';
       if (r > rMax && vr(y) > 0) return 'escapou';
       return null;

@@ -128,6 +128,13 @@ test('Kerr: partícula sem momento angular é arrastada e gira com ω do arrasto
   perto(tempoBL(0, 5, 3) - (5 - 2 * Math.log(1)), 0, 1e-12, 'a = 0: t = t̃ − 2M ln(r/2M − 1)');
 });
 
+test('corpo com superfície: a geodésica para ao atingir a superfície', () => {
+  const est = estadoInicialEstatico(sch, [0, 50, 0, 0], [0, 0, 0]);
+  const res = integrarGeodesica(sch, est, { rSuperficie: 10, guardar: false });
+  assert.equal(res.fim, 'colidiu');
+  assert.ok(Math.hypot(...res.estado.x.slice(1)) < 10.5);
+});
+
 test('entradas fora da física são recusadas', () => {
   const ks = kerrSchild(0.9);
   assert.throws(() => estadoInicialEstatico(ks, [0, 1.8, 0, 0], [0, 0, 0]), RangeError, 'ergosfera');
