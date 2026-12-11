@@ -1,6 +1,6 @@
 # Diário dos BNs — política de contato para vulnerabilidades (RFC 9116)
 Contact: https://github.com/iWally1197/DiarioDosBNs/security/advisories/new
-Contact: mailto:enzoraphael1197@gmail.com
+Contact: mailto:diariodosbns@gmail.com
 Expires: 2027-12-03T00:00:00.000Z
 Preferred-Languages: pt-BR, en
 Canonical: https://diariodosbns.com.br/.well-known/security.txt

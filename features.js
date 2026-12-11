@@ -39,7 +39,7 @@ function setupTeacherSignup() {
   if (!form || !fields) return;
   if (!fields.querySelector('[data-teacher-ack]')) {
     fields.insertAdjacentHTML('beforeend',
-      '<aside class="teacher-verification-message"><strong>Verificação de professor</strong><p>Para proteger as turmas e os estudantes, precisamos confirmar sua condição de professor. Após criar sua conta, envie informações que comprovem sua atuação para <a href="mailto:enzoraphael1197@gmail.com">enzoraphael1197@gmail.com</a>. Aguarde a análise do administrador. Enquanto isso, as funções docentes ficam bloqueadas.</p></aside><label class="consent-check teacher-ack"><input data-teacher-ack name="teacher_verification_ack" type="checkbox" value="true" required><span>Li e estou ciente da necessidade de verificação.</span></label>');
+      '<aside class="teacher-verification-message"><strong>Verificação de professor</strong><p>Para proteger as turmas e os estudantes, precisamos confirmar sua condição de professor. Após criar sua conta, envie informações que comprovem sua atuação para <a href="mailto:diariodosbns@gmail.com">diariodosbns@gmail.com</a>. Aguarde a análise do administrador. Enquanto isso, as funções docentes ficam bloqueadas.</p></aside><label class="consent-check teacher-ack"><input data-teacher-ack name="teacher_verification_ack" type="checkbox" value="true" required><span>Li e estou ciente da necessidade de verificação.</span></label>');
     role.addEventListener('change', sync);
   }
   function sync() {
@@ -320,16 +320,16 @@ async function teacherVerification(root) {
   box.dataset.teacherVerificationStatus = 'true';
   const subject = encodeURIComponent('Comprovação de atuação como professor — Diário dos BNs');
   const body = encodeURIComponent('Olá!\n\nMeu perfil de professor no Diário dos BNs precisa de verificação.\n\nNome usado no cadastro: \nE-mail usado no cadastro: \n\nSegue em anexo uma comprovação atual da minha atuação como professor.\n');
-  const mailto = 'mailto:enzoraphael1197@gmail.com?subject=' + subject + '&body=' + body;
+  const mailto = 'mailto:diariodosbns@gmail.com?subject=' + subject + '&body=' + body;
   const details = state === 'blocked'
     ? 'O administrador suspendeu o acesso às ferramentas docentes. Entre em contato com o responsável pelo site para entender os próximos passos.'
     : state === 'verified'
       ? 'Acesso às ferramentas docentes liberado conforme as permissões de cada turma.'
       : state === 'review'
-        ? 'Seu e-mail de acesso foi confirmado, mas a verificação docente ainda não foi concluída. Envie as informações solicitadas pelo administrador para <strong>enzoraphael1197@gmail.com</strong>.'
+        ? 'Seu e-mail de acesso foi confirmado, mas a verificação docente ainda não foi concluída. Envie as informações solicitadas pelo administrador para <strong>diariodosbns@gmail.com</strong>.'
         : state === 'rejected'
-          ? 'A verificação docente ainda não foi concluída. Envie uma comprovação atual da sua atuação como professor para <strong>enzoraphael1197@gmail.com</strong> e solicite a reanálise.'
-          : 'Seu e-mail de acesso foi confirmado. Para concluir a verificação docente, envie uma comprovação atual da sua atuação como professor para <strong>enzoraphael1197@gmail.com</strong>. A liberação das ferramentas docentes depende da análise do responsável pelo site.';
+          ? 'A verificação docente ainda não foi concluída. Envie uma comprovação atual da sua atuação como professor para <strong>diariodosbns@gmail.com</strong> e solicite a reanálise.'
+          : 'Seu e-mail de acesso foi confirmado. Para concluir a verificação docente, envie uma comprovação atual da sua atuação como professor para <strong>diariodosbns@gmail.com</strong>. A liberação das ferramentas docentes depende da análise do responsável pelo site.';
   box.innerHTML = '<strong>' + esc(label) + '</strong><p>' + details + '</p>' +
     (proofRequired ? '<p>Informe seu nome e o e-mail usado no cadastro e anexe a comprovação. Não envie sua senha.</p><p><a class="button button-primary" href="' + esc(mailto) + '">Enviar comprovação por e-mail</a></p>' : '') +
     (data && data.admin_note ? '<p><strong>Observação do administrador:</strong> ' + esc(data.admin_note) + '</p>' : '') +

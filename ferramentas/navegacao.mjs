@@ -67,14 +67,14 @@ export function migalhas(atual) {
   });
   return `<nav class="breadcrumbs nav2-migalhas" aria-label="Você está em">${partes.join('<span aria-hidden="true">/</span>')}</nav>`;
 }
-const CONTATO = `<section class="footer-contact" id="contato" aria-labelledby="footer-contact-title"><div class="footer-contact-copy"><div class="section-kicker">CONTATO</div><h2 id="footer-contact-title">Fale com o Diário dos BNs</h2><p>Envie dúvidas, sugestões ou mensagens sobre o projeto.</p></div><a class="footer-contact-link" href="mailto:enzoraphael1197@gmail.com">enzoraphael1197@gmail.com</a></section>`;
+const CONTATO = `<section class="footer-contact" id="contato" aria-labelledby="footer-contact-title"><div class="footer-contact-copy"><div class="section-kicker">CONTATO</div><h2 id="footer-contact-title">Fale com o Diário dos BNs</h2><p>Envie dúvidas, sugestões ou mensagens sobre o projeto.</p></div><a class="footer-contact-link" href="mailto:diariodosbns@gmail.com">diariodosbns@gmail.com</a></section>`;
 export function rodape(atual) {
   const p = PAGINAS[atual];
   const rel = (p.relacionados || []).filter((id) => PAGINAS[id]);
   const relacionados = rel.length ? `<section class="nav2-rel" aria-labelledby="nav2-rel-titulo"><h2 id="nav2-rel-titulo" class="nav2-rel-titulo">Continue explorando</h2><div class="nav2-cartoes">${rel.map((id) => cartao(PAGINAS[id])).join('')}</div></section>` : '';
   const mapa = RODAPE.map((c) => `<div><p>${esc(c.titulo)}</p><ul role="list">${c.itens.map((id) => `<li><a href="${PAGINAS[id].url}">${esc(PAGINAS[id].tituloLongo && PAGINAS[id].titulo.length < 9 ? PAGINAS[id].tituloLongo : PAGINAS[id].titulo)}</a></li>`).join('')}</ul></div>`).join('');
   const voltar = `${p.url === '/' ? '/' : p.url}#conteudo`;
-  return `<footer class="site-footer nav2-rodape">${relacionados}<div class="footer-top"><a class="brand" href="/"><img class="brand-logo" src="/assets-diario-dos-bns-logo.jpeg" alt="" width="34" height="34"><span>Diário dos <b>BNs</b></span></a><p>Física e Química para visualizar o invisível.</p><a class="back-top" href="${voltar}">Voltar ao topo ↑</a></div>${atual === 'inicio' ? CONTATO : ''}<nav class="nav2-mapa" aria-label="Mapa do site">${mapa}</nav><div class="footer-bottom"><span>© <span class="year">2026</span> Diário dos BNs</span><span>Materiais adaptáveis para diferentes estudantes.</span><a href="/busca/">Buscar no site</a><a href="mailto:enzoraphael1197@gmail.com">Contato</a></div></footer>`;
+  return `<footer class="site-footer nav2-rodape">${relacionados}<div class="footer-top"><a class="brand" href="/"><img class="brand-logo" src="/assets-diario-dos-bns-logo.jpeg" alt="" width="34" height="34"><span>Diário dos <b>BNs</b></span></a><p>Física e Química para visualizar o invisível.</p><a class="back-top" href="${voltar}">Voltar ao topo ↑</a></div>${atual === 'inicio' ? CONTATO : ''}<nav class="nav2-mapa" aria-label="Mapa do site">${mapa}</nav><div class="footer-bottom"><span>© <span class="year">2026</span> Diário dos BNs</span><span>Materiais adaptáveis para diferentes estudantes.</span><a href="/busca/">Buscar no site</a><a href="mailto:diariodosbns@gmail.com">Contato</a></div></footer>`;
 }
 
 /* cartão de uma página do mapa (mesmo desenho dos cartões montados pelo navegacao.js) */
