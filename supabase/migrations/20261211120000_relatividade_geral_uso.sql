@@ -1,6 +1,6 @@
 -- Relatividade geral (11/12/2026): o laboratório /laboratorio-relatividade-geral/ entra na lista de laboratórios aceitos
 -- no registro de uso do perfil. Só a lista muda: mesma regra, mesmas permissões (create or replace mantém os grants).
--- NÃO aplicar sem a aprovação do proprietário. Teste correspondente: bloco "Relatividade geral" em seguranca/testes-banco.sql.
+-- Aplicada em 11/12/2026 com aprovação do proprietário (no servidor: relatividade_geral_uso). Teste correspondente: bloco "Relatividade geral" em seguranca/testes-banco.sql.
 create or replace function public.registrar_uso_laboratorio(p_lab text) returns void
 language plpgsql volatile security definer set search_path to '' as $$
 begin
