@@ -1,6 +1,6 @@
 # Laboratório de Relatividade Geral — validação da física (Etapa 1)
 
-Gerado por `node laboratorio-relatividade-geral/fisica/relatorio.mjs` em 10/12/2026. Testes: `npm run test:relatividade`.
+Gerado por `node laboratorio-relatividade-geral/fisica/relatorio.mjs` em 11/12/2026. Testes: `npm run test:relatividade`.
 Unidades geométricas (G = c = M = 1) quando aparece "M"; SI no resto.
 
 | Grandeza | Calculado | Referência | Fonte | Diferença relativa |

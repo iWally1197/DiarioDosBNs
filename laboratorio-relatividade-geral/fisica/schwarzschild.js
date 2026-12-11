@@ -96,3 +96,25 @@ export function orbitaCircular(r) {
   const k = Math.sqrt(1 - 3 / r);
   return { E: (1 - 2 / r) / k, L: Math.sqrt(r) / k, Omega: r ** -1.5, estavel: r >= 6 };
 }
+
+/* ---------- queda radial a partir do repouso (unidades geométricas, M = 1) ----------
+   Parametrização da cicloide: r = (r0/2)(1 + cos η), 0 ≤ η ≤ π.
+   Tempo próprio (o relógio de quem cai):  τ = √(r0³/8)·(η + sen η)  — a mesma expressão do tempo de Newton.
+   Tempo de quem espera muito longe (Misner, Thorne & Wheeler, "Gravitation", eq. 31.10):
+     t = 2·ln| (√(r0/2 − 1) + tan(η/2)) / (√(r0/2 − 1) − tan(η/2)) | + 2√(r0/2 − 1)·[η + (r0/4)(η + sen η)]
+   que cresce sem limite quando r → 2M: de longe, a queda nunca termina; para quem cai, ela dura um tempo finito. */
+const etaQueda = (r0, r) => Math.acos(Math.max(-1, Math.min(1, 2 * r / r0 - 1)));
+
+export function tempoProprioQuedaRadial(r0, r) {
+  if (!(r0 > 2)) throw new RangeError('A queda precisa começar fora do horizonte (r0 > 2M).');
+  if (!(r >= 0 && r <= r0)) throw new RangeError('É preciso 0 ≤ r ≤ r0.');
+  const eta = etaQueda(r0, r);
+  return Math.sqrt(r0 ** 3 / 8) * (eta + Math.sin(eta));
+}
+
+export function tempoCoordenadoQuedaRadial(r0, r) {
+  if (!(r0 > 2)) throw new RangeError('A queda precisa começar fora do horizonte (r0 > 2M).');
+  if (!(r > 2 && r <= r0)) throw new RangeError('O tempo de quem está longe só é finito fora do horizonte: é preciso 2M < r ≤ r0.');
+  const eta = etaQueda(r0, r), q = Math.sqrt(r0 / 2 - 1), tg = Math.tan(eta / 2);
+  return 2 * Math.log(Math.abs((q + tg) / (q - tg))) + 2 * q * (eta + (r0 / 4) * (eta + Math.sin(eta)));
+}

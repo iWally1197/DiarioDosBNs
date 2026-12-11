@@ -1,4 +1,4 @@
-import { experiments, experimentById, initialParameters } from "./laboratorio-catalogo.js?v=movimento-20261210-1";
+import { experiments, experimentById, initialParameters } from "./laboratorio-catalogo.js?v=rg-20261211-1";
 import { durationFor, graphFor, sampleValues, stateAt } from "./laboratorio-advanced-core.js?v=movimento-20261210-1";
 import { drawOpticalScene } from "./laboratorio-optica-render.js?v=infinite-world-optics-20261028-1";
 import { opticalModelFor, opticalViewFor } from "./laboratorio-optica-core.js?v=mirror-optics-physics-20261023-5";

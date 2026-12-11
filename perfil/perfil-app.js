@@ -380,7 +380,7 @@ export async function montarPerfil(ctx) {
   }
   botaoFav.addEventListener('click', () => { if (escolhaFav.value) alternarFavorito(escolhaFav.value, botaoFav).then(() => { botaoFav.disabled = false; }); });
   const usoLabs = (async () => {
-    try { paginasSite = (await import('/navegacao/mapa-do-site.js?v=nav-20261204-2')).PAGINAS || {}; } catch { /* sem nomes */ }
+    try { paginasSite = (await import('/navegacao/mapa-do-site.js?v=nav-20261211-1')).PAGINAS || {}; } catch { /* sem nomes */ }
     try {
       const [uso, favs] = await Promise.all([
         supabase.from('lab_usage').select('lab,first_at,last_at,visits').eq('user_id', user.id).order('last_at', { ascending: false }),

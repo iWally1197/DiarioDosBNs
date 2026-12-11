@@ -78,3 +78,18 @@ export function profundidadeEmbutida(corpos, p, rBorda) {
   }
   return { profundidade: prof, exata: corpos.length === 1 };
 }
+
+/**
+ * Limite de Roche (m): abaixo dessa distância as marés de um corpo de massa M despedaçam um satélite de massa m e
+ * raio Rsat que se mantém unido só pela própria gravidade. d = k·Rsat·(M/m)^{1/3}, com k ≈ 2,44 para um satélite
+ * fluido (Roche, 1849) e k ≈ 1,26 para um satélite rígido. Estimativa de ordem de grandeza: ignora rotação,
+ * resistência do material e forma do satélite.
+ */
+export function limiteRoche(M, m, Rsat, tipo = 'fluido') {
+  for (const [v, n] of [[M, 'massa do corpo central'], [m, 'massa do satélite'], [Rsat, 'raio do satélite']]) {
+    if (!(Number.isFinite(v) && v > 0)) throw new RangeError(`A ${n} precisa ser um número positivo.`);
+  }
+  const k = { fluido: 2.44, rigido: 1.26 }[tipo];
+  if (!k) throw new RangeError('O satélite é "fluido" ou "rigido".');
+  return k * Rsat * Math.cbrt(M / m);
+}

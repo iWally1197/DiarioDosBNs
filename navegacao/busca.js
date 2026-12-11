@@ -36,7 +36,7 @@ function preparar(x) {
   const ft = dobrar(x.t), fk = dobrar(x.k), fd = dobrar(x.d);
   return { ...x, ft, fk, fd, pt: palavras(ft), pk: palavras(fk), rt: palavras(ft).map(raiz) };
 }
-export function carregarIndice(url = '/navegacao/indice-busca.json?v=nav-20261204-2') {
+export function carregarIndice(url = '/navegacao/indice-busca.json?v=nav-20261211-1') {
   if (base) return Promise.resolve(base);
   if (!carregando) carregando = fetch(url).then((r) => { if (!r.ok) throw new Error('índice indisponível'); return r.json(); }).then((lista) => { base = lista.map(preparar).concat(extras.map(preparar)); return base; });
   return carregando;

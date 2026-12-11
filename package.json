@@ -12,7 +12,7 @@
     "test:design": "node --test design/design.test.mjs",
     "test:lab3d": "node --test laboratorio-3d/qualidade.test.mjs",
     "test:movimento": "node --test laboratorio-movimento-retilineo/modelo.test.mjs laboratorio-movimento-retilineo/pagina.test.mjs laboratorio-movimento-retilineo/instrumentos.test.mjs laboratorio-movimento-retilineo/aprendizagem.test.mjs laboratorio-movimento-retilineo/modelo.validacao.test.mjs",
-    "test:relatividade": "node --test laboratorio-relatividade-geral/fisica/*.test.mjs laboratorio-relatividade-geral/nucleo/*.test.mjs laboratorio-relatividade-geral/pagina.test.mjs"
+    "test:relatividade": "node --test laboratorio-relatividade-geral/fisica/*.test.mjs laboratorio-relatividade-geral/nucleo/*.test.mjs laboratorio-relatividade-geral/experimentos/*.test.mjs laboratorio-relatividade-geral/pagina.test.mjs"
   },
   "engines": {
     "node": ">=20"

@@ -19,8 +19,8 @@ test("as nove áreas preservam os totais definidos no plano",()=>{
 });
 
 test("os estados não tratam tópicos planejados como implementados",()=>{
-  assert.equal(topics.filter((item)=>item.implementationStatus==="implemented-awaiting-validation").length,29);
-  assert.equal(topics.filter((item)=>item.implementationStatus==="planned").length,451);
+  assert.equal(topics.filter((item)=>item.implementationStatus==="implemented-awaiting-validation").length,43);
+  assert.equal(topics.filter((item)=>item.implementationStatus==="planned").length,437);
   assert.ok(topics.filter((item)=>item.implementationStatus==="planned").every((item)=>!item.linkedExperimentId));
   assert.ok(topics.every((item)=>item.implementationStatus!=="validated"));
 });
@@ -28,7 +28,7 @@ test("os estados não tratam tópicos planejados como implementados",()=>{
 test("busca, área e estado filtram os mesmos registros do catálogo",()=>{
   assert.deepEqual(filterPhysicsTopics(topics,{query:"149"}).map((item)=>item.number),[149]);
   assert.equal(filterPhysicsTopics(topics,{category:"Óptica"}).length,51);
-  assert.equal(filterPhysicsTopics(topics,{status:"planned"}).length,451);
+  assert.equal(filterPhysicsTopics(topics,{status:"planned"}).length,437);
 });
 
 
@@ -55,3 +55,12 @@ test("apenas tópicos com experimento existente recebem um link",()=>{
   assert.doesNotMatch(physicsTopicCardMarkup(planned),/<a class="text-link"/);
 });
 
+
+test("tópicos de relatividade geral abrem o experimento certo do laboratório",()=>{
+  const ligados=topics.filter((item)=>item.linkedExperimentId==="relatividade-geral");
+  assert.deepEqual(ligados.map((item)=>item.number),[364,366,367,368,369,370,371,372,373,374,375,376,377,429]);
+  assert.ok(ligados.every((item)=>item.implementationStatus==="implemented-awaiting-validation"&&/^[a-z0-9-]+$/.test(item.linkedLabExperiment)));
+  assert.match(physicsTopicCardMarkup(topics.find((item)=>item.number===368)),/href="\/laboratorio-relatividade-geral\/\?experimento=desvio-luz"/);
+  assert.match(physicsTopicCardMarkup(topics.find((item)=>item.number===375)),/href="\/laboratorio-relatividade-geral\/\?experimento=kerr"/);
+  for (const numero of [365,378]) assert.equal(topics.find((item)=>item.number===numero).implementationStatus,"planned","princípio da equivalência e processo de Penrose ainda não têm experimento");
+});

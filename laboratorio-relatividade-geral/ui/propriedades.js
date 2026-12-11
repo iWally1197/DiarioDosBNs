@@ -47,27 +47,27 @@ export function renderPropriedades(ctx) {
   el.propriedades.innerHTML = `<div class="rg-prop">
     <h2 class="rg-painel-titulo">Corpo selecionado</h2>
     <h3>${esc(c.nome)}</h3><p class="rg-tipo">${esc(CATALOGO[c.tipo].nome)} · <span title="${esc(CATALOGO[c.tipo].fonte)}">valores típicos: ${esc(CATALOGO[c.tipo].fonte)}</span></p>
-    <table class="rg-tabela"><tbody>${linhas.map(([a, b]) => `<tr><th scope="row">${esc(a)}</th><td>${esc(b)}</td></tr>`).join('')}</tbody></table>
-    ${avisos.length ? `<ul class="rg-avisos">${avisos.map((a) => `<li class="${a.nivel === 'aviso' ? 'is-aviso' : ''}">${esc(a.texto)}</li>`).join('')}</ul>` : ''}
+    <table class="rg-tabela"><tbody data-linhas></tbody></table>
+    <ul class="rg-avisos" data-avisos hidden></ul>
     <div class="rg-botoes">
       <button type="button" class="rg-btn" data-ferr="mover">Mover</button>
       <button type="button" class="rg-btn" data-ferr="duplicar">Duplicar</button>
       <button type="button" class="rg-btn" data-ferr="centralizar">Centralizar câmera</button>
       <button type="button" class="rg-btn rg-btn-perigo" data-ferr="excluir">Excluir</button>
     </div>
-    <details class="rg-opcoes" ${ui.editando ? 'open' : ''} data-editar>
+    <details class="rg-opcoes" data-editar>
       <summary>Editar propriedades e velocidade</summary>
       <form class="rg-editar" data-sem-envio>
         <label class="rg-campo">Nome <input type="text" name="nome" value="${esc(c.nome)}" maxlength="40"></label>
-        <label class="rg-campo">Massa (${u.massa.nome}) <input type="number" name="m" step="any" min="0" value="${+(c.m / u.massa.f).toPrecision(6)}"></label>
-        ${bn || c.classe === 'ana-branca' ? '' : `<label class="rg-campo">Raio (${u.raio.nome}) <input type="number" name="R" step="any" min="0" value="${+(c.R / u.raio.f).toPrecision(6)}"></label>`}
-        ${bn ? '' : `<label class="rg-campo">Temperatura (K) <input type="number" name="T" step="any" min="1" value="${+(c.T || 0).toPrecision(6)}"></label>`}
-        ${bn && c.tipo !== 'bn-schwarzschild' ? `<label class="rg-campo">Spin χ (0 a 0,998) <input type="number" name="chi" step="0.01" min="0" max="0.998" value="${c.chi || 0}"></label>` : ''}
-        ${!bn ? `<label class="rg-campo">Período de rotação (horas) <input type="number" name="rotacao" step="any" min="0" value="${+((c.rotacao || 0) / 3600).toPrecision(6)}"></label>` : ''}
+        <label class="rg-campo">Massa (${esc(u.massa.nome)}) <input type="number" name="m" step="any" min="0" value="${Number((c.m / u.massa.f).toPrecision(6))}"></label>
+        <label class="rg-campo" data-campo="R">Raio (${esc(u.raio.nome)}) <input type="number" name="R" step="any" min="0" value="${Number(((c.R || 0) / u.raio.f).toPrecision(6))}"></label>
+        <label class="rg-campo" data-campo="T">Temperatura (K) <input type="number" name="T" step="any" min="1" value="${Number((c.T || 0).toPrecision(6))}"></label>
+        <label class="rg-campo" data-campo="chi">Spin χ (0 a 0,998) <input type="number" name="chi" step="0.01" min="0" max="0.998" value="${Number(c.chi || 0)}"></label>
+        <label class="rg-campo" data-campo="rotacao">Período de rotação (horas) <input type="number" name="rotacao" step="any" min="0" value="${Number(((c.rotacao || 0) / 3600).toPrecision(6))}"></label>
         <div class="rg-linha3">
-          <label>v<sub>x</sub> <input type="number" step="any" name="vx" value="${+(c.v[0] / 1e3).toPrecision(6)}"></label>
-          <label>v<sub>y</sub> <input type="number" step="any" name="vy" value="${+(c.v[1] / 1e3).toPrecision(6)}"></label>
-          <label>v<sub>z</sub> <input type="number" step="any" name="vz" value="${+(c.v[2] / 1e3).toPrecision(6)}"></label>
+          <label>v<sub>x</sub> <input type="number" step="any" name="vx" value="${Number((c.v[0] / 1e3).toPrecision(6))}"></label>
+          <label>v<sub>y</sub> <input type="number" step="any" name="vy" value="${Number((c.v[1] / 1e3).toPrecision(6))}"></label>
+          <label>v<sub>z</sub> <input type="number" step="any" name="vz" value="${Number((c.v[2] / 1e3).toPrecision(6))}"></label>
           <span class="rg-unidade">km/s</span>
         </div>
         <button type="button" class="rg-link" data-ferr="circular">Usar velocidade de órbita circular em torno do corpo dominante</button>
@@ -76,6 +76,24 @@ export function renderPropriedades(ctx) {
       </form>
     </details>
   </div>`;
+  // Linhas, avisos e campos que dependem do tipo de corpo entram pelo DOM (texto puro, sem HTML montado).
+  const raiz = el.propriedades;
+  const corpoTabela = raiz.querySelector('[data-linhas]');
+  for (const [a, b] of linhas) {
+    const tr = document.createElement('tr'), th = document.createElement('th'), td = document.createElement('td');
+    th.scope = 'row'; th.textContent = a; td.textContent = b;
+    tr.append(th, td); corpoTabela.append(tr);
+  }
+  const listaAvisos = raiz.querySelector('[data-avisos]');
+  listaAvisos.hidden = !avisos.length;
+  for (const a of avisos) {
+    const li = document.createElement('li');
+    if (a.nivel === 'aviso') li.className = 'is-aviso';
+    li.textContent = a.texto; listaAvisos.append(li);
+  }
+  const semCampo = { R: bn || c.classe === 'ana-branca', T: bn, chi: !bn || c.tipo === 'bn-schwarzschild', rotacao: bn };
+  for (const [campo, remover] of Object.entries(semCampo)) if (remover) raiz.querySelector(`[data-campo="${campo}"]`)?.remove();
+  raiz.querySelector('[data-editar]').open = Boolean(ui.editando);
 }
 
 export function ligarPropriedades(ctx) {

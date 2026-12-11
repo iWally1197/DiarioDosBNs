@@ -3,8 +3,8 @@
    (lab-antigo/labs.js): os mesmos laboratórios, na mesma ordem e com os mesmos endereços.
    Um laboratório aparece quando está liberado aqui (registro de publicação ou exceção abaixo)
    e publicado no painel administrativo (tabela "animations"); o de vetores fica sempre disponível. */
-import { experiments } from "./laboratorio-catalogo.js?v=movimento-20261210-1";
-import { laboratoryPublicationByExperimentId, laboratoryPublicationSlugs } from "./laboratorio-publicacao.js?v=laboratory-publication-sync-20261210-1";
+import { experiments } from "./laboratorio-catalogo.js?v=rg-20261211-1";
+import { laboratoryPublicationByExperimentId, laboratoryPublicationSlugs } from "./laboratorio-publicacao.js?v=laboratory-publication-sync-20261211-1";
 
 export { laboratoryPublicationSlugs };
 
@@ -42,7 +42,7 @@ export function isPublishedCatalogExperiment(item, publishedSlugs) {
 }
 
 /* página onde a simulação de cada tópico funciona */
-export const experimentPageUrl = (id) => id === "lab-magnetic-field" ? "/laboratorio-magnetismo/" : id === "movimento-retilineo" ? "/laboratorio-movimento-retilineo/" : id === "mru" ? "/laboratorio-movimento-retilineo/?modo=mru" : id === "muv" ? "/laboratorio-movimento-retilineo/?modo=mruv" : id === "freefall" ? "/laboratorio-queda-livre/" : id === "faraday-induction" ? "/laboratorio-faraday/" : `/laboratorio-experimento/?topico=${encodeURIComponent(id)}`;
+export const experimentPageUrl = (id) => id === "lab-magnetic-field" ? "/laboratorio-magnetismo/" : id === "movimento-retilineo" ? "/laboratorio-movimento-retilineo/" : id === "relatividade-geral" ? "/laboratorio-relatividade-geral/" : id === "mru" ? "/laboratorio-movimento-retilineo/?modo=mru" : id === "muv" ? "/laboratorio-movimento-retilineo/?modo=mruv" : id === "freefall" ? "/laboratorio-queda-livre/" : id === "faraday-induction" ? "/laboratorio-faraday/" : `/laboratorio-experimento/?topico=${encodeURIComponent(id)}`;
 
 /* endereço usado por todos os atalhos (cartões do catálogo, central, mapa e objetos 3D) */
 export const labUrl = (item) => item.destination || experimentPageUrl(item.id);
@@ -57,6 +57,7 @@ export const labDiagrams = {
   "optics-convex-mirror": '<path d="M48 12q-19 26 0 52"/><path class="secondary" d="M14 39h30m0 0-6-6m6 6-6 6M52 25l20 14-20 14"/>',
   "lens-diverging": '<path d="M36 13q7 25 0 50m12-50q-7 25 0 50"/><path class="secondary" d="M10 39h25m0 0-6-6m6 6-6 6M49 39h25m-25-12-11-8m11 32-11 8"/>',
   projectile: '<path d="M12 56 Q39 4 72 37"/><circle cx="12" cy="56" r="3"/><circle class="secondary" cx="72" cy="37" r="4"/><path class="secondary" d="M16 57h62M16 59v-8"/>',
+  "relatividade-geral": '<path class="secondary" d="M8 30c12 0 18 3 24 12 4 6 8 8 11 8s7-2 11-8c6-9 12-12 24-12M8 46c12 0 18 2 24 8 4 4 8 6 11 6s7-2 11-6c6-6 12-8 24-8"/><circle cx="43" cy="40" r="8"/><path d="M14 18c12 2 22 10 29 22"/>',
   'movimento-retilineo': '<path d="M9 48h64"/><path d="m60 38 13 10-13 10"/><circle cx="24" cy="48" r="7"/><path class="secondary" d="M10 30c14-2 26-8 40-20"/>',
   mru: '<path d="M9 48h64"/><path d="m60 38 13 10-13 10"/><circle cx="24" cy="48" r="7"/><circle class="secondary" cx="49" cy="48" r="7"/>',
   muv: '<path d="M10 56 28 46l18-13 22-21"/><path class="secondary" d="M10 59h64M10 59V12"/>',

@@ -69,3 +69,58 @@ export function derivadaPeriodo(m1, m2, Pb, e) {
   exigirMassa(m1, 'massa 1'); exigirMassa(m2, 'massa 2'); exigirPositivo(Pb, 'O período');
   return -(192 * Math.PI / 5) * G ** (5 / 3) / c ** 5 * (Pb / (2 * Math.PI)) ** (-5 / 3) * fatorExcentricidade(e) * m1 * m2 * (m1 + m2) ** (-1 / 3);
 }
+
+/* ---------- evolução no tempo do inspiral circular (Etapa 3) ---------- */
+
+/** Separação em que o modelo para: max(6GM/c², R1 + R2). Corpos com superfície (estrelas de nêutrons) se tocam antes. */
+export function separacaoFinalModelo(m1, m2, R1 = 0, R2 = 0) {
+  return Math.max(separacaoFinal(m1, m2), (R1 || 0) + (R2 || 0));
+}
+/** Tempo (s) para a separação cair de a0 até a (a ≤ a0). */
+export function tempoAteSeparacao(m1, m2, a0, a) {
+  exigirMassa(m1, 'massa 1'); exigirMassa(m2, 'massa 2');
+  if (!(a0 > 0 && a > 0 && a <= a0)) throw new RangeError('É preciso 0 < a ≤ a0.');
+  return (a0 ** 4 - a ** 4) / (4 * beta(m1, m2));
+}
+/** Número de ciclos das ondas emitidos enquanto a separação cai de a0 até aF (o dobro do número de voltas). */
+export function ciclosOnda(m1, m2, a0, aF) {
+  const Mc = massaChirp(m1, m2), b = beta(m1, m2);
+  return 2 * faseOrbital(Mc, a0 ** 4 / (4 * b), aF ** 4 / (4 * b)) / (2 * Math.PI);
+}
+
+/**
+ * Estado do inspiral circular no instante t (s) contado a partir da separação a0 (m). Fórmulas fechadas de
+ * Peters–Mathews (ordem newtoniana da fase). opções: D (m) e iota (rad) para a deformação h medida na Terra;
+ * aFim (m) para encerrar o modelo (padrão 6GM/c²).
+ * Devolve { t, a, dadt, tau, fOrbita, fOnda, fase (orbital, rad), h0, hMais, hCruz, terminado }.
+ */
+export function estadoInspiral(m1, m2, a0, t, { D = null, iota = 0, fase0 = 0, aFim = separacaoFinal(m1, m2) } = {}) {
+  exigirMassa(m1, 'massa 1'); exigirMassa(m2, 'massa 2'); exigirPositivo(a0, 'A separação inicial');
+  if (!(t >= 0)) throw new RangeError('O tempo precisa ser positivo.');
+  if (!(aFim > 0 && aFim <= a0)) throw new RangeError('A separação final do modelo precisa ficar entre 0 e a separação inicial.');
+  const b = beta(m1, m2), Mc = massaChirp(m1, m2), M = m1 + m2;
+  const tFim = (a0 ** 4 - aFim ** 4) / (4 * b);
+  const terminado = t >= tFim;
+  const tt = Math.min(t, tFim);
+  const a = (a0 ** 4 - 4 * b * tt) ** 0.25;
+  const tau0 = a0 ** 4 / (4 * b), tau = a ** 4 / (4 * b);
+  const fOrbita = Math.sqrt(G * M / a ** 3) / (2 * Math.PI);
+  const fase = fase0 + faseOrbital(Mc, tau0, tau);
+  const r = { t: tt, a, dadt: -b / a ** 3, tau, fOrbita, fOnda: 2 * fOrbita, fase, h0: null, hMais: null, hCruz: null, terminado };
+  if (D) {
+    r.h0 = amplitudeOndas(Mc, r.fOnda, D);
+    const p = polarizacoes(r.h0, iota, 2 * fase);
+    r.hMais = p.mais; r.hCruz = p.cruz;
+  }
+  return r;
+}
+
+/** Posições e velocidades (SI) dos dois corpos em volta do centro de massa (na origem), no plano xy. */
+export function corposInspiral(m1, m2, { a, dadt, fase, fOrbita }) {
+  const M = m1 + m2, w = 2 * Math.PI * fOrbita, c1 = Math.cos(fase), s1 = Math.sin(fase);
+  const rel = [a * c1, a * s1, 0], vrel = [dadt * c1 - a * w * s1, dadt * s1 + a * w * c1, 0];
+  return {
+    x1: rel.map((q) => q * m2 / M), v1: vrel.map((q) => q * m2 / M),
+    x2: rel.map((q) => -q * m1 / M), v2: vrel.map((q) => -q * m1 / M)
+  };
+}

@@ -104,6 +104,13 @@ function avancado(ctx) {
   const lista = [];
   for (let a = 0; a < 4; a++) for (let b = 0; b < 4; b++) for (let d = b; d < 4; d++) if (Math.abs(G[a][b][d]) > 1e-13) lista.push(`Γ<sup>${NOMES[a]}</sup><sub>${NOMES[b]}${NOMES[d]}</sub> = ${num(G[a][b][d], 5)}`);
   const ricMax = Math.max(...Ric.flat().map(Math.abs));
+  // tensor de Riemann R^a_bcd (antissimétrico em c, d): só as componentes independentes não nulas, c < d
+  const rie = [], rMaxAbs = Math.max(...R.flat(3).map(Math.abs));
+  for (let a = 0; a < 4; a++) for (let b = 0; b < 4; b++) for (let c2 = 0; c2 < 4; c2++) for (let d = c2 + 1; d < 4; d++) {
+    const v = R[a][b][c2][d];
+    if (Math.abs(v) > 1e-7 * rMaxAbs) rie.push({ v, t: `R<sup>${NOMES[a]}</sup><sub>${NOMES[b]}${NOMES[c2]}${NOMES[d]}</sub> = ${num(v, 4)}` });
+  }
+  rie.sort((x, y) => Math.abs(y.v) - Math.abs(x.v));
   const Knum = kretschmann(m, x, R), Kfech = chi ? kretschmannKerr(chi, r, th) : 48 / r ** 6;
   const metrica = chi
     ? 'ds² = −(1 − 2Mr/Σ)c²dt² − (4Mar sin²θ/Σ) c dt dφ + (Σ/Δ)dr² + Σ dθ² + (r² + a² + 2Ma²r sin²θ/Σ) sin²θ dφ²<br>Σ = r² + a²cos²θ, Δ = r² − 2Mr + a² (G = c = 1)'
@@ -116,6 +123,9 @@ function avancado(ctx) {
     <div><h3>Símbolos de Christoffel não nulos ${selo('exata')}</h3>
       <p class="rg-nota">Calculados numericamente no ponto (r = ${num(r, 4)} M), por diferenciação automática da métrica. Simétricos nos dois índices de baixo.</p>
       <p class="rg-eq" style="white-space:normal">${lista.join('<br>')}</p></div>
+    <div><h3>Tensor de Riemann ${selo('exata')}</h3>
+      <p class="rg-nota">Componentes não nulas R<sup>a</sup><sub>bcd</sub> (com c &lt; d; as outras seguem por antissimetria), da maior para a menor. Elas descrevem as marés: como geodésicas vizinhas se aproximam ou se afastam.</p>
+      <p class="rg-eq" style="white-space:normal">${rie.slice(0, 16).map((q) => q.t).join('<br>')}${rie.length > 16 ? `<br>… e mais ${rie.length - 16}` : ''}</p></div>
     <div><h3>Curvatura no ponto ${selo('exata')}</h3>
       ${tabela([
         ['Maior componente do tensor de Ricci R<sub>μν</sub>', `${num(ricMax, 2)} (zero: vácuo)`],

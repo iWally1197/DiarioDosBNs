@@ -16,6 +16,9 @@ import { renderPropriedades, ligarPropriedades } from './ui/propriedades.js';
 import { renderCentro } from './ui/centro.js';
 import { ligarInteracao } from './ui/interacao.js';
 import { esc } from './ui/formatos.js';
+import { Registrador } from './nucleo/registro.js';
+import { criarExperimentos } from './ui/experimentos.js';
+import { criarDock } from './ui/dock.js';
 import { ControleQualidade } from '../laboratorio-3d/qualidade.js?v=lab3d-20261209-2';
 import { criarCiclo } from '../laboratorio-3d/ciclo.js?v=lab3d-20261209-1';
 
@@ -34,17 +37,18 @@ const el = {
 };
 
 const sim = new Simulacao({ regiao: 'ua5' });
+const registro = new Registrador();
 const ui = {
   selecionado: null, pego: null, ferramenta: null, cenario: [], cenarioArraste: null, cenarioPos: null, ponteiro: null,
   modoMalha: 'embutida', intensidade: 1, ampliacao: 'auto', disco: true, ergo: true, rotulos: true, baixoEstimulo: false, brilho: 1,
-  abaCentro: 'sistema', rAvancado: 6, editando: false, E0: null, versaoE0: -1, lancarPrevia: null
+  abaCentro: 'sistema', rAvancado: 6, editando: false, E0: null, versaoE0: -1, lancarPrevia: null, reduzirMov: false, exposicao: 1
 };
 let cena = null, sujo = true, malhaChave = '', ultimaMalha = 0, ultimoPainel = 0;
 const miniaturas = new Map();
 const arraste = new Arraste(sim, { aoMudar: () => { sujo = true; } });
 
 const ctx = {
-  sim, arraste, ui, el, lab, miniaturas,
+  sim, arraste, ui, el, lab, miniaturas, registro,
   get cena() { return cena; },
   acordar() { sujo = true; ciclo?.acordar(); },
   toast, refrescar,
@@ -57,6 +61,25 @@ const ctx = {
     ctx.acordar();
   },
   definirRegiao,
+  definirModelo(m) {
+    sim.definirModelo(m); $('#rg-modelo').value = m;
+    ui.E0 = sim.mundo.quantidade ? sim.mundo.energia() : null; ui.versaoE0 = sim.mundo.versao;
+  },
+  definirMalha(m) { ui.modoMalha = m; el.modoMalha.value = m; malhaChave = ''; ctx.acordar(); },
+  /** Antes de montar um experimento: solta o que estiver em andamento (arraste, lançamento) sem deixar fantasma. */
+  cancelarInteracoes() {
+    if (arraste.ativo || ui.cenarioArraste || ui.lancarPrevia) ctx.cancelarTudo?.('Um experimento foi aberto: a operação em andamento foi cancelada.');
+    ui.ferramenta = null; ui.lancarPrevia = null; ui.pego = null;
+    lab.querySelectorAll('[data-ferramenta]').forEach((x) => x.setAttribute('aria-pressed', 'false'));
+    ctx.mensagemLancar('');
+  },
+  fecharCentro() { abrirCentro(false); },
+  mudarParametro(id, v) { experimentos?.mudarParametro(id, v); ctx.acordar(); },
+  aoMontarExperimento() {
+    ui.E0 = sim.mundo.quantidade ? sim.mundo.energia() : null; ui.versaoE0 = sim.mundo.versao;
+    $('#rg-velocidade').value = '1';
+    malhaChave = '';
+  },
   corposCena: () => corposCena(),
   mensagemLancar(t, ok = false) { el.lancarMsg.textContent = t; el.lancarMsg.classList.toggle('is-ok', ok); }
 };
@@ -129,6 +152,16 @@ function linhas(cc) {
     }
   }
   if (ui.lancarPrevia) L.push({ pontos: [ui.lancarPrevia.inicio, ui.lancarPrevia.fim], cor: ui.ferramenta === 'foton' ? [1, 0.93, 0.55, 1] : [0.4, 0.9, 1, 1] });
+  // linhas e marcadores do experimento aberto (elipse de Newton, relógios, trajetórias comparadas…)
+  const extras = ui.extras;
+  if (extras) {
+    for (const l of extras.linhas || []) if (l.pontos?.length > 1) L.push({ pontos: l.pontos.map((p) => s.cena(p)), cor: l.cor || [1, 1, 1, 0.8], fechar: l.fechar });
+    for (const m of extras.marcadores || []) {
+      const p = s.cena(m.x), R = 0.22, circ = [];
+      for (let i = 0; i < 32; i++) { const a = i / 32 * 2 * Math.PI; circ.push([p[0] + R * Math.cos(a), p[1], p[2] + R * Math.sin(a)]); }
+      L.push({ pontos: circ, cor: m.cor || [1, 1, 1, 1], fechar: true });
+    }
+  }
   return L;
 }
 const hexRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
@@ -147,7 +180,9 @@ function atualizarMalhaSeNecessario(t, N) {
 
 function desenharQuadro(t, dt) {
   const r = sim.passo(dt);
+  if (sim.rodando || r.fim) registro.amostrar(sim);
   if (r.eventos?.length) refrescar();
+  ui.extras = experimentos?.extras() || null;
   cena.redimensionar(qualidade.dpr());
   const movendo = cena.moverCamera(dt);
   atualizarAmpliacao();
@@ -160,9 +195,10 @@ function desenharQuadro(t, dt) {
     cenario: [...ui.cenario, ...(ui.cenarioArraste && ui.cenarioPos ? [{ tipo: ui.cenarioArraste, cena: ui.cenarioPos, tam: 2.4, semente: 2 }] : [])],
     linhas: linhas(cc),
     malha: { visivel: ui.modoMalha !== 'oculta', alfa: ui.baixoEstimulo ? 0.4 : 0.55, plana: ui.modoMalha === 'comparacao' },
-    disco: ui.disco && !ui.baixoEstimulo, ergosfera: ui.ergo, tempo: reduzido() ? 0 : t / 1000, brilhoCeu: ui.baixoEstimulo ? 0.35 : ui.brilho, exposicao: 1
+    disco: ui.disco && !ui.baixoEstimulo, ergosfera: ui.ergo, tempo: reduzido() ? 0 : t / 1000, brilhoCeu: ui.baixoEstimulo ? 0.35 : ui.brilho, exposicao: ui.baixoEstimulo ? Math.min(ui.exposicao, 0.8) : ui.exposicao
   });
   desenharRotulos(cc);
+  dock?.quadro();
   if (t - ultimoPainel > 400) { ultimoPainel = t; atualizarTextosVivos(); }
   sujo = movendo;
 }
@@ -174,6 +210,12 @@ function desenharRotulos(cc) {
     if (!p.visivel) continue;
     frag.push(`<span class="rg-rotulo${c.selecionado ? ' is-sel' : ''}" style="transform:translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) translate(-50%,-100%)">${esc(c.nome)}</span>`);
   }
+  for (const m of ui.extras?.marcadores || []) {
+    if (!m.rotulo) continue;
+    const q = sim.escala.cena(m.x), p = cena.projetar([q[0], q[1] + 0.3, q[2]]);
+    if (!p.visivel) continue;
+    frag.push(`<span class="rg-rotulo is-marcador" style="transform:translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) translate(-50%,-100%)">${esc(m.rotulo)}</span>`);
+  }
   el.rotulos.innerHTML = frag.join('');
   const f = arraste.fantasma;
   if (f && ui.ponteiro) {
@@ -181,7 +223,7 @@ function desenharRotulos(cc) {
     const pos = res?.fisica ? `(${res.fisica.map((q) => u.conv(q)).join('; ')}) ${u.nome}` : '—';
     el.cartao.hidden = false;
     el.cartao.classList.toggle('is-invalido', !res?.valido);
-    el.cartao.innerHTML = `<b>${esc(f.corpo.nome)}</b> · ${esc(textoMassa(f.corpo.m))}<br>Posição: ${esc(pos)}<br><span class="rg-f-status">${res?.valido ? (f.origem === 'universo' ? 'Solte para devolver ao universo aqui.' : 'Posicionando — ainda fora da simulação. Solte para inserir.') : esc(res?.motivo || 'Leve até a malha do espaço-tempo.')}</span>`;
+    el.cartao.innerHTML = `<b>${esc(f.corpo.nome)}</b> · ${esc(textoMassa(f.corpo.m))}<br>Posição: ${esc(pos)}<br><span class="rg-f-status">${esc(res?.valido ? (f.origem === 'universo' ? 'Solte para devolver ao universo aqui.' : 'Posicionando — ainda fora da simulação. Solte para inserir.') : res?.motivo || 'Leve até a malha do espaço-tempo.')}</span>`;
     const r = el.palco.getBoundingClientRect();
     el.cartao.style.transform = `translate(${(ui.ponteiro.x - r.left + 14).toFixed(0)}px, ${(ui.ponteiro.y - r.top + 14).toFixed(0)}px)`;
     const fora = !res;
@@ -202,6 +244,7 @@ function atualizarTextosVivos() {
   const minimos = corposCena().filter((c) => c.minimo).map((c) => c.nome);
   el.escala.textContent = `Região: ${sim.escala.regiao.nome}. Distâncias em escala real; raios dos corpos ${a === 1 ? 'em tamanho real' : `ampliados ×${a.toLocaleString('pt-BR')}`}.${minimos.length ? ` Desenhados com tamanho mínimo (seriam menores que um ponto): ${minimos.join(', ')}.` : ''}`;
   if (!el.centro.hidden) renderCentro(ctx, ui.abaCentro);
+  experimentos?.atualizarResultados();
   if (sim.rodando && ui.selecionado) renderPropriedadesSeguro();
   renderUniverso(ctx);
   const n = sim.mundo.quantidade;
@@ -220,8 +263,14 @@ function refrescar() {
   el.inicio.hidden = sim.mundo.quantidade > 0 || arraste.ativo || Boolean(ui.cenarioArraste);
   el.play.textContent = sim.rodando ? '⏸ Pausar' : '▶ Iniciar';
   el.play.setAttribute('aria-pressed', String(sim.rodando));
+  // Num experimento com roteiro próprio (inspiral), a escolha Newton/1PN não governa o movimento.
+  const seletorModelo = $('#rg-modelo');
+  seletorModelo.disabled = Boolean(sim.dinamica);
+  seletorModelo.title = sim.dinamica ? `Neste experimento o movimento segue: ${sim.dinamica.nome}.` : '';
+  seletorModelo.value = sim.dinamica ? 'roteiro' : sim.mundo.modelo;
   if (!el.centro.hidden) renderCentro(ctx, ui.abaCentro);
   atualizarTextosVivos();
+  dock?.atualizarAgora();
 }
 
 function definirRegiao(id) {
@@ -233,8 +282,8 @@ function definirRegiao(id) {
 }
 
 /* ---------- controles ---------- */
-const reduzido = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.body.classList.contains('a11y-motion-reduced') || document.body.classList.contains('a11y-motion-minimal');
-el.regiao.innerHTML = REGIOES.map((r) => `<option value="${r.id}">${esc(r.nome)}</option>`).join('');
+const reduzido = () => ui.reduzirMov || matchMedia('(prefers-reduced-motion: reduce)').matches || document.body.classList.contains('a11y-motion-reduced') || document.body.classList.contains('a11y-motion-minimal');
+el.regiao.innerHTML = REGIOES.map((r) => `<option value="${esc(r.id)}">${esc(r.nome)}</option>`).join('');
 el.regiao.value = sim.escala.regiao.id;
 el.regiao.addEventListener('change', () => {
   const fora = sim.mundo.lista().filter((c) => { sim.escala.definir(el.regiao.value); return !sim.escala.dentro(c.x); });
@@ -257,11 +306,12 @@ $('#rg-modelo').addEventListener('change', (e) => {
 });
 $('#rg-limpar-rastros').addEventListener('click', () => { sim.rastros.clear(); ctx.acordar(); });
 $('#rg-limpar-sondas').addEventListener('click', () => { sim.limparSondas(); ctx.mensagemLancar(''); ctx.acordar(); });
-const abrirCentro = (abrir) => {
+function abrirCentro(abrir) {
+  if (abrir) dock?.fechar();
   el.centro.hidden = !abrir; $('#rg-abrir-centro').setAttribute('aria-expanded', String(abrir));
   $('#rg-abrir-centro').textContent = abrir ? 'Centro de Controle Científico ▼' : 'Centro de Controle Científico ▲';
   if (abrir) renderCentro(ctx, ui.abaCentro);
-};
+}
 $('#rg-abrir-centro').addEventListener('click', () => abrirCentro(el.centro.hidden));
 $('#rg-fechar-centro').addEventListener('click', () => abrirCentro(false));
 el.centro.addEventListener('click', (e) => {
@@ -286,6 +336,9 @@ $('#rg-ergo').addEventListener('change', (e) => { ui.ergo = e.target.checked; ct
 $('#rg-rotulos-chk').addEventListener('change', (e) => { ui.rotulos = e.target.checked; ctx.acordar(); });
 $('#rg-baixo-estimulo').addEventListener('change', (e) => { ui.baixoEstimulo = e.target.checked; ctx.acordar(); });
 $('#rg-brilho').addEventListener('input', (e) => { ui.brilho = Number(e.target.value); ctx.acordar(); });
+$('#rg-exposicao').addEventListener('input', (e) => { ui.exposicao = Number(e.target.value); ctx.acordar(); });
+$('#rg-reduzir').checked = reduzido();
+$('#rg-reduzir').addEventListener('change', (e) => { ui.reduzirMov = e.target.checked; if (cena) cena.camera.reduzido = reduzido(); ctx.acordar(); });
 lab.querySelectorAll('[data-vista]').forEach((b) => b.addEventListener('click', () => { if (!cena) return; b.dataset.vista === 'tudo' ? cena.camera.enquadrarTudo() : cena.camera.vista(b.dataset.vista); ctx.acordar(); }));
 const telaCheia = $('#rg-tela-cheia');
 telaCheia.addEventListener('click', async () => {
@@ -301,6 +354,8 @@ document.addEventListener('fullscreenchange', () => { telaCheia.setAttribute('ar
 ctx.opcoesAtuais = () => opcoesInsercao(ctx);
 
 sim.ouvir((tipo, d) => {
+  if (tipo === 'fimModelo') { toast(d.texto || 'Fim do modelo.', 'ok'); refrescar(); }
+  if (tipo === 'fusao' && experimentos?.ex) experimentos.ex.estado.fusoes = (experimentos.ex.estado.fusoes || 0) + 1;
   if (tipo === 'fusao') { toast(`Colisão: ${d.saiu === ui.selecionado ? 'o corpo selecionado' : 'dois corpos'} se fundiram (fusão simplificada: conserva massa e momento).`); if (d.saiu === ui.selecionado) ui.selecionado = d.ficou; }
   if (tipo === 'universo' || tipo === 'inserido' || tipo === 'relogio') { sujo = true; }
 });
@@ -313,7 +368,7 @@ selQualidade.addEventListener('change', () => qualidade.escolher(selQualidade.va
 function atualizarNotaQualidade() { $('#rg-qualidade-nota').textContent = `${qualidade.descricao}. Malha com ${{ alto: 121, medio: 81, baixo: 51 }[qualidade.nivel]} linhas por lado.`; }
 atualizarNotaQualidade();
 
-let ciclo = null, catalogoUI = null;
+let ciclo = null, catalogoUI = null, experimentos = null, dock = null;
 try {
   cena = new Cena(el.canvas, { aoPerder: () => toast('O contexto gráfico foi perdido; tentando recuperar…', 'erro'), aoRestaurar: () => { malhaChave = ''; ctx.acordar(); } });
   cena.camera.reduzido = reduzido();
@@ -329,7 +384,14 @@ ligarOpcoes(ctx);
 ligarUniverso(ctx);
 ligarPropriedades(ctx);
 if (cena) ligarInteracao(ctx);
+dock = ctx.dock = criarDock(ctx);
+experimentos = ctx.experimentos = criarExperimentos(ctx);
 refrescar();
+// endereço com ?experimento=…&nivel=… abre o experimento direto (links do professor e dos tópicos da biblioteca)
+try {
+  const q = new URLSearchParams(location.search), id = q.get('experimento');
+  if (id && !experimentos.abrir(id, { nivel: q.get('nivel') })) toast('Experimento não encontrado no endereço; abrindo o modo livre.', 'erro');
+} catch (erro) { console.warn('[relatividade] endereço', erro); }
 
 if (cena) {
   ciclo = criarCiclo({
@@ -346,4 +408,4 @@ if (cena) {
 }
 
 // gancho para testes automatizados e medições (como __cosmos e __fis nos outros laboratórios)
-window.__rg = { sim, arraste, ui, ctx, get cena() { return cena; } };
+window.__rg = { sim, arraste, ui, ctx, registro, get cena() { return cena; }, get experimentos() { return experimentos; }, get dock() { return dock; } };

@@ -20,13 +20,13 @@ export function renderUniverso(ctx) {
   const ord = (x) => (x + 0).toLocaleString('pt-BR', { maximumFractionDigits: 2 }).replace(/^-0$/, '0');
   el.universo.innerHTML = corpos.map((c) => {
     const estado = aguardando ? ['is-aguardando', 'Aguardando ▶'] : sim.rodando ? ['', 'Ativo'] : ['', 'Ativo · pausado'];
-    return `<li class="rg-corpo-item${ui.selecionado === c.id ? ' is-sel' : ''}" data-id="${esc(c.id)}">
-      <span class="rg-ponto" style="background:${corCss(c)}"></span>
-      <span class="rg-nome">${esc(c.nome)}</span><span class="rg-estado ${estado[0]}">${estado[1]}</span>
-      <span class="rg-meta">${esc(CATALOGO[c.tipo]?.nome ?? c.tipo)} · ${esc(textoMassa(c.m))}<br>${esc(textoDistancia(Math.hypot(...c.x)))} da origem · (${c.x.map((q) => ord(q / (sim.escala.L >= 1.5e10 ? 1.495978707e11 : 1e3))).join('; ')}) ${sim.escala.L >= 1.5e10 ? 'UA' : 'km'}</span>
+    return `<li class="${esc(ui.selecionado === c.id ? 'rg-corpo-item is-sel' : 'rg-corpo-item')}" data-id="${esc(c.id)}">
+      <span class="rg-ponto" style="background:${esc(corCss(c))}"></span>
+      <span class="rg-nome">${esc(c.nome)}</span><span class="rg-estado ${esc(estado[0])}">${esc(estado[1])}</span>
+      <span class="rg-meta">${esc(CATALOGO[c.tipo]?.nome ?? c.tipo)} · ${esc(textoMassa(c.m))}<br>${esc(textoDistancia(Math.hypot(...c.x)))} da origem · (${esc(c.x.map((q) => ord(q / (sim.escala.L >= 1.5e10 ? 1.495978707e11 : 1e3))).join('; '))}) ${esc(sim.escala.L >= 1.5e10 ? 'UA' : 'km')}</span>
       <span class="rg-acoes"><button type="button" class="rg-btn" data-acao="selecionar">Selecionar</button><button type="button" class="rg-btn" data-acao="centralizar">Centralizar</button><button type="button" class="rg-btn rg-btn-perigo" data-acao="excluir">Excluir</button></span>
     </li>`;
-  }).join('') + (f && f.origem === 'universo' ? `<li class="rg-corpo-item"><span class="rg-ponto" style="background:${corCss(f.corpo)}"></span><span class="rg-nome">${esc(f.corpo.nome)}</span><span class="rg-estado is-edicao">Em edição</span></li>` : '');
+  }).join('') + (f && f.origem === 'universo' ? `<li class="rg-corpo-item"><span class="rg-ponto" style="background:${esc(corCss(f.corpo))}"></span><span class="rg-nome">${esc(f.corpo.nome)}</span><span class="rg-estado is-edicao">Em edição</span></li>` : '');
   el.cenarioTitulo.hidden = !ui.cenario.length;
   el.cenario.innerHTML = ui.cenario.map((s) => `<li class="rg-corpo-item" data-cenario="${esc(s.id)}"><span class="rg-ponto" style="background:#8a6fd1"></span>
     <span class="rg-nome">${esc(CATALOGO[s.tipo].nome)}</span><span class="rg-estado is-aguardando">Cenário</span>

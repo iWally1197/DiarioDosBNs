@@ -34,3 +34,22 @@ export function mapaLente(theta, thetaE) {
   const k = thetaE * thetaE / t2;
   return [theta[0] * (1 - k), theta[1] * (1 - k)];
 }
+
+/**
+ * Geometria completa de uma lente pontual: { thetaE (rad), RE (m) = θ_E·D_L, u = β/θ_E, imagens (rad), ampliacoes }.
+ * beta em rad (≥ 0). Com β = 0 a fonte pontual vira um anel: as ampliações não são finitas (ampliacoes = null).
+ */
+export function geometriaLente({ M, DL, DS, beta = 0 }) {
+  const thetaE = raioEinstein(M, DL, DS);
+  if (!(Number.isFinite(beta) && beta >= 0)) throw new RangeError('O ângulo da fonte β precisa ser um número ≥ 0.');
+  const u = beta / thetaE;
+  return { thetaE, RE: thetaE * DL, u, imagens: posicoesImagens(beta, thetaE), ampliacoes: u > 0 ? ampliacoes(u) : null };
+}
+
+/** Menor distância (m) atrás de um corpo de raio R em que a sua lente junta luz vinda de muito longe (o anel de
+    Einstein fica fora do corpo): d = R²c²/(4GM). Para o Sol, cerca de 550 UA. */
+export function distanciaFocalMinima(M, R) {
+  exigirMassa(M);
+  if (!(Number.isFinite(R) && R > 0)) throw new RangeError('O raio precisa ser positivo.');
+  return R * R * K.c * K.c / (4 * K.G * M);
+}

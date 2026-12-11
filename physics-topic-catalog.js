@@ -17,6 +17,8 @@ export function physicsTopicCardMarkup(topic) {
     ?"/laboratorio-movimento-retilineo/?modo="+(topic.linkedExperimentId==="mru"?"mru":"mruv")
     :topic.linkedExperimentId==="faraday-induction"
     ?"laboratorio-faraday.html"
+    :topic.linkedExperimentId==="relatividade-geral"
+    ?"/laboratorio-relatividade-geral/"+(/^[a-z0-9-]+$/.test(topic.linkedLabExperiment||"")?"?experimento="+topic.linkedLabExperiment:"")
     :topic.linkedExperimentId==="freefall"
       ?"laboratorio-queda-livre.html"
       :"laboratorio-experimento.html?topico="+encodeURIComponent(topic.linkedExperimentId);

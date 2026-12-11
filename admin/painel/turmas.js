@@ -5,7 +5,7 @@
 const SITUACAO = { active: ['Ativa', 'ok'], closed: ['Inativa', 'aviso'], completed: ['Concluída', ''], archived: ['Arquivada', 'neutro'] };
 const ETAPAS = ['Ensino Fundamental I', 'Ensino Fundamental II', 'Ensino Médio', 'Ensino Técnico', 'Ensino Superior', 'Pós-graduação', 'Outro'];
 const DISCIPLINAS = ['Física', 'Química', 'Matemática', 'Biologia', 'Ciências', 'Astronomia', 'Modelagem 3D'];
-const LABS = ['movimento-retilineo', 'queda-livre', 'vetores', 'vetores-avancado', 'espelhos', 'magnetismo', 'magnetismo-completo', 'faraday', 'experimento', 'tabela-periodica', 'modelos-atomicos', 'experimentos-atomicos', 'construcao-molecular', 'lab-antigo', 'lab-digital'];
+const LABS = ['movimento-retilineo', 'relatividade-geral', 'queda-livre', 'vetores', 'vetores-avancado', 'espelhos', 'magnetismo', 'magnetismo-completo', 'faraday', 'experimento', 'tabela-periodica', 'modelos-atomicos', 'experimentos-atomicos', 'construcao-molecular', 'lab-antigo', 'lab-digital'];
 const CAPAS = [['', 'Automática (pela disciplina)'], ['ondas', 'Ondas'], ['orbitas', 'Órbitas'], ['moleculas', 'Moléculas'], ['grade', 'Grade'], ['celulas', 'Células'], ['estrelas', 'Estrelas'], ['circuito', 'Circuito']];
 const PERMISSOES = [
   ['can_create_activities', 'Criar atividades'], ['can_edit_activities', 'Editar atividades'], ['can_publish_activities', 'Publicar atividades sem aprovação'],

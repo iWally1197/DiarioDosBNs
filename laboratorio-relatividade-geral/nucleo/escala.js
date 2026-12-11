@@ -16,10 +16,15 @@ export const RAIO_MINIMO = 0.06;   // menor raio desenhado (unidades de cena)
 export const REGIOES = Object.freeze([
   { id: 'ua50', nome: '50 UA — sistema planetário inteiro', L: 50 * K.UA },
   { id: 'ua5', nome: '5 UA — planetas internos e Júpiter', L: 5 * K.UA },
+  { id: 'ua15', nome: '1,5 UA — a órbita da Terra', L: 1.5 * K.UA },
   { id: 'ua05', nome: '0,5 UA — perto de uma estrela', L: 0.5 * K.UA },
+  { id: 'mkm5', nome: '5 milhões de km — planetas colados às suas estrelas', L: 5e9 },
   { id: 'mkm', nome: '1,5 milhão de km — binárias próximas', L: 0.01 * K.UA },
+  { id: 'km4e4', nome: '40 000 km — a Terra e os satélites', L: 4e7 },
   { id: 'km1e4', nome: '10 000 km — em torno de uma anã branca', L: 1e7 },
-  { id: 'km500', nome: '500 km — perto de um buraco negro estelar', L: 5e5 }
+  { id: 'km2000', nome: '2 000 km — binárias de objetos compactos', L: 2e6 },
+  { id: 'km500', nome: '500 km — perto de um buraco negro estelar', L: 5e5 },
+  { id: 'km50', nome: '50 km — perto de uma estrela de nêutrons', L: 5e4 }
 ]);
 
 export function regiao(id) {

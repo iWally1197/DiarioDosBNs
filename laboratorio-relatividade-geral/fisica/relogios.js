@@ -8,7 +8,7 @@
    Referência para o GPS: N. Ashby, "Relativity in the Global Positioning System", Living Rev. Relativ. 6, 1 (2003). */
 
 import { K, exigirMassa } from './constantes.js';
-import { taxaRelogioEstatico, taxaRelogioCircular } from './schwarzschild.js';
+import { taxaRelogioEstatico, taxaRelogioCircular, raioSchwarzschild } from './schwarzschild.js';
 
 export { taxaRelogioEstatico, taxaRelogioCircular };
 
@@ -33,4 +33,35 @@ export function diferencaAcumulada(taxaA, taxaB, intervalo) {
 export function taxaOrbitaCircularCampoFraco(M, r) {
   exigirMassa(M);
   return 1 - 1.5 * K.G * M / (K.c * K.c * r);
+}
+
+/* ---------- relógios em situações típicas (Etapa 3) ---------- */
+/**
+ * Quanto o ritmo do relógio fica abaixo do de um relógio distante: 1 − dτ/dt, exato em Schwarzschild.
+ * Calculado na forma x/(1 + √(1 − x)) para não perder algarismos quando x é muito pequeno (Terra: x ≈ 10⁻⁹).
+ * situacao = { tipo: 'distante' | 'estatico' | 'orbita', M (kg), r (m) }.
+ */
+export function desvioRitmo({ tipo, M, r }) {
+  if (tipo === 'distante') return 0;
+  exigirMassa(M);
+  if (!(Number.isFinite(r) && r > 0)) throw new RangeError('A distância r precisa ser positiva.');
+  const rs = raioSchwarzschild(M);
+  if (r <= rs) throw new RangeError('Dentro do horizonte não existe relógio parado nem em órbita: tudo cai para o centro.');
+  let x;
+  if (tipo === 'estatico') x = rs / r;
+  else if (tipo === 'orbita') {
+    if (r <= 1.5 * rs) throw new RangeError('Não há órbita circular para um relógio em r ≤ 3GM/c² (esfera de fótons).');
+    x = 1.5 * rs / r;
+  } else throw new RangeError('Situação de relógio desconhecida.');
+  return x / (1 + Math.sqrt(1 - x));
+}
+/** dτ/dt na situação dada (1 para um relógio distante). */
+export const taxaRelogioSituacao = (s) => 1 - desvioRitmo(s);
+/** Atraso (s) acumulado em um dia de tempo coordenado em relação a um relógio distante. */
+export const atrasoPorDia = (s) => desvioRitmo(s) * K.dia;
+/** Desvio gravitacional para o vermelho expresso como velocidade (m/s), v = c·z, para luz emitida da superfície
+    (raio R) de um corpo de massa M e recebida muito longe. É o número que os astrônomos comparam com o medido. */
+export function desvioVermelhoVelocidade(M, R) {
+  const x = desvioRitmo({ tipo: 'estatico', M, r: R });
+  return K.c * x / (1 - x); // z = 1/√(1 − r_s/R) − 1 = x/(1 − x)
 }

@@ -6,9 +6,9 @@
    · lista de laboratórios de Física publicada (a mesma consulta do catálogo /laboratorio/);
    · busca geral (janela com sugestões, caixa da página inicial e a página /busca/);
    · visitas recentes (“Continue de onde parou”, guardadas só neste navegador). */
-import { PAGINAS, ICONES, AREAS, ATALHOS, paginaDoCaminho } from './mapa-do-site.js?v=nav-20261210-1';
+import { PAGINAS, ICONES, AREAS, ATALHOS, paginaDoCaminho } from './mapa-do-site.js?v=nav-20261211-1';
 
-const VERSAO = 'nav-20261204-2';
+const VERSAO = 'nav-20261211-1';
 const root = document.documentElement;
 const header = document.querySelector('header.site-header[data-nav="2"]');
 const celular = matchMedia('(max-width: 1080px)');
@@ -245,7 +245,7 @@ async function lerRest(caminho, token) {
   return r.json();
 }
 /* uso real dos laboratórios para o perfil: o servidor aceita só os nomes da lista e conta uma visita a cada 10 min */
-const LABS_COM_REGISTRO = new Set(['movimento-retilineo', 'mru', 'mruv', 'queda-livre', 'espelhos', 'magnetismo', 'magnetismo-completo', 'faraday', 'vetores', 'vetores-avancado', 'experimento', 'tabela-periodica', 'modelos-atomicos', 'experimentos-atomicos', 'construcao-molecular', 'lab-antigo', 'lab-digital']);
+const LABS_COM_REGISTRO = new Set(['movimento-retilineo', 'relatividade-geral', 'mru', 'mruv', 'queda-livre', 'espelhos', 'magnetismo', 'magnetismo-completo', 'faraday', 'vetores', 'vetores-avancado', 'experimento', 'tabela-periodica', 'modelos-atomicos', 'experimentos-atomicos', 'construcao-molecular', 'lab-antigo', 'lab-digital']);
 async function registrarUsoLaboratorio(token) {
   const id = paginaDoCaminho(location.pathname);
   if (!token || !LABS_COM_REGISTRO.has(id)) return;
@@ -324,12 +324,12 @@ async function verificarSessao(area, botao) {
 }
 
 /* ------------------------------------------------------------------ laboratórios de Física publicados */
-const ICONE_LAB = { 'movimento-retilineo': 'movimento', mru: 'movimento', muv: 'movimento', projectile: 'experimento', 'optics-mirrors': 'espelho', 'lens-diverging': 'espelho', 'lab-magnetic-field': 'ima', 'faraday-induction': 'inducao', freefall: 'queda', 'lab-vectors': 'vetor' };
-const NOME_CURTO = { 'movimento-retilineo': 'Movimento retilíneo', mru: 'MRU', muv: 'MRUV', 'lab-vectors': 'Vetores' };
+const ICONE_LAB = { 'movimento-retilineo': 'movimento', 'relatividade-geral': 'universo', mru: 'movimento', muv: 'movimento', projectile: 'experimento', 'optics-mirrors': 'espelho', 'lens-diverging': 'espelho', 'lab-magnetic-field': 'ima', 'faraday-induction': 'inducao', freefall: 'queda', 'lab-vectors': 'vetor' };
+const NOME_CURTO = { 'movimento-retilineo': 'Movimento retilíneo', 'relatividade-geral': 'Relatividade geral', mru: 'MRU', muv: 'MRUV', 'lab-vectors': 'Vetores' };
 let fisica = null;
 export function laboratoriosDeFisica() {
   if (!fisica) fisica = (async () => {
-    const L = await import('/laboratorio-lista.js?v=central-20261210-1');
+    const L = await import('/laboratorio-lista.js?v=central-20261211-1');
     let visiveis;
     try {
       const { supabasePromise } = await import('/src-supabase.js?v=single-client-20261130-1');

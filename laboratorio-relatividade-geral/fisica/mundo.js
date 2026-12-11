@@ -114,6 +114,20 @@ export class MundoFisico {
     return true;
   }
 
+  /**
+   * Um modelo externo (roteiro analítico, como o inspiral de Peters–Mathews) fixa a posição e a velocidade de um
+   * corpo. Não confere sobreposição nem muda `versao`: quem chama responde pela física desse movimento.
+   */
+  definirEstado(id, { x, v } = {}) {
+    const c = this.#corpos.get(id);
+    if (!c) throw new RangeError('Esse corpo não está no universo.');
+    const ok = (w) => Array.isArray(w) && w.length === 3 && w.every(Number.isFinite);
+    if (x !== undefined && !ok(x)) throw new RangeError('A posição precisa de 3 componentes finitas.');
+    if (v !== undefined && !ok(v)) throw new RangeError('A velocidade precisa de 3 componentes finitas.');
+    if (x) c.x = x.slice();
+    if (v) c.v = v.slice();
+  }
+
   /** Estado completo para comparação e gráficos (cópia). */
   instantaneo() { return { tempo: this.tempo, modelo: this.modelo, corpos: this.lista() }; }
 

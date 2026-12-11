@@ -78,3 +78,62 @@ export function desvioLuzCampoFraco(M, b) {
   exigirMassa(M); exigirPositivo(b, 'O parâmetro de impacto');
   return 4 * K.G * M / (K.c * K.c * b);
 }
+
+/* ---------- medidas feitas sobre trajetórias calculadas (Etapa 3) ---------- */
+
+/** Velocidade (fração de c) medida por um observador estático no periastro de uma órbita ligada de Schwarzschild
+    (rp e ra em M): v = L·√(1 − 2/rp) / (rp·E). Com rp = ra é a velocidade local da órbita circular, 1/√(r − 2). */
+export function velocidadeLocalPeriastro(rp, ra) {
+  const { E, L } = orbitaLigada(rp, ra);
+  return L * Math.sqrt(1 - 2 / rp) / (rp * E);
+}
+
+/** Elipse de Kepler (Newton) com periastro rp e apoastro ra, foco na origem e periastro no eixo +x.
+    r(φ) = p/(1 + e·cos φ), com e = (ra − rp)/(ra + rp) e p = 2·rp·ra/(rp + ra). Devolve n pontos [x, y]. */
+export function conicaNewtoniana(rp, ra, n = 256) {
+  if (!(rp > 0 && ra >= rp)) throw new RangeError('É preciso 0 < periastro ≤ apoastro.');
+  const e = (ra - rp) / (ra + rp), p = 2 * rp * ra / (rp + ra);
+  return Array.from({ length: n }, (_, i) => {
+    const fi = 2 * Math.PI * i / n, r = p / (1 + e * Math.cos(fi));
+    return [r * Math.cos(fi), r * Math.sin(fi)];
+  });
+}
+
+/** Azimute acumulado (rad) ao longo de pontos [x, y, …] no plano xy, sem os saltos de 2π de atan2.
+    Pressupõe pontos próximos (menos de meia volta entre dois seguidos). */
+export function azimuteAcumulado(pontos) {
+  const fi = new Float64Array(pontos.length);
+  let ant = 0;
+  for (let i = 0; i < pontos.length; i++) {
+    const a = Math.atan2(pontos[i][1], pontos[i][0]);
+    if (i === 0) { fi[0] = a; ant = a; continue; }
+    let d = a - ant;
+    d -= 2 * Math.PI * Math.round(d / (2 * Math.PI));
+    fi[i] = fi[i - 1] + d; ant = a;
+  }
+  return fi;
+}
+
+/** Leva um ângulo de atan2 (em (−π, π]) para a volta certa, usando um azimute acumulado próximo como guia. */
+export const desenrolarAngulo = (fi, guia) => fi + 2 * Math.PI * Math.round((guia - fi) / (2 * Math.PI));
+
+/** Avanço do periastro por volta (rad) a partir dos azimutes acumulados de periastros sucessivos:
+    |φ_último − φ_primeiro|/(n − 1) − 2π. Vale para órbitas diretas e retrógradas. null com menos de dois periastros. */
+export function precessaoPorVolta(fis) {
+  if (!fis || fis.length < 2) return null;
+  return Math.abs(fis[fis.length - 1] - fis[0]) / (fis.length - 1) - 2 * Math.PI;
+}
+
+/** Mudança total da direção do movimento (rad) ao longo de uma trajetória no plano xy: soma dos ângulos entre
+    segmentos sucessivos (conta voltas inteiras, ao contrário do ângulo entre a direção inicial e a final). */
+export function desvioAcumulado(pontos) {
+  let total = 0, psiAnt = null;
+  for (let i = 1; i < pontos.length; i++) {
+    const dx = pontos[i][0] - pontos[i - 1][0], dy = pontos[i][1] - pontos[i - 1][1];
+    if (dx === 0 && dy === 0) continue;
+    const psi = Math.atan2(dy, dx);
+    if (psiAnt !== null) { let d = psi - psiAnt; d -= 2 * Math.PI * Math.round(d / (2 * Math.PI)); total += d; }
+    psiAnt = psi;
+  }
+  return Math.abs(total);
+}

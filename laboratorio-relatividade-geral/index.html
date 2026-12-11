@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head><meta charset="utf-8"><!-- seg:start --><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://esm.sh 'sha256-xQoTtXryhGFx2IOXkWmJ123ZyZqjby4g1BD0Kfq3xH0='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://glzerebxnlkdtsbrwbhh.supabase.co; media-src 'self' blob: https:; connect-src 'self' https://glzerebxnlkdtsbrwbhh.supabase.co wss://glzerebxnlkdtsbrwbhh.supabase.co; frame-src https://www.youtube-nocookie.com https://www.youtube.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests"><meta name="referrer" content="strict-origin-when-cross-origin"><script defer src="/seguranca/pagina.js?v=seg-20261203-1"></script><!-- seg:end -->
   <base href="/">
-  <script defer src="/clean-links.js?v=nav-20261210-1"></script>
+  <script defer src="/clean-links.js?v=nav-20261211-1"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#050914">
   <meta name="description" content="Laboratório 3D de Relatividade Geral: arraste estrelas, planetas, anãs brancas, estrelas de nêutrons e buracos negros para o espaço, veja a malha do espaço-tempo e lance partículas e fótons em geodésicas calculadas pelas métricas de Schwarzschild e Kerr.">
@@ -10,13 +10,13 @@
   <link rel="canonical" href="https://diariodosbns.com.br/laboratorio-relatividade-geral/">
   <link rel="icon" type="image/jpeg" href="assets-diario-dos-bns-logo.jpeg">
   <link rel="stylesheet" href="styles.css?v=agenda-20261209-1">
-  <link rel="stylesheet" href="laboratorio-relatividade-geral/estilo.css?v=rg-20261210-2">
+  <link rel="stylesheet" href="laboratorio-relatividade-geral/estilo.css?v=rg-20261211-1">
   <script src="script.js?v=menu-button-20261014-2" defer></script>
-  <script src="quick-menu.js?v=nav-20261210-1" defer></script>
-  <script type="module" src="laboratorio-relatividade-geral/app.js?v=rg-20261210-2"></script>
-  <script type="module" src="src-app.js?v=movimento-20261210-1"></script>
+  <script src="quick-menu.js?v=nav-20261211-1" defer></script>
+  <script type="module" src="laboratorio-relatividade-geral/app.js?v=rg-20261211-1"></script>
+  <script type="module" src="src-app.js?v=rg-20261211-1"></script>
   <script defer data-diario-accessibility="true" src="accessibility.js?v=accessibility-20261013-1"></script>
-<!-- ds:start --><script>try{var d=document.documentElement;if(!d.dataset.theme){d.dataset.theme=localStorage.getItem('diario-bns-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}}catch(e){}</script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=JetBrains+Mono:wght@400;500&display=swap" media="print" data-fonte-assincrona><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=JetBrains+Mono:wght@400;500&display=swap"></noscript><link rel="stylesheet" href="/ds.css?v=caderno-20261204-1"><script defer src="/ds.js?v=fix-20261208-1"></script><link rel="stylesheet" href="/navegacao/navegacao.css?v=nav-20261210-1"><script type="module" src="/navegacao/navegacao.js?v=nav-20261210-1"></script><!-- ds:end -->
+<!-- ds:start --><script>try{var d=document.documentElement;if(!d.dataset.theme){d.dataset.theme=localStorage.getItem('diario-bns-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}}catch(e){}</script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=JetBrains+Mono:wght@400;500&display=swap" media="print" data-fonte-assincrona><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=JetBrains+Mono:wght@400;500&display=swap"></noscript><link rel="stylesheet" href="/ds.css?v=caderno-20261204-1"><script defer src="/ds.js?v=fix-20261208-1"></script><link rel="stylesheet" href="/navegacao/navegacao.css?v=nav-20261211-1"><script type="module" src="/navegacao/navegacao.js?v=nav-20261211-1"></script><!-- ds:end -->
 </head>
 <body class="rg-body">
   <a class="skip-link" href="/laboratorio-relatividade-geral/#rg-canvas">Pular para o universo 3D</a>
@@ -55,12 +55,22 @@
           <label class="rg-campo">Região
             <select id="rg-regiao"></select>
           </label>
+          <button type="button" class="rg-btn rg-btn-destaque" id="rg-abrir-biblioteca" aria-haspopup="dialog">Experimentos</button>
+          <button type="button" class="rg-btn" id="rg-abrir-aprender" aria-pressed="false" aria-controls="rg-painel-experimento">Aprenda investigando</button>
           <button type="button" class="rg-btn" id="rg-tela-cheia" aria-pressed="false">Tela cheia</button>
           <button type="button" class="rg-btn" id="rg-abrir-config" aria-expanded="false" aria-controls="rg-config">Configurações</button>
         </div>
       </div>
 
-      <aside class="rg-esq" aria-label="Construtor do universo">
+      <aside class="rg-esq" aria-label="Experimentos e construtor do universo">
+        <div class="rg-abas rg-abas-esq" role="tablist" aria-label="Painel lateral" id="rg-abas-esq">
+          <button type="button" role="tab" id="rg-aba-experimento" data-aba-esq="experimento" aria-controls="rg-painel-experimento" aria-selected="false" tabindex="-1">Experimento</button>
+          <button type="button" role="tab" id="rg-aba-construtor" data-aba-esq="construtor" aria-controls="rg-painel-construtor" aria-selected="true">Construtor</button>
+        </div>
+        <div id="rg-painel-experimento" role="tabpanel" aria-labelledby="rg-aba-experimento" hidden>
+          <div class="rg-aprender" id="rg-aprender"></div>
+        </div>
+        <div id="rg-painel-construtor" role="tabpanel" aria-labelledby="rg-aba-construtor">
         <h2 class="rg-painel-titulo">Construtor do universo</h2>
         <p class="rg-dica">Segure um corpo, arraste até a malha e solte. Também dá para tocar nele e depois tocar no espaço, ou usar Enter.</p>
         <div class="rg-categorias" role="tablist" aria-label="Categorias de corpos celestes" id="rg-categorias"></div>
@@ -125,6 +135,7 @@
         <p class="rg-vazio" id="rg-universo-vazio">Nenhum corpo inserido ainda. <button type="button" class="rg-link" id="rg-exemplo">Começar com o Sol e a Terra</button></p>
         <h3 class="rg-subtitulo" id="rg-cenario-titulo" hidden>Cenário (fora da simulação)</h3>
         <ul class="rg-universo" id="rg-cenario" role="list"></ul>
+        </div>
       </aside>
 
       <div class="rg-palco" id="rg-palco">
@@ -173,9 +184,11 @@
           <select id="rg-modelo">
             <option value="newton">Newton</option>
             <option value="1pn">Newton + correção relativística (1PN)</option>
+            <option value="roteiro" disabled hidden>Modelo do experimento (inspiral)</option>
           </select>
         </label>
         <button type="button" class="rg-btn" id="rg-limpar-rastros">Apagar rastros</button>
+        <button type="button" class="rg-btn" id="rg-abrir-dock" aria-expanded="false" aria-controls="rg-dock">Gráficos e instrumentos</button>
         <button type="button" class="rg-btn" id="rg-abrir-centro" aria-expanded="false" aria-controls="rg-centro">Centro de Controle Científico ▲</button>
         <p class="rg-status" id="rg-status" role="status"></p>
       </div>
@@ -193,6 +206,25 @@
         <div class="rg-centro-conteudo" id="rg-centro-conteudo" role="tabpanel"></div>
       </section>
 
+      <section class="rg-centro rg-dock" id="rg-dock" hidden aria-labelledby="rg-dock-titulo">
+        <div class="rg-centro-cabeca">
+          <h2 id="rg-dock-titulo">Gráficos e instrumentos</h2>
+          <div class="rg-abas" role="tablist" aria-label="Instrumentos" id="rg-dock-abas"></div>
+          <button type="button" class="rg-btn" id="rg-dock-maior" aria-pressed="false">Ampliar painel</button>
+          <button type="button" class="rg-btn" id="rg-fechar-dock" aria-label="Fechar os gráficos e instrumentos">×</button>
+        </div>
+        <div class="rg-dock-conteudo" id="rg-dock-conteudo"></div>
+      </section>
+
+      <dialog class="rg-biblioteca" id="rg-biblioteca" aria-labelledby="rg-biblioteca-titulo">
+        <div class="rg-biblioteca-cabeca">
+          <h2 id="rg-biblioteca-titulo">Biblioteca de experimentos</h2>
+          <button type="button" class="rg-btn" id="rg-fechar-biblioteca" aria-label="Fechar a biblioteca">×</button>
+        </div>
+        <p class="rg-dica">Abra um experimento com um clique: ele monta o universo, liga o instrumento certo e traz o roteiro "Aprenda investigando" em três etapas e três níveis.</p>
+        <div id="rg-biblioteca-lista"></div>
+      </dialog>
+
       <form class="rg-config" id="rg-config" hidden data-sem-envio aria-label="Configurações do laboratório">
         <label class="rg-campo">Qualidade gráfica
           <select id="rg-qualidade"><option value="auto">Automática</option><option value="alto">Alto</option><option value="medio">Médio</option><option value="baixo">Baixo</option></select>
@@ -204,10 +236,15 @@
         <label class="rg-check"><input type="checkbox" id="rg-disco" checked> Disco de acreção (ilustrativo)</label>
         <label class="rg-check"><input type="checkbox" id="rg-ergo" checked> Ergosfera dos buracos negros de Kerr</label>
         <label class="rg-check"><input type="checkbox" id="rg-rotulos-chk" checked> Nomes dos corpos</label>
-        <label class="rg-check"><input type="checkbox" id="rg-baixo-estimulo"> Baixo estímulo (céu mais escuro, sem brilhos)</label>
+        <label class="rg-check"><input type="checkbox" id="rg-baixo-estimulo"> Baixo estímulo (céu mais escuro, sem brilhos, malha mais suave)</label>
+        <label class="rg-check"><input type="checkbox" id="rg-reduzir"> Reduzir movimentos (câmera sem animação, disco parado)</label>
         <label class="rg-campo">Brilho do céu
           <input type="range" id="rg-brilho" min="0" max="1.5" step="0.1" value="1">
         </label>
+        <label class="rg-campo">Brilho dos corpos
+          <input type="range" id="rg-exposicao" min="0.4" max="1.6" step="0.1" value="1">
+        </label>
+        <p class="rg-dica">Nada no laboratório pisca. A velocidade das animações fica no seletor "Velocidade", na barra de baixo; a simulação só anda depois de ▶.</p>
         <div class="rg-botoes">
           <button type="button" class="rg-btn" data-vista="perspectiva">Perspectiva</button>
           <button type="button" class="rg-btn" data-vista="cima">De cima</button>
@@ -237,7 +274,22 @@
           <h3>Escala</h3>
           <p>As distâncias estão na proporção real. Os raios dos corpos e a profundidade da malha são ampliados (o fator aparece no canto do universo) — sem isso nada seria visível: o raio de Schwarzschild da Terra tem cerca de 9 mm.</p>
         </article>
+        <article>
+          <h3>A equação de Einstein</h3>
+          <p><var>G</var><sub>μν</sub> + Λ<var>g</var><sub>μν</sub> = (8π<var>G</var>/<var>c</var>⁴) <var>T</var><sub>μν</sub>. À esquerda, a geometria: <var>G</var><sub>μν</sub> (tensor de Einstein, feito do tensor de Ricci e do escalar de Ricci) e o termo da constante cosmológica Λ com a métrica <var>g</var><sub>μν</sub>. À direita, a matéria e a energia: o tensor energia-momento <var>T</var><sub>μν</sub> (densidade de energia, momento, pressões). O fator 8π<var>G</var>/<var>c</var>⁴ ≈ 2,1 × 10⁻⁴³ s²/(kg·m) mostra como é preciso muita massa para curvar o espaço-tempo. Fora dos corpos, no vácuo, e com Λ desprezível nessas escalas, a equação vira <var>R</var><sub>μν</sub> = 0 — e o Centro de Controle confere isso numericamente.</p>
+        </article>
+        <article>
+          <h3>Experimentos e níveis</h3>
+          <p>O botão <b>Experimentos</b> abre 15 experiências prontas, da Terra curvando o espaço-tempo às binárias de buracos negros. Cada uma tem o roteiro <b>Aprenda investigando</b>: A. Compreender (explicação e equações), B. Experimentar (previsão, controles, tarefas e resultados medidos) e C. Interpretar (perguntas com pista, desafio). Os níveis básico, intermediário e avançado mudam os textos e as perguntas, não a física.</p>
+        </article>
       </div>
+      <details class="rg-professor-pagina">
+        <summary>Para o professor</summary>
+        <p><b>Objetivos:</b> reconhecer a gravidade como curvatura do espaço-tempo; distinguir tempo próprio de tempo coordenado; prever trajetórias de luz e de partículas perto de corpos compactos; saber quando a gravitação de Newton basta. <b>Relação com a BNCC (Ensino Médio, Ciências da Natureza):</b> EM13CNT204 (movimentos no Sistema Solar e no Universo a partir das interações gravitacionais) e EM13CNT201 (modelos e teorias sobre o Universo ao longo da história).</p>
+        <p><b>Sequência sugerida (3 a 4 aulas):</b> 1 → 10 → 8 (espaço-tempo, tempo e luz); 4 → 5 → 11 (buracos negros e órbitas); 12 → 13 (ondas gravitacionais); 14 como síntese e 15 como avaliação aberta. Cada experimento informa o tempo estimado.</p>
+        <p><b>Compartilhar:</b> o endereço da página guarda o experimento e o nível abertos (por exemplo, <code>?experimento=tempo&amp;nivel=basico</code>). Previsões e respostas ficam só no navegador do aluno.</p>
+        <p><b>Limitações gerais:</b> vários corpos usam Newton ou Newton + 1PN (não há solução exata conhecida); a malha com vários corpos é analogia visual; o disco de acreção é ilustração; binárias usam o modelo de Peters–Mathews e a fusão não é simulada; a lente é pontual e sem expansão do universo.</p>
+      </details>
     </section>
   </main>
   <footer class="site-footer nav2-rodape"><section class="nav2-rel" aria-labelledby="nav2-rel-titulo"><h2 id="nav2-rel-titulo" class="nav2-rel-titulo">Continue explorando</h2><div class="nav2-cartoes"><a class="nav2-cartao" href="/laboratorio/" style="--area:#5b9cf0"><span class="nav2-cartao-ic"><svg class="nav2-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 3h6M10 3v6l-5 8.5A2 2 0 0 0 6.7 20h10.6a2 2 0 0 0 1.7-2.5L14 9V3"/><path d="M7.5 15h9"/></svg></span><span class="nav2-cartao-txt"><b>Laboratórios de Física</b><span>Cinemática, óptica, ímãs e vetores</span></span><span class="nav2-cartao-ir" aria-hidden="true">→</span></a></div></section><div class="footer-top"><a class="brand" href="/"><img class="brand-logo" src="/assets-diario-dos-bns-logo.jpeg" alt="" width="34" height="34"><span>Diário dos <b>BNs</b></span></a><p>Física e Química para visualizar o invisível.</p><a class="back-top" href="/laboratorio-relatividade-geral/#conteudo">Voltar ao topo ↑</a></div><nav class="nav2-mapa" aria-label="Mapa do site"><div><p>Aprender</p><ul role="list"><li><a href="/aprender/">Aprender Física</a></li><li><a href="/#animacoes">Animações 3D por tópico</a></li><li><a href="/questoes/">Questões de Física</a></li><li><a href="/blender/">Aprenda Blender</a></li></ul></div><div><p>Biblioteca</p><ul role="list"><li><a href="/biblioteca-fisica/">Biblioteca de Física</a></li><li><a href="/downloads/">Downloads de cenas</a></li></ul></div><div><p>Laboratórios</p><ul role="list"><li><a href="/laboratorios/">Laboratórios</a></li><li><a href="/laboratorio/">Laboratórios de Física</a></li><li><a href="/laboratorio-quimica/">Laboratórios de Química</a></li><li><a href="/laboratorio-quimica-tabela-periodica/">Tabela periódica 3D</a></li><li><a href="/laboratorio-quimica-modelos-atomicos/">Modelos atômicos 3D</a></li><li><a href="/laboratorio-quimica-experimentos-atomicos/">Experimentos atômicos 3D</a></li><li><a href="/laboratorio-quimica-construcao-molecular/">Construção e análise molecular 3D</a></li><li><a href="/laboratorio-antigo/">Laboratório antigo em 3D</a></li></ul></div><div><p>Turmas e conta</p><ul role="list"><li><a href="/turmas/">Turmas e atividades</a></li><li><a href="/login/">Entrar</a></li><li><a href="/cadastro/">Criar conta</a></li></ul></div><div><p>Sobre</p><ul role="list"><li><a href="/pesquisa/">O projeto e a pesquisa</a></li><li><a href="/apoie/">Apoie o projeto</a></li><li><a href="/#contato">Contato</a></li><li><a href="/privacidade/">Privacidade</a></li><li><a href="/termos/">Termos de uso</a></li></ul></div></nav><div class="footer-bottom"><span>© <span class="year">2026</span> Diário dos BNs</span><span>Materiais adaptáveis para diferentes estudantes.</span><a href="/busca/">Buscar no site</a><a href="mailto:diariodosbns@gmail.com">Contato</a></div></footer>

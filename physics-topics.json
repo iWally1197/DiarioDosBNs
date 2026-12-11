@@ -9919,24 +9919,73 @@
     "title": "Relatividade geral: introdução",
     "category": "Física moderna, relatividade e física quântica",
     "subcategory": null,
-    "description": "Este tópico está no plano de implementação; o modelo e a explicação específicos ainda serão definidos.",
-    "learningObjectives": [],
-    "difficulty": null,
-    "simulationType": "A definir",
-    "implementationStatus": "planned",
-    "linkedExperimentId": null,
-    "linkedExperimentTitle": null,
-    "modelPhysics": "Ainda não definido.",
-    "interfaceStatus": "Não implementada.",
-    "interactionsStatus": "Não implementadas.",
-    "equations": [],
-    "equationsStatus": "A verificar contra a implementação e as hipóteses do modelo.",
-    "variables": [],
-    "units": [],
-    "references": [],
-    "validationTests": [],
-    "testsStatus": "Ainda não há testes específicos.",
-    "limitations": "Modelo científico e limitações ainda não definidos."
+    "description": "Compare as mesmas situações calculadas pela gravitação de Newton e pela relatividade geral: órbitas, mergulho num buraco negro, luz e queda livre.",
+    "learningObjectives": [
+      "Reconhecer quando a gravitação de Newton é uma boa aproximação (campo fraco, velocidades pequenas diante de c).",
+      "Identificar efeitos que só a relatividade geral prevê: precessão, captura de luz, horizonte.",
+      "Ler a compacidade GM/(c²r) como medida de quanto o campo é forte."
+    ],
+    "difficulty": "Ensino médio",
+    "simulationType": "3D",
+    "implementationStatus": "implemented-awaiting-validation",
+    "linkedExperimentId": "relatividade-geral",
+    "linkedExperimentTitle": "Relatividade geral — Comparação entre a gravitação de Newton e a relatividade geral",
+    "modelPhysics": "Partícula de teste no campo de um corpo dominante: geodésica da métrica de Schwarzschild integrada (Dormand–Prince 5) comparada com a órbita de Kepler e a queda newtoniana.",
+    "interfaceStatus": "Laboratório 3D próprio (/laboratorio-relatividade-geral/) com experimento guiado em três etapas e três níveis, gráficos com zoom e CSV, instrumentos e versão para celular; aguarda validação do proprietário.",
+    "interactionsStatus": "Iniciar, pausar, reiniciar, mudar parâmetros do experimento, lançar partículas e luz, arrastar corpos, trocar a malha e a região, abrir gráficos e baixar dados.",
+    "equations": [
+      "F = GMm/r²",
+      "ds² = −(1 − 2GM/(c²r))c²dt² + (1 − 2GM/(c²r))⁻¹dr² + r²dΩ²",
+      "Δφ = 6πGM/(c²a(1 − e²)) por volta"
+    ],
+    "equationsStatus": "Conferidas com testes automatizados contra soluções exatas ou valores publicados (ver validationTests).",
+    "variables": [
+      {
+        "name": "Massa do corpo central",
+        "symbol": "M",
+        "unit": "kg",
+        "range": "Sol, estrela de nêutrons ou buraco negro estelar"
+      },
+      {
+        "name": "Periastro e apoastro",
+        "symbol": "r_p, r_a",
+        "unit": "GM/c²",
+        "range": "definidos pelo cenário escolhido"
+      },
+      {
+        "name": "Compacidade",
+        "symbol": "GM/(c²r)",
+        "unit": "1",
+        "range": "de ~10⁻⁸ (Mercúrio) a ~0,1 (perto do buraco negro)"
+      }
+    ],
+    "units": [
+      "m",
+      "km",
+      "s",
+      "kg",
+      "rad",
+      "°"
+    ],
+    "references": [
+      {
+        "title": "C. M. Will, The Confrontation between General Relativity and Experiment, Living Reviews in Relativity 17, 4 (2014)",
+        "url": "https://doi.org/10.12942/lrr-2014-4"
+      },
+      {
+        "title": "S. M. Carroll, Lecture Notes on General Relativity (1997)",
+        "url": "https://arxiv.org/abs/gr-qc/9712019"
+      }
+    ],
+    "validationTests": [
+      "Newton: órbita circular fecha, conserva energia e momento angular",
+      "Newton: elipse de Kepler não precessa e reproduz rp e ra",
+      "precessão exata tende a 6πM/p em campo fraco; Mercúrio avança 42,98″ por século",
+      "queda radial: Newton (integrador × cicloide) e Schwarzschild (geodésica × MTW 31.10)"
+    ],
+    "testsStatus": "Modelo coberto por testes automatizados (node:test em laboratorio-relatividade-geral/fisica/*.test.mjs, laboratorio-relatividade-geral/nucleo/*.test.mjs e laboratorio-relatividade-geral/experimentos/experimentos.test.mjs); a validação integral (Validado) depende da revisão do proprietário.",
+    "limitations": "Partícula de teste num único corpo esférico e estático (Schwarzschild); sem autogravidade da partícula nem radiação.",
+    "linkedLabExperiment": "newton-einstein"
   },
   {
     "id": "FIS-365",
@@ -9971,24 +10020,69 @@
     "title": "Curvatura do espaço-tempo",
     "category": "Física moderna, relatividade e física quântica",
     "subcategory": null,
-    "description": "Este tópico está no plano de implementação; o modelo e a explicação específicos ainda serão definidos.",
-    "learningObjectives": [],
-    "difficulty": null,
-    "simulationType": "A definir",
-    "implementationStatus": "planned",
-    "linkedExperimentId": null,
-    "linkedExperimentTitle": null,
-    "modelPhysics": "Ainda não definido.",
-    "interfaceStatus": "Não implementada.",
-    "interactionsStatus": "Não implementadas.",
-    "equations": [],
-    "equationsStatus": "A verificar contra a implementação e as hipóteses do modelo.",
-    "variables": [],
-    "units": [],
-    "references": [],
-    "validationTests": [],
-    "testsStatus": "Ainda não há testes específicos.",
-    "limitations": "Modelo científico e limitações ainda não definidos."
+    "description": "Veja quanto a Terra curva o espaço-tempo ao seu redor, compare com a curvatura de corpos compactos e descubra por que esse efeito pequeno basta para nos manter no chão.",
+    "learningObjectives": [
+      "Interpretar a malha como analogia visual do potencial e da geometria, sem confundi-la com uma membrana material.",
+      "Comparar a compacidade GM/(c²R) da Terra, do Sol e de corpos compactos.",
+      "Relacionar o ritmo dos relógios com a profundidade do potencial gravitacional."
+    ],
+    "difficulty": "Ensino médio",
+    "simulationType": "3D",
+    "implementationStatus": "implemented-awaiting-validation",
+    "linkedExperimentId": "relatividade-geral",
+    "linkedExperimentTitle": "Relatividade geral — A Terra deformando o espaço-tempo",
+    "modelPhysics": "Potencial e curvatura de um corpo esférico: superfície de Flamm (fatia espacial de Schwarzschild) para um corpo e potencial newtoniano Φ/c² para vários; maré e Kretschmann calculados da métrica.",
+    "interfaceStatus": "Laboratório 3D próprio (/laboratorio-relatividade-geral/) com experimento guiado em três etapas e três níveis, gráficos com zoom e CSV, instrumentos e versão para celular; aguarda validação do proprietário.",
+    "interactionsStatus": "Iniciar, pausar, reiniciar, mudar parâmetros do experimento, lançar partículas e luz, arrastar corpos, trocar a malha e a região, abrir gráficos e baixar dados.",
+    "equations": [
+      "r_s = 2GM/c²",
+      "z(r) = 2√(r_s(r − r_s)) (superfície de Flamm)",
+      "K = R_abcd R^abcd = 48G²M²/(c⁴r⁶)"
+    ],
+    "equationsStatus": "Conferidas com testes automatizados contra soluções exatas ou valores publicados (ver validationTests).",
+    "variables": [
+      {
+        "name": "Massa",
+        "symbol": "M",
+        "unit": "kg",
+        "range": "do catálogo (valores típicos) ou editada"
+      },
+      {
+        "name": "Raio",
+        "symbol": "R",
+        "unit": "m",
+        "range": "do catálogo ou editado"
+      },
+      {
+        "name": "Intensidade visual da malha",
+        "symbol": "—",
+        "unit": "1",
+        "range": "1× a 64× (só visual)"
+      }
+    ],
+    "units": [
+      "m",
+      "kg",
+      "m⁻⁴"
+    ],
+    "references": [
+      {
+        "title": "S. M. Carroll, Lecture Notes on General Relativity (1997)",
+        "url": "https://arxiv.org/abs/gr-qc/9712019"
+      },
+      {
+        "title": "C. M. Will, The Confrontation between General Relativity and Experiment, Living Reviews in Relativity 17, 4 (2014)",
+        "url": "https://doi.org/10.12942/lrr-2014-4"
+      }
+    ],
+    "validationTests": [
+      "campo: superfície embutida exata com um corpo e marcada como analogia com dois",
+      "Schwarzschild: sombra (Synge), maré, Kretschmann e superfície de Flamm",
+      "malha: plano é plano; um corpo = Flamm exato; intensidade visual não muda a física"
+    ],
+    "testsStatus": "Modelo coberto por testes automatizados (node:test em laboratorio-relatividade-geral/fisica/*.test.mjs, laboratorio-relatividade-geral/nucleo/*.test.mjs e laboratorio-relatividade-geral/experimentos/experimentos.test.mjs); a validação integral (Validado) depende da revisão do proprietário.",
+    "limitations": "A malha é uma analogia visual (fatia espacial embutida ou potencial), não uma membrana; com vários corpos a superfície não é exata e é rotulada como aproximação.",
+    "linkedLabExperiment": "terra"
   },
   {
     "id": "FIS-367",
@@ -9997,24 +10091,60 @@
     "title": "Geodésicas",
     "category": "Física moderna, relatividade e física quântica",
     "subcategory": null,
-    "description": "Este tópico está no plano de implementação; o modelo e a explicação específicos ainda serão definidos.",
-    "learningObjectives": [],
-    "difficulty": null,
-    "simulationType": "A definir",
-    "implementationStatus": "planned",
-    "linkedExperimentId": null,
-    "linkedExperimentTitle": null,
-    "modelPhysics": "Ainda não definido.",
-    "interfaceStatus": "Não implementada.",
-    "interactionsStatus": "Não implementadas.",
-    "equations": [],
-    "equationsStatus": "A verificar contra a implementação e as hipóteses do modelo.",
-    "variables": [],
-    "units": [],
-    "references": [],
-    "validationTests": [],
-    "testsStatus": "Ainda não há testes específicos.",
-    "limitations": "Modelo científico e limitações ainda não definidos."
+    "description": "Acompanhe a Terra seguindo uma geodésica no espaço-tempo curvado pelo Sol: meça o ano, mude a velocidade e veja a energia se conservar.",
+    "learningObjectives": [
+      "Reconhecer a órbita como movimento livre (geodésica) no espaço-tempo curvo.",
+      "Medir o período orbital e conferir a 3ª lei de Kepler.",
+      "Prever o efeito de mudar a velocidade inicial na forma da órbita."
+    ],
+    "difficulty": "Ensino médio",
+    "simulationType": "3D",
+    "implementationStatus": "implemented-awaiting-validation",
+    "linkedExperimentId": "relatividade-geral",
+    "linkedExperimentTitle": "Relatividade geral — A órbita da Terra ao redor do Sol",
+    "modelPhysics": "Sistema Sol–Terra com integrador simplético (Verlet) em gravitação newtoniana e opção de correção pós-newtoniana de 1ª ordem (Einstein–Infeld–Hoffmann); geodésicas exatas para partículas de teste.",
+    "interfaceStatus": "Laboratório 3D próprio (/laboratorio-relatividade-geral/) com experimento guiado em três etapas e três níveis, gráficos com zoom e CSV, instrumentos e versão para celular; aguarda validação do proprietário.",
+    "interactionsStatus": "Iniciar, pausar, reiniciar, mudar parâmetros do experimento, lançar partículas e luz, arrastar corpos, trocar a malha e a região, abrir gráficos e baixar dados.",
+    "equations": [
+      "T² = 4π²a³/(G(M + m))",
+      "E = ½mv² − GMm/r",
+      "d²x^μ/dτ² + Γ^μ_αβ (dx^α/dτ)(dx^β/dτ) = 0"
+    ],
+    "equationsStatus": "Conferidas com testes automatizados contra soluções exatas ou valores publicados (ver validationTests).",
+    "variables": [
+      {
+        "name": "Velocidade inicial da Terra",
+        "symbol": "v₀",
+        "unit": "km/s",
+        "range": "20 a 40 km/s na interface"
+      },
+      {
+        "name": "Modelo de gravitação",
+        "symbol": "—",
+        "unit": "—",
+        "range": "Newton ou Newton + 1PN"
+      }
+    ],
+    "units": [
+      "km/s",
+      "UA",
+      "s",
+      "J"
+    ],
+    "references": [
+      {
+        "title": "S. M. Carroll, Lecture Notes on General Relativity (1997)",
+        "url": "https://arxiv.org/abs/gr-qc/9712019"
+      }
+    ],
+    "validationTests": [
+      "Newton/Verlet: período obedece à 3ª lei de Kepler",
+      "Newton/Verlet: energia com deriva < 0,1 % em 10⁴ passos (e = 0,5)",
+      "2 · órbita da Terra: o ano medido bate com Kepler"
+    ],
+    "testsStatus": "Modelo coberto por testes automatizados (node:test em laboratorio-relatividade-geral/fisica/*.test.mjs, laboratorio-relatividade-geral/nucleo/*.test.mjs e laboratorio-relatividade-geral/experimentos/experimentos.test.mjs); a validação integral (Validado) depende da revisão do proprietário.",
+    "limitations": "Sol e Terra isolados; Lua e outros planetas ausentes; a correção 1PN é uma aproximação pós-newtoniana.",
+    "linkedLabExperiment": "orbita-terra"
   },
   {
     "id": "FIS-368",
@@ -10023,24 +10153,63 @@
     "title": "Desvio gravitacional da luz",
     "category": "Física moderna, relatividade e física quântica",
     "subcategory": null,
-    "description": "Este tópico está no plano de implementação; o modelo e a explicação específicos ainda serão definidos.",
-    "learningObjectives": [],
-    "difficulty": null,
-    "simulationType": "A definir",
-    "implementationStatus": "planned",
-    "linkedExperimentId": null,
-    "linkedExperimentTitle": null,
-    "modelPhysics": "Ainda não definido.",
-    "interfaceStatus": "Não implementada.",
-    "interactionsStatus": "Não implementadas.",
-    "equations": [],
-    "equationsStatus": "A verificar contra a implementação e as hipóteses do modelo.",
-    "variables": [],
-    "units": [],
-    "references": [],
-    "validationTests": [],
-    "testsStatus": "Ainda não há testes específicos.",
-    "limitations": "Modelo científico e limitações ainda não definidos."
+    "description": "Lance raios de luz perto do Sol, de uma estrela de nêutrons e de um buraco negro e meça o ângulo de desvio — o dobro do previsto por Newton.",
+    "learningObjectives": [
+      "Medir o ângulo de desvio em função do parâmetro de impacto b.",
+      "Comparar a relatividade geral (4GM/(c²b)) com o valor newtoniano (2GM/(c²b)).",
+      "Relacionar o resultado com o eclipse de 1919."
+    ],
+    "difficulty": "Intermediário",
+    "simulationType": "3D",
+    "implementationStatus": "implemented-awaiting-validation",
+    "linkedExperimentId": "relatividade-geral",
+    "linkedExperimentTitle": "Relatividade geral — Desvio gravitacional da luz",
+    "modelPhysics": "Geodésicas nulas da métrica de Schwarzschild integradas numericamente e conferidas com a quadratura exata; parâmetro de impacto crítico 3√3 GM/c².",
+    "interfaceStatus": "Laboratório 3D próprio (/laboratorio-relatividade-geral/) com experimento guiado em três etapas e três níveis, gráficos com zoom e CSV, instrumentos e versão para celular; aguarda validação do proprietário.",
+    "interactionsStatus": "Iniciar, pausar, reiniciar, mudar parâmetros do experimento, lançar partículas e luz, arrastar corpos, trocar a malha e a região, abrir gráficos e baixar dados.",
+    "equations": [
+      "α ≈ 4GM/(c²b) (campo fraco)",
+      "α_Newton = 2GM/(c²b)",
+      "b_c = 3√3 GM/c²"
+    ],
+    "equationsStatus": "Conferidas com testes automatizados contra soluções exatas ou valores publicados (ver validationTests).",
+    "variables": [
+      {
+        "name": "Parâmetro de impacto",
+        "symbol": "b",
+        "unit": "GM/c²",
+        "range": "do limite de captura a campo fraco"
+      },
+      {
+        "name": "Corpo defletor",
+        "symbol": "M",
+        "unit": "kg",
+        "range": "Sol, estrela de nêutrons ou buraco negro"
+      }
+    ],
+    "units": [
+      "rad",
+      "″",
+      "m"
+    ],
+    "references": [
+      {
+        "title": "F. W. Dyson, A. S. Eddington e C. Davidson, A Determination of the Deflection of Light by the Sun’s Gravitational Field, Phil. Trans. R. Soc. A 220, 291 (1920)",
+        "url": "https://doi.org/10.1098/rsta.1920.0009"
+      },
+      {
+        "title": "C. M. Will, The Confrontation between General Relativity and Experiment, Living Reviews in Relativity 17, 4 (2014)",
+        "url": "https://doi.org/10.12942/lrr-2014-4"
+      }
+    ],
+    "validationTests": [
+      "desvio da luz: integração numérica = quadratura exata; tende a 4M/b; Sol desvia 1,75″",
+      "fótons: capturados abaixo de b = 3√3 M, escapam acima",
+      "8 · desvio da luz: medidas nas geodésicas = quadratura exata; desafio de 90°"
+    ],
+    "testsStatus": "Modelo coberto por testes automatizados (node:test em laboratorio-relatividade-geral/fisica/*.test.mjs, laboratorio-relatividade-geral/nucleo/*.test.mjs e laboratorio-relatividade-geral/experimentos/experimentos.test.mjs); a validação integral (Validado) depende da revisão do proprietário.",
+    "limitations": "Corpo esférico e estático; luz tratada como partícula sem massa (óptica geométrica); sem refração em plasma.",
+    "linkedLabExperiment": "desvio-luz"
   },
   {
     "id": "FIS-369",
@@ -10049,24 +10218,70 @@
     "title": "Lentes gravitacionais",
     "category": "Física moderna, relatividade e física quântica",
     "subcategory": null,
-    "description": "Este tópico está no plano de implementação; o modelo e a explicação específicos ainda serão definidos.",
-    "learningObjectives": [],
-    "difficulty": null,
-    "simulationType": "A definir",
-    "implementationStatus": "planned",
-    "linkedExperimentId": null,
-    "linkedExperimentTitle": null,
-    "modelPhysics": "Ainda não definido.",
-    "interfaceStatus": "Não implementada.",
-    "interactionsStatus": "Não implementadas.",
-    "equations": [],
-    "equationsStatus": "A verificar contra a implementação e as hipóteses do modelo.",
-    "variables": [],
-    "units": [],
-    "references": [],
-    "validationTests": [],
-    "testsStatus": "Ainda não há testes específicos.",
-    "limitations": "Modelo científico e limitações ainda não definidos."
+    "description": "Mova a estrela de fundo e a lente e veja as imagens se duplicarem, formarem arcos e o anel de Einstein; meça a ampliação.",
+    "learningObjectives": [
+      "Usar a equação da lente para prever a posição das duas imagens.",
+      "Relacionar o raio de Einstein com a massa e as distâncias.",
+      "Explicar a ampliação de uma microlente."
+    ],
+    "difficulty": "Intermediário",
+    "simulationType": "3D",
+    "implementationStatus": "implemented-awaiting-validation",
+    "linkedExperimentId": "relatividade-geral",
+    "linkedExperimentTitle": "Relatividade geral — Lente gravitacional",
+    "modelPhysics": "Lente pontual em campo fraco e aproximação de lente fina: equação da lente, raio de Einstein e ampliação de Paczyński; céu calculado por traçado inverso de raios.",
+    "interfaceStatus": "Laboratório 3D próprio (/laboratorio-relatividade-geral/) com experimento guiado em três etapas e três níveis, gráficos com zoom e CSV, instrumentos e versão para celular; aguarda validação do proprietário.",
+    "interactionsStatus": "Iniciar, pausar, reiniciar, mudar parâmetros do experimento, lançar partículas e luz, arrastar corpos, trocar a malha e a região, abrir gráficos e baixar dados.",
+    "equations": [
+      "β = θ − θ_E²/θ",
+      "θ_E = √(4GM D_LS/(c² D_L D_S))",
+      "A = (u² + 2)/(u√(u² + 4))"
+    ],
+    "equationsStatus": "Conferidas com testes automatizados contra soluções exatas ou valores publicados (ver validationTests).",
+    "variables": [
+      {
+        "name": "Posição da fonte",
+        "symbol": "u = β/θ_E",
+        "unit": "1",
+        "range": "0 a 3 na interface"
+      },
+      {
+        "name": "Massa da lente",
+        "symbol": "M",
+        "unit": "M☉",
+        "range": "estrela, galáxia ou Sol"
+      },
+      {
+        "name": "Distâncias",
+        "symbol": "D_L, D_S",
+        "unit": "kpc",
+        "range": "conforme o cenário"
+      }
+    ],
+    "units": [
+      "mas",
+      "″",
+      "kpc",
+      "M☉"
+    ],
+    "references": [
+      {
+        "title": "D. Walsh, R. F. Carswell e R. J. Weymann, 0957+561 A, B: twin quasistellar objects or gravitational lens?, Nature 279, 381 (1979)",
+        "url": "https://doi.org/10.1038/279381a0"
+      },
+      {
+        "title": "C. M. Will, The Confrontation between General Relativity and Experiment, Living Reviews in Relativity 17, 4 (2014)",
+        "url": "https://doi.org/10.12942/lrr-2014-4"
+      }
+    ],
+    "validationTests": [
+      "lente: raio de Einstein = 0,9024 mas·√(M/M☉)·√(10 kpc/D_L)·√(1 − D_L/D_S)",
+      "lente: imagens obedecem à equação da lente; ampliação = 1/|det J|; anel quando β = 0",
+      "9 · lente: a ampliação medida pelos pixels bate com Paczyński; o Sol esconde o anel"
+    ],
+    "testsStatus": "Modelo coberto por testes automatizados (node:test em laboratorio-relatividade-geral/fisica/*.test.mjs, laboratorio-relatividade-geral/nucleo/*.test.mjs e laboratorio-relatividade-geral/experimentos/experimentos.test.mjs); a validação integral (Validado) depende da revisão do proprietário.",
+    "limitations": "Lente pontual e fina em campo fraco; sem cisalhamento externo, sem distâncias cosmológicas (expansão do universo) e sem difração.",
+    "linkedLabExperiment": "lente"
   },
   {
     "id": "FIS-370",
@@ -10075,24 +10290,63 @@
     "title": "Dilatação gravitacional do tempo",
     "category": "Física moderna, relatividade e física quântica",
     "subcategory": null,
-    "description": "Este tópico está no plano de implementação; o modelo e a explicação específicos ainda serão definidos.",
-    "learningObjectives": [],
-    "difficulty": null,
-    "simulationType": "A definir",
-    "implementationStatus": "planned",
-    "linkedExperimentId": null,
-    "linkedExperimentTitle": null,
-    "modelPhysics": "Ainda não definido.",
-    "interfaceStatus": "Não implementada.",
-    "interactionsStatus": "Não implementadas.",
-    "equations": [],
-    "equationsStatus": "A verificar contra a implementação e as hipóteses do modelo.",
-    "variables": [],
-    "units": [],
-    "references": [],
-    "validationTests": [],
-    "testsStatus": "Ainda não há testes específicos.",
-    "limitations": "Modelo científico e limitações ainda não definidos."
+    "description": "Compare dois relógios em lugares diferentes — na Terra, num satélite GPS, perto de uma estrela de nêutrons ou de um buraco negro — e veja quanto cada um atrasa.",
+    "learningObjectives": [
+      "Calcular o fator de dilatação gravitacional √(1 − 2GM/(c²r)).",
+      "Somar os efeitos gravitacional e de velocidade num satélite em órbita.",
+      "Explicar por que o GPS precisa corrigir cerca de 38 μs por dia."
+    ],
+    "difficulty": "Ensino médio",
+    "simulationType": "3D",
+    "implementationStatus": "implemented-awaiting-validation",
+    "linkedExperimentId": "relatividade-geral",
+    "linkedExperimentTitle": "Relatividade geral — O tempo passa diferente no universo?",
+    "modelPhysics": "Ritmo de relógios na métrica de Schwarzschild: observador estático √(1 − r_s/r) e em órbita circular √(1 − 3GM/(c²r)); diferença acumulada no tempo coordenado.",
+    "interfaceStatus": "Laboratório 3D próprio (/laboratorio-relatividade-geral/) com experimento guiado em três etapas e três níveis, gráficos com zoom e CSV, instrumentos e versão para celular; aguarda validação do proprietário.",
+    "interactionsStatus": "Iniciar, pausar, reiniciar, mudar parâmetros do experimento, lançar partículas e luz, arrastar corpos, trocar a malha e a região, abrir gráficos e baixar dados.",
+    "equations": [
+      "dτ/dt = √(1 − 2GM/(c²r))",
+      "dτ/dt = √(1 − 3GM/(c²r)) (órbita circular)",
+      "z = 1/√(1 − 2GM/(c²R)) − 1"
+    ],
+    "equationsStatus": "Conferidas com testes automatizados contra soluções exatas ou valores publicados (ver validationTests).",
+    "variables": [
+      {
+        "name": "Lugar do relógio A",
+        "symbol": "—",
+        "unit": "—",
+        "range": "superfície, satélite, estrela de nêutrons, buraco negro"
+      },
+      {
+        "name": "Lugar do relógio B",
+        "symbol": "—",
+        "unit": "—",
+        "range": "mesmas opções"
+      }
+    ],
+    "units": [
+      "s",
+      "μs",
+      "μs/dia"
+    ],
+    "references": [
+      {
+        "title": "R. V. Pound e G. A. Rebka, Apparent Weight of Photons, Phys. Rev. Lett. 4, 337 (1960)",
+        "url": "https://doi.org/10.1103/PhysRevLett.4.337"
+      },
+      {
+        "title": "N. Ashby, Relativity in the Global Positioning System, Living Reviews in Relativity 6, 1 (2003)",
+        "url": "https://doi.org/10.12942/lrr-2003-1"
+      }
+    ],
+    "validationTests": [
+      "GPS: o relógio do satélite adianta 4,4647·10⁻¹⁰ (Ashby 2003) ≈ 38,6 μs por dia",
+      "relógios: Terra, GPS, estrela de nêutrons e limites",
+      "10 · relógios: GPS adianta ≈ 38,5 μs/dia; estrela de nêutrons ≈ 0,81; desafio de 10%"
+    ],
+    "testsStatus": "Modelo coberto por testes automatizados (node:test em laboratorio-relatividade-geral/fisica/*.test.mjs, laboratorio-relatividade-geral/nucleo/*.test.mjs e laboratorio-relatividade-geral/experimentos/experimentos.test.mjs); a validação integral (Validado) depende da revisão do proprietário.",
+    "limitations": "Corpo esférico, estático e isolado; relógios ideais; a rotação da Terra e o geoide não entram (efeitos menores que os mostrados).",
+    "linkedLabExperiment": "tempo"
   },
   {
     "id": "FIS-371",
@@ -10101,24 +10355,75 @@
     "title": "Ondas gravitacionais",
     "category": "Física moderna, relatividade e física quântica",
     "subcategory": null,
-    "description": "Este tópico está no plano de implementação; o modelo e a explicação específicos ainda serão definidos.",
-    "learningObjectives": [],
-    "difficulty": null,
-    "simulationType": "A definir",
-    "implementationStatus": "planned",
-    "linkedExperimentId": null,
-    "linkedExperimentTitle": null,
-    "modelPhysics": "Ainda não definido.",
-    "interfaceStatus": "Não implementada.",
-    "interactionsStatus": "Não implementadas.",
-    "equations": [],
-    "equationsStatus": "A verificar contra a implementação e as hipóteses do modelo.",
-    "variables": [],
-    "units": [],
-    "references": [],
-    "validationTests": [],
-    "testsStatus": "Ainda não há testes específicos.",
-    "limitations": "Modelo científico e limitações ainda não definidos."
+    "description": "Dois buracos negros em órbita perdem energia em ondas gravitacionais: veja a separação diminuir e a frequência e a amplitude crescerem (o “chirp”).",
+    "learningObjectives": [
+      "Relacionar a perda de energia por ondas gravitacionais com a aproximação dos corpos.",
+      "Ler o gráfico h(t) e a frequência f(t) do sinal.",
+      "Comparar a amplitude prevista com a sensibilidade dos detectores LIGO e Virgo."
+    ],
+    "difficulty": "Intermediário",
+    "simulationType": "3D",
+    "implementationStatus": "implemented-awaiting-validation",
+    "linkedExperimentId": "relatividade-geral",
+    "linkedExperimentTitle": "Relatividade geral — Sistema binário de buracos negros",
+    "modelPhysics": "Inspiral de Peters–Mathews: órbita circular, emissão na aproximação quadrupolar e fase de ordem newtoniana; o modelo termina em 6GM/c² (a fusão não é simulada).",
+    "interfaceStatus": "Laboratório 3D próprio (/laboratorio-relatividade-geral/) com experimento guiado em três etapas e três níveis, gráficos com zoom e CSV, instrumentos e versão para celular; aguarda validação do proprietário.",
+    "interactionsStatus": "Iniciar, pausar, reiniciar, mudar parâmetros do experimento, lançar partículas e luz, arrastar corpos, trocar a malha e a região, abrir gráficos e baixar dados.",
+    "equations": [
+      "da/dt = −(64/5)G³m₁m₂(m₁ + m₂)/(c⁵a³)",
+      "f_GW = 2 f_orb",
+      "h ~ (4/D)(G𝓜/c²)^{5/3}(πf/c)^{2/3}"
+    ],
+    "equationsStatus": "Conferidas com testes automatizados contra soluções exatas ou valores publicados (ver validationTests).",
+    "variables": [
+      {
+        "name": "Massas",
+        "symbol": "m₁, m₂",
+        "unit": "M☉",
+        "range": "buracos negros estelares"
+      },
+      {
+        "name": "Separação inicial",
+        "symbol": "a₀",
+        "unit": "km",
+        "range": "até o fim do modelo"
+      },
+      {
+        "name": "Distância à Terra",
+        "symbol": "D",
+        "unit": "Mpc",
+        "range": "controle do experimento"
+      }
+    ],
+    "units": [
+      "km",
+      "Hz",
+      "Mpc",
+      "1 (h adimensional)"
+    ],
+    "references": [
+      {
+        "title": "P. C. Peters e J. Mathews, Gravitational Radiation from Point Masses in a Keplerian Orbit, Phys. Rev. 131, 435 (1963)",
+        "url": "https://doi.org/10.1103/PhysRev.131.435"
+      },
+      {
+        "title": "LIGO e Virgo, Observation of Gravitational Waves from a Binary Black Hole Merger, Phys. Rev. Lett. 116, 061102 (2016)",
+        "url": "https://doi.org/10.1103/PhysRevLett.116.061102"
+      },
+      {
+        "title": "J. M. Weisberg e Y. Huang, Relativistic Measurements from Timing the Binary Pulsar PSR B1913+16, Astrophys. J. 829, 55 (2016)",
+        "url": "https://doi.org/10.3847/0004-637X/829/1/55"
+      }
+    ],
+    "validationTests": [
+      "ondas: a(t) fechada = integração numérica de da/dt; frequência e fase coerentes",
+      "ondas: amplitude do evento GW150914 é da ordem de 10⁻²¹",
+      "ondas: Ṗ do pulsar de Hulse–Taylor = −2,40263·10⁻¹² (Weisberg & Huang 2016)",
+      "12 · binária de buracos negros: chega ao fim do modelo com f = c³/(6^{3/2}πGM)"
+    ],
+    "testsStatus": "Modelo coberto por testes automatizados (node:test em laboratorio-relatividade-geral/fisica/*.test.mjs, laboratorio-relatividade-geral/nucleo/*.test.mjs e laboratorio-relatividade-geral/experimentos/experimentos.test.mjs); a validação integral (Validado) depende da revisão do proprietário.",
+    "limitations": "Órbita circular, sem spins, fase newtoniana; termina em 6GM/c²: fusão e ringdown exigem relatividade numérica e não são simulados; sem expansão do universo.",
+    "linkedLabExperiment": "binaria-bn"
   },
   {
     "id": "FIS-372",
@@ -10127,24 +10432,64 @@
     "title": "Buracos negros",
     "category": "Física moderna, relatividade e física quântica",
     "subcategory": null,
-    "description": "Este tópico está no plano de implementação; o modelo e a explicação específicos ainda serão definidos.",
-    "learningObjectives": [],
-    "difficulty": null,
-    "simulationType": "A definir",
-    "implementationStatus": "planned",
-    "linkedExperimentId": null,
-    "linkedExperimentTitle": null,
-    "modelPhysics": "Ainda não definido.",
-    "interfaceStatus": "Não implementada.",
-    "interactionsStatus": "Não implementadas.",
-    "equations": [],
-    "equationsStatus": "A verificar contra a implementação e as hipóteses do modelo.",
-    "variables": [],
-    "units": [],
-    "references": [],
-    "validationTests": [],
-    "testsStatus": "Ainda não há testes específicos.",
-    "limitations": "Modelo científico e limitações ainda não definidos."
+    "description": "Lance partículas e luz perto de um buraco negro sem rotação: horizonte, esfera de fótons, última órbita estável e o que consegue escapar.",
+    "learningObjectives": [
+      "Identificar o horizonte de eventos, a esfera de fótons (3GM/c²) e a órbita circular estável mais interna (6GM/c²).",
+      "Prever se uma partícula ou um fóton escapa ou é capturado.",
+      "Relacionar a sombra observada pelo EHT com a esfera de fótons."
+    ],
+    "difficulty": "Intermediário",
+    "simulationType": "3D",
+    "implementationStatus": "implemented-awaiting-validation",
+    "linkedExperimentId": "relatividade-geral",
+    "linkedExperimentTitle": "Relatividade geral — Um buraco negro de Schwarzschild",
+    "modelPhysics": "Geodésicas temporais e nulas da métrica de Schwarzschild integradas com Dormand–Prince 5 e eventos de periastro/apoastro; raios característicos analíticos.",
+    "interfaceStatus": "Laboratório 3D próprio (/laboratorio-relatividade-geral/) com experimento guiado em três etapas e três níveis, gráficos com zoom e CSV, instrumentos e versão para celular; aguarda validação do proprietário.",
+    "interactionsStatus": "Iniciar, pausar, reiniciar, mudar parâmetros do experimento, lançar partículas e luz, arrastar corpos, trocar a malha e a região, abrir gráficos e baixar dados.",
+    "equations": [
+      "r_s = 2GM/c²",
+      "r_fóton = 3GM/c²",
+      "r_ISCO = 6GM/c²",
+      "b_c = 3√3 GM/c²"
+    ],
+    "equationsStatus": "Conferidas com testes automatizados contra soluções exatas ou valores publicados (ver validationTests).",
+    "variables": [
+      {
+        "name": "Massa do buraco negro",
+        "symbol": "M",
+        "unit": "M☉",
+        "range": "estelar"
+      },
+      {
+        "name": "Velocidade e direção do lançamento",
+        "symbol": "v",
+        "unit": "km/s",
+        "range": "livre"
+      }
+    ],
+    "units": [
+      "km",
+      "km/s",
+      "GM/c²"
+    ],
+    "references": [
+      {
+        "title": "Event Horizon Telescope, First M87 Event Horizon Telescope Results. I. The Shadow of the Supermassive Black Hole, Astrophys. J. Lett. 875, L1 (2019)",
+        "url": "https://doi.org/10.3847/2041-8213/ab0ec7"
+      },
+      {
+        "title": "S. M. Carroll, Lecture Notes on General Relativity (1997)",
+        "url": "https://arxiv.org/abs/gr-qc/9712019"
+      }
+    ],
+    "validationTests": [
+      "Schwarzschild: raios característicos do Sol",
+      "Schwarzschild: órbitas circulares (ISCO: E = √(8/9), L = 2√3) e potenciais efetivos",
+      "sondas: fóton capturado por buraco negro e partícula que bate na estrela"
+    ],
+    "testsStatus": "Modelo coberto por testes automatizados (node:test em laboratorio-relatividade-geral/fisica/*.test.mjs, laboratorio-relatividade-geral/nucleo/*.test.mjs e laboratorio-relatividade-geral/experimentos/experimentos.test.mjs); a validação integral (Validado) depende da revisão do proprietário.",
+    "limitations": "Buraco negro isolado, sem rotação, sem carga e sem disco de acreção; partículas de teste sem autogravidade.",
+    "linkedLabExperiment": "schwarzschild"
   },
   {
     "id": "FIS-373",
@@ -10153,24 +10498,61 @@
     "title": "Horizonte de eventos",
     "category": "Física moderna, relatividade e física quântica",
     "subcategory": null,
-    "description": "Este tópico está no plano de implementação; o modelo e a explicação específicos ainda serão definidos.",
-    "learningObjectives": [],
-    "difficulty": null,
-    "simulationType": "A definir",
-    "implementationStatus": "planned",
-    "linkedExperimentId": null,
-    "linkedExperimentTitle": null,
-    "modelPhysics": "Ainda não definido.",
-    "interfaceStatus": "Não implementada.",
-    "interactionsStatus": "Não implementadas.",
-    "equations": [],
-    "equationsStatus": "A verificar contra a implementação e as hipóteses do modelo.",
-    "variables": [],
-    "units": [],
-    "references": [],
-    "validationTests": [],
-    "testsStatus": "Ainda não há testes específicos.",
-    "limitations": "Modelo científico e limitações ainda não definidos."
+    "description": "Veja o horizonte de eventos como fronteira sem volta: partículas e luz que o cruzam não escapam; o tempo próprio da queda é finito.",
+    "learningObjectives": [
+      "Definir o horizonte de eventos pelo raio de Schwarzschild 2GM/c².",
+      "Distinguir o tempo próprio de quem cai (finito) do tempo de um observador distante.",
+      "Reconhecer que nada é visto saindo do horizonte."
+    ],
+    "difficulty": "Intermediário",
+    "simulationType": "3D",
+    "implementationStatus": "implemented-awaiting-validation",
+    "linkedExperimentId": "relatividade-geral",
+    "linkedExperimentTitle": "Relatividade geral — Um buraco negro de Schwarzschild",
+    "modelPhysics": "Queda radial na métrica de Schwarzschild: tempo próprio pela cicloide (MTW 31.10) e geodésicas que atravessam o horizonte.",
+    "interfaceStatus": "Laboratório 3D próprio (/laboratorio-relatividade-geral/) com experimento guiado em três etapas e três níveis, gráficos com zoom e CSV, instrumentos e versão para celular; aguarda validação do proprietário.",
+    "interactionsStatus": "Iniciar, pausar, reiniciar, mudar parâmetros do experimento, lançar partículas e luz, arrastar corpos, trocar a malha e a região, abrir gráficos e baixar dados.",
+    "equations": [
+      "r_s = 2GM/c²",
+      "τ(r) da cicloide: r = (r₀/2)(1 + cos η), τ = √(r₀³/(8GM))(η + sen η)"
+    ],
+    "equationsStatus": "Conferidas com testes automatizados contra soluções exatas ou valores publicados (ver validationTests).",
+    "variables": [
+      {
+        "name": "Massa",
+        "symbol": "M",
+        "unit": "M☉",
+        "range": "estelar"
+      },
+      {
+        "name": "Distância inicial da queda",
+        "symbol": "r₀",
+        "unit": "GM/c²",
+        "range": "livre"
+      }
+    ],
+    "units": [
+      "km",
+      "s",
+      "ms"
+    ],
+    "references": [
+      {
+        "title": "S. M. Carroll, Lecture Notes on General Relativity (1997)",
+        "url": "https://arxiv.org/abs/gr-qc/9712019"
+      },
+      {
+        "title": "Event Horizon Telescope, First M87 Event Horizon Telescope Results. I. The Shadow of the Supermassive Black Hole, Astrophys. J. Lett. 875, L1 (2019)",
+        "url": "https://doi.org/10.3847/2041-8213/ab0ec7"
+      }
+    ],
+    "validationTests": [
+      "queda radial a partir do repouso: tempo próprio da cicloide, atravessando o horizonte",
+      "queda radial: Newton (integrador × cicloide) e Schwarzschild (geodésica × MTW 31.10)"
+    ],
+    "testsStatus": "Modelo coberto por testes automatizados (node:test em laboratorio-relatividade-geral/fisica/*.test.mjs, laboratorio-relatividade-geral/nucleo/*.test.mjs e laboratorio-relatividade-geral/experimentos/experimentos.test.mjs); a validação integral (Validado) depende da revisão do proprietário.",
+    "limitations": "Buraco negro de Schwarzschild ideal; o interior além do horizonte não é desenhado.",
+    "linkedLabExperiment": "schwarzschild"
   },
   {
     "id": "FIS-374",
@@ -10179,24 +10561,62 @@
     "title": "Buracos negros de Schwarzschild",
     "category": "Física moderna, relatividade e física quântica",
     "subcategory": null,
-    "description": "Este tópico está no plano de implementação; o modelo e a explicação específicos ainda serão definidos.",
-    "learningObjectives": [],
-    "difficulty": null,
-    "simulationType": "A definir",
-    "implementationStatus": "planned",
-    "linkedExperimentId": null,
-    "linkedExperimentTitle": null,
-    "modelPhysics": "Ainda não definido.",
-    "interfaceStatus": "Não implementada.",
-    "interactionsStatus": "Não implementadas.",
-    "equations": [],
-    "equationsStatus": "A verificar contra a implementação e as hipóteses do modelo.",
-    "variables": [],
-    "units": [],
-    "references": [],
-    "validationTests": [],
-    "testsStatus": "Ainda não há testes específicos.",
-    "limitations": "Modelo científico e limitações ainda não definidos."
+    "description": "Explore a solução de Schwarzschild: horizonte, esfera de fótons, órbita estável mais interna e órbitas que precessam muito.",
+    "learningObjectives": [
+      "Usar a métrica de Schwarzschild para obter os raios característicos.",
+      "Interpretar o potencial efetivo de partículas e fótons.",
+      "Medir a precessão de órbitas perto do buraco negro."
+    ],
+    "difficulty": "Intermediário",
+    "simulationType": "3D",
+    "implementationStatus": "implemented-awaiting-validation",
+    "linkedExperimentId": "relatividade-geral",
+    "linkedExperimentTitle": "Relatividade geral — Um buraco negro de Schwarzschild",
+    "modelPhysics": "Métrica de Schwarzschild exata; geodésicas integradas e comparadas com integrais elípticas e quadraturas exatas.",
+    "interfaceStatus": "Laboratório 3D próprio (/laboratorio-relatividade-geral/) com experimento guiado em três etapas e três níveis, gráficos com zoom e CSV, instrumentos e versão para celular; aguarda validação do proprietário.",
+    "interactionsStatus": "Iniciar, pausar, reiniciar, mudar parâmetros do experimento, lançar partículas e luz, arrastar corpos, trocar a malha e a região, abrir gráficos e baixar dados.",
+    "equations": [
+      "ds² = −(1 − r_s/r)c²dt² + (1 − r_s/r)⁻¹dr² + r²dΩ²",
+      "V_ef = (1 − r_s/r)(1 + L²/r²)"
+    ],
+    "equationsStatus": "Conferidas com testes automatizados contra soluções exatas ou valores publicados (ver validationTests).",
+    "variables": [
+      {
+        "name": "Massa",
+        "symbol": "M",
+        "unit": "M☉",
+        "range": "estelar"
+      },
+      {
+        "name": "Energia e momento angular por massa",
+        "symbol": "E, L",
+        "unit": "1, GM/c",
+        "range": "definidos pelo lançamento"
+      }
+    ],
+    "units": [
+      "km",
+      "GM/c²",
+      "rad"
+    ],
+    "references": [
+      {
+        "title": "S. M. Carroll, Lecture Notes on General Relativity (1997)",
+        "url": "https://arxiv.org/abs/gr-qc/9712019"
+      },
+      {
+        "title": "Event Horizon Telescope, First M87 Event Horizon Telescope Results. I. The Shadow of the Supermassive Black Hole, Astrophys. J. Lett. 875, L1 (2019)",
+        "url": "https://doi.org/10.3847/2041-8213/ab0ec7"
+      }
+    ],
+    "validationTests": [
+      "Schwarzschild: órbitas circulares (ISCO: E = √(8/9), L = 2√3) e potenciais efetivos",
+      "precessão do periastro: integração numérica = integral elíptica exata (rp = 20M, ra = 60M)",
+      "órbita circular em r = 8M continua circular por 3 voltas; observador estático dá o mesmo estado"
+    ],
+    "testsStatus": "Modelo coberto por testes automatizados (node:test em laboratorio-relatividade-geral/fisica/*.test.mjs, laboratorio-relatividade-geral/nucleo/*.test.mjs e laboratorio-relatividade-geral/experimentos/experimentos.test.mjs); a validação integral (Validado) depende da revisão do proprietário.",
+    "limitations": "Solução de vácuo para massa esférica, sem rotação nem carga.",
+    "linkedLabExperiment": "schwarzschild"
   },
   {
     "id": "FIS-375",
@@ -10205,24 +10625,63 @@
     "title": "Buracos negros de Kerr",
     "category": "Física moderna, relatividade e física quântica",
     "subcategory": null,
-    "description": "Este tópico está no plano de implementação; o modelo e a explicação específicos ainda serão definidos.",
-    "learningObjectives": [],
-    "difficulty": null,
-    "simulationType": "A definir",
-    "implementationStatus": "planned",
-    "linkedExperimentId": null,
-    "linkedExperimentTitle": null,
-    "modelPhysics": "Ainda não definido.",
-    "interfaceStatus": "Não implementada.",
-    "interactionsStatus": "Não implementadas.",
-    "equations": [],
-    "equationsStatus": "A verificar contra a implementação e as hipóteses do modelo.",
-    "variables": [],
-    "units": [],
-    "references": [],
-    "validationTests": [],
-    "testsStatus": "Ainda não há testes específicos.",
-    "limitations": "Modelo científico e limitações ainda não definidos."
+    "description": "Um buraco negro que gira arrasta o espaço-tempo: veja a ergosfera, órbitas diferentes no sentido da rotação e contra ela, e a luz que depende do sentido.",
+    "learningObjectives": [
+      "Comparar horizonte e órbitas de um buraco negro com e sem rotação.",
+      "Relacionar o spin χ com a ergosfera e o arrasto de referenciais.",
+      "Explicar por que órbitas prógradas chegam mais perto que as retrógradas."
+    ],
+    "difficulty": "Avançado",
+    "simulationType": "3D",
+    "implementationStatus": "implemented-awaiting-validation",
+    "linkedExperimentId": "relatividade-geral",
+    "linkedExperimentTitle": "Relatividade geral — Um buraco negro de Kerr (em rotação)",
+    "modelPhysics": "Métrica de Kerr em coordenadas de Kerr–Schild; geodésicas integradas numericamente; raios de horizonte, ergosfera, órbitas de fótons e ISCO analíticos (Bardeen, Press & Teukolsky 1972).",
+    "interfaceStatus": "Laboratório 3D próprio (/laboratorio-relatividade-geral/) com experimento guiado em três etapas e três níveis, gráficos com zoom e CSV, instrumentos e versão para celular; aguarda validação do proprietário.",
+    "interactionsStatus": "Iniciar, pausar, reiniciar, mudar parâmetros do experimento, lançar partículas e luz, arrastar corpos, trocar a malha e a região, abrir gráficos e baixar dados.",
+    "equations": [
+      "r₊ = (GM/c²)(1 + √(1 − χ²))",
+      "r_ergo(θ) = (GM/c²)(1 + √(1 − χ² cos² θ))",
+      "Ω = −g_tφ/g_φφ (arrasto)"
+    ],
+    "equationsStatus": "Conferidas com testes automatizados contra soluções exatas ou valores publicados (ver validationTests).",
+    "variables": [
+      {
+        "name": "Spin adimensional",
+        "symbol": "χ = cJ/(GM²)",
+        "unit": "1",
+        "range": "0 a 0,998"
+      },
+      {
+        "name": "Massa",
+        "symbol": "M",
+        "unit": "M☉",
+        "range": "estelar"
+      }
+    ],
+    "units": [
+      "km",
+      "GM/c²",
+      "rad/s"
+    ],
+    "references": [
+      {
+        "title": "J. M. Bardeen, W. H. Press e S. A. Teukolsky, Rotating Black Holes: Locally Nonrotating Frames, Energy Extraction, and Scalar Synchrotron Radiation, Astrophys. J. 178, 347 (1972)",
+        "url": "https://doi.org/10.1086/151796"
+      },
+      {
+        "title": "C. W. F. Everitt et al., Gravity Probe B: Final Results of a Space Experiment to Test General Relativity, Phys. Rev. Lett. 106, 221101 (2011)",
+        "url": "https://doi.org/10.1103/PhysRevLett.106.221101"
+      }
+    ],
+    "validationTests": [
+      "Kerr: horizontes, ergosfera e arrasto",
+      "Kerr: órbitas de fótons e ISCO (Bardeen, Press & Teukolsky 1972)",
+      "Kerr (χ = 0,9): órbitas circulares prógrada (r = 5M) e retrógrada (r = 10M) continuam circulares"
+    ],
+    "testsStatus": "Modelo coberto por testes automatizados (node:test em laboratorio-relatividade-geral/fisica/*.test.mjs, laboratorio-relatividade-geral/nucleo/*.test.mjs e laboratorio-relatividade-geral/experimentos/experimentos.test.mjs); a validação integral (Validado) depende da revisão do proprietário.",
+    "limitations": "Buraco negro isolado, sem carga e sem disco; limite de spin 0,998 (limite de Thorne).",
+    "linkedLabExperiment": "kerr"
   },
   {
     "id": "FIS-376",
@@ -10231,24 +10690,58 @@
     "title": "Ergosfera",
     "category": "Física moderna, relatividade e física quântica",
     "subcategory": null,
-    "description": "Este tópico está no plano de implementação; o modelo e a explicação específicos ainda serão definidos.",
-    "learningObjectives": [],
-    "difficulty": null,
-    "simulationType": "A definir",
-    "implementationStatus": "planned",
-    "linkedExperimentId": null,
-    "linkedExperimentTitle": null,
-    "modelPhysics": "Ainda não definido.",
-    "interfaceStatus": "Não implementada.",
-    "interactionsStatus": "Não implementadas.",
-    "equations": [],
-    "equationsStatus": "A verificar contra a implementação e as hipóteses do modelo.",
-    "variables": [],
-    "units": [],
-    "references": [],
-    "validationTests": [],
-    "testsStatus": "Ainda não há testes específicos.",
-    "limitations": "Modelo científico e limitações ainda não definidos."
+    "description": "Veja a ergosfera, a região em torno de um buraco negro que gira onde nada pode ficar parado em relação às estrelas distantes.",
+    "learningObjectives": [
+      "Localizar a ergosfera entre o horizonte e o limite estático.",
+      "Relacionar o tamanho da ergosfera com o spin e a latitude."
+    ],
+    "difficulty": "Avançado",
+    "simulationType": "3D",
+    "implementationStatus": "implemented-awaiting-validation",
+    "linkedExperimentId": "relatividade-geral",
+    "linkedExperimentTitle": "Relatividade geral — Um buraco negro de Kerr (em rotação)",
+    "modelPhysics": "Limite estático de Kerr g_tt = 0 e horizonte externo r₊, desenhados e calculados para o spin escolhido.",
+    "interfaceStatus": "Laboratório 3D próprio (/laboratorio-relatividade-geral/) com experimento guiado em três etapas e três níveis, gráficos com zoom e CSV, instrumentos e versão para celular; aguarda validação do proprietário.",
+    "interactionsStatus": "Iniciar, pausar, reiniciar, mudar parâmetros do experimento, lançar partículas e luz, arrastar corpos, trocar a malha e a região, abrir gráficos e baixar dados.",
+    "equations": [
+      "r_ergo(θ) = (GM/c²)(1 + √(1 − χ² cos² θ))",
+      "r₊ = (GM/c²)(1 + √(1 − χ²))"
+    ],
+    "equationsStatus": "Conferidas com testes automatizados contra soluções exatas ou valores publicados (ver validationTests).",
+    "variables": [
+      {
+        "name": "Spin adimensional",
+        "symbol": "χ",
+        "unit": "1",
+        "range": "0 a 0,998"
+      },
+      {
+        "name": "Latitude",
+        "symbol": "θ",
+        "unit": "rad",
+        "range": "polo ao equador"
+      }
+    ],
+    "units": [
+      "km",
+      "GM/c²"
+    ],
+    "references": [
+      {
+        "title": "J. M. Bardeen, W. H. Press e S. A. Teukolsky, Rotating Black Holes: Locally Nonrotating Frames, Energy Extraction, and Scalar Synchrotron Radiation, Astrophys. J. 178, 347 (1972)",
+        "url": "https://doi.org/10.1086/151796"
+      },
+      {
+        "title": "S. M. Carroll, Lecture Notes on General Relativity (1997)",
+        "url": "https://arxiv.org/abs/gr-qc/9712019"
+      }
+    ],
+    "validationTests": [
+      "Kerr: horizontes, ergosfera e arrasto"
+    ],
+    "testsStatus": "Modelo coberto por testes automatizados (node:test em laboratorio-relatividade-geral/fisica/*.test.mjs, laboratorio-relatividade-geral/nucleo/*.test.mjs e laboratorio-relatividade-geral/experimentos/experimentos.test.mjs); a validação integral (Validado) depende da revisão do proprietário.",
+    "limitations": "O processo de Penrose (extração de energia) não é simulado.",
+    "linkedLabExperiment": "kerr"
   },
   {
     "id": "FIS-377",
@@ -10257,24 +10750,59 @@
     "title": "Arrastamento de referenciais",
     "category": "Física moderna, relatividade e física quântica",
     "subcategory": null,
-    "description": "Este tópico está no plano de implementação; o modelo e a explicação específicos ainda serão definidos.",
-    "learningObjectives": [],
-    "difficulty": null,
-    "simulationType": "A definir",
-    "implementationStatus": "planned",
-    "linkedExperimentId": null,
-    "linkedExperimentTitle": null,
-    "modelPhysics": "Ainda não definido.",
-    "interfaceStatus": "Não implementada.",
-    "interactionsStatus": "Não implementadas.",
-    "equations": [],
-    "equationsStatus": "A verificar contra a implementação e as hipóteses do modelo.",
-    "variables": [],
-    "units": [],
-    "references": [],
-    "validationTests": [],
-    "testsStatus": "Ainda não há testes específicos.",
-    "limitations": "Modelo científico e limitações ainda não definidos."
+    "description": "Observe o arrastamento de referenciais: perto de um buraco negro que gira, órbitas e luz são levadas no sentido da rotação.",
+    "learningObjectives": [
+      "Descrever o arrastamento de referenciais (efeito Lense–Thirring).",
+      "Relacionar com a medida do satélite Gravity Probe B em torno da Terra."
+    ],
+    "difficulty": "Avançado",
+    "simulationType": "3D",
+    "implementationStatus": "implemented-awaiting-validation",
+    "linkedExperimentId": "relatividade-geral",
+    "linkedExperimentTitle": "Relatividade geral — Um buraco negro de Kerr (em rotação)",
+    "modelPhysics": "Velocidade angular de arrasto Ω = −g_tφ/g_φφ da métrica de Kerr; geodésicas prógradas e retrógradas comparadas.",
+    "interfaceStatus": "Laboratório 3D próprio (/laboratorio-relatividade-geral/) com experimento guiado em três etapas e três níveis, gráficos com zoom e CSV, instrumentos e versão para celular; aguarda validação do proprietário.",
+    "interactionsStatus": "Iniciar, pausar, reiniciar, mudar parâmetros do experimento, lançar partículas e luz, arrastar corpos, trocar a malha e a região, abrir gráficos e baixar dados.",
+    "equations": [
+      "Ω = −g_tφ/g_φφ",
+      "Ω ≈ 2GJ/(c²r³) (longe do buraco negro)"
+    ],
+    "equationsStatus": "Conferidas com testes automatizados contra soluções exatas ou valores publicados (ver validationTests).",
+    "variables": [
+      {
+        "name": "Spin adimensional",
+        "symbol": "χ",
+        "unit": "1",
+        "range": "0 a 0,998"
+      },
+      {
+        "name": "Distância",
+        "symbol": "r",
+        "unit": "GM/c²",
+        "range": "fora do horizonte"
+      }
+    ],
+    "units": [
+      "rad/s",
+      "km"
+    ],
+    "references": [
+      {
+        "title": "C. W. F. Everitt et al., Gravity Probe B: Final Results of a Space Experiment to Test General Relativity, Phys. Rev. Lett. 106, 221101 (2011)",
+        "url": "https://doi.org/10.1103/PhysRevLett.106.221101"
+      },
+      {
+        "title": "J. M. Bardeen, W. H. Press e S. A. Teukolsky, Rotating Black Holes: Locally Nonrotating Frames, Energy Extraction, and Scalar Synchrotron Radiation, Astrophys. J. 178, 347 (1972)",
+        "url": "https://doi.org/10.1086/151796"
+      }
+    ],
+    "validationTests": [
+      "Kerr: horizontes, ergosfera e arrasto",
+      "Kerr (χ = 0,9): órbitas circulares prógrada (r = 5M) e retrógrada (r = 10M) continuam circulares"
+    ],
+    "testsStatus": "Modelo coberto por testes automatizados (node:test em laboratorio-relatividade-geral/fisica/*.test.mjs, laboratorio-relatividade-geral/nucleo/*.test.mjs e laboratorio-relatividade-geral/experimentos/experimentos.test.mjs); a validação integral (Validado) depende da revisão do proprietário.",
+    "limitations": "O arrasto da Terra (Gravity Probe B) é citado, mas não simulado; só buracos negros de Kerr isolados.",
+    "linkedLabExperiment": "kerr"
   },
   {
     "id": "FIS-378",
@@ -11629,24 +12157,62 @@
     "title": "Estrelas de nêutrons",
     "category": "Astronomia e cosmologia",
     "subcategory": null,
-    "description": "Este tópico está no plano de implementação; o modelo e a explicação específicos ainda serão definidos.",
-    "learningObjectives": [],
-    "difficulty": null,
-    "simulationType": "A definir",
-    "implementationStatus": "planned",
-    "linkedExperimentId": null,
-    "linkedExperimentTitle": null,
-    "modelPhysics": "Ainda não definido.",
-    "interfaceStatus": "Não implementada.",
-    "interactionsStatus": "Não implementadas.",
-    "equations": [],
-    "equationsStatus": "A verificar contra a implementação e as hipóteses do modelo.",
-    "variables": [],
-    "units": [],
-    "references": [],
-    "validationTests": [],
-    "testsStatus": "Ainda não há testes específicos.",
-    "limitations": "Modelo científico e limitações ainda não definidos."
+    "description": "Mais massa que o Sol numa esfera do tamanho de uma cidade: veja a luz se curvar muito, os relógios atrasarem e a compacidade chegar perto da de um buraco negro.",
+    "learningObjectives": [
+      "Calcular a compacidade e a densidade média de uma estrela de nêutrons.",
+      "Comparar com uma anã branca e com um buraco negro de mesma massa.",
+      "Relacionar o desvio para o vermelho da superfície com a compacidade."
+    ],
+    "difficulty": "Intermediário",
+    "simulationType": "3D",
+    "implementationStatus": "implemented-awaiting-validation",
+    "linkedExperimentId": "relatividade-geral",
+    "linkedExperimentTitle": "Relatividade geral — Uma estrela de nêutrons",
+    "modelPhysics": "Exterior de Schwarzschild de uma estrela esférica (massa e raio típicos); geodésicas de luz e partículas, ritmo de relógios e desvio para o vermelho gravitacional.",
+    "interfaceStatus": "Laboratório 3D próprio (/laboratorio-relatividade-geral/) com experimento guiado em três etapas e três níveis, gráficos com zoom e CSV, instrumentos e versão para celular; aguarda validação do proprietário.",
+    "interactionsStatus": "Iniciar, pausar, reiniciar, mudar parâmetros do experimento, lançar partículas e luz, arrastar corpos, trocar a malha e a região, abrir gráficos e baixar dados.",
+    "equations": [
+      "GM/(c²R)",
+      "ρ = 3M/(4πR³)",
+      "z = 1/√(1 − 2GM/(c²R)) − 1"
+    ],
+    "equationsStatus": "Conferidas com testes automatizados contra soluções exatas ou valores publicados (ver validationTests).",
+    "variables": [
+      {
+        "name": "Massa",
+        "symbol": "M",
+        "unit": "M☉",
+        "range": "1,0 a 2,2"
+      },
+      {
+        "name": "Raio",
+        "symbol": "R",
+        "unit": "km",
+        "range": "10 a 14"
+      }
+    ],
+    "units": [
+      "km",
+      "kg/m³",
+      "M☉"
+    ],
+    "references": [
+      {
+        "title": "C. M. Will, The Confrontation between General Relativity and Experiment, Living Reviews in Relativity 17, 4 (2014)",
+        "url": "https://doi.org/10.12942/lrr-2014-4"
+      },
+      {
+        "title": "S. M. Carroll, Lecture Notes on General Relativity (1997)",
+        "url": "https://arxiv.org/abs/gr-qc/9712019"
+      }
+    ],
+    "validationTests": [
+      "corpos compactos e limites físicos",
+      "relógios: Terra, GPS, estrela de nêutrons e limites"
+    ],
+    "testsStatus": "Modelo coberto por testes automatizados (node:test em laboratorio-relatividade-geral/fisica/*.test.mjs, laboratorio-relatividade-geral/nucleo/*.test.mjs e laboratorio-relatividade-geral/experimentos/experimentos.test.mjs); a validação integral (Validado) depende da revisão do proprietário.",
+    "limitations": "Só o exterior (vácuo de Schwarzschild); a equação de estado do interior não é modelada; sem rotação e sem campo magnético.",
+    "linkedLabExperiment": "estrela-neutrons"
   },
   {
     "id": "FIS-430",

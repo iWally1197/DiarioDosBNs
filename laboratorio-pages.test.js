@@ -33,7 +33,7 @@ test("cada tópico do catálogo possui rota de página individual reconhecida pe
   assert.match(detailScript, /experimentById\.has\(topicId\)/);
   const urls = experiments.map((experiment) => experimentPageUrl(experiment.id));
   assert.equal(new Set(urls).size, experiments.length);
-  const dedicatedRoutes = new Map([["movimento-retilineo", "/laboratorio-movimento-retilineo/"], ["mru", "/laboratorio-movimento-retilineo/?modo=mru"], ["muv", "/laboratorio-movimento-retilineo/?modo=mruv"], ["lab-magnetic-field", "/laboratorio-magnetismo/"], ["freefall", "/laboratorio-queda-livre/"], ["faraday-induction", "/laboratorio-faraday/"]]);
+  const dedicatedRoutes = new Map([["movimento-retilineo", "/laboratorio-movimento-retilineo/"], ["relatividade-geral", "/laboratorio-relatividade-geral/"], ["mru", "/laboratorio-movimento-retilineo/?modo=mru"], ["muv", "/laboratorio-movimento-retilineo/?modo=mruv"], ["lab-magnetic-field", "/laboratorio-magnetismo/"], ["freefall", "/laboratorio-queda-livre/"], ["faraday-induction", "/laboratorio-faraday/"]]);
   experiments.forEach((experiment, index) => assert.equal(urls[index], dedicatedRoutes.get(experiment.id) || `/laboratorio-experimento/?topico=${encodeURIComponent(experiment.id)}`));
   // MRU e MRUV viraram um laboratório só; os endereços antigos redirecionam para ele no tipo certo
   assert.match(mruHtml, /http-equiv="refresh" content="0; url=\/laboratorio-movimento-retilineo\/\?modo=mru"/);

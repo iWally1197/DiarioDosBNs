@@ -724,3 +724,33 @@ begin
   execute 'reset role';
   raise exception 'RESULTADO (% falha(s)): %', falhas, r;
 end $$;
+
+-- Relatividade geral (11/12/2026). Precisa da migração 20261211120000. Transação sempre desfeita.
+do $$
+declare v_aluno uuid; n int; r text := ''; falhas int := 0;
+begin
+  select user_id into v_aluno from public.user_roles where role = 'aluno' and status = 'active' order by created_at limit 1;
+  delete from public.lab_usage where user_id = v_aluno and lab in ('relatividade-geral', 'inventado-rg');
+  perform set_config('request.jwt.claims', json_build_object('sub', v_aluno, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  perform public.registrar_uso_laboratorio('relatividade-geral'); perform public.registrar_uso_laboratorio('relatividade-geral');
+  perform public.registrar_uso_laboratorio('inventado-rg');
+  execute 'reset role';
+  select coalesce(sum(visits), 0) into n from public.lab_usage where user_id = v_aluno and lab = 'relatividade-geral';
+  if n = 1 then r := r || 'G1 OK uso da Relatividade geral registrado sem duplicar; '; else r := r || 'G1 FALHA visitas ' || n || '; '; falhas := falhas + 1; end if;
+  select count(*) into n from public.lab_usage where user_id = v_aluno and lab = 'inventado-rg';
+  if n = 0 then r := r || 'G2 OK nome fora da lista ignorado; '; else r := r || 'G2 FALHA aceitou nome inventado; '; falhas := falhas + 1; end if;
+  delete from public.lab_usage where user_id = v_aluno and lab = 'movimento-retilineo';
+  perform set_config('request.jwt.claims', json_build_object('sub', v_aluno, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  perform public.registrar_uso_laboratorio('movimento-retilineo');
+  execute 'reset role';
+  select count(*) into n from public.lab_usage where user_id = v_aluno and lab = 'movimento-retilineo';
+  if n = 1 then r := r || 'G3 OK lista anterior preservada (movimento-retilineo continua aceito); '; else r := r || 'G3 FALHA a lista anterior perdeu movimento-retilineo; '; falhas := falhas + 1; end if;
+  perform set_config('request.jwt.claims', '{"role":"anon"}', true);
+  execute 'set local role anon';
+  begin perform public.registrar_uso_laboratorio('relatividade-geral'); r := r || 'G4 FALHA visitante executou; '; falhas := falhas + 1;
+  exception when insufficient_privilege then r := r || 'G4 OK visitante não registra uso; '; end;
+  execute 'reset role';
+  raise exception 'RESULTADO (% falha(s)): %', falhas, r;
+end $$;

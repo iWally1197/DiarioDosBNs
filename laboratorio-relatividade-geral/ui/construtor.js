@@ -10,15 +10,21 @@ export function montarCatalogo(ctx) {
   let categoria = 'estrelas';
   const desenhar = () => {
     el.categorias.innerHTML = Object.entries(CATEGORIAS).map(([id, nome]) =>
-      `<button type="button" role="tab" aria-selected="${id === categoria}" data-categoria="${id}">${esc(nome)}</button>`).join('');
+      `<button type="button" role="tab" aria-selected="${esc(id === categoria)}" data-categoria="${esc(id)}">${esc(nome)}</button>`).join('');
     el.catalogo.innerHTML = Object.entries(CATALOGO).filter(([, c]) => c.categoria === categoria).map(([tipo, c]) => {
       const massa = c.cenario ? 'cenário' : textoMassa(c.m);
-      const img = ctx.miniaturas.get(tipo);
-      return `<li><button type="button" class="rg-item${ctx.ui.pego === tipo ? ' is-pego' : ''}" data-tipo="${tipo}"
+      return `<li><button type="button" class="${esc(ctx.ui.pego === tipo ? 'rg-item is-pego' : 'rg-item')}" data-tipo="${esc(tipo)}"
         aria-label="${esc(c.nome)}, ${esc(massa)}. Arraste até o espaço, ou pressione Enter para inserir num lugar livre."
-        title="${esc(c.fonte)}">${img ? `<img src="${img}" alt="" width="64" height="64">` : '<span class="rg-ponto" style="width:64px;height:64px"></span>'}
+        title="${esc(c.fonte)}"><span class="rg-ponto" style="width:64px;height:64px" data-miniatura></span>
         <b>${esc(c.nome)}</b><small>${esc(massa)}</small></button></li>`;
     }).join('');
+    // miniaturas (imagens geradas no próprio navegador) entram pelo DOM, não pelo HTML montado
+    for (const b of el.catalogo.querySelectorAll('[data-tipo]')) {
+      const src = ctx.miniaturas.get(b.dataset.tipo);
+      if (!src) continue;
+      const img = new Image(64, 64); img.alt = ''; img.src = src;
+      b.querySelector('[data-miniatura]')?.replaceWith(img);
+    }
   };
   el.categorias.addEventListener('click', (e) => {
     const b = e.target.closest('[data-categoria]');
@@ -88,7 +94,7 @@ export function ligarOpcoes(ctx) {
   });
 
   // inserir por coordenadas
-  el.numTipo.innerHTML = Object.entries(CATALOGO).filter(([, c]) => !c.cenario).map(([t, c]) => `<option value="${t}">${esc(c.nome)}</option>`).join('');
+  el.numTipo.innerHTML = Object.entries(CATALOGO).filter(([, c]) => !c.cenario).map(([t, c]) => `<option value="${esc(t)}">${esc(c.nome)}</option>`).join('');
   el.adicionarNum.addEventListener('click', () => {
     const abrir = el.formNum.hidden;
     el.formNum.hidden = !abrir; el.adicionarNum.setAttribute('aria-expanded', String(abrir));

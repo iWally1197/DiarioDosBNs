@@ -23,7 +23,7 @@ test('cabeçalho de segurança, navegação gerada e nenhum script inline novo',
 });
 
 test('todo id usado pelo JavaScript existe na página', () => {
-  const ids = new Set([...js.matchAll(/\$\('#([\w-]+)'\)|getElementById\('([\w-]+)'\)/g)].map((m) => m[1] || m[2]));
+  const ids = new Set([...js.matchAll(/\$\('#([\w-]+)'\)|getElementById\('([\w-]+)'\)|querySelector\('#([\w-]+)'\)/g)].map((m) => m[1] || m[2] || m[3]));
   const dinamicos = new Set(['rg-r-avancado']); // criado pelo Centro de Controle
   for (const id of ids) if (!dinamicos.has(id)) assert.match(pagina, new RegExp(`id="${id}"`), `#${id}`);
 });
@@ -34,11 +34,48 @@ test('versões coerentes e módulos 3D compartilhados do site', () => {
   const app = readFileSync(path.join(AQUI, 'app.js'), 'utf8');
   assert.match(app, /laboratorio-3d\/qualidade\.js\?v=lab3d-/);
   assert.match(readFileSync(path.join(AQUI, 'cena/render.js'), 'utf8'), /cosmos\/engine\.js/);
-  assert.doesNotMatch(js + readFileSync(path.join(AQUI, 'cena/render.js'), 'utf8'), /three(\.module)?\.js|https?:\/\//i, 'sem bibliotecas nem origens externas');
+  const experimentos = readdirSync(path.join(AQUI, 'experimentos')).filter((f) => f.endsWith('.js')).map((f) => readFileSync(path.join(AQUI, 'experimentos', f), 'utf8')).join('\n');
+  assert.doesNotMatch(js + experimentos + readFileSync(path.join(AQUI, 'cena/render.js'), 'utf8'), /three(\.module)?\.js|https?:\/\/|\bfetch\(/i, 'sem bibliotecas, origens externas nem rede');
 });
 
 test('textos de precisão conceitual presentes', () => {
   assert.match(pagina, /Não é uma membrana material/);
   assert.match(pagina, /analogia visual/);
   assert.match(pagina, /Einstein–Infeld–Hoffmann/);
+});
+
+test('etapa 3: biblioteca de experimentos, Aprenda Investigando e painel de instrumentos acessíveis', () => {
+  assert.match(pagina, /<dialog[^>]*id="rg-biblioteca"[^>]*aria-labelledby="[\w-]+"/, 'biblioteca é um diálogo nativo com nome');
+  assert.match(pagina, /id="rg-abrir-biblioteca"/);
+  assert.match(pagina, /id="rg-abrir-aprender"/);
+  assert.match(pagina, /role="tablist"[^>]*id="rg-abas-esq"|id="rg-abas-esq"[^>]*role="tablist"/, 'abas Experimento/Construtor');
+  assert.match(pagina, /<section[^>]*id="rg-dock"[^>]*aria-labelledby="rg-dock-titulo"/, 'painel de instrumentos rotulado');
+  assert.match(pagina, /aria-controls="rg-dock"/);
+  assert.match(pagina, /Para o professor/);
+  assert.match(pagina, /id="rg-reduzir"/, 'opção de movimento reduzido');
+  // a fusão não é simulada e a malha é analogia: os textos dos experimentos não podem prometer o contrário
+  const textos = readdirSync(path.join(AQUI, 'experimentos')).filter((f) => f.endsWith('.js')).map((f) => readFileSync(path.join(AQUI, 'experimentos', f), 'utf8')).join('\n');
+  assert.doesNotMatch(textos, /(?<!não )simula(mos)? a fusão|(?<!não )é simulada a fusão|fusão é simulada/i);
+  assert.match(textos, /fusão não é simulada|não simula a fusão|fusão em si não é simulada/i);
+});
+
+test('etapa 3: laboratório integrado ao site (catálogo, publicação, menu, painel do professor, mapa e registro de uso)', async () => {
+  const ler = (f) => readFileSync(path.join(RAIZ, f), 'utf8');
+  const { experiments } = await import('../laboratorio-catalogo.js');
+  const rg = experiments.find((x) => x.id === 'relatividade-geral');
+  assert.ok(rg && rg.destination === '/laboratorio-relatividade-geral/' && rg.question && rg.equation && rg.assumptions, 'entrada completa no catálogo');
+  const { laboratoryPublicationByExperimentId } = await import('../laboratorio-publicacao.js');
+  assert.equal(laboratoryPublicationByExperimentId.get('relatividade-geral')?.slug, 'lab-relatividade-geral');
+  assert.match(ler('navegacao/mapa-do-site.js'), /'relatividade-geral': \{ url: '\/laboratorio-relatividade-geral\/'[^\n]*labFisica: 'relatividade-geral'/);
+  const nav = ler('navegacao/navegacao.js');
+  assert.match(nav, /'relatividade-geral': 'universo'/);
+  assert.match(ler('admin/painel/turmas.js'), /const LABS = \[[^\]]*'relatividade-geral'/);
+  assert.match(ler('sitemap.xml'), /laboratorio-relatividade-geral\//);
+  // o servidor só conta visitas de nomes da lista: a migração mais nova precisa aceitar todos os que o navegador envia
+  const registrados = nav.match(/LABS_COM_REGISTRO = new Set\(\[([^\]]*)\]\)/)[1].match(/'([\w-]+)'/g).map((s) => s.slice(1, -1));
+  assert.ok(registrados.includes('relatividade-geral'));
+  const migracoes = readdirSync(path.join(RAIZ, 'supabase/migrations')).filter((f) => f.endsWith('.sql')).sort()
+    .filter((f) => /function public\.registrar_uso_laboratorio/.test(ler(`supabase/migrations/${f}`)));
+  const ultima = ler(`supabase/migrations/${migracoes.at(-1)}`);
+  for (const id of registrados) assert.match(ultima, new RegExp(`'${id}'`), `${id} aceito pela migração ${migracoes.at(-1)}`);
 });
