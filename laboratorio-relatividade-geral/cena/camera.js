@@ -9,7 +9,7 @@ export class ControleCamera {
   constructor() {
     this.cam = new Camera();
     this.cam.near = 0.01; this.cam.far = 3000;
-    this.yaw = 0.6; this.pitch = 0.72; this.dist = 30; this.alvo = [0, -0.5, 0];
+    this.yaw = 0.6; this.pitch = 0.72; this.dist = 22; this.alvo = [0, -0.5, 0];
     this.meta = { yaw: this.yaw, pitch: this.pitch, dist: this.dist, alvo: this.alvo.slice() };
     this.seguir = null;      // função que devolve o ponto a acompanhar (corpo centralizado)
     this.reduzido = false;
@@ -33,7 +33,7 @@ export class ControleCamera {
     this.seguir = obterPonto;
     this.meta.dist = Math.min(LIM.distMax, Math.max(LIM.distMin, raio * 7));
   }
-  enquadrarTudo() { this.seguir = null; this.meta.alvo = [0, -0.5, 0]; this.meta.dist = 30; }
+  enquadrarTudo() { this.seguir = null; this.meta.alvo = [0, -0.5, 0]; this.meta.dist = 22; }
   /** Aplica o amortecimento; devolve true enquanto a câmera ainda se move. */
   atualizar(dt, aspecto) {
     if (this.seguir) { const p = this.seguir(); if (p) this.meta.alvo = p.slice(); else this.seguir = null; }
