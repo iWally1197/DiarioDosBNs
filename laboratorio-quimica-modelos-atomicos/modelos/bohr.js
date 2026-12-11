@@ -4,8 +4,8 @@
 import { raySphere, m4 } from '../../cosmos/engine.js';
 import { SphereSet, BillboardSet, Ribbon, drawOrbit, hex, COLORS, apply, rng } from '../gl.js?v=modelos-20261203-1';
 import { transitionH, energyH, bohrShells } from '../fisica.js?v=modelos-20261203-1';
-import { packNucleus } from '../../laboratorio-quimica-tabela-periodica/nucleo.js?v=tabela-20261202-2';
-import { byZ } from '../../laboratorio-quimica-tabela-periodica/elementos.js?v=tabela-20261202-2';
+import { packNucleus } from '../../laboratorio-quimica-tabela-periodica/nucleo.js?v=tabela-20261211-1';
+import { byZ } from '../../laboratorio-quimica-tabela-periodica/elementos.js?v=tabela-20261211-1';
 
 const SHELL = ['K', 'L', 'M', 'N', 'O', 'P', 'Q'];
 const fmt = (x, d = 2) => Number(x).toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });

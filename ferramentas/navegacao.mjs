@@ -2,7 +2,7 @@
 /* Diário dos BNs — grava a navegação (cabeçalho, migalhas e rodapé) em todas as páginas e gera o índice da
    busca, a partir de navegacao/mapa-do-site.js. Rode na raiz do repositório:  node ferramentas/navegacao.mjs
    É idempotente: rodar de novo só troca os mesmos blocos. Não altera endereços nem o conteúdo das páginas. */
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
@@ -116,6 +116,14 @@ export function arquivosDe(id) {
 }
 
 const ASSETS = `<link rel="stylesheet" href="/navegacao/navegacao.css?v=${VERSAO}"><script type="module" src="/navegacao/navegacao.js?v=${VERSAO}"></script>`;
+/* tutoriais dos laboratórios: um roteiro em tutoriais/labs/<id>.js liga o motor tutoriais/tutorial.js na página */
+const { VERSAO: VERSAO_TUTORIAL } = await import(path.join(RAIZ, 'tutoriais/tutorial.js'));
+export const TUTORIAIS = new Set(readdirSync(path.join(RAIZ, 'tutoriais/labs')).filter((f) => f.endsWith('.js')).map((f) => f.slice(0, -3)));
+export function comTutorial(html, id) {
+  const limpo = html.replace(/<script type="module" src="\/tutoriais\/tutorial\.js\?v=[\w-]+" data-laboratorio="[\w-]+"><\/script>/g, '');
+  if (!TUTORIAIS.has(id)) return limpo;
+  return limpo.replace('<!-- ds:end -->', `<script type="module" src="/tutoriais/tutorial.js?v=${VERSAO_TUTORIAL}" data-laboratorio="${id}"></script><!-- ds:end -->`);
+}
 export function aplicar(html, id) {
   const p = PAGINAS[id];
   let out = html;
@@ -141,7 +149,7 @@ export function aplicar(html, id) {
   out = out.replace(/clean-links\.js\?v=[\w-]+/g, `clean-links.js?v=${VERSAO}`);
   out = out.replace(/<link rel="stylesheet" href="\/navegacao\/navegacao\.css\?v=[\w-]+"><script type="module" src="\/navegacao\/navegacao\.js\?v=[\w-]+"><\/script>/g, '');
   out = out.replace('<!-- ds:end -->', `${ASSETS}<!-- ds:end -->`);
-  return out;
+  return comTutorial(out, id);
 }
 
 /* ---------- índice da busca ---------- */
@@ -189,7 +197,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     for (const arq of arquivosDe(id)) {
       const caminho = path.join(RAIZ, arq);
       const antes = readFileSync(caminho, 'utf8');
-      const depois = antes.replace(DS_ANTIGA, DS_NOVA).replace(/quick-menu\.js\?v=[\w-]+/g, `quick-menu.js?v=${VERSAO}`).replace(/clean-links\.js\?v=[\w-]+/g, `clean-links.js?v=${VERSAO}`);
+      const depois = comTutorial(antes.replace(DS_ANTIGA, DS_NOVA).replace(/quick-menu\.js\?v=[\w-]+/g, `quick-menu.js?v=${VERSAO}`).replace(/clean-links\.js\?v=[\w-]+/g, `clean-links.js?v=${VERSAO}`), id);
       if (antes !== depois) { mudados++; if (!soVerificar) writeFileSync(caminho, depois); }
     }
   }

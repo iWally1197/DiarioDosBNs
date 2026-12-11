@@ -9,7 +9,7 @@
    • Raios iônicos: Shannon (1976), número de coordenação 6 salvo indicação (N³⁻ com NC 4; P³⁻ e H⁻ são estimativas).
    • Comprimentos de ligação típicos (pm) de moléculas conhecidas substituem a soma de raios quando existem.
    • Estrutura cristalina dos metais à temperatura ambiente e pressão de 1 atm. */
-import { ELEMENTS, CATEGORIES, byZ, bySymbol, categoryOf } from '../../laboratorio-quimica-tabela-periodica/elementos.js?v=tabela-20261202-2';
+import { ELEMENTS, CATEGORIES, byZ, bySymbol, categoryOf } from '../../laboratorio-quimica-tabela-periodica/elementos.js?v=tabela-20261211-1';
 export { ELEMENTS, CATEGORIES, byZ, bySymbol, categoryOf };
 
 // [cor CPK, raio empírico, calculado, van der Waals, covalente simples, covalente tripla, metálico] — pm

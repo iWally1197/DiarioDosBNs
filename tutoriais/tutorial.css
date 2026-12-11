@@ -1,0 +1,78 @@
+/* Diário dos BNs — tutoriais dos laboratórios (tutoriais/tutorial.js).
+   Painel escuro com destaque em latão, igual em todos os laboratórios; legível sobre cenas claras e escuras.
+   Sem animações chamativas: só transições curtas, desligadas no modo de baixo estímulo e em movimento reduzido. */
+
+.tut-raiz { --tut-fundo: #0f1830; --tut-fundo-2: #16223f; --tut-texto: #eef3ff; --tut-suave: #b9c5de; --tut-latao: #d9ab4f; --tut-borda: #31406a;
+  position: fixed; inset: 0; z-index: 10050; pointer-events: none; font-family: var(--bn-fonte-texto, "DM Sans", system-ui, sans-serif); }
+.tut-raiz[hidden] { display: none; }
+.tut-raiz *, .tut-raiz *::before, .tut-raiz *::after { box-sizing: border-box; }
+
+/* véu das telas de abertura e conclusão (não bloqueia o laboratório: os cliques passam) */
+.tut-veu { position: fixed; inset: 0; background: rgba(4, 8, 18, .42); }
+.tut-veu[hidden] { display: none; }
+
+/* destaque do controle: contorno em latão e o resto levemente escurecido */
+.tut-foco { position: fixed; border-radius: 10px; outline: 3px solid var(--tut-latao); outline-offset: 0;
+  box-shadow: 0 0 0 6px rgba(217, 171, 79, .22), 0 0 0 100vmax rgba(4, 8, 18, .32); transition: left .2s, top .2s, width .2s, height .2s; }
+.tut-foco[hidden], .tut-seta[hidden] { display: none; }
+.tut-seta { position: fixed; width: 14px; height: 14px; margin: -7px 0 0 -7px; background: var(--tut-fundo); border: 1px solid var(--tut-latao); transform: rotate(45deg); }
+.tut-seta[data-lado="cima"] { border-right: 0; border-bottom: 0; }
+.tut-seta[data-lado="baixo"] { border-left: 0; border-top: 0; }
+.tut-seta[data-lado="esquerda"] { border-right: 0; border-top: 0; }
+.tut-seta[data-lado="direita"] { border-left: 0; border-bottom: 0; }
+
+/* painel */
+.tut-painel { position: fixed; width: min(380px, calc(100vw - 16px)); max-height: calc(100vh - 16px); overflow: auto; pointer-events: auto;
+  background: var(--tut-fundo); color: var(--tut-texto); border: 1px solid var(--tut-borda); border-top: 3px solid var(--tut-latao);
+  border-radius: 12px; padding: 14px 16px 12px; box-shadow: 0 14px 40px rgba(0, 0, 0, .45); font-size: 15px; line-height: 1.5; }
+.tut-painel.is-centro { left: 50% !important; top: 50% !important; transform: translate(-50%, -50%); width: min(480px, calc(100vw - 24px)); padding: 18px 20px 16px; }
+.tut-painel.is-base { left: 0 !important; right: 0; top: auto !important; bottom: 0; width: 100%; max-height: 52vh; border-radius: 14px 14px 0 0; }
+.tut-cabeca { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.tut-kicker { margin: 0; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--tut-latao); font-weight: 700; }
+.tut-x { min-width: 44px; min-height: 44px; margin: -8px -10px -6px 0; border: 1px solid transparent; border-radius: 10px; background: transparent;
+  color: var(--tut-texto); font-size: 26px; line-height: 1; cursor: pointer; }
+.tut-x:hover { border-color: var(--tut-borda); background: var(--tut-fundo-2); }
+.tut-titulo { margin: 4px 0 6px; font-family: var(--bn-fonte-titulo, Fraunces, Georgia, serif); font-size: 20px; line-height: 1.25; color: #fff; }
+.tut-titulo:focus { outline: none; }
+.tut-titulo:focus-visible { outline: none; text-decoration: underline 2px var(--tut-latao); text-underline-offset: 4px; }
+.tut-texto { margin: 0 0 8px; color: var(--tut-texto); }
+.tut-suave { color: var(--tut-suave); font-size: 14px; }
+.tut-estado { margin: 8px 0; padding: 8px 10px; border-radius: 8px; border: 1px dashed var(--tut-borda); background: var(--tut-fundo-2); color: var(--tut-texto); font-size: 14px; }
+.tut-estado.is-feito { border-style: solid; border-color: #5fc08a; }
+.tut-progresso { height: 6px; margin: 6px 0 4px; border-radius: 99px; background: var(--tut-fundo-2); overflow: hidden; }
+.tut-progresso span { display: block; height: 100%; background: var(--tut-latao); }
+.tut-botoes { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 6px; }
+.tut-btn { min-height: 44px; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--tut-borda); background: var(--tut-fundo-2); color: var(--tut-texto);
+  font: inherit; font-size: 14px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; cursor: pointer; }
+.tut-btn:hover:not(:disabled) { border-color: var(--tut-latao); }
+.tut-btn:disabled { opacity: .5; cursor: not-allowed; }
+.tut-btn-primario { background: var(--tut-latao); border-color: var(--tut-latao); color: #1a1406; margin-left: auto; }
+.tut-btn-discreto { background: transparent; }
+.tut-btn:focus-visible, .tut-x:focus-visible, .tut-nunca input:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.tut-rodape { display: grid; gap: 2px; padding-top: 6px; border-top: 1px solid var(--tut-borda); }
+.tut-nunca { display: flex; align-items: center; gap: 8px; min-height: 36px; color: var(--tut-suave); font-size: 14px; cursor: pointer; }
+.tut-nunca input { width: 20px; height: 20px; accent-color: var(--tut-latao); }
+.tut-selo { width: 52px; height: 52px; margin: 6px 0 2px; display: grid; place-items: center; border-radius: 50%; border: 2px solid #5fc08a; color: #5fc08a; font-size: 28px; font-weight: 700; }
+.tut-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* botão permanente "Ver tutorial" */
+.tut-botao-ver { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 4px 12px 4px 6px; margin-left: auto;
+  border: 1px solid var(--line, rgba(127, 127, 127, .45)); border-radius: 99px; background: var(--surface, rgba(127, 127, 127, .08)); color: var(--text, inherit);
+  font: inherit; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
+.tut-botao-ver:hover { border-color: var(--gold, #d9ab4f); }
+.tut-botao-ver:focus-visible { outline: 3px solid var(--gold, #d9ab4f); outline-offset: 2px; }
+html body .tut-botao-ver span.tut-botao-ver-icone[aria-hidden] { opacity: 1; color: #1a1406; font-size: 15px; }
+.tut-botao-ver-icone { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--gold, #d9ab4f); color: #1a1406; font-weight: 800; letter-spacing: 0; }
+.tut-botao-ver.is-fixo { position: fixed; top: 84px; right: 14px; z-index: 900; margin: 0; background: #0f1830; color: #eef3ff; border-color: #31406a; box-shadow: 0 6px 18px rgba(0, 0, 0, .3); }
+
+/* baixo estímulo / movimento reduzido: sem escurecer e sem transições */
+.tut-raiz.is-calmo .tut-foco { box-shadow: none; outline-style: dashed; transition: none; }
+.tut-raiz.is-calmo .tut-veu { background: transparent; }
+.tut-raiz.is-calmo .tut-painel { box-shadow: 0 0 0 1px var(--tut-latao); }
+@media (prefers-reduced-motion: reduce) { .tut-foco { transition: none; } }
+@media (max-width: 639px) {
+  .tut-titulo { font-size: 18px; }
+  .tut-botao-ver.is-fixo { top: 76px; right: 10px; }
+  .tut-btn { flex: 1 1 auto; }
+  .tut-btn-primario { margin-left: 0; }
+}

@@ -5,7 +5,7 @@
    Atômicos (/laboratorio-quimica-experimentos-atomicos/?experimento=rutherford), com o aparelho completo. */
 import { raySphere, m4 } from '../../cosmos/engine.js';
 import { SphereSet, BillboardSet, drawOrbit, drawMedium, hex, COLORS, apply, rng, rotXY } from '../gl.js?v=modelos-20261203-1';
-import { packNucleus } from '../../laboratorio-quimica-tabela-periodica/nucleo.js?v=tabela-20261202-2';
+import { packNucleus } from '../../laboratorio-quimica-tabela-periodica/nucleo.js?v=tabela-20261211-1';
 
 /* raio atômico (pm) e número de massa; raio nuclear r ≈ 1,2 fm · A^(1/3) (próton: 0,84 fm) */
 export const ATOMS = {

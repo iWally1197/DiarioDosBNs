@@ -7,7 +7,7 @@
    quântica atual). Câmera lenta: 1 s na tela = 50 ns no átomo. */
 import { raySphere, m4 } from '../../cosmos/engine.js';
 import { SphereSet, BillboardSet, Ribbon } from '../../laboratorio-quimica-modelos-atomicos/gl.js?v=modelos-20261203-1';
-import { sampleOrbital } from '../../laboratorio-quimica-tabela-periodica/orbitais.js?v=tabela-20261202-2';
+import { sampleOrbital } from '../../laboratorio-quimica-tabela-periodica/orbitais.js?v=tabela-20261211-1';
 import { Malha, Peca, MAT, hex, sala, fonte } from '../malha.js?v=atomicos-20261203-1';
 import { energyH, transitionH, wavelengthToRGB, SERIES, NIVEL_MAX, vidaMedia, sortearDecaimento, absorver, excitarPorColisao, ajusteRydberg, RYDBERG_H, rng } from '../fisica.js?v=atomicos-20261203-1';
 

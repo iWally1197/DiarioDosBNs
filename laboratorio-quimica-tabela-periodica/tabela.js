@@ -1,10 +1,10 @@
 /* Diário dos BNs — Tabela Periódica 3D: controlador da página.
    Tabela (hover, legenda, busca, teclado) → átomo 3D (painel, camadas, navegação) → comparação.
    O estado vai na URL (?z=26, ?comparar=26-29), então o botão Voltar do navegador funciona. */
-import { ELEMENTS, CATEGORIES, byZ, categoryOf, massText, groupText, phaseText, oxText, enText, isotopeText, searchElements, oldGroup } from './elementos.js?v=tabela-20261202-2';
-import { analyze, shellInfo, hundBoxes, subLabel, sup, SHELL_LETTERS, unpairedIn, orbitalsIn, slaterZeff } from './eletrosfera.js?v=tabela-20261202-2';
-import { ORBITALS, nodes } from './orbitais.js?v=tabela-20261202-2';
-import { AtomView, COLORS } from './atomo-3d.js?v=tabela-20261202-2';
+import { ELEMENTS, CATEGORIES, byZ, categoryOf, massText, groupText, phaseText, oxText, enText, isotopeText, searchElements, oldGroup } from './elementos.js?v=tabela-20261211-1';
+import { analyze, shellInfo, hundBoxes, subLabel, sup, SHELL_LETTERS, unpairedIn, orbitalsIn, slaterZeff } from './eletrosfera.js?v=tabela-20261211-1';
+import { ORBITALS, nodes } from './orbitais.js?v=tabela-20261211-1';
+import { AtomView, COLORS } from './atomo-3d.js?v=tabela-20261211-1';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -250,9 +250,10 @@ function showViews(which) {
   state.view = which;
   view?.setActive(which === 'atom' && stageVisible.atom);
   cmpViews.forEach((v, i) => v?.setActive(which === 'compare' && stageVisible[`c${i}`] !== false));
-  const crumb = $('.pt-head .breadcrumbs > span:last-child');
+  // a migalha gerada pela navegação substituiu a antiga: atualiza o item atual, se existir
+  const crumb = $('.pt-head .breadcrumbs > span:last-child') || document.querySelector('.nav2-migalhas [aria-current="page"]');
   const el = state.z ? byZ(state.z) : null;
-  crumb.textContent = which === 'atom' && el ? `Tabela periódica 3D · ${el.name}` : which === 'compare' ? 'Tabela periódica 3D · comparação' : 'Tabela periódica 3D';
+  if (crumb) crumb.textContent = which === 'atom' && el ? `Tabela periódica 3D · ${el.name}` : which === 'compare' ? 'Tabela periódica 3D · comparação' : 'Tabela periódica 3D';
 }
 
 function withTransition(update, setNames, clearNames) {

@@ -359,7 +359,9 @@ function initializeExperimentPage(topicId) {
     $("#lab-topic-kicker").textContent = `${experiments.findIndex((item) => item.id === id) + 1} · ${experiment.category.toLocaleUpperCase("pt-BR")}`;
     $("#lab-topic-name").textContent = experiment.title;
     $("#lab-topic-description").textContent = experiment.description;
-    $("#lab-topic-crumb").textContent = experiment.title;
+    // a migalha gerada pela navegação não tem mais #lab-topic-crumb: atualiza o item atual, se existir
+    const crumb = $("#lab-topic-crumb") || document.querySelector(".nav2-migalhas [aria-current=\"page\"]");
+    if (crumb) crumb.textContent = experiment.title;
     document.title = `${experiment.title} — Laboratório Virtual de Física`;
     document.querySelectorAll("[data-lab-special]").forEach((section) => { section.hidden = section.dataset.labSpecial !== id; });
     if (experiment.anchor) {

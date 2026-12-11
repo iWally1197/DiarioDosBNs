@@ -51,7 +51,7 @@ test('importações internas com a mesma versão', async () => {
       if (m[1].includes('cosmos/engine.js')) continue;
       assert.ok(m[2], `${f} importa ${m[1]} sem versão`);
       if (m[1].includes('laboratorio-3d/')) { assert.match(m[2], /^\?v=lab3d-/); continue; } // qualidade gráfica compartilhada pelos laboratórios 3D
-      if (m[1].includes('tabela-periodica')) assert.equal(m[2], '?v=tabela-20261202-2');
+      if (m[1].includes('tabela-periodica')) assert.equal(m[2], '?v=tabela-20261211-1');
       else if (m[1].includes('modelos-atomicos')) assert.equal(m[2], '?v=modelos-20261202-1');
       else assert.equal(m[2], `?v=${VERSION}`, `${f} → ${m[1]}`);
     }

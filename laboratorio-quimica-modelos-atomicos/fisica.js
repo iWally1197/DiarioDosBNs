@@ -1,6 +1,6 @@
 /* Diário dos BNs — Laboratório de Modelos Atômicos: física de cada modelo (sem DOM, testada em fisica.test.mjs).
    Funções hidrogenoides e harmônicos reais vêm do módulo da Tabela Periódica (reaproveitados, sem alteração). */
-import { radial, ORBITALS, laguerre } from '../laboratorio-quimica-tabela-periodica/orbitais.js?v=tabela-20261202-2';
+import { radial, ORBITALS, laguerre } from '../laboratorio-quimica-tabela-periodica/orbitais.js?v=tabela-20261211-1';
 
 /* ---------------- Bohr: hidrogênio ---------------- */
 export const RYDBERG_EV = 13.598;   // hc·R_H para o hidrogênio (com massa reduzida), em eV

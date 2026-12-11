@@ -5,9 +5,9 @@
    • orbital  — um orbital real (px, dxy…) de um subnível ocupado, colorido pela fase da função de onda.
    Elétrons são calculados na GPU a partir do tempo: nada é reenviado à placa a cada quadro. */
 import { Engine, Camera, m4, v3 } from '../cosmos/engine.js';
-import { analyze, slaterZeff, subLabel } from './eletrosfera.js?v=tabela-20261202-2';
-import { sampleDensity, sampleOrbital, radiusContaining } from './orbitais.js?v=tabela-20261202-2';
-import { packNucleus } from './nucleo.js?v=tabela-20261202-2';
+import { analyze, slaterZeff, subLabel } from './eletrosfera.js?v=tabela-20261211-1';
+import { sampleDensity, sampleOrbital, radiusContaining } from './orbitais.js?v=tabela-20261211-1';
+import { packNucleus } from './nucleo.js?v=tabela-20261211-1';
 
 const srgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
 export const COLORS = {
