@@ -1,0 +1,112 @@
+/* Diário dos BNs — painéis retráteis dos laboratórios (paineis/paineis.js).
+   Discreto de propósito: a cena continua sendo o destaque. Cores herdam o tema do site (claro/escuro);
+   laboratórios escuros ajustam as variáveis --pnl-* na própria seção abaixo. */
+
+.pnl-ativo { --pnl-fundo: color-mix(in srgb, var(--surface, #fff) 94%, transparent); --pnl-fundo-solido: var(--surface, #fff);
+  --pnl-texto: var(--text, #162033); --pnl-suave: var(--muted, #5b6478); --pnl-linha: var(--line, rgba(22, 32, 51, .16));
+  --pnl-destaque: var(--gold, #b8862f); --pnl-trilho: color-mix(in srgb, var(--surface, #fff) 90%, transparent);
+  --pnl-largura: min(380px, calc(100% - 96px)); }
+.pnl-palco-relativo { position: relative; }
+
+/* menu de categorias: faixa estreita na borda esquerda da cena */
+.pnl-trilho { position: absolute; z-index: 30; left: 8px; top: 8px; bottom: 8px; width: 76px; display: flex; flex-direction: column; gap: 4px;
+  padding: 6px; overflow-y: auto; scrollbar-width: none; border: 1px solid var(--pnl-linha); border-radius: 12px; background: var(--pnl-trilho);
+  backdrop-filter: blur(6px); }
+.pnl-trilho[hidden] { display: none; }
+.pnl-ativo .pnl-trilho .pnl-categoria { display: grid; justify-items: center; gap: 3px; min-height: 52px; padding: 6px 2px; border: 1px solid transparent; border-radius: 9px;
+  background: transparent; color: var(--pnl-suave); font: 600 11px/1.15 var(--font, "DM Sans", system-ui, sans-serif); text-align: center; cursor: pointer;
+  transition: background-color .12s, color .12s, border-color .12s; }
+.pnl-ativo .pnl-trilho .pnl-categoria svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.pnl-ativo .pnl-trilho .pnl-categoria:hover { color: var(--pnl-texto); background: color-mix(in srgb, var(--pnl-destaque) 10%, transparent); }
+.pnl-ativo .pnl-trilho .pnl-categoria.is-ativa { color: var(--pnl-texto); border-color: var(--pnl-destaque); background: color-mix(in srgb, var(--pnl-destaque) 16%, transparent); }
+.pnl-categoria:focus-visible, .pnl-secao-botao:focus-visible, .pnl-x:focus-visible, .pnl-mostrar:focus-visible { outline: 3px solid var(--pnl-destaque); outline-offset: 2px; }
+.pnl-ativo .pnl-trilho .pnl-ocultar { margin-top: auto; border-top: 1px solid var(--pnl-linha); border-radius: 0 0 9px 9px; padding-top: 8px; }
+
+/* painel: um por vez, ao lado do menu, por cima da borda da cena */
+.pnl-painel { position: absolute; z-index: 29; left: 92px; top: 8px; bottom: 8px; width: var(--pnl-largura); display: flex; flex-direction: column;
+  border: 1px solid var(--pnl-linha); border-radius: 12px; background: var(--pnl-fundo); color: var(--pnl-texto); backdrop-filter: blur(8px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .18); font-size: 14px; }
+.pnl-painel[hidden] { display: none; }
+.pnl-painel:focus { outline: none; }
+.pnl-cabeca { display: flex; justify-content: space-between; align-items: start; gap: 8px; padding: 10px 10px 8px 14px; border-bottom: 1px solid var(--pnl-linha); }
+.pnl-ativo .pnl-painel .pnl-titulo { margin: 2px 0 0; font: 700 13px/1.3 var(--font, "DM Sans", system-ui, sans-serif); letter-spacing: .07em; text-transform: uppercase; color: var(--pnl-destaque); }
+.pnl-descricao { margin: 2px 0 0; color: var(--pnl-suave); font-size: 13px; line-height: 1.4; }
+.pnl-descricao[hidden] { display: none; }
+.pnl-ativo .pnl-painel .pnl-x { flex: none; min-width: 40px; min-height: 40px; border: 1px solid transparent; border-radius: 9px; background: transparent; color: var(--pnl-texto); font-size: 24px; line-height: 1; cursor: pointer; }
+.pnl-x:hover { border-color: var(--pnl-linha); }
+.pnl-corpo { flex: 1; overflow-y: auto; padding: 4px 12px 14px; scrollbar-width: thin; }
+.pnl-grupo[hidden] { display: none; }
+
+/* seções expansíveis */
+.pnl-secao { border-bottom: 1px solid var(--pnl-linha); }
+.pnl-secao:last-child { border-bottom: 0; }
+.pnl-secao-titulo { margin: 0; }
+.pnl-ativo .pnl-painel .pnl-secao-botao { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 8px 2px; border: 0; background: transparent;
+  color: var(--pnl-texto); font: 700 14px/1.3 var(--font, "DM Sans", system-ui, sans-serif); text-align: left; cursor: pointer; }
+.pnl-secao-nome { flex: 1; }
+.pnl-selo { padding: 1px 7px; border: 1px solid var(--pnl-linha); border-radius: 99px; color: var(--pnl-suave); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.pnl-seta { width: 8px; height: 8px; border-right: 2px solid var(--pnl-suave); border-bottom: 2px solid var(--pnl-suave); transform: rotate(45deg) translate(-2px, -2px); transition: transform .15s; }
+.pnl-secao-botao[aria-expanded="true"] .pnl-seta { transform: rotate(225deg) translate(-2px, -2px); }
+.pnl-secao-corpo { padding: 0 0 12px; }
+.pnl-secao-corpo[hidden] { display: none; }
+.pnl-secao-descricao { margin: 0 0 8px; color: var(--pnl-suave); font-size: 13px; line-height: 1.4; }
+.pnl-secao.is-avancada .pnl-secao-botao { color: var(--pnl-suave); }
+/* o que vinha de painéis antigos ocupa a largura do painel novo */
+.pnl-secao-corpo > * { max-width: 100%; }
+.pnl-esvaziado { display: none !important; }
+
+.pnl-ativo .pnl-mostrar { position: absolute; z-index: 30; left: 8px; top: 8px; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 6px 12px 6px 8px;
+  border: 1px solid var(--pnl-linha); border-radius: 99px; background: var(--pnl-trilho); color: var(--pnl-texto); backdrop-filter: blur(6px);
+  font: 700 12px/1 var(--font, "DM Sans", system-ui, sans-serif); letter-spacing: .05em; text-transform: uppercase; cursor: pointer; opacity: .85; }
+.pnl-mostrar:hover { opacity: 1; }
+.pnl-mostrar svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; }
+.pnl-mostrar[hidden] { display: none; }
+
+/* celular e tablet estreito: menu em faixa no alto da cena; painel vira gaveta embaixo da tela */
+@media (max-width: 720px) {
+  .pnl-trilho { left: 6px; right: 6px; top: 6px; bottom: auto; width: auto; flex-direction: row; overflow-x: auto; overflow-y: hidden; padding: 4px; }
+  .pnl-ativo .pnl-trilho .pnl-categoria { flex: 0 0 66px; min-height: 48px; font-size: 10.5px; }
+  .pnl-ativo .pnl-trilho .pnl-ocultar { margin: 0 0 0 auto; border-top: 0; border-left: 1px solid var(--pnl-linha); border-radius: 0 9px 9px 0; padding-top: 6px; }
+  .pnl-painel { position: fixed; z-index: 1002; left: 0; right: 0; top: auto; bottom: 0; width: auto; max-height: 62vh; border-radius: 14px 14px 0 0; background: var(--pnl-fundo-solido); }
+}
+@media (prefers-reduced-motion: reduce) { .pnl-categoria, .pnl-seta { transition: none; } }
+body.a11y-motion-reduced .pnl-categoria, body.a11y-motion-reduced .pnl-seta, body.a11y-motion-minimal .pnl-categoria, body.a11y-motion-minimal .pnl-seta { transition: none; }
+
+.pnl-painel.is-larga { --pnl-largura: min(760px, calc(100% - 100px)); }
+
+/* ---------- ajustes de cada laboratório (os painéis antigos ficaram vazios) ---------- */
+/* Movimento retilíneo: a cena ocupa a largura toda */
+.pnl-mr .mr-area { grid-template-columns: minmax(0, 1fr); }
+.pnl-mr .pnl-secao-corpo > .mr-bloco, .pnl-mr .pnl-secao-corpo > .mr-instr { padding: 0; border: 0; background: none; box-shadow: none; }
+.pnl-mr .pnl-secao-corpo > #mr-graficos { margin: 0; }
+.pnl-mr .pnl-secao-corpo .mr-graficos { grid-template-columns: minmax(0, 1fr); }
+.pnl-mr .pnl-secao-corpo > .bn-botao-icone, .pnl-mr .pnl-secao-corpo > .mr-qualidade { margin: 0 6px 6px 0; }
+.pnl-mr .pnl-secao-corpo .mr-aprender-grade { grid-template-columns: minmax(0, 1fr); }
+
+/* Relatividade geral: tema escuro e palco na largura toda */
+.pnl-rg { --pnl-fundo: rgba(10, 17, 34, .93); --pnl-fundo-solido: #0a1122; --pnl-texto: #e8eefc; --pnl-suave: #a9b7d3; --pnl-linha: rgba(150, 175, 220, .22);
+  --pnl-destaque: #d9ab4f; --pnl-trilho: rgba(10, 17, 34, .82); }
+@media (min-width: 901px) { .pnl-rg { grid-template-columns: 0 minmax(0, 1fr) 0; } }
+.pnl-rg .rg-centro:not(.rg-dock), .pnl-rg .rg-dock { left: 100px; right: 10px; }
+.pnl-rg .pnl-secao-corpo .rg-catalogo { grid-template-columns: 1fr 1fr; }
+.pnl-rg .pnl-secao-corpo > .rg-campo { display: grid; gap: 4px; }
+.pnl-rg .rg-escala, .pnl-rg .rg-nota-topo { left: 96px; }
+
+/* Ímãs e eletroímãs: o que era sobreposto à cena vira conteúdo do painel */
+.pnl-rg, .pnl-sim { --pnl-fundo: rgba(10, 17, 34, .93); --pnl-fundo-solido: #0a1122; --pnl-texto: #e8eefc; --pnl-suave: #a9b7d3; --pnl-linha: rgba(150, 175, 220, .22);
+  --pnl-destaque: #d9ab4f; --pnl-trilho: rgba(10, 17, 34, .82); }
+.pnl-ativo .pnl-painel { color: var(--pnl-texto); }
+.pnl-sim .pnl-secao-corpo > :is(.sim-toolbox, .sim-card, .sim-legend) { position: static; inset: auto; transform: none; width: auto; max-width: none; margin: 0;
+  padding: 0; border: 0; box-shadow: none; background: none; backdrop-filter: none; }
+.pnl-sim .pnl-secao-corpo > .sim-toolbox { display: flex; flex-wrap: wrap; gap: 6px; }
+.pnl-sim .pnl-secao-corpo > .sim-card h2 { display: none; }
+.pnl-sim .pnl-secao-corpo .sim-learn-grid { grid-template-columns: minmax(0, 1fr); }
+.pnl-sim .sim-hint { left: 96px; }
+@media (max-width: 720px) {
+  .pnl-rg .rg-centro:not(.rg-dock), .pnl-rg .rg-dock { left: 0; right: 0; }
+  .pnl-sim .sim-hint, .pnl-rg .rg-escala, .pnl-rg .rg-nota-topo { left: 8px; }
+}
+
+/* gráficos e cenas que mudaram para dentro de um painel seguem o fluxo do painel (regras do palco não valem aqui) */
+.pnl-painel canvas { position: relative; inset: auto; display: block; max-width: 100%; }
+.pnl-com-painel > .sim-hint { visibility: hidden; }

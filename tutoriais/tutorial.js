@@ -14,7 +14,7 @@
      diario-bns-tutorial:<id da conta ou "visitante">:<laboratório> → { nunca, concluido, visto }
    "Nunca mais mostrar o tutorial" vale só para aquele laboratório; "Ver tutorial" funciona sempre. */
 
-export const VERSAO = 'tut-20261211-1';
+export const VERSAO = 'tut-20261211-2';
 export const CHAVE_BASE = 'diario-bns-tutorial';
 export const TIPOS_ACAO = Object.freeze(['clique', 'mudar', 'arrastar', 'roda', 'condicao']);
 
@@ -272,7 +272,8 @@ function iniciar(R) {
       else {
         const cantos = [[8, 8], [vw - w - 8, 8], [8, vh - h - 8], [vw - w - 8, vh - h - 8]];
         const dist = ([x, y]) => Math.hypot(x + w / 2 - (r.left + r.width / 2), y + h / 2 - (r.top + r.height / 2));
-        [left, top] = prender(...cantos.sort((p1, p2) => dist(p2) - dist(p1))[0]);
+        const grande = r.width * r.height > vw * vh * 0.4; // alvo enorme (a cena): canto de baixo à direita, longe do menu de painéis
+        [left, top] = prender(...(grande ? cantos[3] : cantos.sort((p1, p2) => dist(p2) - dist(p1))[0]));
       }
     }
     painel.style.left = `${left}px`; painel.style.top = `${top}px`;
@@ -291,6 +292,10 @@ function iniciar(R) {
     if (i < 0 || i >= R.passos.length) return;
     if (i === 0 && st.tela !== 'passo') st.feitos.clear();
     st.tela = 'passo'; st.i = i;
+    // controle guardado num painel retrátil (paineis/paineis.js): abre a categoria e a seção certas
+    const selPasso = R.passos[i].alvo || R.passos[i].acao?.alvo, P = window.__paineisBNs;
+    if (selPasso && !achar(selPasso) && P?.revelar) { for (const n of document.querySelectorAll(selPasso)) if (P.revelar(n)) break; }
+    else if (selPasso && P?.restaurar && !achar(selPasso)?.closest('.pnl-painel')) P.restaurar(st.paineis); // controle fora dos painéis: fecha o que o tutorial abriu
     telaPasso(); escutar();
     const p = passo(), alvo = achar(p.alvo || p.acao?.alvo);
     if (alvo) {
@@ -311,7 +316,7 @@ function iniciar(R) {
     else { st.tela = 'fim'; desligarEscuta(); telaConclusao(); posicionar(true); focarTitulo(); }
   }
   function abrir(tela = 'boas-vindas', i = 0) {
-    if (!st.aberto) st.retorno = document.activeElement;
+    if (!st.aberto) { st.retorno = document.activeElement; st.paineis = window.__paineisBNs?.instantaneo?.(); }
     const alvoTela = document.fullscreenElement && document.fullscreenElement.tagName !== 'CANVAS' ? document.fullscreenElement : document.body;
     if (raiz.parentElement !== alvoTela) alvoTela.append(raiz);
     st.aberto = true; raiz.hidden = false; aplicarCalmo();
@@ -324,6 +329,8 @@ function iniciar(R) {
     if (!st.aberto) return;
     st.aberto = false; raiz.hidden = true;
     desligarEscuta(); cancelAnimationFrame(st.quadro);
+    // não deixa abertos os painéis que o próprio tutorial abriu
+    try { window.__paineisBNs?.restaurar?.(st.paineis); } catch { /* sem painéis */ }
     botaoVer.setAttribute('aria-expanded', 'false');
     const volta = st.retorno && st.retorno.isConnected && st.retorno !== document.body ? st.retorno : botaoVer;
     volta.focus?.({ preventScroll: true });
