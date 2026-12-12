@@ -79,3 +79,25 @@ test('etapa 3: laboratório integrado ao site (catálogo, publicação, menu, pa
   const ultima = ler(`supabase/migrations/${migracoes.at(-1)}`);
   for (const id of registrados) assert.match(ultima, new RegExp(`'${id}'`), `${id} aceito pela migração ${migracoes.at(-1)}`);
 });
+
+test('todos os módulos do laboratório têm sintaxe válida (um erro derruba a página inteira)', async () => {
+  const { spawnSync } = await import('node:child_process');
+  const { readdirSync } = await import('node:fs');
+  const arquivos = [];
+  const andar = (d) => { for (const e of readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) andar(p); else if (/\.js$/.test(e.name)) arquivos.push(p); } };
+  andar(AQUI);
+  for (const f of arquivos) {
+    const r = spawnSync(process.execPath, ['--check', f], { encoding: 'utf8' });
+    assert.equal(r.status, 0, `${path.relative(AQUI, f)}: ${r.stderr.split('\n').slice(0, 4).join(' ')}`);
+  }
+});
+
+test('miniaturas do catálogo: validação, nova tentativa e desenho de reserva (nunca imagem preta)', () => {
+  const render = readFileSync(path.join(AQUI, 'cena/render.js'), 'utf8');
+  const construtor = readFileSync(path.join(AQUI, 'ui/construtor.js'), 'utf8');
+  const app = readFileSync(path.join(AQUI, 'app.js'), 'utf8');
+  assert.match(render, /isContextLost\(\)/); assert.match(render, /checkFramebufferStatus/); assert.match(render, /colorMask\(true, true, true, false\)/);
+  assert.match(render, /return null;/);
+  assert.match(construtor, /function reserva\(/); assert.match(construtor, /addEventListener\('error'/);
+  assert.match(app, /function gerarMiniaturas\(/); assert.match(app, /aoRestaurar: \(\) => \{[^}]*gerarMiniaturas\(\)/);
+});

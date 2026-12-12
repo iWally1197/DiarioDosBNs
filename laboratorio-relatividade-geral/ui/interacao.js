@@ -11,7 +11,7 @@
 import { CATALOGO } from '../fisica/corpos.js';
 import { intersecaoPlano } from '../nucleo/posicionamento.js';
 import { METADE, ALTURA_MAX } from '../nucleo/escala.js';
-import { opcoesInsercao } from './construtor.js';
+import { opcoesInsercao } from './construtor.js?v=rg-20261211-3';
 
 const LIMIAR = 6; // px antes de virar arraste
 

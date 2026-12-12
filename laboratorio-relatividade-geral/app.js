@@ -8,10 +8,10 @@ import { REGIOES, textoDuracao, textoMassa, textoDistancia } from './nucleo/esca
 import { calcularMalha } from './nucleo/malha.js';
 import { CATALOGO } from './fisica/corpos.js';
 import { raioISCOKerr } from './fisica/kerr.js';
-import { Cena } from './cena/render.js?v=rg-20261211-2';
+import { Cena } from './cena/render.js?v=rg-20261211-3';
 import { aparencia, corCss } from './cena/aparencia.js';
-import { montarCatalogo, ligarOpcoes, atualizarReferencias, unidadeDistancia, opcoesInsercao } from './ui/construtor.js';
-import { renderUniverso, ligarUniverso } from './ui/universo.js';
+import { montarCatalogo, ligarOpcoes, atualizarReferencias, unidadeDistancia, opcoesInsercao } from './ui/construtor.js?v=rg-20261211-3';
+import { renderUniverso, ligarUniverso } from './ui/universo.js?v=rg-20261211-3';
 import { renderPropriedades, ligarPropriedades } from './ui/propriedades.js';
 import { renderCentro } from './ui/centro.js';
 import { ligarInteracao } from './ui/interacao.js';
@@ -369,12 +369,25 @@ function atualizarNotaQualidade() { $('#rg-qualidade-nota').textContent = `${qua
 atualizarNotaQualidade();
 
 let ciclo = null, catalogoUI = null, experimentos = null, dock = null;
-try {
-  cena = new Cena(el.canvas, { aoPerder: () => toast('O contexto gráfico foi perdido; tentando recuperar…', 'erro'), aoRestaurar: () => { malhaChave = ''; ctx.acordar(); } });
-  cena.camera.reduzido = reduzido();
+/* Miniaturas do catálogo: feitas no próprio navegador (WebGL → PNG). Uma que falhe (contexto perdido, GPU ocupada,
+   imagem vazia) fica de fora e é tentada de novo depois; enquanto isso o catálogo mostra o desenho de reserva em CSS. */
+let tentativasMini = 0;
+function gerarMiniaturas() {
+  if (!cena) return;
+  let faltam = 0, novas = 0;
   for (const [tipo, c] of Object.entries(CATALOGO)) {
-    try { miniaturas.set(tipo, cena.miniatura(c.cenario ? { cenario: tipo } : { ap: aparencia({ ...c, tipo }), chi: c.chi || 0 })); } catch { /* sem miniatura */ }
+    if (miniaturas.get(tipo)) continue;
+    let src = null;
+    try { src = cena.miniatura(c.cenario ? { cenario: tipo } : { ap: aparencia({ ...c, tipo }), chi: c.chi || 0 }); } catch (erro) { console.warn('[relatividade] miniatura', tipo, erro?.message); }
+    if (src) { miniaturas.set(tipo, src); novas++; } else faltam++;
   }
+  if (novas && catalogoUI && !arraste.ativo) catalogoUI.desenhar();
+  if (faltam && tentativasMini < 4) { tentativasMini++; setTimeout(() => requestAnimationFrame(gerarMiniaturas), 800 * tentativasMini); }
+}
+try {
+  cena = new Cena(el.canvas, { aoPerder: () => toast('O contexto gráfico foi perdido; tentando recuperar…', 'erro'), aoRestaurar: () => { malhaChave = ''; gerarMiniaturas(); ctx.acordar(); } });
+  cena.camera.reduzido = reduzido();
+  gerarMiniaturas();
 } catch (erro) {
   cena = null; el.fallback.hidden = false; el.inicio.hidden = true;
   console.warn('[relatividade] WebGL2 indisponível:', erro?.message);

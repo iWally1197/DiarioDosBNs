@@ -4,6 +4,21 @@ import { CATALOGO, CATEGORIAS } from '../fisica/corpos.js';
 import { K } from '../fisica/constantes.js';
 import { textoMassa } from '../nucleo/escala.js';
 import { esc } from './formatos.js';
+import { corCss } from '../cena/aparencia.js';
+
+/** Desenho de reserva (CSS) de uma miniatura: nunca um quadrado preto, mesmo sem WebGL. */
+function reserva(span, tipo) {
+  if (!span) return;
+  const c = CATALOGO[tipo];
+  span.style.borderRadius = '50%';
+  if (c?.cenario) { span.style.background = 'radial-gradient(circle, rgba(190,170,255,.75), rgba(90,120,220,.25) 55%, transparent 72%)'; return; }
+  if (c?.classe === 'buraco-negro') { span.style.background = 'radial-gradient(circle, #000 0 26%, #fff3d6 30%, #ffb35c 38%, rgba(190,70,20,.55) 60%, transparent 72%)'; return; }
+  const cor = corCss({ ...c, tipo });
+  const brilha = c && ['estrela', 'ana-branca', 'estrela-neutrons'].includes(c.classe);
+  span.style.background = brilha
+    ? `radial-gradient(circle, #fff 0 12%, ${cor} 40%, transparent 72%)`
+    : `radial-gradient(circle at 35% 32%, #ffffffaa 0 4%, ${cor} 22%, #10141c 66%, transparent 68%)`;
+}
 
 export function montarCatalogo(ctx) {
   const { el } = ctx;
@@ -20,10 +35,15 @@ export function montarCatalogo(ctx) {
     }).join('');
     // miniaturas (imagens geradas no próprio navegador) entram pelo DOM, não pelo HTML montado
     for (const b of el.catalogo.querySelectorAll('[data-tipo]')) {
+      const lugar = b.querySelector('[data-miniatura]');
+      reserva(lugar, b.dataset.tipo); // desenho em CSS até (e se) a imagem existir
       const src = ctx.miniaturas.get(b.dataset.tipo);
       if (!src) continue;
-      const img = new Image(64, 64); img.alt = ''; img.src = src;
-      b.querySelector('[data-miniatura]')?.replaceWith(img);
+      const img = new Image(64, 64); img.alt = ''; img.decoding = 'async';
+      img.addEventListener('load', () => { if (img.naturalWidth > 0 && lugar.isConnected) lugar.replaceWith(img); }, { once: true });
+      img.addEventListener('error', () => ctx.miniaturas.delete(b.dataset.tipo), { once: true }); // fica a reserva
+      img.src = src;
+      if (img.complete && img.naturalWidth > 0) lugar.replaceWith(img); // já decodificada: troca sem piscar
     }
   };
   el.categorias.addEventListener('click', (e) => {
