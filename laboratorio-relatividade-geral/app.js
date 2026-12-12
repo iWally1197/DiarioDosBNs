@@ -8,7 +8,7 @@ import { REGIOES, textoDuracao, textoMassa, textoDistancia } from './nucleo/esca
 import { calcularMalha } from './nucleo/malha.js';
 import { CATALOGO } from './fisica/corpos.js';
 import { raioISCOKerr } from './fisica/kerr.js';
-import { Cena } from './cena/render.js';
+import { Cena } from './cena/render.js?v=rg-20261211-2';
 import { aparencia, corCss } from './cena/aparencia.js';
 import { montarCatalogo, ligarOpcoes, atualizarReferencias, unidadeDistancia, opcoesInsercao } from './ui/construtor.js';
 import { renderUniverso, ligarUniverso } from './ui/universo.js';
@@ -194,7 +194,7 @@ function desenharQuadro(t, dt) {
     fantasma: f?.resultado?.cena ? { cena: f.resultado.cena, r: sim.escala.raioVisual(f.corpo.R).r, ap: aparencia(f.corpo), valido: f.resultado.valido, chi: f.corpo.chi || 0 } : null,
     cenario: [...ui.cenario, ...(ui.cenarioArraste && ui.cenarioPos ? [{ tipo: ui.cenarioArraste, cena: ui.cenarioPos, tam: 2.4, semente: 2 }] : [])],
     linhas: linhas(cc),
-    malha: { visivel: ui.modoMalha !== 'oculta', alfa: ui.baixoEstimulo ? 0.4 : 0.55, plana: ui.modoMalha === 'comparacao' },
+    malha: { visivel: ui.modoMalha !== 'oculta', alfa: ui.baixoEstimulo ? 0.5 : 0.68, plana: ui.modoMalha === 'comparacao' },
     disco: ui.disco && !ui.baixoEstimulo, ergosfera: ui.ergo, tempo: reduzido() ? 0 : t / 1000, brilhoCeu: ui.baixoEstimulo ? 0.35 : ui.brilho, exposicao: ui.baixoEstimulo ? Math.min(ui.exposicao, 0.8) : ui.exposicao
   });
   desenharRotulos(cc);

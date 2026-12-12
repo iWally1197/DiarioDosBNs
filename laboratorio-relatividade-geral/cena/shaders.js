@@ -43,7 +43,7 @@ export const grade = {
   vs: `in vec3 aPos; in vec3 aCor; uniform mat4 uViewProj; out vec3 vCor; out float vBorda;
 void main(){ vCor=aCor; vBorda=max(abs(aPos.x),abs(aPos.z))/10.0; gl_Position=uViewProj*vec4(aPos,1.0); }`,
   fs: `in vec3 vCor; in float vBorda; uniform float uAlfa; out vec4 o;
-void main(){ float a=uAlfa*smoothstep(1.02,0.75,vBorda); o=vec4(vCor,a); }`
+void main(){ float a=min(1.0,uAlfa*smoothstep(1.02,0.75,vBorda)); o=vec4(min(vCor*1.18+0.03,vec3(1.0)),a); }`
 };
 
 /* Corpos: esfera com luz das estrelas, superfície procedural por tipo e realces (seleção, fantasma). */
@@ -63,15 +63,30 @@ void main(){
   else if(uTipo>1.5&&uTipo<2.5){ base*=0.9+0.1*sin(lat*9.0+fbm(vLocal*2.0)); }                                   // gigante de gelo
   else if(uTipo<0.5||uTipo>5.5){ float m=fbm(vLocal*4.0+uSemente); base*=0.7+0.45*m; }                           // rochoso, lua, asteroide
   vec3 cor;
+  bool emite=false;
   if(uTipo>2.5&&uTipo<3.5){ // estrela: emissão com escurecimento do limbo e granulação
     float mu=max(dot(n,v),0.0); float g=0.85+0.15*fbm(vLocal*12.0+uSemente);
-    cor=base*(0.45+0.55*mu)*g*uExposicao*1.4; }
+    cor=base*(0.45+0.55*mu)*g*uExposicao*1.4; emite=true; }
   else if(uTipo>3.5&&uTipo<4.5){ cor=vec3(0.0); } // horizonte de eventos: nenhuma luz sai
-  else if(uTipo>4.5&&uTipo<5.5){ cor=base*(0.75+0.25*max(dot(n,v),0.0))*1.3; } // anã branca / estrela de nêutrons
+  else if(uTipo>4.5&&uTipo<5.5){ cor=base*(0.75+0.25*max(dot(n,v),0.0))*1.3*uExposicao; emite=true; } // anã branca / estrela de nêutrons
   else {
-    vec3 luz=vec3(0.035);
-    for(int i=0;i<4;i++){ if(i>=uNLuz) break; vec3 l=uLuzPos[i]-vP; float d=length(l); luz+=uLuzCor[i]*max(dot(n,l/d),0.0); }
-    cor=base*luz + base*0.15*fres;
+    // ambiente hemisférico frio (céu estrelado em cima, mais escuro embaixo) + preenchimento suave vindo do observador
+    vec3 luz=mix(vec3(0.028,0.032,0.046),vec3(0.07,0.08,0.115),0.5+0.5*n.y);
+    luz+=vec3(0.10,0.105,0.125)*pow(max(dot(n,v),0.0),2.0);
+    vec3 esp=vec3(0.0);
+    float brilhoSup = uTipo<0.5||uTipo>5.5 ? 0.12 : (uTipo<1.5 ? 0.18 : 0.3); // rocha fosca; gases e gelo mais lisos
+    for(int i=0;i<4;i++){ if(i>=uNLuz) break; vec3 l=normalize(uLuzPos[i]-vP);
+      float nl=dot(n,l), dif=max((nl+0.12)/1.12,0.0);              // terminador levemente suavizado
+      luz+=uLuzCor[i]*1.35*dif;
+      esp+=uLuzCor[i]*brilhoSup*pow(max(dot(n,normalize(l+v)),0.0),28.0)*step(0.0,nl); }
+    // contorno: atmosfera fina nos planetas, borda discreta nas luas e asteroides
+    vec3 aro = uTipo<2.5 ? mix(base,vec3(0.55,0.75,1.0),0.4)*0.45 : base*0.22;
+    cor=(base*luz + esp + aro*fres)*uExposicao;
+  }
+  // saída na tela: compressão suave dos brilhos fortes e codificação sRGB (as cores são lineares)
+  if(uTipo<3.5||uTipo>4.5){
+    cor = emite ? cor : cor/(1.0+0.35*max(max(cor.r,cor.g),cor.b));
+    cor = pow(max(cor,vec3(0.0)),vec3(1.0/2.2));
   }
   cor+=uRealce*vec3(0.35,0.85,1.0)*fres*1.6;
   float a=1.0;
@@ -86,7 +101,7 @@ export const ergosfera = {
 void main(){ float c=aPos.y; float rp=1.0+sqrt(1.0-uChi*uChi); float rE=1.0+sqrt(1.0-uChi*uChi*c*c);
   vec3 p=uCentro+aPos*uRH*rE/rp; vP=p; vN=aPos; gl_Position=uViewProj*vec4(p,1.0); }`,
   fs: `in vec3 vN; in vec3 vP; uniform vec3 uCam; out vec4 o;
-void main(){ float f=pow(1.0-abs(dot(normalize(vN),normalize(uCam-vP))),2.0); o=vec4(vec3(0.62,0.45,1.0)*(0.25+0.9*f),0.12+0.45*f); }`
+void main(){ float f=pow(1.0-abs(dot(normalize(vN),normalize(uCam-vP))),2.0); o=vec4(vec3(0.66,0.5,1.0)*(0.32+1.0*f),0.14+0.5*f); }`
 };
 
 /* Brilho das estrelas, anel de fótons e disco de acreção (ilustrativos): quadrados virados para a câmera ou no plano. */
@@ -103,9 +118,10 @@ void main(){ float r=length(vUv); if(r>1.0) discard; float a;
   if(r<uInterno) discard;
   float x=(r-uInterno)/(1.0-uInterno); float ang=atan(vUv.y,vUv.x);
   float n=0.6+0.4*fbm(vec3(cos(ang-uTempo/(0.2+r))*4.0*r, sin(ang-uTempo/(0.2+r))*4.0*r, r*6.0));
-  vec3 quente=vec3(1.0,0.92,0.75), frio=vec3(0.85,0.25,0.06);
-  a=smoothstep(0.0,0.08,x)*smoothstep(1.0,0.55,x)*n;
-  o=vec4(mix(quente,frio,pow(x,0.6))*uIntens, a*0.9); }`
+  vec3 quente=vec3(1.0,0.9,0.7), frio=vec3(0.88,0.27,0.06);
+  a=smoothstep(0.0,0.08,x)*smoothstep(1.0,0.5,x)*n;
+  vec3 c=mix(quente,frio,pow(x,0.6))*uIntens*(1.0+0.35*exp(-x*8.0)); // borda interna mais brilhante
+  o=vec4(c, min(1.0,a*0.95+0.25*exp(-x*5.0)*smoothstep(0.0,0.08,x))); }`
 };
 
 /* Linhas: rastros, trajetórias de sondas, setas de velocidade, marcadores do posicionamento. */

@@ -4,7 +4,7 @@
    Recursos (programas e geometrias) são criados uma vez e reaproveitados; só os dados mudam a cada quadro. */
 
 import { Engine, sphereGeometry, m4, v3, rng, raySphere } from '../../cosmos/engine.js';
-import * as SH from './shaders.js';
+import * as SH from './shaders.js?v=rg-20261211-2';
 import { ControleCamera } from './camera.js';
 import { METADE } from '../nucleo/escala.js';
 import { CENARIO } from './aparencia.js';
@@ -112,15 +112,18 @@ export class Cena {
     }
     // 2. malha
     if (estado.malha?.visivel && this.grade) {
-      if (estado.malha.plana) E.draw(this.gradePlana, this.P.grade, { uViewProj: vp, uAlfa: 0.22 }, { blend: 'alpha', depthWrite: false, cull: 'none' });
+      if (estado.malha.plana) E.draw(this.gradePlana, this.P.grade, { uViewProj: vp, uAlfa: 0.3 }, { blend: 'alpha', depthWrite: false, cull: 'none' });
       E.draw(this.grade, this.P.grade, { uViewProj: vp, uAlfa: estado.malha.alfa ?? 0.55 }, { blend: 'alpha', depthWrite: false, cull: 'none' });
     }
     // 3. corpos opacos
-    const luzes = estado.corpos.filter((c) => c.ap.tipo === 3 || c.ap.tipo === 5).slice(0, 4);
+    // luzes (até 4, sem custo extra): estrelas, anãs brancas/estrelas de nêutrons e, com o disco ligado, o disco de acreção
+    const luzes = estado.corpos.filter((c) => c.ap.tipo === 3 || c.ap.tipo === 5).map((c) => ({ p: c.cena, cor: c.ap.cor.map((q) => q * 1.15) }));
+    if (estado.disco) for (const c of estado.corpos) if (c.ap.tipo === 4) luzes.push({ p: c.cena, cor: [0.95, 0.58, 0.3] });
     const luzPos = new Float32Array(12), luzCor = new Float32Array(12);
-    luzes.forEach((c, i) => { luzPos.set(c.cena, 3 * i); luzCor.set(c.ap.cor.map((q) => q * 1.15), 3 * i); });
-    const nLuz = luzes.length || 1;
-    if (!luzes.length) { luzPos.set(v3.add(cam.position, v3.scale(direita, -30)), 0); luzCor.set([0.55, 0.55, 0.6], 0); }
+    luzes.slice(0, 4).forEach((l, i) => { luzPos.set(l.p, 3 * i); luzCor.set(l.cor, 3 * i); });
+    const nLuz = Math.min(4, luzes.length) || 1;
+    // sem estrela na cena: luz-chave branca vinda do alto à esquerda da câmera
+    if (!luzes.length) { luzPos.set(v3.add(cam.position, v3.add(v3.scale(direita, -40), v3.scale(cima, 25))), 0); luzCor.set([0.85, 0.85, 0.9], 0); }
     const comum = { uViewProj: vp, uCam: cam.position, uLuzPos: luzPos, uLuzCor: luzCor, uNLuz: nLuz, uExposicao: estado.exposicao ?? 1 };
     for (const c of estado.corpos) {
       E.draw(this.esfera, this.P.corpo, { ...comum, uModel: m4.compose(c.cena, c.rotacao || 0, 0, c.r), uCor: c.ap.cor, uTipo: c.ap.tipo, uSemente: c.ap.semente, uEmissivo: c.ap.emissivo, uRealce: c.selecionado ? 1 : 0, uFantasma: 0, uCorFantasma: [0, 0, 0] });
@@ -131,7 +134,7 @@ export class Cena {
       const rh = c.r, rp = 1 + Math.sqrt(1 - (c.chi || 0) ** 2); // horizonte em unidades de M
       if (estado.disco) {
         const isco = c.isco ?? 6, externo = 18;
-        E.draw(this.quad, this.P.brilho, { uViewProj: vp, uCentro: c.cena, uDireita: [1, 0, 0], uCima: [0, 0, 1], uTam: rh * externo / rp, uCor: [1, 1, 1], uTipo: 2, uInterno: isco / externo, uTempo: estado.tempo, uIntens: 1.2 }, { blend: 'alpha', depthWrite: false, cull: 'none' });
+        E.draw(this.quad, this.P.brilho, { uViewProj: vp, uCentro: c.cena, uDireita: [1, 0, 0], uCima: [0, 0, 1], uTam: rh * externo / rp, uCor: [1, 1, 1], uTipo: 2, uInterno: isco / externo, uTempo: estado.tempo, uIntens: 1.3 }, { blend: 'alpha', depthWrite: false, cull: 'none' });
       }
       if (estado.ergosfera && Math.abs(c.chi || 0) > 0.01) E.draw(this.esfera, this.P.ergosfera, { uViewProj: vp, uCentro: c.cena, uRH: rh, uChi: c.chi, uCam: cam.position }, { blend: 'alpha', depthWrite: false, cull: 'none' });
     }
@@ -147,10 +150,10 @@ export class Cena {
     this.desenharLinhas(estado.linhas || [], vp);
     // 6. brilhos somados: estrelas e anel de fótons
     for (const c of estado.corpos) {
-      if (c.ap.tipo === 3 || c.ap.tipo === 5) E.draw(this.quad, this.P.brilho, { uViewProj: vp, uCentro: c.cena, uDireita: direita, uCima: cima, uTam: c.r * 3.2, uCor: c.ap.cor, uTipo: 0, uInterno: 1 / 3.2, uTempo: 0, uIntens: 0.55 }, { blend: 'add', depthWrite: false, cull: 'none' });
+      if (c.ap.tipo === 3 || c.ap.tipo === 5) E.draw(this.quad, this.P.brilho, { uViewProj: vp, uCentro: c.cena, uDireita: direita, uCima: cima, uTam: c.r * 3.2, uCor: c.ap.cor, uTipo: 0, uInterno: 1 / 3.2, uTempo: 0, uIntens: 0.65 }, { blend: 'add', depthWrite: false, cull: 'none' });
       if (c.ap.tipo === 4) {
         const rp = 1 + Math.sqrt(1 - (c.chi || 0) ** 2), anel = c.r * 3 * Math.sqrt(3) / rp;
-        E.draw(this.quad, this.P.brilho, { uViewProj: vp, uCentro: c.cena, uDireita: direita, uCima: cima, uTam: anel * 1.15, uCor: [0.75, 0.85, 1.0], uTipo: 1, uInterno: 1 / 1.15, uTempo: 0, uIntens: 0.55 }, { blend: 'add', depthWrite: false, depthTest: false, cull: 'none' });
+        E.draw(this.quad, this.P.brilho, { uViewProj: vp, uCentro: c.cena, uDireita: direita, uCima: cima, uTam: anel * 1.15, uCor: [0.8, 0.88, 1.0], uTipo: 1, uInterno: 1 / 1.15, uTempo: 0, uIntens: 0.75 }, { blend: 'add', depthWrite: false, depthTest: false, cull: 'none' });
       }
     }
     void dir;
@@ -211,7 +214,7 @@ export class Cena {
     } else {
       const r = ap.tipo === 4 ? 0.42 : 0.82;
       if (ap.tipo === 4) E.draw(this.quad, this.P.brilho, { uViewProj: vp, uCentro: [0, 0, 0], uDireita: [1, 0, 0], uCima: [0, 0, 1], uTam: 1.25, uCor: [1, 1, 1], uTipo: 2, uInterno: 0.33, uTempo: 0, uIntens: 1.2 }, { blend: 'alpha', depthWrite: false, cull: 'none' });
-      E.draw(this.esfera, this.P.corpo, { ...base, uModel: m4.compose([0, 0, 0], 0.4, 0, r), uCor: ap.cor, uTipo: ap.tipo, uSemente: ap.semente, uEmissivo: ap.emissivo, uLuzPos: new Float32Array([-6, 4, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0]), uLuzCor: new Float32Array([1.3, 1.25, 1.2, 0, 0, 0, 0, 0, 0, 0, 0, 0]), uNLuz: 1, uRealce: 0, uFantasma: 0, uCorFantasma: [0, 0, 0], uExposicao: 1 });
+      E.draw(this.esfera, this.P.corpo, { ...base, uModel: m4.compose([0, 0, 0], 0.4, 0, r), uCor: ap.cor, uTipo: ap.tipo, uSemente: ap.semente, uEmissivo: ap.emissivo, uLuzPos: new Float32Array([-6, 4, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0]), uLuzCor: new Float32Array([1.0, 0.97, 0.93, 0, 0, 0, 0, 0, 0, 0, 0, 0]), uNLuz: 1, uRealce: 0, uFantasma: 0, uCorFantasma: [0, 0, 0], uExposicao: 1 });
       if (ap.tipo === 4 && Math.abs(chi) > 0.01) E.draw(this.esfera, this.P.ergosfera, { uViewProj: vp, uCentro: [0, 0, 0], uRH: r, uChi: chi, uCam: cam.position }, { blend: 'alpha', depthWrite: false, cull: 'none' });
       if (ap.tipo === 3 || ap.tipo === 5) E.draw(this.quad, this.P.brilho, { uViewProj: vp, uCentro: [0, 0, 0], uDireita: [1, 0, 0], uCima: [0, 0.96, -0.27], uTam: r * 1.45, uCor: ap.cor, uTipo: 0, uInterno: 1 / 1.45, uTempo: 0, uIntens: 0.5 }, { blend: 'add', depthWrite: false, cull: 'none' });
     }
