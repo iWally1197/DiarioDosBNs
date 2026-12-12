@@ -16,7 +16,7 @@
    Integração com o tutorial: window.__paineisBNs.revelar(elemento) abre a categoria e a seção de um controle;
    instantaneo()/restaurar() devolvem os painéis ao estado anterior quando o tutorial termina. */
 
-export const VERSAO = 'pnl-20261211-1';
+export const VERSAO = 'pnl-20261211-2';
 export const ICONES = Object.freeze({
   experimento: 'M7 4v16l13-8z',
   objetos: 'M12 2 3 7v10l9 5 9-5V7l-9-5zm0 2.3 6.6 3.7L12 11.7 5.4 8 12 4.3zM5 9.7l6 3.4v6.6l-6-3.3V9.7zm8 10V13l6-3.4v6.7l-6 3.3z',
@@ -99,6 +99,7 @@ function montar(C) {
   const raiz = C.raiz ? document.querySelector(C.raiz) : palco;
   raiz?.classList.add('pnl-ativo', ...(C.classe ? [C.classe] : []));
   if (getComputedStyle(palco).position === 'static') palco.classList.add('pnl-palco-relativo');
+  if (C.compacto) palco.classList.add('pnl-compacto'); // palco alto (cena + leituras): menu no alto, painel com altura limitada
 
   /* ---------- painel e seções (os controles são movidos para cá) ---------- */
   const trilho = el('nav', { class: 'pnl-trilho', 'aria-label': 'Painéis do laboratório' });

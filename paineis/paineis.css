@@ -110,3 +110,44 @@ body.a11y-motion-reduced .pnl-categoria, body.a11y-motion-reduced .pnl-seta, bod
 /* gráficos e cenas que mudaram para dentro de um painel seguem o fluxo do painel (regras do palco não valem aqui) */
 .pnl-painel canvas { position: relative; inset: auto; display: block; max-width: 100%; }
 .pnl-com-painel > .sim-hint { visibility: hidden; }
+
+/* palcos altos: menu alto à esquerda numa calha própria, painel com altura limitada */
+.pnl-compacto { padding-left: 96px !important; }
+.pnl-compacto > .pnl-trilho { bottom: auto; max-height: calc(100% - 16px); }
+.pnl-compacto > .pnl-trilho .pnl-ocultar { margin-top: 6px; }
+.pnl-compacto > .pnl-painel { bottom: auto; max-height: min(640px, calc(100% - 16px)); }
+.pnl-compacto.pnl-oculto { padding-left: clamp(12px, 2vw, 22px) !important; }
+.pnl-compacto > .pnl-mostrar { left: auto; right: 8px; }
+/* Queda livre e Faraday: a cena ocupa a largura toda */
+.pnl-ff, .pnl-fd { grid-template-columns: minmax(0, 1fr) !important; }
+.pnl-ff .pnl-secao-corpo > label, .pnl-fd .pnl-secao-corpo > label { display: grid; gap: 4px; margin: 0 0 10px; }
+@media (max-width: 720px) {
+  .pnl-compacto { padding-left: clamp(12px, 2vw, 22px) !important; padding-top: 72px !important; }
+  .pnl-compacto > .pnl-trilho { max-height: none; }
+  .pnl-compacto > .pnl-painel { bottom: 0; max-height: 62vh; }
+}
+
+/* Química: a bancada ocupa a largura toda no computador */
+@media (min-width: 901px) {
+  .pnl-cm { grid-template-columns: 0 minmax(0, 1fr) 0 !important; }
+}
+/* abaixo de 901 px o laboratório já empilha; sem a tabela e a lateral (agora em painéis) a bancada fica em coluna única */
+@media (max-width: 900px) {
+  .pnl-cm, .pnl-cm[data-tabela], .pnl-cm.is-tela-cheia { grid-template-columns: minmax(0, 1fr) !important; grid-template-areas: "topo" "palco" !important; }
+}
+.pnl-ma, .pnl-xa { grid-template-columns: minmax(0, 1fr) !important; }
+.pnl-cm, .pnl-ma, .pnl-xa { --pnl-fundo: color-mix(in srgb, var(--surface, #fff) 95%, transparent); }
+.pnl-cm .pnl-secao-corpo > :is(.cm-rapidos, .cm-tabela-corpo, .cm-seg, .cm-icones, .cm-exibir, .cm-camera, .cm-painel) { position: static; display: flex; flex-direction: row; flex-wrap: wrap; gap: 6px; width: auto; height: auto; overflow: visible; }
+.pnl-cm .pnl-secao-corpo > :is(.cm-tabela-corpo, .cm-painel) { display: block; max-height: none; }
+/* botões de exibição e câmera foram desenhados sobre a bancada escura; no painel claro usam as cores do painel */
+.pnl-cm .pnl-painel :is(.cm-exibir, .cm-camera, .cm-seg, .cm-icones) button { color: var(--pnl-texto); border-color: var(--pnl-linha); background: transparent; opacity: 1; }
+.pnl-cm .pnl-painel :is(.cm-exibir, .cm-camera, .cm-seg, .cm-icones) button:hover { color: var(--pnl-texto); border-color: var(--pnl-destaque); }
+.pnl-cm .pnl-painel :is(.cm-exibir, .cm-camera, .cm-seg, .cm-icones) button:is([aria-pressed="true"], .is-ativo, [aria-checked="true"]) { color: var(--pnl-texto); border-color: var(--pnl-destaque); background: color-mix(in srgb, var(--pnl-destaque) 16%, transparent); }
+.pnl-cm .pnl-painel .cm-exibir button[aria-pressed="false"] { color: var(--pnl-suave); }
+.pnl-ma .pnl-secao-corpo > .ma-card, .pnl-xa .pnl-secao-corpo > .xa-card { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+
+/* No celular a gaveta é fixa, mas fica dentro do palco; se o palco isola o empilhamento (isolation/z-index),
+   o rodapé e outras camadas posteriores passariam por cima dela. Com um painel aberto, o palco sobe. */
+@media (max-width: 720px) {
+  .pnl-com-painel { z-index: 40; } /* o palco já é posicionado (ou recebe .pnl-palco-relativo) */
+}
