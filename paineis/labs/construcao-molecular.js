@@ -1,4 +1,5 @@
-/* Painéis — Construção molecular. Ficam à vista: modos, Exemplos, Experimentos e a bancada 3D. */
+/* Painéis — Construção molecular. Ficam à vista: modos, Exemplos, Experimentos, a bancada 3D e a barra de ferramentas
+   de construção (#cm-ferramentas, à esquerda da bancada — não é um painel). */
 export default {
   id: 'construcao-molecular',
   palco: '#cm-palco',
@@ -10,11 +11,6 @@ export default {
       secoes: [
         { titulo: 'Mais usados', itens: ['#cm-rapidos'] },
         { titulo: 'Tabela periódica completa', descricao: 'Busque pelo nome ou símbolo; a ficha do elemento aparece embaixo.', itens: ['#cm-tabela-corpo'] }
-      ] },
-    { id: 'editar', nome: 'Editar', icone: 'ferramentas', titulo: 'Construção', descricao: 'Como o arraste age e as ações sobre a seleção.',
-      secoes: [
-        { titulo: 'Ao arrastar um átomo', itens: ['#cm-lateral .cm-seg'] },
-        { titulo: 'Desfazer, duplicar e excluir', itens: ['#cm-lateral .cm-icones'] }
       ] },
     { id: 'molecula', nome: 'Molécula', icone: 'propriedades', titulo: 'Molécula na bancada', descricao: 'Fórmula, nome, massa, geometria e polaridade.', largura: 'larga',
       secoes: [{ titulo: 'Propriedades e geometria', itens: ['#cm-painel'] }] },

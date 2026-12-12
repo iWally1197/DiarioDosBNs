@@ -127,22 +127,25 @@ body.a11y-motion-reduced .pnl-categoria, body.a11y-motion-reduced .pnl-seta, bod
   .pnl-compacto > .pnl-painel { bottom: 0; max-height: 62vh; }
 }
 
-/* Química: a bancada ocupa a largura toda no computador */
+/* Química: a tabela e a lateral foram para os painéis; a coluna da esquerda fica só com a barra de ferramentas de
+   construção (fora da bancada, para não cobrir átomos) e a bancada ocupa o resto */
 @media (min-width: 901px) {
-  .pnl-cm { grid-template-columns: 0 minmax(0, 1fr) 0 !important; }
+  .pnl-cm { grid-template-columns: auto minmax(0, 1fr) 0 !important; }
 }
-/* abaixo de 901 px o laboratório já empilha; sem a tabela e a lateral (agora em painéis) a bancada fica em coluna única */
 @media (max-width: 900px) {
-  .pnl-cm, .pnl-cm[data-tabela], .pnl-cm.is-tela-cheia { grid-template-columns: minmax(0, 1fr) !important; grid-template-areas: "topo" "palco" !important; }
+  .pnl-cm, .pnl-cm[data-tabela], .pnl-cm.is-tela-cheia { grid-template-columns: auto minmax(0, 1fr) !important; grid-template-areas: "topo topo" "tabela palco" !important; column-gap: 6px !important; }
 }
+.pnl-cm > .cm-ferr { grid-area: tabela; margin: 0; align-self: stretch; }
+/* ícones dos controles movidos para os painéis: no laboratório o traço vinha de .cm-lateral (sem ele o SVG ficava preenchido de preto) */
+.pnl-cm .pnl-painel button svg { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .pnl-ma, .pnl-xa { grid-template-columns: minmax(0, 1fr) !important; }
 .pnl-cm, .pnl-ma, .pnl-xa { --pnl-fundo: color-mix(in srgb, var(--surface, #fff) 95%, transparent); }
-.pnl-cm .pnl-secao-corpo > :is(.cm-rapidos, .cm-tabela-corpo, .cm-seg, .cm-icones, .cm-exibir, .cm-camera, .cm-painel) { position: static; display: flex; flex-direction: row; flex-wrap: wrap; gap: 6px; width: auto; height: auto; overflow: visible; }
+.pnl-cm .pnl-secao-corpo > :is(.cm-rapidos, .cm-tabela-corpo, .cm-exibir, .cm-camera, .cm-painel) { position: static; display: flex; flex-direction: row; flex-wrap: wrap; gap: 6px; width: auto; height: auto; overflow: visible; }
 .pnl-cm .pnl-secao-corpo > :is(.cm-tabela-corpo, .cm-painel) { display: block; max-height: none; }
 /* botões de exibição e câmera foram desenhados sobre a bancada escura; no painel claro usam as cores do painel */
-.pnl-cm .pnl-painel :is(.cm-exibir, .cm-camera, .cm-seg, .cm-icones) button { color: var(--pnl-texto); border-color: var(--pnl-linha); background: transparent; opacity: 1; }
-.pnl-cm .pnl-painel :is(.cm-exibir, .cm-camera, .cm-seg, .cm-icones) button:hover { color: var(--pnl-texto); border-color: var(--pnl-destaque); }
-.pnl-cm .pnl-painel :is(.cm-exibir, .cm-camera, .cm-seg, .cm-icones) button:is([aria-pressed="true"], .is-ativo, [aria-checked="true"]) { color: var(--pnl-texto); border-color: var(--pnl-destaque); background: color-mix(in srgb, var(--pnl-destaque) 16%, transparent); }
+.pnl-cm .pnl-painel :is(.cm-exibir, .cm-camera) button { color: var(--pnl-texto); border-color: var(--pnl-linha); background: transparent; opacity: 1; }
+.pnl-cm .pnl-painel :is(.cm-exibir, .cm-camera) button:hover { color: var(--pnl-texto); border-color: var(--pnl-destaque); }
+.pnl-cm .pnl-painel :is(.cm-exibir, .cm-camera) button:is([aria-pressed="true"], .is-ativo, [aria-checked="true"]) { color: var(--pnl-texto); border-color: var(--pnl-destaque); background: color-mix(in srgb, var(--pnl-destaque) 16%, transparent); }
 .pnl-cm .pnl-painel .cm-exibir button[aria-pressed="false"] { color: var(--pnl-suave); }
 .pnl-ma .pnl-secao-corpo > .ma-card, .pnl-xa .pnl-secao-corpo > .xa-card { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
 

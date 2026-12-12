@@ -13,7 +13,7 @@ export default {
     { titulo: 'Gire a molécula', alvo: '#cm-canvas', texto: 'Arraste num espaço vazio para girar a molécula em 3D.',
       acao: { tipo: 'arrastar', pedido: 'arraste a cena.' }, feito: 'A geometria aparece melhor em 3D: os ângulos seguem a repulsão dos pares de elétrons.' },
     { titulo: 'Exemplos prontos', alvo: '#cm-bt-ex', texto: 'Monte moléculas conhecidas, como água, metano e gás carbônico.' },
-    { titulo: 'Desfazer', alvo: '#cm-desfazer', texto: 'Desfazer e Refazer corrigem o último passo sem apagar o resto.' },
+    { titulo: 'Ferramentas de construção', alvo: '#cm-ferramentas', texto: 'Na barra à esquerda da bancada: Mover, Ajustar átomo e Girar escolhem o que o arraste faz; Desfazer, Refazer, Duplicar, Separar, Excluir e Limpar agem na bancada. Passe o mouse sobre um botão para ver o nome.' },
     { titulo: 'Painel da molécula', alvo: '#cm-painel-toggle', texto: 'O painel mostra fórmula, nome, massa molar, geometria e polaridade da molécula montada.' }
   ]
 };
