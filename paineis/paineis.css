@@ -127,15 +127,17 @@ body.a11y-motion-reduced .pnl-categoria, body.a11y-motion-reduced .pnl-seta, bod
   .pnl-compacto > .pnl-painel { bottom: 0; max-height: 62vh; }
 }
 
-/* Química: a tabela e a lateral foram para os painéis; a coluna da esquerda fica só com a barra de ferramentas de
+/* Química: a tabela e a lateral foram para os painéis; a coluna da direita fica só com a barra de ferramentas de
    construção (fora da bancada, para não cobrir átomos) e a bancada ocupa o resto */
 @media (min-width: 901px) {
-  .pnl-cm { grid-template-columns: auto minmax(0, 1fr) 0 !important; }
+  .pnl-cm, .pnl-cm[data-tabela], .pnl-cm.is-tela-cheia { grid-template-columns: 0 minmax(0, 1fr) auto !important; grid-template-areas: "topo topo topo" "tabela palco lateral" !important; }
 }
+/* em tela cheia, sem a lateral embaixo, a bancada vai até o fim */
+.pnl-cm.is-tela-cheia, .pnl-cm:fullscreen { grid-template-rows: auto minmax(0, 1fr) !important; }
 @media (max-width: 900px) {
-  .pnl-cm, .pnl-cm[data-tabela], .pnl-cm.is-tela-cheia { grid-template-columns: auto minmax(0, 1fr) !important; grid-template-areas: "topo topo" "tabela palco" !important; column-gap: 6px !important; }
+  .pnl-cm, .pnl-cm[data-tabela], .pnl-cm.is-tela-cheia { grid-template-columns: minmax(0, 1fr) auto !important; grid-template-areas: "topo topo" "palco lateral" !important; column-gap: 6px !important; }
 }
-.pnl-cm > .cm-ferr { grid-area: tabela; margin: 0; align-self: stretch; }
+.pnl-cm > .cm-ferr { grid-area: lateral; margin: 0; align-self: stretch; }
 /* ícones dos controles movidos para os painéis: no laboratório o traço vinha de .cm-lateral (sem ele o SVG ficava preenchido de preto) */
 .pnl-cm .pnl-painel button svg { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .pnl-ma, .pnl-xa { grid-template-columns: minmax(0, 1fr) !important; }

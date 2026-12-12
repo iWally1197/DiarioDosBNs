@@ -434,9 +434,9 @@ html body #cm-qualidade:focus-visible { outline: 2px solid var(--gold); outline-
 .cm-qualidade-nota { margin: 0 2px; color: #94a0b6; font: 400 .7rem var(--font); }
 .cm-qualidade-nota:empty { display: none; }
 
-/* ---------- barra de ferramentas de construção (vertical, à esquerda da bancada) ----------
+/* ---------- barra de ferramentas de construção (vertical, à direita da bancada) ----------
    Fica fora da área 3D: nunca cobre átomos. Sem o sistema de painéis, flutua no canto da bancada. */
-.cm-ferr { grid-area: palco; align-self: start; justify-self: start; z-index: 6; margin: 10px; display: flex; flex-direction: column; gap: 6px;
+.cm-ferr { grid-area: palco; align-self: start; justify-self: end; z-index: 6; margin: 10px; display: flex; flex-direction: column; gap: 6px;
   width: 48px; padding: 5px; border: 1px solid rgba(160, 175, 200, .16); border-radius: 14px; background: #16181c; color: #b9c2d3;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04); max-height: 100%; overflow-y: auto; overflow-x: visible; scrollbar-width: none; }
 .cm-ferr::-webkit-scrollbar { display: none; }
@@ -452,7 +452,7 @@ html body .cm-page .cm-ferr-b[aria-pressed="true"] { background: rgba(245, 195, 
 html body .cm-page .cm-ferr-b:disabled { opacity: .32; cursor: default; }
 html body .cm-page .cm-ferr-b:active:not(:disabled) { background: rgba(255, 255, 255, .14); }
 /* dica com o nome da ferramenta (mouse e teclado); no toque o nome é lido pelo aria-label */
-.cm-ferr-b::after { content: attr(data-dica); position: fixed; z-index: 80; left: var(--dica-x, 0); top: var(--dica-y, 0); transform: translateY(-50%);
+.cm-ferr-b::after { content: attr(data-dica); position: fixed; z-index: 80; left: var(--dica-x, 0); top: var(--dica-y, 0); transform: translate(-100%, -50%);
   padding: 5px 9px; border: 1px solid rgba(160, 175, 200, .22); border-radius: 8px; background: rgba(14, 16, 22, .96); color: #e7ebf2;
   font: 500 12px/1.3 var(--font, system-ui); white-space: nowrap; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .12s; }
 .cm-ferr-b.is-dica::after { opacity: 1; visibility: visible; }

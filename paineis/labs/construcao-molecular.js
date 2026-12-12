@@ -1,5 +1,5 @@
 /* Painéis — Construção molecular. Ficam à vista: modos, Exemplos, Experimentos, a bancada 3D e a barra de ferramentas
-   de construção (#cm-ferramentas, à esquerda da bancada — não é um painel). */
+   de construção (#cm-ferramentas, à direita da bancada — não é um painel). */
 export default {
   id: 'construcao-molecular',
   palco: '#cm-palco',

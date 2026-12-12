@@ -1,22 +1,22 @@
 /* Diário dos BNs — Laboratório de Construção Molecular 3D: controlador da página.
    Liga a tabela periódica, a bancada (estado químico), o palco 3D e o painel. A química fica em ./quimica/,
    o desenho em ./render/ e as partes da interface em ./ui/. */
-import { Bancada, rotEixo, multR, aplicarR } from './quimica/bancada.js?v=construcao-20261211-1';
-import { analisarBancada } from './quimica/analise.js?v=construcao-20261211-1';
-import { opcoesLigacao, podeFormarMetal } from './quimica/regras.js?v=construcao-20261211-1';
-import { Geometria, posicoesIniciais, raioBola, vet as v } from './quimica/geometria.js?v=construcao-20261211-1';
-import { dipolos, cargasParciais } from './quimica/polaridade.js?v=construcao-20261211-1';
-import { interacoes } from './quimica/intermolecular.js?v=construcao-20261211-1';
-import { sitiosMetal, cristalIonico, tipoCristal } from './quimica/cristais.js?v=construcao-20261211-1';
-import { MOLECULAS, IONICOS, lerSpec, molecula, supCarga } from './quimica/biblioteca.js?v=construcao-20261211-1';
-import { byZ, zOf, cor, corHex, raioVdW, raioIonico, raioMetalico, raioAtomico, estruturaMetal, cargaIonPadrao, eletronsDeslocalizados, comprimentoLigacao, en } from './quimica/dados.js?v=construcao-20261211-1';
-import { Palco } from './render/palco.js?v=construcao-20261211-1';
+import { Bancada, rotEixo, multR, aplicarR } from './quimica/bancada.js?v=construcao-20261211-2';
+import { analisarBancada } from './quimica/analise.js?v=construcao-20261211-2';
+import { opcoesLigacao, podeFormarMetal } from './quimica/regras.js?v=construcao-20261211-2';
+import { Geometria, posicoesIniciais, raioBola, vet as v } from './quimica/geometria.js?v=construcao-20261211-2';
+import { dipolos, cargasParciais } from './quimica/polaridade.js?v=construcao-20261211-2';
+import { interacoes } from './quimica/intermolecular.js?v=construcao-20261211-2';
+import { sitiosMetal, cristalIonico, tipoCristal } from './quimica/cristais.js?v=construcao-20261211-2';
+import { MOLECULAS, IONICOS, lerSpec, molecula, supCarga } from './quimica/biblioteca.js?v=construcao-20261211-2';
+import { byZ, zOf, cor, corHex, raioVdW, raioIonico, raioMetalico, raioAtomico, estruturaMetal, cargaIonPadrao, eletronsDeslocalizados, comprimentoLigacao, en } from './quimica/dados.js?v=construcao-20261211-2';
+import { Palco } from './render/palco.js?v=construcao-20261211-2';
 import { ControleQualidade } from '../laboratorio-3d/qualidade.js?v=lab3d-20261209-2';
-import { TabelaLateral } from './ui/tabela.js?v=construcao-20261211-1';
-import { painelAtomo, painelLigacao, painelEstrutura, painelForcas, painelGeral, painelExperimento } from './ui/painel.js?v=construcao-20261211-1';
-import { svgEstrutural } from './ui/estrutural.js?v=construcao-20261211-1';
-import { EXPERIMENTOS, experimento } from './ui/experimentos.js?v=construcao-20261211-1';
-import { painelRessonancia, LEGENDAS } from './ui/ressonancia.js?v=construcao-20261211-1';
+import { TabelaLateral } from './ui/tabela.js?v=construcao-20261211-2';
+import { painelAtomo, painelLigacao, painelEstrutura, painelForcas, painelGeral, painelExperimento } from './ui/painel.js?v=construcao-20261211-2';
+import { svgEstrutural } from './ui/estrutural.js?v=construcao-20261211-2';
+import { EXPERIMENTOS, experimento } from './ui/experimentos.js?v=construcao-20261211-2';
+import { painelRessonancia, LEGENDAS } from './ui/ressonancia.js?v=construcao-20261211-2';
 
 const $ = (s) => document.querySelector(s);
 const Y0 = 1.8; // altura do plano onde os átomos são colocados (Å acima da bancada)
@@ -1348,9 +1348,9 @@ for (const t of document.querySelectorAll('[data-arrasto]')) t.addEventListener(
   for (const x of document.querySelectorAll('[data-arrasto]')) x.setAttribute('aria-pressed', String(x === t));
   toast({ estrutura: 'Arrastar um átomo move a estrutura inteira.', atomo: 'Arrastar um átomo move só ele (as ligações acompanham). Útil para ver o que acontece quando a geometria é alterada.', girar: 'Arrastar um átomo gira a estrutura dele.' }[S.arrasto]);
 });
-// dicas da barra de ferramentas: posição fixa ao lado do botão (a barra pode rolar e cortaria uma dica comum)
+// dicas da barra de ferramentas: posição fixa ao lado do botão (à esquerda dele) (a barra pode rolar e cortaria uma dica comum)
 for (const bt of document.querySelectorAll('.cm-ferr-b')) {
-  const mostrar = () => { const r = bt.getBoundingClientRect(); bt.style.setProperty('--dica-x', `${r.right + 8}px`); bt.style.setProperty('--dica-y', `${r.top + r.height / 2}px`); bt.classList.add('is-dica'); };
+  const mostrar = () => { const r = bt.getBoundingClientRect(); bt.style.setProperty('--dica-x', `${r.left - 8}px`); /* barra à direita: a dica abre para a esquerda */ bt.style.setProperty('--dica-y', `${r.top + r.height / 2}px`); bt.classList.add('is-dica'); };
   const esconder = () => bt.classList.remove('is-dica');
   bt.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') mostrar(); });
   bt.addEventListener('pointerleave', esconder);

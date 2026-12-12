@@ -8,7 +8,7 @@ import { EXPERIMENTOS } from './ui/experimentos.js';
 import { MOLECULAS } from './quimica/biblioteca.js';
 
 const read = (p) => readFile(new URL(p, import.meta.url), 'utf8');
-const VERSION = 'construcao-20261211-1';
+const VERSION = 'construcao-20261211-2';
 
 test('as duas cópias da página são iguais e carregam o laboratório com a mesma versão', async () => {
   const a = await read('./index.html'), b = await read('../laboratorio-quimica-construcao-molecular.html');
@@ -94,4 +94,24 @@ test('ressonância do benzeno: convite, modos, σ/π e explicação de que não 
   const html = await read('./index.html');
   for (const id of ['cm-res', 'cm-res-legenda', 'cm-res-sp', 'cm-res-x']) assert.match(html, new RegExp(`id="${id}"`));
   for (const m of ['I', 'II', 'animar', 'hibrido']) assert.match(html, new RegExp(`data-res="${m}"`));
+});
+
+test('todos os módulos do laboratório têm sintaxe válida (um erro derruba a bancada inteira)', async () => {
+  const { spawnSync } = await import('node:child_process');
+  const { fileURLToPath } = await import('node:url');
+  const pasta = fileURLToPath(new URL('.', import.meta.url));
+  const arquivos = (await readdir(pasta, { recursive: true })).filter((f) => f.endsWith('.js'));
+  assert.ok(arquivos.length > 5);
+  for (const f of arquivos) {
+    const r = spawnSync(process.execPath, ['--check', pasta + f], { encoding: 'utf8' });
+    assert.equal(r.status, 0, `${f}: ${r.stderr.split('\n').slice(0, 4).join(' ')}`);
+  }
+});
+
+test('barra de ferramentas de construção: os 9 comandos, com nome acessível e dica', async () => {
+  const html = await read('./index.html');
+  const barra = html.slice(html.indexOf('<nav class="cm-ferr"'), html.indexOf('</nav>', html.indexOf('<nav class="cm-ferr"')));
+  for (const s of ['data-arrasto="estrutura"', 'data-arrasto="atomo"', 'data-arrasto="girar"', 'id="cm-desfazer"', 'id="cm-refazer"', 'id="cm-duplicar"', 'id="cm-separar"', 'id="cm-excluir"', 'id="cm-limpar"']) assert.ok(barra.includes(s), s);
+  assert.equal((barra.match(/aria-label="/g) || []).length, 9 + 5); // 9 botões + barra + 4 grupos
+  assert.equal((barra.match(/data-dica="/g) || []).length, 9);
 });
