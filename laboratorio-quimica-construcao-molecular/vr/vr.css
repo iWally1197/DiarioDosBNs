@@ -62,3 +62,16 @@ html body .cmvr-bt-modalidade:focus-visible { outline: 3px solid var(--gold, #e3
 .cmvr-bt-modalidade svg { width: 19px; height: 19px; fill: none; stroke: var(--gold, #e3b65e); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .nav2-migalhas .cmvr-bt-modalidade ~ .tut-botao-ver { margin-left: 8px; }
 .cm-top-acoes .cmvr-bt-modalidade { margin-left: 0; }
+
+/* ---------- calibração do controle ---------- */
+.cmvr-calib h2 { font-size: clamp(1.15rem, 2.4vw, 1.5rem); }
+.cmvr-tecla { display: inline-grid; place-items: center; min-width: 1.9em; padding: 0 .35em; border-radius: 999px; background: var(--gold, #e3b65e); color: #1a1406; font-family: var(--font, sans-serif); font-weight: 700; }
+.cmvr-calib-funcao { margin: -6px 0 12px; color: var(--muted, #a3a9b8); }
+.cmvr-calib-estado { margin: 0; padding: 14px 16px; border: 1px dashed var(--line-strong, rgba(236,232,223,.25)); border-radius: 12px; font: 600 1rem var(--font, sans-serif); }
+.cmvr-calib-estado.is-ok { border-style: solid; border-color: #6fcf97; color: #6fcf97; }
+.cmvr-calib-tab { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.cmvr-calib-tab th, .cmvr-calib-tab td { padding: 6px 8px; border-bottom: 1px solid var(--line, rgba(236,232,223,.11)); text-align: left; }
+.cmvr-calib-tab th { width: 40%; color: var(--muted, #a3a9b8); font-weight: 500; }
+.cmvr-padrao { color: var(--muted, #a3a9b8); font-style: italic; }
+html body .cmvr-bt:disabled { opacity: .45; cursor: not-allowed; }
+.cmvr-controle-linha { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }

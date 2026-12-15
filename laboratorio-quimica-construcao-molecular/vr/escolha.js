@@ -5,7 +5,7 @@
 
 export const CHAVE = 'diario-bns-construcao-modalidade';
 const VALIDAS = ['padrao', 'vr'];
-const VERSAO = 'construcao-20261215-1';
+const VERSAO = 'construcao-20261215-2';
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /** Modalidade pedida no endereço (?modalidade=vr|padrao) ou null. */
@@ -26,6 +26,16 @@ const OPCOES = [
     icone: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 17a4 4 0 0 1 4-4h26a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4h-7l-3-4h-6l-3 4h-7a4 4 0 0 1-4-4Z"/><circle cx="16.5" cy="23" r="3.6"/><circle cx="31.5" cy="23" r="3.6"/></svg>' }
 ];
 
+function cartao(o, atual) {
+  const vr = o.id === 'vr';
+  return `<button type="button" class="cmvr-opcao${vr ? ' cmvr-opcao-vr' : ''}" data-modalidade="${esc(o.id)}"${atual === o.id ? ' aria-current="true"' : ''}>
+          <span class="cmvr-opcao-ic">${o.icone}</span>
+          <span class="cmvr-opcao-t"><b>${esc(o.titulo)}</b><small>${esc(o.sub)}</small></span>
+          <ul>${o.itens.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>
+          <span class="cmvr-opcao-ir">${vr ? 'Entrar no VR' : 'Abrir laboratório'} <span aria-hidden="true">→</span></span>
+        </button>`;
+}
+
 /** Mostra a escolha. Obrigatória na entrada; com `podeFechar`, Esc e "Cancelar" devolvem null. */
 export function mostrarEscolha({ podeFechar = false, atual = null } = {}) {
   return new Promise((resolve) => {
@@ -35,20 +45,17 @@ export function mostrarEscolha({ podeFechar = false, atual = null } = {}) {
     caixa.setAttribute('role', 'dialog');
     caixa.setAttribute('aria-modal', 'true');
     caixa.setAttribute('aria-labelledby', 'cmvr-escolha-t');
-    caixa.innerHTML = `<div class="cmvr-escolha-caixa">
+    // só constantes deste arquivo: textos passam por esc(), ícones são SVG fixos do código
+    const cartoes = OPCOES.map((o) => cartao(o, atual)).join('');
+    const cancelar = podeFechar ? '<button type="button" class="cmvr-cancelar">Cancelar</button>' : '';
+    const html = `<div class="cmvr-escolha-caixa">
       <p class="cmvr-sobre">Construção e análise molecular 3D</p>
       <h2 id="cmvr-escolha-t">Como você quer entrar no laboratório?</h2>
-      <div class="cmvr-opcoes">${OPCOES.map((o) => `
-        <button type="button" class="cmvr-opcao${o.id === 'vr' ? ' cmvr-opcao-vr' : ''}" data-modalidade="${o.id}"${atual === o.id ? ' aria-current="true"' : ''}>
-          <span class="cmvr-opcao-ic">${o.icone}</span>
-          <span class="cmvr-opcao-t"><b>${esc(o.titulo)}</b><small>${esc(o.sub)}</small></span>
-          <ul>${o.itens.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>
-          <span class="cmvr-opcao-ir">${o.id === 'vr' ? 'Entrar no VR' : 'Abrir laboratório'} <span aria-hidden="true">→</span></span>
-        </button>`).join('')}
-      </div>
+      <div class="cmvr-opcoes">${cartoes}</div>
       <p class="cmvr-nota">O VR funciona melhor no Chrome do Android, com o celular num VR Box e um controle Bluetooth. Sem óculos, ele também abre para teste: olhe arrastando o dedo ou o mouse.</p>
-      ${podeFechar ? '<button type="button" class="cmvr-cancelar">Cancelar</button>' : ''}
+      ${cancelar}
     </div>`;
+    caixa.innerHTML = html;
     document.body.append(caixa);
     document.documentElement.classList.add('cmvr-escolhendo');
     const botoes = () => [...caixa.querySelectorAll('button')];

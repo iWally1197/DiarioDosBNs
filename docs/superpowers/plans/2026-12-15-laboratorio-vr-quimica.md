@@ -111,11 +111,25 @@ Pasta `laboratorio-quimica-construcao-molecular/`:
 
 ---
 
-## Etapa 2 — BNS VR Controller e deslocamento (detalhar antes de executar)
+## Etapa 2 — BNS VR Controller e deslocamento
 
-- Tarefa 6: `vr/entrada.js` — `Entrada`: fontes gamepad (inclui `inputSource.gamepad`), teclado, toque/`select`; ações `A B C D L1 R1 @` (pressionado/segurado/solto) e eixos `moverX/moverY` com zona morta 0,25; mapa padrão (gamepad padrão 0..5 e eixos 0/1; teclado Enter/Espaço=A, Esc/Backspace=B, C/T=C, M=D, Q=L1, E=R1, setas/WASD); remapeamento por `gamepad.id` em `localStorage` `diario-bns-vr-controle`. Testes puros com gamepads falsos.
-- Tarefa 7: `vr/calibracao.js` — tela HTML (antes de entrar) e painel 3D (dentro) com "pressione o botão para A…", mostra o reconhecido, pular, restaurar padrão; avisa para não usar Power.
-- Tarefa 8: deslocamento: joystick (frente/trás/laterais na direção do olhar no plano, velocidade 0,5–2 m/s, aceleração suavizada), vinheta, limites da sala; teleporte por olhar + A para marcadores fixos; @ alterna Contínuo/Teleporte/Parado; sentado.
+### Tarefa 6: `vr/entrada.js`
+**Interfaces — Produces:**
+- Entradas físicas como texto: `gp:b<i>` (botão), `gp:e<i>+`/`gp:e<i>-` (eixo além de 0,5 ao registrar; zona morta 0,25 no uso), `tk:<KeyboardEvent.code>`, `toque` (tela, só quando a cabeça não é pelo arrastar), `xr:select`, `xr:squeeze`.
+- `ACOES = ['A','B','C','D','L1','R1','@']`, `DIRECOES = ['frente','tras','esquerda','direita']`.
+- `MAPA_PADRAO`: A `gp:b0 tk:Enter tk:Space toque xr:select`; B `gp:b1 tk:Backspace tk:KeyB xr:squeeze`; C `gp:b2 tk:KeyC tk:KeyT`; D `gp:b3 tk:KeyM`; L1 `gp:b4 tk:KeyQ`; R1 `gp:b5 tk:KeyE`; @ `gp:b8 tk:KeyN`; frente `gp:e1- gp:e3- gp:b12 tk:ArrowUp tk:KeyW`; trás `gp:e1+ gp:e3+ gp:b13 tk:ArrowDown tk:KeyS`; esquerda `gp:e0- gp:e2- gp:b14 tk:ArrowLeft tk:KeyA`; direita `gp:e0+ gp:e2+ gp:b15 tk:ArrowRight tk:KeyD`.
+- `lerFisico(gamepads, teclas:Set, extras:Set, zona=0.25) → Map<id, valor 0..1>`; `class Mapeador { constructor(mapa); valor(acao, fisico) ; aplicar(acao, ids) }`; `class Entrada { ligar(alvoToque); atualizar(gamepadsExtras) → { desceu:Set, subiu:Set, segurando:Set, mover:[x,y] } ; capturar() → Promise<id> ; mapa ; salvar() ; restaurar() }`. Remapeamento em `localStorage` `diario-bns-vr-controle` por `gamepad.id` (`'*'` para teclado/sem controle). Power nunca é registrado (não chega ao navegador).
+- Teste: botão 0 vira A; eixo 1 em −0,8 vira frente 0,8 e em −0,1 não move; borda (desceu/subiu) uma vez só; remapear A para `gp:b7` e recarregar o mapa salvo; `capturar` ignora o que já estava pressionado.
+
+### Tarefa 7: `vr/calibracao.js`
+- `calibrar(entrada) → Promise<boolean>` — diálogo HTML aberto pela preparação: passos A, B, C, D, L1, R1, @ e joystick (frente, trás, esquerda, direita); cada passo mostra "Reconhecido: …", com Pular, Refazer, Voltar; ao fim, resumo e Salvar / Restaurar padrão. Sem C/D/joystick o resumo diz qual alternativa vale (botões de olhar e teleporte).
+- Teste Playwright: controle simulado, botão 7 para A → `entrada.mapa.A` inclui `gp:b7` e persiste.
+
+### Tarefa 8: `vr/locomocao.js`, `vr/painel.js`, vinheta
+- `Locomocao`: modos `continuo | teleporte | parado` (@ alterna); velocidade 0,5–2 m/s (padrão 1,0), aceleração suavizada (τ 0,25 s); direção do olhar no plano; limites da sala (±2,9 m em x, −3,1 a 2,1 m em z); a mesa empurra para fora com folga de 0,25 m; `teleportar(p)` com escurecimento de 0,25 s; pontos fixos (frente, lados da mesa) virando o corpo para a mesa; olhar para o piso + A teleporta (em qualquer modo; A sobre átomo continua reservado à Etapa 3).
+- `PainelTexto`: Canvas 2D → textura num quadrilátero; aviso que segue a cabeça com atraso (avisos de @, teleporte, calibração).
+- Vinheta: escurece as bordas durante o deslocamento (desligável).
+- Teste Playwright: joystick para frente aproxima da mesa e para no limite dela; @ troca o modo e mostra o aviso; olhar para um ponto fixo + A teleporta.
 
 ## Etapa 3 — tabela na mesa, transporte e ligação
 

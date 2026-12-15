@@ -1,11 +1,16 @@
 /* Diário dos BNs — Construção molecular VR: entrada no modo VR.
    Preparação (o que o aparelho oferece e ajustes das lentes) → sessão estereoscópica → saída de volta ao
    laboratório padrão. A bancada, a química e o desenho dos átomos são os do laboratório: tudo passa pela `api`
-   montada em laboratorio.js. Esta etapa liga a cabeça, a sala, a mesa e o ponto branco da mira. */
-import { SessaoVR, AJUSTES_PADRAO } from './sessao.js?v=construcao-20261215-1';
-import { Cabeca } from './cabeca.js?v=construcao-20261215-1';
-import { CenaVR } from './cena.js?v=construcao-20261215-1';
-import { matrizBancada, paraQuimica, raioParaQuimica, intersecaoPlanoY, mul4 } from './matematica.js?v=construcao-20261215-1';
+   montada em laboratorio.js. Etapa 1: cabeça, sala, mesa e ponto branco. Etapa 2: BNS VR Controller,
+   calibração, andar pelo joystick, teleporte e avisos dentro do óculos. */
+import { SessaoVR, AJUSTES_PADRAO } from './sessao.js?v=construcao-20261215-2';
+import { Cabeca } from './cabeca.js?v=construcao-20261215-2';
+import { CenaVR } from './cena.js?v=construcao-20261215-2';
+import { matrizBancada, paraQuimica, raioParaQuimica, intersecaoPlanoY, mul4, q } from './matematica.js?v=construcao-20261215-2';
+import { Entrada } from './entrada.js?v=construcao-20261215-2';
+import { calibrar, resumoMapa } from './calibracao.js?v=construcao-20261215-2';
+import { Locomocao, PONTOS, NOMES_MODOS, MODOS } from './locomocao.js?v=construcao-20261215-2';
+import { Aviso } from './painel.js?v=construcao-20261215-2';
 
 const CHAVE_AJUSTES = 'diario-bns-vr-ajustes';
 const ESCALA_PADRAO = 0.07; // metros por ångström: a água fica com ~15 cm
@@ -22,6 +27,9 @@ export function lerAjustes(store = globalThis.localStorage) {
   a.centroX = lim(a.centroX, -0.15, 0.15, 0);
   a.escala = lim(a.escala, 0.03, 0.15, ESCALA_PADRAO);
   a.lente = a.lente !== false; a.sentado = !!a.sentado;
+  a.andar = MODOS.includes(a.andar) ? a.andar : 'continuo';
+  a.velocidade = lim(a.velocidade, 0.5, 2, 1);
+  a.vinheta = a.vinheta !== false;
   return a;
 }
 function salvarAjustes(a) { try { localStorage.setItem(CHAVE_AJUSTES, JSON.stringify(a)); } catch {} }
@@ -35,17 +43,21 @@ function htmlPreparacao(a, xr) {
     <ul class="cmvr-checagem">
       <li data-item="xr" class="${xr ? 'is-ok' : 'is-aviso'}"><b>Óculos pelo navegador (WebXR)</b><span>${xr ? 'Disponível. O navegador ajusta a imagem às lentes.' : 'Não disponível aqui. O site faz a imagem dos dois olhos com os sensores do celular.'}</span></li>
       <li data-item="sensores" class="${sens ? 'is-ok' : 'is-aviso'}"><b>Sensores de movimento</b><span>${sens ? 'Encontrados. Serão ligados ao entrar.' : 'Não encontrados. Olhe em volta arrastando o dedo ou o mouse.'}</span></li>
-      <li data-item="controle" class="is-aviso"><b>Controle Bluetooth</b><span>Nenhum detectado ainda. Ligue o controle no modo jogo e pressione qualquer botão.</span></li>
+      <li data-item="controle" class="is-aviso"><b>Controle Bluetooth</b><span>Nenhum detectado ainda. Ligue o controle no modo jogo e pressione qualquer botão. Sem controle, o botão do VR Box (toque na tela) faz o papel do A.</span>
+        <div class="cmvr-controle-linha"><button type="button" class="cmvr-bt" data-acao="calibrar">Calibrar o controle</button><small data-resumo></small></div></li>
       <li data-item="tela" class="is-aviso"><b>Tela</b><span>Gire o celular na horizontal antes de encaixar no VR Box.</span></li>
     </ul>
     <details class="cmvr-ajustes">
-      <summary>Ajustes das lentes e da posição</summary>
+      <summary>Ajustes das lentes, da posição e do andar</summary>
       <div class="cmvr-ajustes-grade">
         <label>Posição<select data-ajuste="sentado"><option value="0"${a.sentado ? '' : ' selected'}>Em pé</option><option value="1"${a.sentado ? ' selected' : ''}>Sentado (mesa mais baixa)</option></select></label>
         <label>Distância entre as lentes <output data-saida="ipd">${Math.round(a.ipd * 1000)} mm</output><input type="range" data-ajuste="ipd" min="50" max="80" step="1" value="${Math.round(a.ipd * 1000)}"></label>
         <label>Campo de visão <output data-saida="fov">${Math.round(a.fov)}°</output><input type="range" data-ajuste="fov" min="60" max="110" step="1" value="${Math.round(a.fov)}"></label>
         <label class="cmvr-linha"><input type="checkbox" data-ajuste="lente"${a.lente ? ' checked' : ''}> Corrigir a curvatura da lente</label>
         <label>Intensidade da correção <output data-saida="k1">${Math.round(a.k1 * 100)}</output><input type="range" data-ajuste="k1" min="0" max="60" step="1" value="${Math.round(a.k1 * 100)}"></label>
+        <label>Modo de andar<select data-ajuste="andar">${MODOS.map((m) => `<option value="${m}"${a.andar === m ? ' selected' : ''}>${NOMES_MODOS[m]}</option>`).join('')}</select></label>
+        <label>Velocidade ao andar <output data-saida="velocidade">${a.velocidade.toFixed(1).replace('.', ',')} m/s</output><input type="range" data-ajuste="velocidade" min="5" max="20" step="1" value="${Math.round(a.velocidade * 10)}"></label>
+        <label class="cmvr-linha"><input type="checkbox" data-ajuste="vinheta"${a.vinheta ? ' checked' : ''}> Escurecer as bordas ao andar (conforto)</label>
         <label>Tamanho dos átomos <output data-saida="escala">${Math.round(a.escala * 100)} cm por Å</output><input type="range" data-ajuste="escala" min="3" max="15" step="1" value="${Math.round(a.escala * 100)}"></label>
       </div>
       <p class="cmvr-dica">Os ajustes das lentes valem para o estéreo do site; no WebXR o navegador usa os dele. Eles ficam guardados neste aparelho.</p>
@@ -76,13 +88,16 @@ function preparar(ajustes, xr) {
       li.className = deitado ? 'is-ok' : 'is-aviso';
       li.querySelector('span').textContent = deitado ? 'Na horizontal. Pronto para o VR Box.' : 'Gire o celular na horizontal antes de encaixar no VR Box.';
     };
+    const resumo = caixa.querySelector('[data-resumo]');
     const controle = () => {
       const gp = [...(navigator.getGamepads?.() || [])].find(Boolean);
       const li = item('controle');
+      resumo.textContent = resumoMapa(new Entrada());
       if (!gp) return;
       li.className = 'is-ok';
-      li.querySelector('span').textContent = `Detectado: ${gp.id.slice(0, 80)}. A calibração dos botões chega na próxima etapa.`;
+      li.querySelector('span').textContent = `Detectado: ${gp.id.slice(0, 80)}. Se algum botão não fizer o esperado, calibre.`;
     };
+    const vigia = setInterval(controle, 1000); // alguns aparelhos só mostram o controle depois de um botão
     tela(); controle();
     addEventListener('resize', tela);
     addEventListener('gamepadconnected', controle);
@@ -96,21 +111,33 @@ function preparar(ajustes, xr) {
       else if (k === 'escala') ajustes.escala = v / 100;
       else if (k === 'lente') ajustes.lente = v;
       else if (k === 'sentado') ajustes.sentado = v === '1';
+      else if (k === 'andar') ajustes.andar = v;
+      else if (k === 'velocidade') ajustes.velocidade = v / 10;
+      else if (k === 'vinheta') ajustes.vinheta = v;
       const out = caixa.querySelector(`[data-saida="${k}"]`);
-      if (out) out.textContent = k === 'ipd' ? `${v} mm` : k === 'fov' ? `${v}°` : k === 'escala' ? `${v} cm por Å` : `${v}`;
+      if (out) out.textContent = k === 'ipd' ? `${v} mm` : k === 'fov' ? `${v}°` : k === 'escala' ? `${v} cm por Å` : k === 'velocidade' ? `${(v / 10).toFixed(1).replace('.', ',')} m/s` : `${v}`;
       salvarAjustes(ajustes);
     });
-    caixa.addEventListener('click', (e) => {
+    caixa.addEventListener('click', async (e) => {
       const a = e.target.closest('[data-acao]')?.dataset.acao;
       if (!a) return;
+      if (a === 'calibrar') {
+        caixa.hidden = true;
+        await calibrar(new Entrada());
+        caixa.hidden = false;
+        controle();
+        caixa.querySelector('[data-acao="calibrar"]').focus({ preventScroll: true });
+        return;
+      }
       if (a !== 'voltar') Cabeca.pedirPermissao(); // ainda dentro do toque
+      clearInterval(vigia);
       removeEventListener('resize', tela);
       removeEventListener('gamepadconnected', controle);
       caixa.remove();
       document.documentElement.classList.remove('cmvr-preparando');
       resolve(a === 'entrar' ? (xr ? 'webxr' : 'estereo') : a === 'estereo' ? 'estereo' : null);
     });
-    caixa.addEventListener('keydown', (e) => { if (e.key === 'Escape') caixa.querySelector('[data-acao="voltar"]').click(); });
+    caixa.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !caixa.hidden) caixa.querySelector('[data-acao="voltar"]').click(); });
     caixa.querySelector('[data-acao="entrar"]').focus({ preventScroll: true });
   });
 }
@@ -172,7 +199,11 @@ export async function iniciarVR(api, { aoSair } = {}) {
   let cena = new CenaVR(palco.E);
   cena.sentado = ajustes.sentado;
   let banc = matrizBancada(ajustes.escala, cena.centroBancada);
-  const vr = { sessao, cabeca, cena, ajustes, alvo: null, dist: 2, raio: null };
+  const entrada = new Entrada();
+  const loc = new Locomocao(sessao.corpo, { velocidade: ajustes.velocidade, modo: ajustes.andar });
+  let aviso3d = new Aviso(palco.E);
+  const reduzido = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const vr = { sessao, cabeca, cena, ajustes, entrada, loc, alvo: null, dist: 2, raio: null, tel: null, fade: null, movendo: 0, ultimaAcao: null };
   globalThis.__cmvr = vr; // acesso para testes automatizados
 
   // o laço do laboratório para; o VR desenha a bancada a cada quadro
@@ -180,30 +211,95 @@ export async function iniciarVR(api, { aoSair } = {}) {
   palco.externo = { kick() {} };
   let lock = null;
 
+  /* avisos dentro do óculos (e, no estéreo do site, também por cima da imagem para quem está sem óculos) */
+  const anunciar = (titulo, texto = '', ms = 2600) => { aviso3d.mostrar(titulo, texto, ms); vr.ultimoAviso = `${titulo} ${texto}`.trim(); };
+  const yawMundo = (f) => Math.atan2(-f[0], -f[2]);
+  const recentrar = () => {
+    if (vr.modo === 'webxr') sessao.corpo.rumo -= yawMundo(vr.cab?.fwd || [0, 0, -1]);
+    else cabeca.recentrar();
+    anunciar('Visão recentrada', 'Para onde você olha agora é a frente.');
+  };
+  const FERRAMENTAS = ['estrutura', 'atomo', 'girar'];
+  const NOME_FERRAMENTA = { estrutura: 'Mover a estrutura inteira', atomo: 'Ajustar um átomo', girar: 'Girar a estrutura' };
+
+  /* o que cada botão faz nesta etapa (a tabela, o transporte e o menu chegam nas próximas) */
+  const acoes = (est) => {
+    for (const a of est.desceu) vr.ultimaAcao = a;
+    if (est.desceu.has('@')) { const m = loc.alternarModo(); ajustes.andar = m; salvarAjustes(ajustes); anunciar(NOMES_MODOS[m], m === 'continuo' ? 'Joystick: frente, trás e passos laterais.' : m === 'teleporte' ? 'Olhe para o piso ou para um anel e pressione A.' : 'Você fica no lugar. Pressione @ para andar de novo.'); }
+    if (est.desceu.has('L1')) {
+      const atual = S.arrasto || 'estrutura';
+      const novo = FERRAMENTAS[(FERRAMENTAS.indexOf(atual) + 1) % FERRAMENTAS.length];
+      const bt = document.querySelector(`[data-arrasto="${novo}"]`);
+      if (bt) bt.click(); else S.arrasto = novo;
+      anunciar(`Ferramenta: ${NOME_FERRAMENTA[novo]}`, 'L1 troca a ferramenta.');
+    }
+    if (est.desceu.has('C')) anunciar('Tabela periódica', 'A tabela sobre a mesa chega na próxima atualização.');
+    if (est.desceu.has('D')) anunciar('Menu do laboratório', 'O menu chega numa próxima atualização. Para sair agora: Esc ou "Sair do VR".');
+    if (est.desceu.has('B')) { if (vr.fade) vr.fade = null; aviso3d.esconder(); }
+    if (est.desceu.has('A') && !vr.fade) {
+      if (vr.tel) vr.fade = { t: 0, dur: reduzido() ? 0 : 0.36, tel: vr.tel, feito: false };
+      else if (vr.alvo?.tipo === 'atomo') anunciar('Átomo na mira', 'Pegar e levar átomos chega na próxima atualização.');
+    }
+  };
+  const passoFade = (dt, cab) => {
+    const f = vr.fade;
+    if (!f) return 0;
+    f.t += dt;
+    if (!f.feito && f.t >= f.dur / 2) {
+      f.feito = true;
+      const yawLocal = yawMundo(cab.fwd) - sessao.corpo.rumo;
+      loc.teleportar(f.tel.p, f.tel.ponto ? f.tel.ponto.rumo : null, yawLocal);
+      if (f.tel.ponto) anunciar(f.tel.ponto.nome);
+    }
+    if (f.t >= f.dur) { vr.fade = null; return 0; }
+    return 1 - Math.abs(2 * f.t / Math.max(1e-6, f.dur) - 1);
+  };
+
   const atualizar = (quadro) => {
-    if (cena.E !== palco.E) { cena = new CenaVR(palco.E); cena.sentado = ajustes.sentado; vr.cena = cena; } // contexto recriado
+    if (cena.E !== palco.E) { cena = new CenaVR(palco.E); cena.sentado = ajustes.sentado; vr.cena = cena; aviso3d = new Aviso(palco.E); } // contexto recriado
     if (banc.escala !== ajustes.escala || banc.centro[1] !== cena.centroBancada[1]) banc = matrizBancada(ajustes.escala, cena.centroBancada);
     vr.banc = banc;
-    const cab = quadro.cabeca;
-    const st = palco.estado(quadro.dt);
-    palco.quadroExterno(st, quadro.dt, { pos: paraQuimica(banc.Minv, cab.pos), fwd: cab.fwd, up: cab.up, larguraLinha: 0.0016 / banc.escala });
-    // mira: o centro da visão (ou o controle do Quest), primeiro nos átomos, depois na mesa
+    const cab = quadro.cabeca, dt = quadro.dt;
+    vr.cab = cab;
+    // entradas: gatilho/toque do WebXR, controles do WebXR, Gamepad API, teclado e toque na tela
+    for (const ev of sessao.eventosXR.splice(0)) {
+      if (ev.tipo === 'selectstart') entrada.pressionarExtra('xr:select');
+      else if (ev.tipo === 'selectend') entrada.soltarExtra('xr:select');
+      else if (ev.tipo === 'squeezestart') entrada.pressionarExtra('xr:squeeze');
+      else if (ev.tipo === 'squeezeend') entrada.soltarExtra('xr:squeeze');
+    }
+    const est = entrada.atualizar(sessao.entradasXR.map((x) => x.gamepad).filter(Boolean));
+    vr.est = est;
+    vr.movendo = loc.passo(dt, est.mover, cab);
+    const st = palco.estado(dt);
+    palco.quadroExterno(st, dt, { pos: paraQuimica(banc.Minv, cab.pos), fwd: cab.fwd, up: cab.up, larguraLinha: 0.0016 / banc.escala });
+    // mira: o centro da visão (ou o controle do Quest) — átomos, depois a mesa, depois o piso
     const raio = quadro.mira || { origin: cab.pos, dir: cab.fwd };
     const h = palco.escolherRaio(raioParaQuimica(banc.Minv, raio), 0.14);
-    let dist = 2.2, alvo = null;
+    let dist = 2.2, alvo = null, tel = null;
+    const distAte = (p) => Math.hypot(p[0] - raio.origin[0], p[1] - raio.origin[1], p[2] - raio.origin[2]);
     if (h) { alvo = h; dist = h.t * banc.escala; }
     else {
       const p = intersecaoPlanoY(raio, cena.alturaMesa, 6);
-      if (p && cena.dentroDaMesa(p)) { alvo = { tipo: 'mesa', p }; dist = Math.hypot(p[0] - raio.origin[0], p[1] - raio.origin[1], p[2] - raio.origin[2]); }
+      if (p && cena.dentroDaMesa(p)) { alvo = { tipo: 'mesa', p }; dist = distAte(p); }
+      else if ((tel = loc.alvoTeleporte(raio))) dist = distAte(tel.ponto ? [tel.ponto.p[0], 0, tel.ponto.p[2]] : tel.p);
     }
     const hov = h && (h.tipo === 'atomo' || h.tipo === 'ligacao') ? { tipo: h.tipo, id: h.id } : null;
     if (hov?.id !== S.hover?.id || hov?.tipo !== S.hover?.tipo) S.hover = hov;
-    vr.alvo = alvo; vr.dist = dist; vr.raio = quadro.mira ? raio : null; vr.cab = cab;
+    vr.alvo = alvo; vr.dist = dist; vr.raio = quadro.mira ? raio : null; vr.tel = tel;
+    acoes(est);
+    vr.escuro = passoFade(dt, cab);
+    aviso3d.atualizar(dt, cab);
   };
   const desenharOlho = (olho, quadro) => {
+    const cab = quadro.cabeca;
     cena.desenharOlho(olho);
+    if (loc.modo !== 'parado') for (const pt of PONTOS) cena.desenharAnel(olho, pt.p, 0.32, [0.89, 0.71, 0.37, 0.6], vr.tel?.ponto?.id === pt.id);
+    if (vr.tel && !vr.tel.ponto) cena.desenharAnel(olho, vr.tel.p, 0.22, [1, 1, 1, 0.75], true);
     palco.pintarOlho(mul4(olho.viewProj, banc.M), paraQuimica(banc.Minv, olho.pos));
-    cena.desenharMira(olho, { cabeca: quadro.cabeca, raio: vr.raio, dist: vr.dist, alvo: vr.alvo && vr.alvo.tipo !== 'mesa' });
+    aviso3d.pintar(olho);
+    cena.desenharMira(olho, { cabeca: cab, raio: vr.raio, dist: vr.dist, alvo: !!(vr.alvo && vr.alvo.tipo !== 'mesa') || !!vr.tel, segurando: vr.est?.segurando.has('A') });
+    cena.desenharVeu(olho, cab, { forca: ajustes.vinheta && !reduzido() ? vr.movendo : 0, cheio: vr.escuro || 0 });
   };
 
   let resolverFim;
@@ -213,6 +309,8 @@ export async function iniciarVR(api, { aoSair } = {}) {
     if (saindo) return;
     saindo = true;
     removeEventListener('keydown', tecla, true);
+    removeEventListener('keyup', tecla, true);
+    entrada.desligar();
     await sessao.finalizar();
     cabeca.parar();
     try { await lock?.release(); } catch {}
@@ -220,7 +318,7 @@ export async function iniciarVR(api, { aoSair } = {}) {
     camada.remove();
     marcador.replaceWith(palco.canvas);
     tela.remove();
-    html.classList.remove('cm-vr-ativo');
+    html.classList.remove('cm-vr-ativo', 'cm-vr-xr');
     S.hover = null;
     palco.externo = null;
     palco.ajustar();
@@ -231,17 +329,25 @@ export async function iniciarVR(api, { aoSair } = {}) {
     resolverFim();
   };
   sessao.aoTerminar(() => { if (!saindo) sair(); });
+  /* no VR, as teclas são do BNS VR Controller: nada chega aos atalhos do laboratório padrão
+     (Backspace = B não pode apagar átomos selecionados por baixo) */
   const tecla = (e) => {
-    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); sair(); }
-    else if (e.key === 'r' || e.key === 'R') { cabeca.recentrar(); avisar('Visão recentrada: para onde você olha agora é a frente.', 2500); }
+    if (e.key === 'Tab') return;
+    e.stopPropagation();
+    if (e.type !== 'keydown') return;
+    if (e.key === 'Escape') { e.preventDefault(); sair(); }
+    else if ((e.key === 'r' || e.key === 'R') && !e.repeat) { e.preventDefault(); recentrar(); }
+    else if (!e.ctrlKey && !e.metaKey && !e.altKey) e.preventDefault();
   };
   addEventListener('keydown', tecla, true);
+  addEventListener('keyup', tecla, true);
+  entrada.ligar(tela, { toqueVale: () => vr.modo === 'estereo' && cabeca.fonte !== 'arrastar' });
   camada.addEventListener('click', (e) => {
     const a = e.target.closest('[data-acao]')?.dataset.acao;
     if (a === 'sair') sair();
-    else if (a === 'recentrar') { cabeca.recentrar(); avisar('Visão recentrada: para onde você olha agora é a frente.', 2500); }
+    else if (a === 'recentrar') recentrar();
   });
-  vr.sair = sair;
+  vr.sair = sair; vr.recentrar = recentrar;
 
   if (modoPedido === 'estereo') await pedirTelaCheia();
   try { lock = await navigator.wakeLock?.request('screen'); } catch {}
@@ -255,6 +361,7 @@ export async function iniciarVR(api, { aoSair } = {}) {
     cabeca.recentrar();
     if (fonte === 'arrastar') avisar('Sem sensores de movimento: olhe em volta arrastando o dedo ou o mouse.', 7000);
   }
+  const g = entrada.idControleAtual();
+  anunciar('Bem-vindo ao laboratório VR', g ? 'Controle conectado. Joystick anda; @ troca o modo de andar.' : 'Olhe em volta. O ponto branco mostra o que está na mira.', 4000);
   return fim;
 }
-

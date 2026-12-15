@@ -45,6 +45,18 @@ void main(){
   o = c;
 }`;
 
+/* faixa escura nas bordas da visão (vinheta de conforto) e escurecimento total (teleporte) */
+const VEU_VS = `in vec2 aPos; uniform mat4 uViewProj; uniform vec3 uC; uniform vec3 uR; uniform vec3 uU; out vec2 vP;
+void main(){ vP = aPos; gl_Position = uViewProj * vec4(uC + uR * aPos.x + uU * aPos.y, 1.0); }`;
+const VEU_FS = `in vec2 vP; uniform float uForca; uniform float uCheio; out vec4 o;
+void main(){ float r = length(vP); float a = max(uCheio, smoothstep(0.17, 0.47, r) * uForca * 0.92); if (a < 0.004) discard; o = vec4(0.0, 0.0, 0.0, a); }`;
+/* anel deitado no piso: pontos de teleporte e destino na mira */
+const ANEL_FS = `in vec2 vP; uniform vec4 uCor; uniform float uMira; out vec4 o;
+void main(){ float d = length(vP), aa = fwidth(d) * 1.5;
+  float anel = smoothstep(0.78 - aa, 0.78 + aa, d) * (1.0 - smoothstep(0.92 - aa, 0.92 + aa, d));
+  float miolo = (1.0 - smoothstep(0.7 - aa, 0.7 + aa, d)) * (0.12 + 0.25 * uMira);
+  float a = max(anel, miolo) * uCor.a; if (a < 0.01) discard; o = vec4(uCor.rgb, a); }`;
+
 function cuboDados() {
   const pos = [], nor = [], idx = [];
   const faces = [[[1, 0, 0], [0, 1, 0], [0, 0, 1]], [[-1, 0, 0], [0, 1, 0], [0, 0, -1]], [[0, 1, 0], [0, 0, 1], [1, 0, 0]], [[0, -1, 0], [0, 0, -1], [1, 0, 0]], [[0, 0, 1], [0, 1, 0], [-1, 0, 0]], [[0, 0, -1], [0, 1, 0], [1, 0, 0]]];
@@ -67,6 +79,8 @@ export class CenaVR {
     this.cubo = E.geometry({ attributes: { aPos: { data: d.pos, size: 3 }, aNor: { data: d.nor, size: 3 } }, index: d.idx });
     this.pCaixa = E.program(CAIXA_VS, CAIXA_FS);
     this.pMira = E.program(MIRA_VS, MIRA_FS);
+    this.pVeu = E.program(VEU_VS, VEU_FS);
+    this.pAnel = E.program(VEU_VS, ANEL_FS);
     this.montarPecas();
   }
   /** depois de perder o contexto, o palco cria outro motor: refaz os recursos nele */
@@ -107,6 +121,18 @@ export class CenaVR {
     if (this.alturaMontada !== this.alturaMesa) this.montarPecas();
     const E = this.E;
     for (const p of this.pecas) E.draw(this.cubo, this.pCaixa, { uViewProj: olho.viewProj, uModel: p.model, uCor: p.cor, uLuz: this.luz, uCam: olho.pos, uGrade: p.grade }, { cull: 'back' });
+  }
+
+  /** anel no piso (raio em m); `mira` acende o miolo */
+  desenharAnel(olho, c, raio, cor, mira = false) {
+    this.E.draw(this.E.quad, this.pAnel, { uViewProj: olho.viewProj, uC: [c[0], 0.006, c[2]], uR: [raio, 0, 0], uU: [0, 0, raio], uCor: cor, uMira: mira ? 1 : 0 }, { blend: 'alpha', depthTest: true, depthWrite: false, cull: 'none' });
+  }
+  /** véu preso à cabeça: forca = vinheta nas bordas (0..1); cheio = escurecimento total (0..1) */
+  desenharVeu(olho, cabeca, { forca = 0, cheio = 0 }) {
+    if (forca < 0.004 && cheio < 0.004) return;
+    const d = 0.12, k = d * 2.2;
+    const c = [0, 1, 2].map((i) => olho.pos[i] + cabeca.fwd[i] * d);
+    this.E.draw(this.E.quad, this.pVeu, { uViewProj: olho.viewProj, uC: c, uR: cabeca.right.map((x) => x * k), uU: cabeca.up.map((x) => x * k), uForca: forca, uCheio: cheio }, { blend: 'alpha', depthTest: false, depthWrite: false, cull: 'none' });
   }
 
   /** ponto branco no centro da visão: desenhado no mundo, na distância do que está na mira, com tamanho angular fixo */
