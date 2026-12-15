@@ -2,7 +2,7 @@
    Cada controle de VR Box manda códigos diferentes. O aluno pressiona, um por vez, o botão que quer usar para
    cada ação; a tela mostra o que foi reconhecido. Dá para pular (a ação fica com o padrão), refazer e voltar.
    No fim, o mapa é salvo para aquele modelo de controle. */
-import { ACOES, DIRECOES, NOMES, FUNCOES, descrever, MAPA_PADRAO } from './entrada.js?v=construcao-20261215-2';
+import { ACOES, DIRECOES, NOMES, FUNCOES, descrever, MAPA_PADRAO } from './entrada.js?v=construcao-20261215-3';
 
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const PASSOS = [...ACOES, ...DIRECOES];
@@ -37,7 +37,7 @@ export function calibrar(entrada) {
       if (i < PASSOS.length) {
         const a = PASSOS[i], rec = escolhas[a];
         const dir = DIRECOES.includes(a);
-        caixa.innerHTML = `<div class="cmvr-prep-caixa">
+        const html = `<div class="cmvr-prep-caixa">
           <p class="cmvr-sobre">BNS VR Controller · passo ${i + 1} de ${PASSOS.length}</p>
           <h2 id="cmvr-calib-t">${dir ? `Empurre o ${esc(NOMES[a])}` : `Pressione o botão que você quer usar para <span class="cmvr-tecla">${esc(NOMES[a])}</span>`}</h2>
           <p class="cmvr-calib-funcao">${esc(FUNCOES[a])}</p>
@@ -49,13 +49,14 @@ export function calibrar(entrada) {
             <button type="button" class="cmvr-bt" data-c="pular">${dir ? 'Não tenho joystick' : 'Não tenho este botão'}</button>
             <button type="button" class="cmvr-bt" data-c="cancelar">Cancelar</button>
           </div></div>`;
+        caixa.innerHTML = html; // textos variáveis já passaram por esc(); o resto é constante deste arquivo
         if (!rec) esperar();
       } else {
         const linhas = PASSOS.map((a) => `<tr><th scope="row">${esc(NOMES[a])}</th><td>${escolhas[a] ? esc(descrever(escolhas[a])) : '<span class="cmvr-padrao">padrão</span>'}</td></tr>`).join('');
         const faltam = [];
         if (!escolhas.C || !escolhas.D) faltam.push('Sem C ou D: a tabela e o menu também abrem olhando para os botões na borda da mesa e segurando A.');
         if (DIRECOES.every((d) => !escolhas[d])) faltam.push('Sem joystick: ande pelo teleporte (olhe para o piso e segure A) ou pelos pontos marcados no chão.');
-        caixa.innerHTML = `<div class="cmvr-prep-caixa">
+        const html = `<div class="cmvr-prep-caixa">
           <p class="cmvr-sobre">BNS VR Controller · resumo</p>
           <h2 id="cmvr-calib-t">Seu controle ficou assim</h2>
           <table class="cmvr-calib-tab"><tbody>${linhas}</tbody></table>
@@ -67,6 +68,7 @@ export function calibrar(entrada) {
             <button type="button" class="cmvr-bt" data-c="restaurar">Restaurar o padrão</button>
             <button type="button" class="cmvr-bt" data-c="cancelar">Cancelar</button>
           </div></div>`;
+        caixa.innerHTML = html;
         caixa.querySelector('[data-c="salvar"]').focus({ preventScroll: true });
       }
     };

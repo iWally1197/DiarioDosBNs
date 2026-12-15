@@ -4,7 +4,7 @@
      viram o aluno de frente para a mesa.
    • Parado: nada se move (bom para usar sentado).
    O aluno nunca sai da sala nem entra na mesa. */
-import { MESA } from './cena.js?v=construcao-20261215-2';
+import { MESA } from './cena.js?v=construcao-20261215-3';
 
 export const LIMITES = { xMin: -2.9, xMax: 2.9, zMin: -3.1, zMax: 2.1 };
 export const FOLGA_MESA = 0.25;

@@ -110,3 +110,60 @@ export class Aviso {
   }
   pintar(olho) { if (this.eixos && this.alfa > 0.02) this.p.pintar(olho, { ...this.eixos, alfa: this.alfa }); }
 }
+
+/** Onde um raio acerta um painel retangular: u (0 = esquerda → 1) e v (0 = topo → 1), t = distância. */
+export function pontoNoPainel(raio, { c, direita, cima, metros }) {
+  const n = [direita[1] * cima[2] - direita[2] * cima[1], direita[2] * cima[0] - direita[0] * cima[2], direita[0] * cima[1] - direita[1] * cima[0]];
+  const den = raio.dir[0] * n[0] + raio.dir[1] * n[1] + raio.dir[2] * n[2];
+  if (Math.abs(den) < 1e-6) return null;
+  const t = ((c[0] - raio.origin[0]) * n[0] + (c[1] - raio.origin[1]) * n[1] + (c[2] - raio.origin[2]) * n[2]) / den;
+  if (t <= 0) return null;
+  const p = [0, 1, 2].map((i) => raio.origin[i] + raio.dir[i] * t - c[i]);
+  const x = p[0] * direita[0] + p[1] * direita[1] + p[2] * direita[2], y = p[0] * cima[0] + p[1] * cima[1] + p[2] * cima[2];
+  const u = x / metros[0] + 0.5, v = 0.5 - y / metros[1];
+  if (u < 0 || u > 1 || v < 0 || v > 1) return null;
+  return { u, v, t };
+}
+
+/** Painel com botões que se escolhem pelo olhar + A. `montar(ctx, W, H, estado)` desenha e devolve as regiões
+    [{ id, x, y, w, h }] em pixels; o painel redesenha quando o botão na mira muda. */
+export class PainelInterativo {
+  constructor(E, { px = [1024, 512], metros = [0.5, 0.25], montar }) {
+    this.p = new PainelTexto(E, { px, metros });
+    this.montar = montar; this.regioes = []; this.mira = null; this.dados = null;
+    this.aberto = false; this.c = [0, 0, 0]; this.direita = [1, 0, 0]; this.cima = [0, 1, 0];
+  }
+  recriar(E) { this.p.recriar(E); this.redesenhar(); }
+  get metros() { return this.p.metros; }
+  abrir(dados, onde) { this.dados = dados; this.aberto = true; this.mira = null; if (onde) Object.assign(this, onde); this.redesenhar(); }
+  fechar() { this.aberto = false; this.mira = null; }
+  redesenhar() { this.p.desenhar((ctx, W, H) => { this.regioes = this.montar(ctx, W, H, { dados: this.dados, mira: this.mira }) || []; }); }
+  /** região na mira (ou null); t = distância até o painel */
+  acertar(raio) {
+    if (!this.aberto) return null;
+    const a = pontoNoPainel(raio, { c: this.c, direita: this.direita, cima: this.cima, metros: this.metros });
+    if (!a) return null;
+    const x = a.u * this.p.px[0], y = a.v * this.p.px[1];
+    const r = this.regioes.find((g) => x >= g.x && x <= g.x + g.w && y >= g.y && y <= g.y + g.h && !g.desligado);
+    return { t: a.t, regiao: r?.id ?? null, painel: this };
+  }
+  marcarMira(id) { if (id !== this.mira) { this.mira = id; this.redesenhar(); } }
+  pintar(olho) { if (this.aberto) this.p.pintar(olho, { c: this.c, direita: this.direita, cima: this.cima }); }
+}
+
+/** botão desenhado num painel (estilo do site: latão no destaque) */
+export function botao(ctx, { x, y, w, h, texto, sub = '', mira = false, principal = false, perigo = false, desligado = false }) {
+  retanguloArredondado(ctx, x, y, w, h, Math.min(26, h / 3));
+  ctx.fillStyle = mira ? 'rgba(227, 182, 94, 0.95)' : principal ? 'rgba(236, 232, 223, 0.16)' : 'rgba(255, 255, 255, 0.06)';
+  ctx.fill();
+  ctx.lineWidth = mira ? 6 : 3;
+  ctx.strokeStyle = perigo ? '#e86a6a' : mira ? '#ffe7b0' : principal ? CORES.latao : 'rgba(236, 232, 223, 0.35)';
+  ctx.stroke();
+  ctx.globalAlpha = desligado ? 0.4 : 1;
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = mira ? '#1a1406' : perigo ? '#ff9c9c' : CORES.texto;
+  ctx.font = `700 ${Math.round(h * (sub ? 0.32 : 0.4))}px ${FONTE}`;
+  ctx.fillText(texto, x + 28, y + (sub ? h * 0.36 : h / 2), w - 50);
+  if (sub) { ctx.fillStyle = mira ? '#3a2c08' : CORES.suave; ctx.font = `500 ${Math.round(h * 0.22)}px ${FONTE}`; ctx.fillText(sub, x + 28, y + h * 0.72, w - 50); }
+  ctx.globalAlpha = 1;
+}

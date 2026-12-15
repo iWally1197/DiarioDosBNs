@@ -217,3 +217,35 @@ test('toque rápido (apertou e soltou antes do quadro) não se perde', () => {
   s = e.atualizar();
   assert.ok(s.subiu.has('A') && !s.segurando.has('A'), 'e subiu no quadro seguinte');
 });
+
+/* ---------- tabela periódica sobre a mesa ---------- */
+import { LayoutTabela } from './tabela.js';
+import { pontoNoPainel } from './painel.js';
+
+test('tabela na mesa: os 118 elementos em casas próprias, na disposição tradicional', () => {
+  const L = new LayoutTabela();
+  const vistos = new Set();
+  for (let z = 1; z <= 118; z++) {
+    const r = L.retangulo(z);
+    const k = `${r.x.toFixed(3)},${r.y.toFixed(3)}`;
+    assert.ok(!vistos.has(k), `casa repetida para Z=${z}`);
+    vistos.add(k);
+  }
+  const H = L.retangulo(1), He = L.retangulo(2), O = L.retangulo(8), La = L.retangulo(57), Ac = L.retangulo(89), Og = L.retangulo(118);
+  assert.ok(Math.abs(H.y - He.y) < 1e-9 && He.x > H.x, 'H e He na primeira linha, He na coluna 18');
+  assert.ok(Math.abs(Og.x - He.x) < 1e-9, 'Og abaixo do He (grupo 18)');
+  assert.ok(La.y > Og.y && Ac.y > La.y, 'lantanídeos e actinídeos em linhas separadas, embaixo');
+  // acertar: centro da casa e a fresta entre casas (área ampliada) dão o elemento; um vazio grande, nada
+  assert.equal(L.elementoEm(O.x + O.w / 2, O.y + O.h / 2), 8);
+  assert.equal(L.elementoEm(O.x + O.w + (L.passo - O.w) * 0.4, O.y + O.h / 2), 8, 'fresta conta para a casa mais próxima');
+  assert.equal(L.elementoEm(H.x + 5 * L.passo, H.y + H.h / 2), null, 'vazio entre H e He');
+  assert.equal(L.elementoEm(-1, -1), null);
+});
+
+test('acerto num painel: raio → coordenadas do painel', () => {
+  const p = { c: [0, 1, -1], direita: [1, 0, 0], cima: [0, 1, 0], metros: [0.4, 0.2] };
+  const a = pontoNoPainel({ origin: [0.1, 1.05, 0], dir: [0, 0, -1] }, p);
+  assert.ok(Math.abs(a.u - 0.75) < 1e-9 && Math.abs(a.v - 0.25) < 1e-9 && Math.abs(a.t - 1) < 1e-9, JSON.stringify(a));
+  assert.equal(pontoNoPainel({ origin: [0.3, 1, 0], dir: [0, 0, -1] }, p), null, 'fora do painel');
+  assert.equal(pontoNoPainel({ origin: [0, 1, 0], dir: [0, 0, 1] }, p), null, 'atrás de quem olha');
+});
