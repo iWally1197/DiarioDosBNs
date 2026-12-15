@@ -1,23 +1,23 @@
 /* Diário dos BNs — Laboratório de Construção Molecular 3D: controlador da página.
    Liga a tabela periódica, a bancada (estado químico), o palco 3D e o painel. A química fica em ./quimica/,
    o desenho em ./render/ e as partes da interface em ./ui/. */
-import { Bancada, rotEixo, multR, aplicarR } from './quimica/bancada.js?v=construcao-20261215-3';
-import { analisarBancada } from './quimica/analise.js?v=construcao-20261215-3';
-import { opcoesLigacao, podeFormarMetal } from './quimica/regras.js?v=construcao-20261215-3';
-import { Geometria, posicoesIniciais, raioBola, vet as v } from './quimica/geometria.js?v=construcao-20261215-3';
-import { dipolos, cargasParciais } from './quimica/polaridade.js?v=construcao-20261215-3';
-import { interacoes } from './quimica/intermolecular.js?v=construcao-20261215-3';
-import { sitiosMetal, cristalIonico, tipoCristal } from './quimica/cristais.js?v=construcao-20261215-3';
-import { MOLECULAS, IONICOS, lerSpec, molecula, supCarga } from './quimica/biblioteca.js?v=construcao-20261215-3';
-import { byZ, zOf, cor, corHex, raioVdW, raioIonico, raioMetalico, raioAtomico, estruturaMetal, cargaIonPadrao, eletronsDeslocalizados, comprimentoLigacao, en } from './quimica/dados.js?v=construcao-20261215-3';
-import { Palco } from './render/palco.js?v=construcao-20261215-3';
+import { Bancada, rotEixo, multR, aplicarR } from './quimica/bancada.js?v=construcao-20261215-4';
+import { analisarBancada } from './quimica/analise.js?v=construcao-20261215-4';
+import { opcoesLigacao, podeFormarMetal } from './quimica/regras.js?v=construcao-20261215-4';
+import { Geometria, posicoesIniciais, raioBola, vet as v } from './quimica/geometria.js?v=construcao-20261215-4';
+import { dipolos, cargasParciais } from './quimica/polaridade.js?v=construcao-20261215-4';
+import { interacoes } from './quimica/intermolecular.js?v=construcao-20261215-4';
+import { sitiosMetal, cristalIonico, tipoCristal } from './quimica/cristais.js?v=construcao-20261215-4';
+import { MOLECULAS, IONICOS, lerSpec, molecula, supCarga } from './quimica/biblioteca.js?v=construcao-20261215-4';
+import { byZ, zOf, cor, corHex, raioVdW, raioIonico, raioMetalico, raioAtomico, estruturaMetal, cargaIonPadrao, eletronsDeslocalizados, comprimentoLigacao, en } from './quimica/dados.js?v=construcao-20261215-4';
+import { Palco } from './render/palco.js?v=construcao-20261215-4';
 import { ControleQualidade } from '../laboratorio-3d/qualidade.js?v=lab3d-20261209-2';
-import { TabelaLateral } from './ui/tabela.js?v=construcao-20261215-3';
-import { painelAtomo, painelLigacao, painelEstrutura, painelForcas, painelGeral, painelExperimento } from './ui/painel.js?v=construcao-20261215-3';
-import { svgEstrutural } from './ui/estrutural.js?v=construcao-20261215-3';
-import { EXPERIMENTOS, experimento } from './ui/experimentos.js?v=construcao-20261215-3';
-import { painelRessonancia, LEGENDAS } from './ui/ressonancia.js?v=construcao-20261215-3';
-import { ligarModalidade } from './vr/escolha.js?v=construcao-20261215-3';
+import { TabelaLateral } from './ui/tabela.js?v=construcao-20261215-4';
+import { painelAtomo, painelLigacao, painelEstrutura, painelForcas, painelGeral, painelExperimento } from './ui/painel.js?v=construcao-20261215-4';
+import { svgEstrutural } from './ui/estrutural.js?v=construcao-20261215-4';
+import { EXPERIMENTOS, experimento } from './ui/experimentos.js?v=construcao-20261215-4';
+import { painelRessonancia, LEGENDAS } from './ui/ressonancia.js?v=construcao-20261215-4';
+import { ligarModalidade } from './vr/escolha.js?v=construcao-20261215-4';
 
 const $ = (s) => document.querySelector(s);
 const Y0 = 1.8; // altura do plano onde os átomos são colocados (Å acima da bancada)
@@ -1510,7 +1510,10 @@ const api = {
   opcoesLigacao: (ia, ib) => opcoesLigacao(b, ia, ib, analisar()), aplicarOpcao, fecharPopover,
   iniciarArraste, moverArraste, moverArrastePara, fimArraste,
   excluir, desfazer, refazer, limpar, duplicar, separar, inserirExemplo, definirModo, toast,
-  resumo: window.__cm.resumo, selecionar: window.__cm.selecionar
+  resumo: window.__cm.resumo, selecionar: window.__cm.selecionar,
+  /* o mesmo clique do mouse/toque na bancada (selecionar; dois átomos seguidos abrem a janela de ligação) */
+  clicar: (alvo) => clique(alvo, { shift: false, mod: false }),
+  popover: () => (pop.hidden ? null : popAtual)
 };
 window.__cm.api = api;
 ligarModalidade(api);

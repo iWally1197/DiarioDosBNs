@@ -145,59 +145,53 @@ test('BNS VR Controller: borda de pressionar/soltar, remapeamento salvo e captur
 });
 
 /* ---------- deslocamento ---------- */
-import { Locomocao, limitar, LIMITES, PONTOS } from './locomocao.js';
-import { MESA } from './cena.js';
+import { Locomocao, limitar, LIMITE } from './locomocao.js';
 
-test('limites: não sai da sala e não entra na mesa', () => {
-  const p = limitar([10, 0, -10]);
-  assert.equal(p[0], LIMITES.xMax); assert.equal(p[2], LIMITES.zMin);
-  // dentro da mesa (com folga): empurra para o lado mais próximo
-  const q = limitar([0, 0, MESA.z + MESA.profundidade / 2 + 0.1]);
-  assert.ok(Math.abs(q[2] - (MESA.z + MESA.profundidade / 2 + 0.25)) < 1e-9, `${q}`);
-  const r = limitar([MESA.largura / 2 + 0.1, 0, MESA.z]);
-  assert.ok(Math.abs(r[0] - (MESA.largura / 2 + 0.25)) < 1e-9, `${r}`);
-  assert.deepEqual(limitar([0, 0, 0]), [0, 0, 0]);
+test('limites: o aluno fica sobre a grade da bancada (círculo)', () => {
+  const L = { centro: [0, 0, -3], raio: 5 };
+  const p = limitar([10, 0, -3], L);
+  assert.ok(Math.abs(p[0] - 5) < 1e-9 && Math.abs(p[2] + 3) < 1e-9);
+  assert.deepEqual(limitar([1, 0, -2], L), [1, 0, -2]);
+  assert.ok(LIMITE.raio > 0);
 });
 
-test('joystick: anda na direção do olhar no plano, acelera suave e para na mesa', () => {
+test('joystick: anda na direção do olhar no plano, acelera suave, freia rápido e para na borda', () => {
   const corpo = { pos: [0, 0, 0], rumo: 0 };
-  const L = new Locomocao(corpo, { velocidade: 1 });
-  const cab = { fwd: [0, -0.6, -0.8] }; // olhando para a mesa, inclinado para baixo
+  const lim = { centro: [0, 0, -3], raio: 4 };
+  const L = new Locomocao(corpo, { velocidade: 1, limite: lim });
+  const cab = { fwd: [0, -0.6, -0.8] }; // olhando para a frente e para baixo
   L.passo(0.05, [0, 1], cab);
   const v1 = Math.hypot(...L.vel);
   assert.ok(v1 > 0 && v1 < 0.5, `começa devagar (${v1})`);
-  for (let i = 0; i < 100; i++) L.passo(0.05, [0, 1], cab);
+  for (let i = 0; i < 300; i++) L.passo(0.05, [0, 1], cab);
   assert.ok(Math.abs(corpo.pos[0]) < 1e-9 && corpo.pos[1] === 0);
-  assert.ok(Math.abs(corpo.pos[2] - (MESA.z + MESA.profundidade / 2 + 0.25)) < 1e-6, `parou na borda da mesa: ${corpo.pos}`);
-  // passo lateral para a direita (eixo x positivo quando olha para −z)
-  const c2 = { pos: [0, 0, 1], rumo: 0 }, L2 = new Locomocao(c2, { velocidade: 2 });
+  assert.ok(Math.abs(corpo.pos[2] - (-7)) < 1e-6, `parou na borda da grade: ${corpo.pos}`);
+  // solta o joystick: para em menos de meio segundo
+  const c2 = { pos: [0, 0, 0], rumo: 0 }, L2 = new Locomocao(c2, { velocidade: 1, limite: lim });
   for (let i = 0; i < 20; i++) L2.passo(0.05, [1, 0], { fwd: [0, 0, -1] });
-  assert.ok(c2.pos[0] > 0.8 && Math.abs(c2.pos[2] - 1) < 1e-9);
+  assert.ok(c2.pos[0] > 0.6 && Math.abs(c2.pos[2]) < 1e-9, 'passo lateral para a direita');
+  let n = 0; while (L2.passo(0.05, [0, 0], { fwd: [0, 0, -1] }) > 0 && n < 50) n++;
+  assert.ok(n <= 10, `freou em ${n} quadros`);
   // parado não anda
   const c3 = { pos: [0, 0, 1], rumo: 0 }, L3 = new Locomocao(c3, { modo: 'parado' });
   L3.passo(0.5, [0, 1], { fwd: [0, 0, -1] });
   assert.deepEqual(c3.pos, [0, 0, 1]);
 });
 
-test('@ alterna contínuo → teleporte → parado; teleporte pelo olhar', () => {
+test('@ alterna contínuo → teleporte → parado; teleporte pelo olhar na grade', () => {
   const corpo = { pos: [0, 0, 0], rumo: 0 };
-  const L = new Locomocao(corpo);
+  const L = new Locomocao(corpo, { limite: { centro: [0, 0, -3], raio: 6 } });
   assert.equal(L.modo, 'continuo');
   assert.equal(L.alternarModo(), 'teleporte');
   assert.equal(L.alternarModo(), 'parado');
+  assert.equal(L.alvoTeleporte({ origin: [0, 1.6, 0], dir: [0, -Math.SQRT1_2, -Math.SQRT1_2] }), null, 'parado não teleporta');
   assert.equal(L.alternarModo(), 'continuo');
-  // olhar para o piso à esquerda
   const a = L.alvoTeleporte({ origin: [0, 1.6, 0], dir: [-Math.SQRT1_2, -Math.SQRT1_2, 0] });
   assert.ok(a && Math.abs(a.p[0] + 1.6) < 1e-9 && a.p[1] === 0);
-  // perto de um ponto fixo, encaixa nele e vira para a mesa
-  const pf = PONTOS.find((x) => x.id === 'esquerda');
-  const b = L.alvoTeleporte({ origin: [0, 1.6, 0], dir: [pf.p[0] + 0.2, -1.6, pf.p[2]].map((x, _, v) => x / Math.hypot(...v)) });
-  assert.equal(b.ponto?.id, 'esquerda');
-  // o piso embaixo da mesa não vale
-  assert.equal(L.alvoTeleporte({ origin: [0, 1.6, 0], dir: [0, -1.6, MESA.z].map((x, _, v) => x / Math.hypot(...v)) }), null);
-  L.teleportar(b.p, b.ponto.rumo, 0);
-  assert.deepEqual(corpo.pos, pf.p);
-  assert.ok(Math.abs(corpo.rumo - pf.rumo) < 1e-9);
+  assert.equal(L.alvoTeleporte({ origin: [0, 1.6, 0], dir: [0, 0.1, -1] }), null, 'olhando para cima: nada');
+  assert.equal(L.alvoTeleporte({ origin: [0, 1.6, 0], dir: [0, -0.1, -1].map((x, _, v) => x / Math.hypot(...v)) }), null, 'fora da grade');
+  L.teleportar(a.p);
+  assert.deepEqual(corpo.pos, a.p);
 });
 
 test('painel voltado para quem olha: direita horizontal e cima perpendicular', async () => {

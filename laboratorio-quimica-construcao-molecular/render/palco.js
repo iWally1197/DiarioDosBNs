@@ -343,6 +343,11 @@ export class Palco {
     const r = this.contexto(this.cam.viewProj, pos);
     return this.preparar(st, r, dt);
   }
+  /** a grade da bancada (o "chão" do espaço digital), com a câmera de um olho do VR */
+  pintarPiso(viewProjBancada, olhoBancada) {
+    if (!this.ok || this.perdido) return;
+    this.E.draw(this.pisoGeo, this.Pp.piso, { uViewProj: viewProjBancada, uCam: olhoBancada, uBg: BG, uS: 60 }, { cull: 'none', depthWrite: true });
+  }
   pintarOlho(viewProjBancada, olhoBancada) {
     if (!this.ok || this.perdido || !this.ultimo || !this.r) return;
     this.pintar(this.contexto(viewProjBancada, olhoBancada), this.ultimo);

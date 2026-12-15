@@ -65,3 +65,15 @@ O aluno coloca o celular num VR Box, segura um controle Bluetooth, entra no labo
 ## Deixado para quem implementa
 
 Tamanhos finos (textos, casas, mira), cores do ambiente (sistema de design "Caderno de Campo"), valores padrão de distorção, ordem exata dos itens dos painéis.
+
+## Revisão de 15/12/2026 — arquitetura visual (substitui sala, mesa e tabela sobre a mesa)
+
+O proprietário rejeitou a sala física (bancada, paredes, teto, piso). Tudo o que acima fala de "mesa", "tampo", "sala" ou "tabela sobre a mesa" deixa de valer. A regra agora:
+
+- **O VR é o laboratório digital do computador em escala gigante.** Fundo escuro do palco, grade do palco como chão, moléculas à frente em 0,4 m por Å (ajustável 0,15–0,8). Nenhum móvel de laboratório convencional.
+- **A interface é a do computador, espelhada do DOM** (`vr/espelho.js`, `vr/plataforma.js`): barra superior, doca à esquerda, painel da categoria, ferramentas à direita, menus de Exemplos/Experimentos e a janela de ligação `#cm-pop`. Cada região desenhada aponta para o elemento real; A chama `.click()` nele. Não se escreve lógica de interface nova no VR.
+- **Tabela periódica** = o painel Elementos (Mais usados + tabela completa), no tema claro do laboratório; C abre/fecha.
+- **Transporte**: A segurado numa casa leva o átomo; soltar chama `colocarAtomo`; a escolha de ligação é a mesma janela `#cm-pop` do computador (R1 = mais adequada).
+- **Clique num átomo** = `api.clicar` (o mesmo clique do ponteiro); segurar = arraste com a ferramenta ativa.
+- **Deslocamento**: joystick num círculo ao redor das moléculas; teleporte em qualquer ponto da grade.
+- **Painéis presos ao corpo** do aluno (não à cabeça); D oculta/mostra.

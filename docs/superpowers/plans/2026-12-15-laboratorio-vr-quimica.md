@@ -145,3 +145,16 @@ Pasta `laboratorio-quimica-construcao-molecular/`:
 ## Etapa 5 — verificação e relatório
 
 - Tarefa 14: roteiro Playwright completo (os 15 itens do pedido), WebXR com sessão simulada, medição de quadros por segundo, auditoria; relatório técnico (arquivos, arquitetura, aparelhos testados, limites, pendências).
+
+## Correção de arquitetura (15/12/2026, versão `construcao-20261215-4`)
+
+Feita após a Etapa 3, a pedido do proprietário (ver a revisão no fim do design). Tarefas executadas:
+
+- [x] `vr/cena.js`: remover sala, mesa, área e pontos fixos; manter céu, anel, véu e mira.
+- [x] `render/palco.js`: `pintarPiso` (a grade do palco no VR).
+- [x] `vr/espelho.js`: renderizador do DOM em Canvas 2D com regiões clicáveis.
+- [x] `vr/plataforma.js`: barra, doca, painel da categoria, ferramentas, menus, `#cm-pop`, aviso de geometria, vista 2D, resultado.
+- [x] `vr/tabela.js`, `vr/interacao.js`, `vr/rotulos.js`, `vr/locomocao.js` reescritos sobre a `api` do laboratório (`clicar`, `popover`).
+- [x] Verificação no navegador (50/50), comparação visual computador × VR, suíte e segurança.
+
+As Etapas 4 e 5 seguem sobre esta base (não sobre a mesa).
