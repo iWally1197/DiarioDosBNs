@@ -8,7 +8,7 @@ import { EXPERIMENTOS } from './ui/experimentos.js';
 import { MOLECULAS } from './quimica/biblioteca.js';
 
 const read = (p) => readFile(new URL(p, import.meta.url), 'utf8');
-const VERSION = 'construcao-20261211-2';
+const VERSION = 'construcao-20261215-1';
 
 test('as duas cópias da página são iguais e carregam o laboratório com a mesma versão', async () => {
   const a = await read('./index.html'), b = await read('../laboratorio-quimica-construcao-molecular.html');
@@ -42,7 +42,7 @@ test('todos os seletores por ID usados pela interface existem na página', async
 });
 
 test('importações internas com a mesma versão', async () => {
-  const pastas = ['quimica', 'render', 'ui'];
+  const pastas = ['quimica', 'render', 'ui', 'vr'];
   const arquivos = ['laboratorio.js'];
   for (const p of pastas) for (const f of await readdir(new URL(`./${p}/`, import.meta.url))) if (f.endsWith('.js')) arquivos.push(`${p}/${f}`);
   for (const f of arquivos) {
@@ -114,4 +114,19 @@ test('barra de ferramentas de construção: os 9 comandos, com nome acessível e
   for (const s of ['data-arrasto="estrutura"', 'data-arrasto="atomo"', 'data-arrasto="girar"', 'id="cm-desfazer"', 'id="cm-refazer"', 'id="cm-duplicar"', 'id="cm-separar"', 'id="cm-excluir"', 'id="cm-limpar"']) assert.ok(barra.includes(s), s);
   assert.equal((barra.match(/aria-label="/g) || []).length, 9 + 5); // 9 botões + barra + 4 grupos
   assert.equal((barra.match(/data-dica="/g) || []).length, 9);
+});
+
+test('modalidade: botão no topo, estilos do VR e módulo VR carregado só sob demanda', async () => {
+  const html = await read('./index.html');
+  assert.match(html, new RegExp(`vr/vr\\.css\\?v=${VERSION}`));
+  assert.doesNotMatch(html, /id="cm-modalidade"/, 'o botão nasce pelo módulo, ao lado de "Ver tutorial", sem tirar altura da bancada');
+  const lab = await read('./laboratorio.js');
+  assert.match(lab, /import \{ ligarModalidade \} from '\.\/vr\/escolha\.js/);
+  assert.doesNotMatch(lab, /from '\.\/vr\/vr\.js/, 'o modo VR não pode pesar no laboratório padrão');
+  const escolha = await read('./vr/escolha.js');
+  assert.match(escolha, /import\(`\.\/vr\.js\?v=\$\{VERSAO\}`\)/);
+  assert.match(escolha, new RegExp(`const VERSAO = '${VERSION}'`));
+  assert.match(escolha, /sessionStorage/);
+  assert.doesNotMatch(escolha, /localStorage/, 'a escolha vale só para a visita');
+  assert.match(escolha, /nav2-migalhas/);
 });

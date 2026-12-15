@@ -248,12 +248,12 @@ export class Palco {
     return { x: r.left + (c.x * 0.5 + 0.5) * r.width, y: r.top + (0.5 - c.y * 0.5) * r.height, atras: c.behind || c.z > 1 || c.z < -1, z: c.z };
   }
   /* o que está sob o cursor: átomo, ligação ou nada */
-  escolher(x, y, toque = false) {
+  escolher(x, y, toque = false) { return this.escolherRaio(this.raio(x, y), toque ? 0.22 : 0.06, toque); }
+  /* mesmo teste a partir de um raio qualquer (a mira do modo VR); tol = folga em Å ao redor de cada átomo */
+  escolherRaio(ray, tol = 0.06, toque = tol > 0.1) {
     const st = this.ultimo;
     if (!st) return null;
-    const ray = this.raio(x, y);
     let melhor = null;
-    const tol = toque ? 0.22 : 0.06;
     for (const [id, vv] of this.vis) {
       if (!st.b.atomo(id)) continue;
       const oc = v3.sub(ray.origin, vv.p);
@@ -282,8 +282,14 @@ export class Palco {
   emTransferencia(id) { return this.efeitos.some((e) => e.tipo === 'transf' && (e.para === id || e.de === id) && e.t < e.dur); }
 
   /* ---------- laço ---------- */
-  kick() { if (!this.raf && this.ok && !document.hidden) { this.t0 = performance.now(); this.raf = requestAnimationFrame(this.loop); } }
+  /* externo: quando outro laço (o modo VR) desenha a cena, ele recebe os pedidos de novo quadro */
+  kick() {
+    if (this.externo) { this.externo.kick?.(); return; }
+    if (!this.raf && this.ok && !document.hidden) { this.t0 = performance.now(); this.raf = requestAnimationFrame(this.loop); }
+  }
+  pararLaco() { if (this.raf) cancelAnimationFrame(this.raf); this.raf = 0; }
   loop(t) {
+    if (this.externo) { this.raf = 0; return; }
     this.raf = 0;
     if (this.q?.esperar(t)) { this.raf = requestAnimationFrame(this.loop); return; } // Baixo: no máximo 30 quadros por segundo
     const dt = Math.min(0.05, Math.max(0, (t - this.t0) / 1000));
@@ -313,16 +319,44 @@ export class Palco {
       common: { uViewProj: this.cam.viewProj, uCam: this.cam.position, uL1: this.L1, uL2: this.L2, uFade: 1, uBg: BG }
     };
     E.draw(this.pisoGeo, this.Pp.piso, { uViewProj: this.cam.viewProj, uCam: this.cam.position, uBg: BG, uS: 60 }, { cull: 'none', depthWrite: true });
-    const animando = this.montar(st, r, dt);
+    const animando = this.preparar(st, r, dt);
+    this.pintar(r, st);
     this.colocarRotulos(st);
     return animando;
   }
 
-  /* monta e desenha a cena */
-  montar(st, r, dt) {
+  /* ---------- quadro conduzido de fora (modo VR) ----------
+     A câmera é a cabeça, em coordenadas da bancada (Å). A cena é montada uma vez por quadro
+     e pintada uma vez por olho com pintarOlho. */
+  quadroExterno(st, dt, { pos, fwd, up, larguraLinha = 0.012 }) {
+    if (!this.ok || this.perdido || !st) return false;
+    this.ultimo = st;
+    const c = this.cam;
+    c.position = [...pos]; c.target = v3.add(pos, fwd); c.up = up;
+    c.aspect = 1; c.near = 0.05; c.far = 400;
+    c.update();
+    this.fwd = v3.norm(fwd);
+    this.right = v3.norm(v3.cross(this.fwd, up)); this.up = v3.cross(this.right, this.fwd);
+    this.L1 = v3.norm(v3.add(v3.add(v3.scale(this.right, -0.5), v3.scale(this.up, 0.85)), v3.scale(this.fwd, -0.55)));
+    this.L2 = v3.norm(v3.add(v3.add(v3.scale(this.right, 0.6), v3.scale(this.up, -0.1)), v3.scale(this.fwd, 0.8)));
+    this.larguraLinha = larguraLinha;
+    const r = this.contexto(this.cam.viewProj, pos);
+    return this.preparar(st, r, dt);
+  }
+  pintarOlho(viewProjBancada, olhoBancada) {
+    if (!this.ok || this.perdido || !this.ultimo || !this.r) return;
+    this.pintar(this.contexto(viewProjBancada, olhoBancada), this.ultimo);
+  }
+  contexto(viewProj, camPos) {
+    return { E: this.E, P: this.P, camPos, right: this.right, up: this.up, common: { uViewProj: viewProj, uCam: camPos, uL1: this.L1, uL2: this.L2, uFade: 1, uBg: BG } };
+  }
+
+  /* monta a cena: preenche os conjuntos instanciados (nada é desenhado aqui) */
+  preparar(st, r, dt) {
     const { b } = st;
-    const I = m4.identity();
+    this.r = r;
     const esf = b.atomos.size > 220 ? this.esfLeve : this.esf;
+    this.esfAtual = esf;
     esf.clear(); this.cil.clear(); this.sombras.clear(); this.brilho.clear(); this.sinais.clear(); this.pontos.clear(); this.fita.begin();
     let animando = false;
     if (st.mostrarEletrons) this.avancarEletrons(b, dt);
@@ -427,17 +461,21 @@ export class Palco {
     if (st.marquee) animando = true;
     // efeitos temporários
     animando = this.desenharEfeitos(dt) || animando;
-    // desenho: sombras, opacos, brilhos, faixas
+    if (st.animacaoContinua) animando = true;
+    return animando;
+  }
+
+  /* desenha o que preparar montou: sombras, opacos, brilhos, faixas (pode ser chamado uma vez por olho) */
+  pintar(r, st) {
+    const I = m4.identity();
     this.sombras.draw(r);
-    esf.draw(r, I, { gloss: 0.62 });
+    this.esfAtual.draw(r, I, { gloss: 0.62 });
     this.cil.draw(r, 0.5);
     if (st.modo === 'polaridade' && st.nuvens) this.nuvens(st, r);
     this.fita.draw(r, { additive: false });
     this.brilho.draw(r, I, { additive: true });
     this.pontos.draw(r, I, { additive: true });
     this.sinais.draw(r, I, { additive: false });
-    if (st.animacaoContinua) animando = true;
-    return animando;
   }
 
   /* Ressonância (didática): a ligação σ fica sempre igual; o segundo bastão (π) é desenhado do lado de dentro
@@ -525,7 +563,7 @@ export class Palco {
   /* círculo fino voltado para a câmera (seleção) — largura constante na tela */
   circulo(c, R, cor) {
     const pts = [], cols = [];
-    const w = this.orb.dist * 0.00095;
+    const w = this.externo ? this.larguraLinha : this.orb.dist * 0.00095;
     for (let k = 0; k <= 40; k++) { const a = k / 40 * Math.PI * 2; pts.push(v3.add(c, v3.add(v3.scale(this.right, Math.cos(a) * R), v3.scale(this.up, Math.sin(a) * R)))); cols.push(cor); }
     this.fita.line({ camPos: this.cam.position }, pts, cols, w);
   }
