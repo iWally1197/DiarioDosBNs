@@ -133,3 +133,121 @@ test('solubilidade em água (regras de solubilidade)', () => {
   assert.equal(solubilidade('K', 'OH'), 'soluvel');
   assert.equal(solubilidade('Pb', 'I'), 'insoluvel');
 });
+
+/* ---------- Task 3: motor de reações ---------- */
+import { CATEGORIAS, reagir, tipoPorId } from './reacoes.js';
+
+const R = (tipo, ...fs) => reagir(tipo, fs.map((f) => reconhecer(f)));
+const prods = (r) => r.produtos.map((p) => p.sub.chave).sort();
+const ch = (...fs) => fs.map((f) => reconhecer(f).sub.chave).sort();
+
+test('categorias: 6 categorias e 20 tipos', () => {
+  assert.equal(CATEGORIAS.length, 6);
+  assert.equal(CATEGORIAS.reduce((s, c) => s + c.tipos.length, 0), 20);
+  assert.equal(tipoPorId('neutralizacao').categoria, 'D');
+});
+
+test('combinação', () => {
+  const agua = R('sintese', 'H2', 'O2');
+  assert.equal(agua.status, 'conhecida');
+  assert.deepEqual(prods(agua), ch('H2O'));
+  const nh3 = R('sintese', 'N2', 'H2');
+  assert.equal(nh3.status, 'condicional');
+  assert.deepEqual(prods(nh3), ch('NH3'));
+  assert.match(nh3.condicoes.join(' '), /catalisador/);
+  assert.deepEqual(prods(R('sintese', 'C', 'O2')), ch('CO2'));
+  assert.deepEqual(prods(R('simples', 'Na', 'Cl2')), ch('NaCl'));
+  assert.deepEqual(prods(R('sintese', 'CaO', 'CO2')), ch('CaCO3'));
+  assert.equal(R('binarios', 'CaO', 'CO2').status, 'incompativel');
+  assert.equal(R('simples', 'CaO', 'H2O').status, 'incompativel');
+  assert.equal(R('sintese', 'Au', 'O2').status, 'nao-ocorre');
+});
+
+test('decomposição', () => {
+  const cal = R('termica', 'CaCO3');
+  assert.deepEqual(prods(cal), ch('CaO', 'CO2'));
+  assert.ok(cal.condicoes.length);
+  assert.deepEqual(prods(R('eletrolitica', 'H2O')), ch('H2', 'O2'));
+  assert.deepEqual(prods(R('eletrolitica', 'NaCl')), ch('Na', 'Cl2'));
+  assert.deepEqual(prods(R('eletrolitica', 'NaCl', 'H2O')), ch('NaOH', 'H2', 'Cl2'));
+  assert.deepEqual(prods(R('fotolise', 'AgCl')), ch('Ag', 'Cl2'));
+  assert.equal(R('termica', 'Na2CO3').status, 'nao-ocorre');
+  assert.equal(R('termica', 'CaCO3', 'H2O').status, 'incompativel');
+});
+
+test('deslocamento (simples troca)', () => {
+  const zn = R('hidrogenio', 'Zn', 'HCl');
+  assert.deepEqual(prods(zn), ch('ZnCl2', 'H2'));
+  const cu = R('hidrogenio', 'Cu', 'HCl');
+  assert.equal(cu.status, 'nao-ocorre');
+  assert.match(cu.motivo, /reativ/);
+  assert.deepEqual(prods(R('metais', 'Zn', 'CuSO4')), ch('ZnSO4', 'Cu'));
+  assert.equal(R('metais', 'Ag', 'CuSO4').status, 'nao-ocorre');
+  assert.deepEqual(prods(R('metais', 'Fe', 'CuSO4')), ch('FeSO4', 'Cu'));
+  assert.deepEqual(prods(R('halogenios', 'Cl2', 'KBr')), ch('KCl', 'Br2'));
+  assert.equal(R('halogenios', 'I2', 'KCl').status, 'nao-ocorre');
+  assert.deepEqual(prods(R('ametais', 'Cl2', 'Na2S')), ch('NaCl', 'S'));
+  assert.deepEqual(prods(R('hidrogenio', 'Na', 'H2O')), ch('NaOH', 'H2'));
+});
+
+test('dupla troca', () => {
+  const n = R('neutralizacao', 'HCl', 'NaOH');
+  assert.deepEqual(prods(n), ch('NaCl', 'H2O'));
+  assert.deepEqual(prods(R('neutralizacao', 'H2SO4', 'Ca(OH)2')), ch('CaSO4', 'H2O'));
+  const p = R('precipitacao', 'AgNO3', 'NaCl');
+  assert.deepEqual(prods(p), ch('AgCl', 'NaNO3'));
+  assert.equal(p.produtos.find((x) => x.sub.formula === 'AgCl').estado, 's');
+  assert.equal(R('precipitacao', 'NaCl', 'KNO3').status, 'nao-ocorre');
+  const g = R('gases', 'Na2CO3', 'HCl');
+  assert.deepEqual(prods(g), ch('NaCl', 'H2O', 'CO2'));
+  assert.equal(g.produtos.find((x) => x.sub.formula === 'CO₂').estado, 'g');
+  assert.deepEqual(prods(R('gases', 'NH4Cl', 'NaOH')), ch('NaCl', 'NH3', 'H2O'));
+  assert.deepEqual(prods(R('troca-ionica', 'BaCl2', 'Na2SO4')), ch('BaSO4', 'NaCl'));
+  assert.equal(R('neutralizacao', 'NaCl', 'H2O').status, 'incompativel');
+});
+
+test('oxirredução', () => {
+  const o = R('oxidacao', 'Mg', 'O2');
+  assert.deepEqual(prods(o), ch('MgO'));
+  assert.deepEqual(o.redox.oxidados.map((x) => [x.el, x.de, x.para]), [['Mg', 0, 2]]);
+  assert.deepEqual(o.redox.reduzidos.map((x) => [x.el, x.de, x.para]), [['O', 0, -2]]);
+  assert.deepEqual(prods(R('reducao', 'CuO', 'H2')), ch('Cu', 'H2O'));
+  assert.equal(R('reducao', 'CaO', 'H2').status, 'nao-ocorre');
+  const t = R('transferencia', 'Na', 'Cl2');
+  assert.deepEqual(prods(t), ch('NaCl'));
+  assert.equal(t.redox.eletrons, 2);
+  assert.deepEqual(prods(R('oxirreducao', 'Zn', 'CuSO4')), ch('ZnSO4', 'Cu'));
+  assert.equal(R('oxirreducao', 'HCl', 'NaOH').status, 'incompativel');
+});
+
+test('combustão', () => {
+  assert.deepEqual(prods(R('completa', 'CH4', 'O2')), ch('CO2', 'H2O'));
+  const inc = R('incompleta', 'CH4', 'O2');
+  assert.deepEqual(prods(inc), ch('CO', 'H2O'));
+  assert.ok(inc.variantes.some((x) => x.produtos.some((p) => p.sub.formula === 'C')));
+  const oct = R('completa', 'C8H18', 'O2');
+  assert.equal(oct.status, 'conhecida');
+  assert.deepEqual(prods(oct), ch('CO2', 'H2O'));
+  assert.deepEqual(prods(R('completa', 'C2H5OH', 'O2')), ch('CO2', 'H2O'));
+  assert.equal(R('completa', 'CH4').status, 'incompativel');
+  assert.equal(R('completa', 'H2O', 'O2').status, 'incompativel');
+  assert.equal(R('incompleta', 'H2', 'O2').status, 'incompativel');
+});
+
+test('reagentes fora da base não geram produtos inventados', () => {
+  const r = R('sintese', 'C8H18', 'Cl2');
+  assert.equal(r.status, 'indeterminada');
+  assert.equal(r.produtos.length, 0);
+  assert.equal(R('sintese').status, 'incompativel');
+});
+
+test('oxirredução: elemento com o mesmo Nox nos dois lados também é reconhecido (Cu + HNO₃)', () => {
+  const r = R('oxirreducao', 'Cu', 'HNO3');
+  assert.deepEqual(r.redox.reduzidos.map((x) => [x.el, x.de, x.para]), [['N', 5, 2]]);
+  assert.equal(r.redox.eletrons, 3);
+});
+
+test('textos: cátion com carga e concordância de gênero', () => {
+  assert.match(R('sintese', 'Fe', 'Cl2').motivo, /Fe³⁺/);
+  assert.match(R('metais', 'Cu', 'AgNO3').motivo, /que a prata/);
+});

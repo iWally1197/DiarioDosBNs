@@ -41,7 +41,8 @@ function relaxar(spec, cargas = {}) {
   const c = v.sc(ids.reduce((t, id) => v.add(t, b.atomo(id).p), [0, 0, 0]), 1 / ids.length);
   for (const id of ids) b.atomo(id).p = v.sub(b.atomo(id).p, c);
   const idx = new Map(ids.map((id, i) => [id, i]));
-  const atomos = ids.map((id) => { const a = b.atomo(id); return { z: a.z, s: byZ(a.z).symbol, p: [...a.p], r: raioBola(a.z), carga: a.carga }; });
+  const u = A.unidades[0];
+  const atomos = ids.map((id) => { const a = b.atomo(id); return { z: a.z, s: byZ(a.z).symbol, p: [...a.p], r: raioBola(a.z), carga: a.carga, nox: u.nox.get(id) }; });
   const ligacoes = [...b.ligacoes.values()].map((l) => ({ a: idx.get(l.a), b: idx.get(l.b), ordem: l.ordem, tipo: 'covalente' }));
   const pares = [];
   for (const id of ids) for (const d of g.livres(id)) if (d.tipo === 'par' || d.tipo === 'livre') pares.push({ a: idx.get(id), u: [...d.u], tipo: d.tipo });
@@ -50,7 +51,6 @@ function relaxar(spec, cargas = {}) {
     const gi = geometriaDoAtomo(b, A, id);
     if (gi) centros.push({ i: idx.get(id), nome: gi.nome, arranjo: gi.arranjo || '', angulos: gi.atuais.map((x) => Math.round(x.a * 10) / 10), previstos: gi.previstos, pares: gi.L ?? 0 });
   }
-  const u = A.unidades[0];
   let polar = null;
   if (ids.length > 1) {
     const d = dipolos(b, u, (id) => g.livres(id));
@@ -65,7 +65,7 @@ function modeloIon(id) {
   const x = ion(id);
   let m;
   if (x.spec) m = relaxar(x.spec, x.cargas);
-  else m = { atomos: [{ z: x.z, s: byZ(x.z).symbol, p: [0, 0, 0], r: 0.12 + 0.3 * raioIonico(x.z, x.carga) / 100, carga: x.carga }], ligacoes: [], pares: [], centros: [], polar: null };
+  else m = { atomos: [{ z: x.z, s: byZ(x.z).symbol, p: [0, 0, 0], r: 0.12 + 0.3 * raioIonico(x.z, x.carga) / 100, carga: x.carga, nox: x.carga }], ligacoes: [], pares: [], centros: [], polar: null };
   m.ext = Math.max(...m.atomos.map((a) => v.len(a.p) + a.r));
   cacheIons.set(id, m);
   return m;
@@ -146,7 +146,7 @@ export function estrutura(sub) {
   let m;
   if (sub.tipo === 'molecular') m = relaxar(sub.spec);
   else if (sub.tipo === 'ionica') m = modeloIonico(sub);
-  else { const z = zOf(sub.formula); m = { atomos: [{ z, s: sub.formula, p: [0, 0, 0], r: raioBola(z) * (sub.tipo === 'metal' ? 1.15 : 1), carga: 0 }], ligacoes: [], pares: [], centros: [], polar: null }; }
+  else { const z = zOf(sub.formula); m = { atomos: [{ z, s: sub.formula, p: [0, 0, 0], r: raioBola(z) * (sub.tipo === 'metal' ? 1.15 : 1), carga: 0, nox: 0 }], ligacoes: [], pares: [], centros: [], polar: null }; }
   m.tipo = sub.tipo;
   m.nota = sub.nota || (sub.tipo === 'ionica' ? 'Representação de uma unidade de fórmula: os íons ficam unidos por atração elétrica (ligação iônica, linhas tracejadas). No sólido, milhões de íons formam um retículo cristalino — não existe uma “molécula” de composto iônico.' : '');
   m.raio = Math.max(0.6, ...m.atomos.map((a) => v.len(a.p) + a.r));
