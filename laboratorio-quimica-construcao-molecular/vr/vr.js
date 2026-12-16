@@ -4,18 +4,18 @@
    montada em laboratorio.js. O espaço é o do laboratório do computador — o fundo escuro e a grade da bancada,
    em escala gigante — e a interface (barra, doca de painéis, ferramentas, janela de ligação) é a do laboratório,
    espelhada em painéis 3D em volta do aluno (plataforma.js). Controle: BNS VR Controller (entrada.js). */
-import { SessaoVR, AJUSTES_PADRAO } from './sessao.js?v=construcao-20261215-5';
-import { Cabeca } from './cabeca.js?v=construcao-20261215-5';
-import { CenaVR } from './cena.js?v=construcao-20261215-5';
-import { matrizBancada, paraQuimica, raioParaQuimica, intersecaoPlanoY, mul4, q } from './matematica.js?v=construcao-20261215-5';
-import { Entrada } from './entrada.js?v=construcao-20261215-5';
-import { calibrar, resumoMapa } from './calibracao.js?v=construcao-20261215-5';
-import { Locomocao, NOMES_MODOS, MODOS } from './locomocao.js?v=construcao-20261215-5';
-import { Aviso } from './painel.js?v=construcao-20261215-5';
-import { Plataforma } from './plataforma.js?v=construcao-20261215-5';
-import { Interacao } from './interacao.js?v=construcao-20261215-5';
-import { RotulosVR } from './rotulos.js?v=construcao-20261215-5';
-import { QualidadeVR } from './conforto.js?v=construcao-20261215-5';
+import { SessaoVR, AJUSTES_PADRAO } from './sessao.js?v=construcao-20261215-6';
+import { Cabeca } from './cabeca.js?v=construcao-20261215-6';
+import { CenaVR } from './cena.js?v=construcao-20261215-6';
+import { matrizBancada, paraQuimica, raioParaQuimica, intersecaoPlanoY, mul4, q } from './matematica.js?v=construcao-20261215-6';
+import { Entrada } from './entrada.js?v=construcao-20261215-6';
+import { calibrar, resumoMapa } from './calibracao.js?v=construcao-20261215-6';
+import { Locomocao, NOMES_MODOS, MODOS } from './locomocao.js?v=construcao-20261215-6';
+import { Aviso, liberarRecursosVR } from './painel.js?v=construcao-20261215-6';
+import { Plataforma } from './plataforma.js?v=construcao-20261215-6';
+import { Interacao } from './interacao.js?v=construcao-20261215-6';
+import { RotulosVR } from './rotulos.js?v=construcao-20261215-6';
+import { QualidadeVR } from './conforto.js?v=construcao-20261215-6';
 
 const CHAVE_AJUSTES = 'diario-bns-vr-ajustes';
 const TAMANHO_PADRAO = 0.4; // metros por ångström: a água fica com ~60 cm (escala gigante, como no computador)
@@ -140,13 +140,23 @@ function preparar(ajustes, xr) {
       }
       if (a !== 'voltar') Cabeca.pedirPermissao(); // ainda dentro do toque
       clearInterval(vigia);
+      document.removeEventListener('keydown', teclaPrep, true);
       removeEventListener('resize', tela);
       removeEventListener('gamepadconnected', controle);
       caixa.remove();
       document.documentElement.classList.remove('cmvr-preparando');
       resolve(a === 'entrar' ? (xr ? 'webxr' : 'estereo') : a === 'estereo' ? 'estereo' : null);
     });
-    caixa.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !caixa.hidden) caixa.querySelector('[data-acao="voltar"]').click(); });
+    /* diálogo modal: Esc volta ao laboratório padrão e Tab circula só pelos controles da preparação */
+    const teclaPrep = (e) => {
+      if (caixa.hidden || !caixa.isConnected) return; // a calibração cuida das teclas enquanto está aberta
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); caixa.querySelector('[data-acao="voltar"]').click(); return; }
+      if (e.key !== 'Tab') return;
+      const f = [...caixa.querySelectorAll('button, input, select, summary')].filter((el) => !el.disabled && el.getClientRects().length);
+      const i = f.indexOf(document.activeElement);
+      if (i === -1 || (e.shiftKey ? i === 0 : i === f.length - 1)) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0]?.focus(); }
+    };
+    document.addEventListener('keydown', teclaPrep, true);
     caixa.querySelector('[data-acao="entrar"]').focus({ preventScroll: true });
   });
 }
@@ -395,6 +405,7 @@ export async function iniciarVR(api, { aoSair } = {}) {
     obsToast.disconnect();
     entrada.desligar();
     await sessao.finalizar();
+    vr.recursosLiberados = liberarRecursosVR(); // texturas e programas do VR saem da placa de vídeo
     cabeca.parar();
     try { await lock?.release(); } catch {}
     await soltarTelaCheia();

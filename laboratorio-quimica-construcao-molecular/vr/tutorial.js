@@ -2,8 +2,8 @@
    Segue a ordem do tutorial do laboratório (tutoriais/labs/construcao-molecular.js) — escolher um elemento,
    colocar na bancada, ligar, girar, exemplos, painel da molécula — com os gestos do óculos. Cada passo avança
    sozinho quando o aluno faz o que ele pede; "Pular" e "Sair" ficam no cartão (mirar + A). */
-import { PainelProprio, retanguloArredondado, quebrar, FONTE } from './painel.js?v=construcao-20261215-5';
-import { TEMAS } from './espelho.js?v=construcao-20261215-5';
+import { PainelProprio, retanguloArredondado, quebrar, FONTE } from './painel.js?v=construcao-20261215-6';
+import { TEMAS } from './espelho.js?v=construcao-20261215-6';
 
 const CL = TEMAS.claro;
 const dist2 = (a, b) => Math.hypot(a[0] - b[0], a[2] - b[2]);

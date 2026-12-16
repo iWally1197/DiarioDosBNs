@@ -5,9 +5,9 @@
    • segurar A num átomo da bancada e mover → arraste com a ferramenta escolhida (iniciarArraste/moverArrastePara);
    • apertar e soltar A num átomo (sem mover) = o mesmo clique do mouse: seleciona; clicar em dois átomos seguidos
      abre a janela de ligação. Os painéis (ferramentas, propriedades, janela de ligação) ficam em plataforma.js. */
-import { byZ, cor } from '../quimica/dados.js?v=construcao-20261215-5';
-import { raioBola } from '../quimica/geometria.js?v=construcao-20261215-5';
-import { paraQuimica } from './matematica.js?v=construcao-20261215-5';
+import { byZ, cor } from '../quimica/dados.js?v=construcao-20261215-6';
+import { raioBola } from '../quimica/geometria.js?v=construcao-20261215-6';
+import { paraQuimica } from './matematica.js?v=construcao-20261215-6';
 
 const lerp = (a, b, k) => a.map((x, i) => x + (b[i] - x) * k);
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];

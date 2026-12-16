@@ -7,7 +7,7 @@
    • As configurações que o aluno muda sem tirar o óculos (menu D → Configurações): tamanho, andar, velocidade,
      bordas, estímulos, posição, brilho, qualidade e, no estéreo do site, as lentes. */
 import { Adaptador, ROTULOS, abaixo, acima } from '../../laboratorio-3d/qualidade.js?v=lab3d-20261209-2';
-import { MODOS, NOMES_MODOS } from './locomocao.js?v=construcao-20261215-5';
+import { MODOS, NOMES_MODOS } from './locomocao.js?v=construcao-20261215-6';
 
 export const NIVEIS_VR = {
   alto: { escala: 1, dpr: 2, lente: true, rotulos: 60 },

@@ -2,6 +2,7 @@
    o véu de conforto e o ponto branco da mira. Tudo em metros, no mesmo contexto WebGL2 do palco. Os átomos e a
    grade continuam sendo desenhados pelo palco (render/palco.js), pela matriz da bancada. */
 import { m4 } from '../../cosmos/engine.js';
+import { programaVR } from './painel.js?v=construcao-20261215-6';
 
 /* O ambiente do VR é o MESMO espaço do laboratório do computador: o fundo escuro em degradê do palco e a grade
    da bancada (desenhada pelo próprio palco, em pintarPiso). Não há sala, mesa nem móveis. */
@@ -53,10 +54,10 @@ export class CenaVR {
   constructor(E) { this.criar(E); }
   criar(E) {
     this.E = E;
-    this.pCeu = E.program(CEU_VS, CEU_FS);
-    this.pMira = E.program(MIRA_VS, MIRA_FS);
-    this.pVeu = E.program(VEU_VS, VEU_FS);
-    this.pAnel = E.program(VEU_VS, ANEL_FS);
+    this.pCeu = programaVR(E, CEU_VS, CEU_FS);
+    this.pMira = programaVR(E, MIRA_VS, MIRA_FS);
+    this.pVeu = programaVR(E, VEU_VS, VEU_FS);
+    this.pAnel = programaVR(E, VEU_VS, ANEL_FS);
   }
   recriar(E) { this.criar(E); }
   /** fundo do espaço digital (sem escrever profundidade) */

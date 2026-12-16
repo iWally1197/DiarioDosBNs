@@ -167,3 +167,11 @@ Sobre a base da correção de arquitetura (sem mesa):
 - [x] `vr/conforto.js`: `QualidadeVR` (mesma escolha do laboratório, metas de VR) e configurações no óculos (inclui reduzir estímulos e brilho do fundo). O "suavização" do plano ficou de fora: a cabeça já é filtrada pelo sensor e o transporte já é suavizado.
 - [x] `CalibracaoVR` em `vr/calibracao.js`; `vr/tutorial.js` com 9 passos que avançam por ação.
 - [x] Testes unitários (45/45 com o laboratório) e Playwright 76/76; etapas anteriores sem regressão.
+
+## Etapa 5 executada (15/12/2026, versão `construcao-20261215-6`)
+
+- [x] Bateria de navegador no repositório (`vr/navegador/`, `npm run test:vr-navegador`): 228/228.
+- [x] Celular simulado, só teclado, entrar/sair repetido, memória, WebXR com troca de resolução, acessibilidade.
+- [x] Correções: liberação dos recursos de GPU do VR, programas compartilhados, foco preso na preparação.
+- [x] Modo padrão comparado com o site anterior ao VR.
+- [x] Relatório final: `docs/laboratorio-vr-quimica-relatorio.md`.

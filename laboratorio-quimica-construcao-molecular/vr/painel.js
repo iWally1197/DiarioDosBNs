@@ -7,6 +7,31 @@ void main(){ vUv = vec2(aPos.x * 0.5 + 0.5, 0.5 - aPos.y * 0.5); gl_Position = u
 const FS = `in vec2 vUv; uniform sampler2D uTex; uniform float uAlfa; out vec4 o;
 void main(){ vec4 c = texture(uTex, vUv); o = vec4(c.rgb, c.a * uAlfa); if (o.a < 0.01) discard; }`;
 
+/* Recursos de GPU do VR. Cada programa é compilado uma vez por motor (os painéis o compartilham) e toda textura
+   ou programa criado pelo VR é liberado ao sair: sem isso, cada ida ao VR deixaria dezenas de MB na placa de vídeo. */
+const recursos = new Set();
+let programas = new WeakMap(); // motor → (fontes → programa)
+export function programaVR(E, vs, fs) {
+  if (!programas.has(E)) programas.set(E, new Map());
+  const m = programas.get(E), k = vs + '\u0000' + fs;
+  if (!m.has(k)) { const p = E.program(vs, fs); m.set(k, p); recursos.add({ E, prog: p }); }
+  return m.get(k);
+}
+export function texturaVR(E) { const tex = E.gl.createTexture(); recursos.add({ E, tex }); return tex; }
+/** apaga tudo o que o VR criou na GPU (chamado ao sair do VR) */
+export function liberarRecursosVR() {
+  for (const r of recursos) {
+    try {
+      if (r.E.gl.isContextLost()) continue;
+      if (r.tex) r.E.gl.deleteTexture(r.tex);
+      if (r.prog) r.E.release(r.prog);
+    } catch {}
+  }
+  const n = recursos.size;
+  recursos.clear(); programas = new WeakMap();
+  return n;
+}
+
 export const FONTE = "'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif";
 export const CORES = { fundo: 'rgba(14, 18, 30, 0.9)', borda: '#e3b65e', texto: '#f3efe6', suave: '#b9bfcc', latao: '#e3b65e' };
 
@@ -22,8 +47,8 @@ export class PainelTexto {
   criar(E) {
     this.E = E;
     const gl = E.gl;
-    this.prog = E.program(VS, FS);
-    this.tex = gl.createTexture();
+    this.prog = programaVR(E, VS, FS);
+    this.tex = texturaVR(E);
     this.sujo = true;
   }
   recriar(E) { this.criar(E); }

@@ -4,7 +4,8 @@
      navegador do Meta Quest). Usa o mesmo contexto WebGL2 do laboratório (makeXRCompatible).
    • Estéreo do site: metade da tela por olho, cabeça pelos sensores (cabeca.js), distância entre as lentes
      ajustável e correção de lente opcional (render target + distorção radial). */
-import { q, olhosEstereo, perspectiva, mul4, poseDeMatriz, frente } from './matematica.js?v=construcao-20261215-5';
+import { q, olhosEstereo, perspectiva, mul4, poseDeMatriz, frente } from './matematica.js?v=construcao-20261215-6';
+import { programaVR } from './painel.js?v=construcao-20261215-6';
 
 const DIST_VS = `in vec2 aPos; out vec2 vUv; void main(){ vUv = aPos * 0.5 + 0.5; gl_Position = vec4(aPos, 0.0, 1.0); }`;
 const DIST_FS = `in vec2 vUv; uniform sampler2D uTex; uniform vec2 uK; uniform float uAsp; uniform float uCx; uniform float uEscala; out vec4 o;
@@ -175,7 +176,7 @@ export class SessaoVR {
     return this.alvo;
   }
   progDist() {
-    if (!this.pDist || this.pDistE !== this.E) { this.pDist = this.E.program(DIST_VS, DIST_FS); this.pDistE = this.E; }
+    if (!this.pDist || this.pDistE !== this.E) { this.pDist = programaVR(this.E, DIST_VS, DIST_FS); this.pDistE = this.E; }
     return this.pDist;
   }
 

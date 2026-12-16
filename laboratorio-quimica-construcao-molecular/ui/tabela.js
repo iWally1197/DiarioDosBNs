@@ -1,10 +1,10 @@
 /* Diário dos BNs — Construção Molecular 3D: tabela periódica lateral (fonte dos átomos).
    Passar o mouse (ou o foco) mostra os dados do elemento; pressionar e arrastar leva a esfera até a bancada;
    um clique simples “pega” o átomo, que fica preso ao cursor até um clique na bancada. */
-import { ELEMENTS, CATEGORIES, byZ, categoryOf } from '../quimica/dados.js?v=construcao-20261215-5';
-import { corHex, classe, cargasIon, cargaAnion, estruturaMetal, eletronsValencia, RETICULOS } from '../quimica/dados.js?v=construcao-20261215-5';
-import { valencia } from '../quimica/valencia.js?v=construcao-20261215-5';
-import { supCarga } from '../quimica/biblioteca.js?v=construcao-20261215-5';
+import { ELEMENTS, CATEGORIES, byZ, categoryOf } from '../quimica/dados.js?v=construcao-20261215-6';
+import { corHex, classe, cargasIon, cargaAnion, estruturaMetal, eletronsValencia, RETICULOS } from '../quimica/dados.js?v=construcao-20261215-6';
+import { valencia } from '../quimica/valencia.js?v=construcao-20261215-6';
+import { supCarga } from '../quimica/biblioteca.js?v=construcao-20261215-6';
 
 const fmt = (x, d = 2) => Number(x).toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: d });
 const fold = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
