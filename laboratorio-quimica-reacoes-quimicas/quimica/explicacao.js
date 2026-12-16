@@ -3,7 +3,7 @@
    ligações quebradas e formadas, reorganização dos átomos, Nox e conservação da massa. */
 import { estrutura, textoCarga } from './estrutura.js?v=reacoes-20261216-1';
 import { massaMolar, formatar } from './formula.js?v=reacoes-20261216-1';
-import { bySymbol } from '../../laboratorio-quimica-construcao-molecular/quimica/dados.js?v=construcao-20261215-7';
+import { bySymbol } from '../../laboratorio-quimica-construcao-molecular/quimica/dados.js?v=construcao-20261215-8';
 
 const num = (x, d = 2) => x.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
 const nomeEl = (s) => (bySymbol.get(s.toLowerCase())?.name || s).toLowerCase();

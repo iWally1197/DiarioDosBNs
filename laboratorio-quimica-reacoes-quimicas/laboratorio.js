@@ -9,7 +9,7 @@ import { balancear, contarLados, verificar } from './quimica/balanceamento.js?v=
 import { explicar, ligacoesDe } from './quimica/explicacao.js?v=reacoes-20261216-1';
 import { Vistas } from './render/vistas.js?v=reacoes-20261216-1';
 import { byZ, categoryOf, groupText, massText } from '../laboratorio-quimica-tabela-periodica/elementos.js?v=tabela-20261211-1';
-import { polaridadeLigacao } from '../laboratorio-quimica-construcao-molecular/quimica/regras.js?v=construcao-20261215-7';
+import { polaridadeLigacao } from '../laboratorio-quimica-construcao-molecular/quimica/regras.js?v=construcao-20261215-8';
 
 export const VERSAO = 'reacoes-20261216-1';
 const $ = (s) => document.querySelector(s);

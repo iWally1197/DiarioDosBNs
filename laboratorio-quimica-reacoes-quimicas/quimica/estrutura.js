@@ -7,12 +7,12 @@
    • Composto iônico: uma "unidade de fórmula" — os íons separados, cada íon poliatômico com a própria
      geometria, e linhas de atração. No sólido real os íons formam um retículo cristalino.
    • Metal ou ametal sólido: um átomo representa a substância (a nota explica o que existe de fato). */
-import { Bancada } from '../../laboratorio-quimica-construcao-molecular/quimica/bancada.js?v=construcao-20261215-7';
-import { Geometria, posicoesIniciais, geometriaDoAtomo, raioBola, vet as v } from '../../laboratorio-quimica-construcao-molecular/quimica/geometria.js?v=construcao-20261215-7';
-import { analisarBancada } from '../../laboratorio-quimica-construcao-molecular/quimica/analise.js?v=construcao-20261215-7';
-import { dipolos, textoPolaridade } from '../../laboratorio-quimica-construcao-molecular/quimica/polaridade.js?v=construcao-20261215-7';
-import { lerSpec } from '../../laboratorio-quimica-construcao-molecular/quimica/biblioteca.js?v=construcao-20261215-7';
-import { zOf, byZ, raioIonico } from '../../laboratorio-quimica-construcao-molecular/quimica/dados.js?v=construcao-20261215-7';
+import { Bancada } from '../../laboratorio-quimica-construcao-molecular/quimica/bancada.js?v=construcao-20261215-8';
+import { Geometria, posicoesIniciais, geometriaDoAtomo, raioBola, vet as v } from '../../laboratorio-quimica-construcao-molecular/quimica/geometria.js?v=construcao-20261215-8';
+import { analisarBancada } from '../../laboratorio-quimica-construcao-molecular/quimica/analise.js?v=construcao-20261215-8';
+import { dipolos, textoPolaridade } from '../../laboratorio-quimica-construcao-molecular/quimica/polaridade.js?v=construcao-20261215-8';
+import { lerSpec } from '../../laboratorio-quimica-construcao-molecular/quimica/biblioteca.js?v=construcao-20261215-8';
+import { zOf, byZ, raioIonico } from '../../laboratorio-quimica-construcao-molecular/quimica/dados.js?v=construcao-20261215-8';
 import { ion } from './ions.js?v=reacoes-20261216-1';
 import { formatar } from './formula.js?v=reacoes-20261216-1';
 
