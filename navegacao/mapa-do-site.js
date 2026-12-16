@@ -121,6 +121,8 @@ export const PAGINAS = {
     descricao: 'Raios catódicos, gota de óleo, lâmina de ouro e espectro do hidrogênio, com simulações baseadas nas equações de cada experimento.', palavras: 'experimentos atômicos raios catódicos tubo thomson elétron carga massa e/m gota de óleo millikan carga elementar quantização lâmina de ouro rutherford geiger marsden partícula alfa espalhamento núcleo espectro hidrogênio bohr níveis de energia fóton balmer rydberg', relacionados: ['modelos-atomicos', 'tabela-periodica'] },
   'construcao-molecular': { url: '/laboratorio-quimica-construcao-molecular/', titulo: 'Construção e análise molecular 3D', curta: 'Monte moléculas; geometria e polaridade', secao: 'laboratorios', pai: 'lab-quimica', gerar: 'completo', icone: 'molecula', area: 'quimica', busca: true,
     descricao: 'Monte moléculas, compostos iônicos e metais; veja geometria, polaridade e forças intermoleculares.', palavras: 'molécula moléculas ligação ligações químicas covalente iônica metálica vsepr geometria molecular polaridade dipolo eletronegatividade forças intermoleculares ligação de hidrogênio pares de elétrons lewis octeto cristal retículo construir montar', relacionados: ['tabela-periodica', 'modelos-atomicos'] },
+  'reacoes-quimicas': { url: '/laboratorio-quimica-reacoes-quimicas/', titulo: 'Reações químicas 3D', curta: 'Equações, produtos e balanceamento', secao: 'laboratorios', pai: 'lab-quimica', gerar: 'completo', icone: 'molecula', area: 'quimica', busca: true,
+    descricao: 'Digite os reagentes, escolha o tipo de reação, veja os produtos e as moléculas em 3D e balanceie a equação (sozinho ou automaticamente).', palavras: 'reação química reações equação química reagente produto balanceamento coeficiente estequiométrico lavoisier conservação da massa síntese decomposição simples troca deslocamento dupla troca neutralização precipitação combustão oxirredução redox nox eletrólise fotólise', relacionados: ['construcao-molecular', 'tabela-periodica'] },
   'lab-antigo': { url: '/laboratorio-antigo/', titulo: 'Laboratório antigo em 3D', curta: 'Modo interativo, com rolagem guiada', secao: 'laboratorios', pai: 'laboratorios', gerar: 'nenhum', icone: 'predio', area: 'exp3d', busca: true,
     descricao: 'O modo interativo: um laboratório científico antigo em 3D, com quadro de giz e telas de pesquisa.', palavras: 'modo interativo experiência 3d laboratório antigo imersivo quadro de giz' },
   'lab-digital': { url: '/laboratorio-digital/', titulo: 'Laboratório Digital 3D', curta: 'Bancadas com hologramas e moléculas', secao: 'laboratorios', pai: 'laboratorios', gerar: 'nenhum', icone: 'universo', area: 'exp3d', busca: true,
@@ -182,7 +184,7 @@ export const MENU = [
   { id: 'laboratorios', rotulo: 'Laboratórios', url: '/laboratorios/', resumo: 'Simulações interativas para experimentar, medir e comparar.',
     grupos: [
       { titulo: 'Física', area: 'fisica', url: '/laboratorio/', todos: 'Todos os de Física', itens: ['vetores'], dinamico: 'fisica' },
-      { titulo: 'Química', area: 'quimica', url: '/laboratorio-quimica/', todos: 'Todos os de Química', itens: ['tabela-periodica', 'modelos-atomicos', 'experimentos-atomicos', 'construcao-molecular'] },
+      { titulo: 'Química', area: 'quimica', url: '/laboratorio-quimica/', todos: 'Todos os de Química', itens: ['tabela-periodica', 'modelos-atomicos', 'experimentos-atomicos', 'construcao-molecular', 'reacoes-quimicas'] },
       { titulo: 'Experiências 3D', area: 'exp3d', itens: ['lab-antigo', 'lab-digital'] }
     ],
     todos: 'Ver todos os laboratórios' },
@@ -204,13 +206,14 @@ export const MENU = [
 export const RODAPE = [
   { titulo: 'Aprender', itens: ['aprender', 'animacoes', 'questoes', 'blender'] },
   { titulo: 'Biblioteca', itens: ['biblioteca', 'downloads'] },
-  { titulo: 'Laboratórios', itens: ['laboratorios', 'lab-fisica', 'lab-quimica', 'tabela-periodica', 'modelos-atomicos', 'experimentos-atomicos', 'construcao-molecular', 'lab-antigo'] },
+  { titulo: 'Laboratórios', itens: ['laboratorios', 'lab-fisica', 'lab-quimica', 'tabela-periodica', 'modelos-atomicos', 'experimentos-atomicos', 'construcao-molecular', 'reacoes-quimicas', 'lab-antigo'] },
   { titulo: 'Turmas e conta', itens: ['turmas', 'login', 'cadastro'] },
   { titulo: 'Sobre', itens: ['pesquisa', 'apoie', 'contato', 'privacidade', 'termos'] }
 ];
 
 /* novidades da página inicial (do mais recente para o mais antigo) */
 export const NOVIDADES = [
+  { data: '2026-12-16', pagina: 'reacoes-quimicas', texto: 'Laboratório de Reações químicas 3D: monte a equação, veja os produtos e as moléculas em 3D e aprenda a balancear.' },
   { data: '2026-12-03', pagina: 'experimentos-atomicos', texto: 'Laboratório de Experimentos Atômicos: Thomson, Millikan, Rutherford e Bohr, cada um com seu aparelho em 3D.' },
   { data: '2026-12-03', pagina: 'construcao-molecular', texto: 'Construção molecular, geometria e polaridade agora num laboratório só, com tela cheia e a tabela periódica ao lado.' },
   { data: '2026-12-02', pagina: 'modelos-atomicos', texto: 'Seis modelos atômicos em 3D, da esfera de Dalton ao modelo quântico.' },

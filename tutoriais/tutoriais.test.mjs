@@ -14,7 +14,7 @@ const RAIZ = path.join(AQUI, '..');
 const ROTEIROS = Object.fromEntries(await Promise.all(readdirSync(path.join(AQUI, 'labs')).filter((f) => f.endsWith('.js'))
   .map(async (f) => [f.slice(0, -3), (await import(`./labs/${f}`)).default])));
 const LABORATORIOS = ['movimento-retilineo', 'relatividade-geral', 'queda-livre', 'espelhos', 'magnetismo', 'magnetismo-completo', 'faraday',
-  'vetores', 'vetores-avancado', 'experimento', 'tabela-periodica', 'modelos-atomicos', 'experimentos-atomicos', 'construcao-molecular', 'lab-antigo', 'lab-digital'];
+  'vetores', 'vetores-avancado', 'experimento', 'tabela-periodica', 'modelos-atomicos', 'experimentos-atomicos', 'construcao-molecular', 'lab-antigo', 'lab-digital', 'reacoes-quimicas'];
 const arquivosDaPagina = (id) => {
   const url = PAGINAS[id].url.replace(/^\/|\/$/g, '');
   return [`${url}/index.html`, `${url}.html`].filter((f) => existsSync(path.join(RAIZ, f)));

@@ -50,10 +50,31 @@ class Cilindros {
   }
 }
 
-/* posições das cópias (coeficiente): fileiras de até 3 */
-function deslocamentos(n, raio) {
+/* posições das cópias (coeficiente): fileiras de até 3, no plano da tela da vista padrão */
+function deslocamentos(n, raio, base = { d: [1, 0, 0], c: [0, 1, 0] }) {
   const s = raio * 2 + 0.7, cols = Math.min(n, 3), rows = Math.ceil(n / 3);
-  return Array.from({ length: n }, (_, k) => { const c = k % 3, r = Math.floor(k / 3); const nc = r === rows - 1 ? n - r * 3 : cols; return [(c - (nc - 1) / 2) * s, -(r - (rows - 1) / 2) * s, 0]; });
+  return Array.from({ length: n }, (_, k) => { const c = k % 3, r = Math.floor(k / 3); const nc = r === rows - 1 ? n - r * 3 : cols; const x = (c - (nc - 1) / 2) * s, y = -(r - (rows - 1) / 2) * s; return v3.add(v3.scale(base.d, x), v3.scale(base.c, y)); });
+}
+function baseDaVista({ yaw, pitch }) {
+  const pos = [Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)];
+  const fwd = v3.scale(pos, -1), d = v3.norm(v3.cross(fwd, [0, 1, 0]));
+  return { d, c: v3.cross(d, fwd) };
+}
+/* direção de vista padrão: perpendicular ao plano principal da molécula (menor variância das posições),
+   para ver moléculas planas de frente e lineares de lado; uma leve inclinação dá a sensação de volume */
+export function vistaPadrao(atomos) {
+  if (atomos.length < 3) return { yaw: 0.35, pitch: 0.25 };
+  const C = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+  for (const a of atomos) for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) C[i][j] += a.p[i] * a.p[j];
+  // autovetor do menor autovalor: iteração de potência em (tr·I − C)
+  const t = C[0][0] + C[1][1] + C[2][2] + 1e-6;
+  const M = C.map((l, i) => l.map((x, j) => (i === j ? t : 0) - x));
+  let v = [0.3, 0.8, 0.5];
+  for (let k = 0; k < 60; k++) { v = M.map((l) => l[0] * v[0] + l[1] * v[1] + l[2] * v[2]); const n = Math.hypot(...v) || 1; v = v.map((x) => x / n); }
+  if (v[2] < 0) v = v.map((x) => -x);
+  const pitch = Math.asin(Math.max(-1, Math.min(1, v[1])));
+  const yaw = Math.atan2(v[0], v[2]);
+  return { yaw: yaw + 0.3, pitch: Math.max(-1.2, Math.min(1.2, pitch + 0.22)) };
 }
 const perpendicular = (a) => v3.norm(Math.abs(a[1]) < 0.9 ? v3.cross(a, [0, 1, 0]) : v3.cross(a, [1, 0, 0]));
 
@@ -89,6 +110,9 @@ export class Vistas {
     el.append(cv, lab);
     const v = { el, cv, lab, ctx: cv.getContext('2d'), modelo, copias: Math.max(1, Math.min(MAX_COPIAS, copias)), sel: null, rotulo,
       orb: { yaw: 0.55, pitch: 0.32, dist: 8 }, T: { yaw: 0.55, pitch: 0.32, dist: 8 }, visivel: true };
+    v.padrao = vistaPadrao(modelo.atomos);
+    v.base = baseDaVista(v.padrao);
+    Object.assign(v.orb, v.padrao); Object.assign(v.T, v.padrao);
     v.cv.setAttribute('aria-label', rotulo);
     if (!this.ok) { el.classList.add('rq-sem-3d'); lab.textContent = 'Modelo 3D indisponível: este navegador não oferece WebGL2.'; lab.removeAttribute('aria-hidden'); }
     this.enquadrar(v, true);
@@ -110,11 +134,11 @@ export class Vistas {
     const r = v.modelo.raio, n = v.copias, cols = Math.min(n, 3), rows = Math.ceil(n / 3);
     const s = r * 2 + 0.7;
     const R = Math.max(r, Math.hypot((cols - 1) * s / 2 + r, (rows - 1) * s / 2 + r));
-    v.T.dist = Math.max(2.2, R / Math.sin(27.5 * Math.PI / 180) * 1.08);
+    v.T.dist = Math.max(1.8, R / Math.sin(27.5 * Math.PI / 180) * 0.98);
     v.distPadrao = v.T.dist;
     if (instantaneo) Object.assign(v.orb, v.T);
   }
-  centralizar(v) { Object.assign(v.T, { yaw: 0.55, pitch: 0.32, dist: v.distPadrao }); this.sujar(v); }
+  centralizar(v) { Object.assign(v.T, { ...v.padrao, dist: v.distPadrao }); this.sujar(v); }
   girar(v, dx, dy) { v.T.yaw -= dx; v.T.pitch = Math.max(-1.45, Math.min(1.45, v.T.pitch + dy)); this.sujar(v); }
   zoom(v, f) { v.T.dist = Math.max(v.distPadrao * 0.3, Math.min(v.distPadrao * 3, v.T.dist * f)); this.sujar(v); }
 
@@ -173,7 +197,7 @@ export class Vistas {
     const w = v.cv.clientWidth, h = v.cv.clientHeight;
     const c = this.camera(v, w, h);
     const ray = c.ray(nx, ny);
-    const m = v.modelo, off = deslocamentos(v.copias, m.raio);
+    const m = v.modelo, off = deslocamentos(v.copias, m.raio, v.base);
     let best = null, bt = Infinity;
     off.forEach((o, k) => {
       m.atomos.forEach((a, i) => { const t = raySphere(ray, v3.add(a.p, o), a.r); if (t >= 0 && t < bt) { bt = t; best = { tipo: 'atomo', i, copia: k }; } });
@@ -227,7 +251,7 @@ export class Vistas {
     gl.clearColor(BG[0], BG[1], BG[2], 1); gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.disable(gl.SCISSOR_TEST);
     const c = this.camera(v, w, h);
-    const m = v.modelo, off = deslocamentos(v.copias, m.raio), sel = v.sel;
+    const m = v.modelo, off = deslocamentos(v.copias, m.raio, v.base), sel = v.sel;
     this.esferas.clear(); this.cil.clear();
     const rotulos = [];
     off.forEach((o, k) => {
