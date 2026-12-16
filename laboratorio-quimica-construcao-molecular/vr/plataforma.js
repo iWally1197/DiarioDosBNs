@@ -6,10 +6,12 @@
      • no centro: a bancada 3D com a grade — o próprio palco do laboratório.
    Todos os painéis ESPELHAM os elementos do laboratório (botões, textos, estados) e mirar + A clica nos botões
    originais. Os painéis acompanham o corpo do aluno (não a cabeça): ao andar, a interface vai junto. */
-import { PainelTexto, pontoNoPainel, retanguloArredondado, eixosVoltadosPara, FONTE } from './painel.js?v=construcao-20261215-4';
-import { PainelEspelho, TEMAS, imagemSvg } from './espelho.js?v=construcao-20261215-4';
-import { TabelaVR } from './tabela.js?v=construcao-20261215-4';
-import { paraQuimica } from './matematica.js?v=construcao-20261215-4';
+import { PainelTexto, PainelProprio, retanguloArredondado, eixosVoltadosPara, FONTE } from './painel.js?v=construcao-20261215-5';
+import { PainelEspelho, TEMAS, imagemSvg } from './espelho.js?v=construcao-20261215-5';
+import { TabelaVR } from './tabela.js?v=construcao-20261215-5';
+import { paraQuimica } from './matematica.js?v=construcao-20261215-5';
+import { MenuVR } from './menu.js?v=construcao-20261215-5';
+import { TutorialVR } from './tutorial.js?v=construcao-20261215-5';
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
@@ -24,37 +26,12 @@ export const LUGARES = {
   ferramentas: { ang: -40, y: 1.45, R: 2.05 },
   menu: { ang: -14, y: 1.7, R: 2.2 },
   centro: { ang: 0, y: 1.62, R: 1.9 },
+  tutorial: { ang: -24, y: 1.98, R: 2.25 },
   aviso: { ang: 0, y: 2.05, R: 2.3 }
 };
 
-const ids = new WeakMap(); let seq = 0;
-const chave = (m) => (m == null ? '' : typeof m === 'string' ? m : (ids.get(m) ?? (ids.set(m, ++seq), seq)));
-
-/* painel simples desenhado aqui (barra, doca, ferramentas) com regiões clicáveis */
-class PainelProprio {
-  constructor(E, { px, metros, desenhar }) { this.p = new PainelTexto(E, { px, metros }); this.fn = desenhar; this.regioes = []; this.mira = null; this.assinatura = ''; this.visivel = true; this.c = [0, 0, 0]; this.direita = [1, 0, 0]; this.cima = [0, 1, 0]; }
-  get metros() { return this.p.metros; }
-  recriar(E) { this.p.recriar(E); this.assinatura = ''; }
-  atualizar(assinatura) {
-    const a = `${assinatura}|${chave(this.mira)}`;
-    if (a === this.assinatura && !this.sujo) return;
-    this.assinatura = a; this.sujo = false;
-    this.p.desenhar((c, W, H) => { this.regioes = this.fn(c, W, H, this.mira) || []; });
-  }
-  acertar(raio) {
-    if (!this.visivel) return null;
-    const a = pontoNoPainel(raio, { c: this.c, direita: this.direita, cima: this.cima, metros: this.metros });
-    if (!a) return null;
-    const x = a.u * this.p.px[0], y = a.v * this.p.px[1];
-    const g = this.regioes.find((r) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h && !r.desligado);
-    return { t: a.t, painel: this, regiao: g ? (g.el || g.id) : null, info: g };
-  }
-  marcarMira(m) { if (m !== this.mira) this.mira = m; }
-  pintar(olho) { if (this.visivel) this.p.pintar(olho, { c: this.c, direita: this.direita, cima: this.cima }); }
-}
-
 export class Plataforma {
-  /** ctx: { api, anunciar, sair, recentrar, banc: () => matriz, cab: () => cabeça } */
+  /** ctx: { api, anunciar, sair, recentrar, banc: () => matriz, camera, entrada, ajustes, aplicarAjuste(k), qualidade, modo(), alvo(), pego() } */
   constructor(E, ctx) {
     Object.assign(this, ctx);
     this.menu = null; this.oculto = false;
@@ -77,12 +54,38 @@ export class Plataforma {
     this.dois = new PainelEspelho(E, { fonte: () => $('#cm-2d'), px: [1024, 1024], metros: [1.4, 1.4], modo, fechar: false });
     this.res = new PainelEspelho(E, { fonte: () => $('#cm-res'), px: [1024, 640], metros: [1.1, 0.6875], modo, fechar: false });
     this.espelhos = [this.pop, this.avisoGeo, this.dois, this.res, this.menuEx, this.menuExp, this.categoria];
+    // menu D e tutorial: o que é só do VR (configurações, calibração, passo a passo) mora aqui
+    const estado = this.menuD ? { aberto: this.menuD.aberto, calib: this.menuD.calib, z: this.menuD.zFicha } : null;
+    this.menuD = new MenuVR(E, { api: this.api, plat: () => this, anunciar: (...a) => this.anunciar(...a), sair: () => this.sair(), entrada: this.entrada, ajustes: this.ajustes, aplicarAjuste: (k) => this.aplicarAjuste(k), qualidade: this.qualidade, modo: () => this.modo(), alvo: () => this.alvo(), pego: () => this.pego(), iniciarTutorial: () => this.iniciarTutorial() });
+    if (estado) Object.assign(this.menuD, { aberto: estado.aberto, calib: estado.calib, zFicha: estado.z });
+    const tut = this.tutorial;
+    this.tutorial = new TutorialVR(E);
+    if (tut) Object.assign(this.tutorial, { ativo: tut.ativo, i: tut.i, feitoAte: tut.feitoAte, acoes: tut.acoes, inicio: tut.inicio });
   }
   recriar(E) { this.criar(E); }
   get categoriaAtiva() { const p = $('.pnl-painel'); return p && !p.hidden ? $('.pnl-trilho .pnl-categoria.is-ativa')?.dataset.categoria || null : null; }
   abrirCategoria(id) { if (this.categoriaAtiva !== id) $(`.pnl-trilho .pnl-categoria[data-categoria="${id}"]`)?.click(); }
   alternarElementos() { if (this.categoriaAtiva === 'elementos') $('.pnl-painel .pnl-x')?.click(); else { this.oculto = false; this.abrirCategoria('elementos'); } return this.categoriaAtiva === 'elementos'; }
-  alternarPaineis() { this.oculto = !this.oculto; if (this.oculto) this.menu = null; return !this.oculto; }
+  alternarPaineis() { this.oculto = !this.oculto; if (this.oculto) { this.menu = null; this.menuD.fechar(); } return !this.oculto; }
+  /** D: com os painéis ocultos, mostra-os de novo; senão abre/fecha o menu do laboratório */
+  alternarMenu() {
+    if (this.oculto) { this.oculto = false; return 'paineis'; }
+    const ab = this.menuD.alternar();
+    if (ab) this.menu = null;
+    return ab ? 'aberto' : 'fechado';
+  }
+  /* ---------- tutorial ---------- */
+  contextoTutorial() {
+    const { b, S } = this.api;
+    return { atomos: () => b.atomos.size, ligacoes: () => b.ligacoes.size, arrastou: () => !!S.drag?.moveu, pos: () => this.corpoPos || [0, 0, 0],
+      alvo: () => this.alvo(), menuEx: () => this.menu === 'ex', categoria: () => this.categoriaAtiva, menuD: () => this.menuD.visivel };
+  }
+  iniciarTutorial() { this.oculto = false; this.tutorial.iniciar(this.contextoTutorial()); this.anunciar('Tutorial', 'Siga o cartão à sua direita. Cada passo avança quando você faz o que ele pede.', 3600); }
+  atualizarTutorial(desceu) {
+    const t = this.tutorial, antes = t.ativo;
+    t.atualizar(desceu, this.contextoTutorial());
+    if (antes && !t.ativo && t.concluido) this.anunciar('Tutorial concluído', 'D abre o menu; o tutorial pode ser refeito quando quiser.', 3600);
+  }
 
   /* ---------- posições (presas ao corpo) ---------- */
   colocar(painel, lugar, olho, corpo) {
@@ -127,10 +130,14 @@ export class Plataforma {
     this.colocar(this.dois, LUGARES.centro, olho, corpo);
     this.colocar(this.res, { ...LUGARES.centro, y: 1.2 }, olho, corpo);
     this.colocarPop(corpo, olho);
+    this.corpoPos = corpo.pos;
+    this.menuD.atualizar((p) => this.colocar(p, LUGARES.menu, olho, corpo));
+    this.tutorial.painel.visivel = this.tutorial.ativo && !this.menuD.visivel;
+    if (this.tutorial.painel.visivel) { this.colocar(this.tutorial.painel, LUGARES.tutorial, olho, corpo); this.tutorial.painel.atualizar(this.tutorial.assinatura()); }
     this.tabela.atualizar(dt);
     // os painéis próprios são redesenhados só quando o estado do laboratório muda
     const S = this.api.S;
-    this.barra.atualizar(`${$$('.cm-modos [data-modo]').map((b) => b.getAttribute('aria-selected')).join()}|${this.menu}|${S.exp ? 'exp' : ''}`);
+    this.barra.atualizar(`${$$('.cm-modos [data-modo]').map((b) => b.getAttribute('aria-selected')).join()}|${this.menu}|${S.exp ? 'exp' : ''}|${this.menuD.visivel}`);
     this.doca.atualizar(`${$$('.pnl-trilho .pnl-categoria').map((b) => `${b.dataset.categoria}${b.classList.contains('is-ativa')}`).join()}|${this.oculto}`);
     this.ferr.atualizar($$('#cm-ferramentas button').map((b) => `${b.getAttribute('aria-pressed')}${b.disabled}`).join());
     for (const e of this.espelhos) e.atualizar();
@@ -140,7 +147,11 @@ export class Plataforma {
   acertar(raio) {
     let melhor = null;
     const tenta = (a, extra) => { if (a && (!melhor || a.t < melhor.t)) melhor = { ...a, ...extra }; };
+    const m = this.menuD.acertar(raio);
+    if (m) return m;
     for (const p of [this.pop, this.avisoGeo, this.dois, this.res, this.menuEx, this.menuExp]) { const a = p.acertar(raio); if (a) return { tipo: 'painel', ...a }; }
+    const tu = this.tutorial.painel.acertar(raio);
+    if (tu) return { tipo: 'painel', ...tu };
     for (const p of [this.barra, this.doca, this.ferr, this.categoria]) tenta(p.acertar(raio), { tipo: 'painel' });
     const tb = this.tabela.acertar(raio);
     if (tb) tenta(tb, tb.fechar ? { tipo: 'painel', painel: this.tabela, regiao: 'fechar' } : { tipo: 'tabela' });
@@ -150,11 +161,15 @@ export class Plataforma {
     for (const p of [this.barra, this.doca, this.ferr, ...this.espelhos]) p.marcarMira(mira?.tipo === 'painel' && mira.painel === p ? mira.regiao : null);
     this.tabela.marcar(mira?.tipo === 'tabela' ? mira : mira?.painel === this.tabela ? { fechar: true } : null);
     this.miraFerr = mira?.painel === this.ferr ? mira.info : null;
+    this.menuD.marcar(mira);
+    this.tutorial.painel.marcarMira(mira?.painel === this.tutorial.painel ? mira.regiao : null);
   }
   /** A num botão de painel */
   clicar(mira) {
     const r = mira.regiao;
     if (!r) return;
+    if (mira.painel === this.menuD.painel) { this.menuD.clicar(mira); return; }
+    if (mira.painel === this.tutorial.painel) { if (r === 'tut:pular') this.tutorial.pular(this.contextoTutorial()); else if (r === 'tut:sair') { this.tutorial.sair(); this.anunciar('Tutorial encerrado', 'D → Tutorial recomeça.'); } return; }
     if (mira.painel === this.tabela) { $('.pnl-painel .pnl-x')?.click(); return; }
     if (typeof r !== 'string') { // botão original do laboratório
       // câmera do computador (órbita) não existe no óculos: os mesmos botões fazem o equivalente no VR
@@ -165,7 +180,8 @@ export class Plataforma {
       if (eraMenu) this.menu = null;
       return;
     }
-    if (r === 'ex' || r === 'exp') this.menu = this.menu === r ? null : r;
+    if (r === 'ex' || r === 'exp') { this.menu = this.menu === r ? null : r; if (this.menu) this.menuD.fechar(); }
+    else if (r === 'menuD') this.alternarMenu();
     else if (r === 'recentrar') this.recentrar();
     else if (r === 'sair') this.sair();
     else if (r === 'ocultar') this.alternarPaineis();
@@ -180,6 +196,7 @@ export class Plataforma {
   /** B: fecha o que estiver aberto, do mais recente para o mais antigo */
   voltar() {
     if (this.pop.visivel) { $('#cm-pop .cm-pop-x')?.click(); return true; }
+    if (this.menuD.voltar()) return true;
     if (this.menu) { this.menu = null; return true; }
     if (this.dois.visivel) { $('#cm-2d-fechar')?.click(); return true; }
     if (this.categoriaAtiva) { $('.pnl-painel .pnl-x')?.click(); return true; }
@@ -192,6 +209,8 @@ export class Plataforma {
     this.barra.pintar(olho); this.doca.pintar(olho); this.ferr.pintar(olho);
     this.tabela.pintar(olho); this.categoria.pintar(olho);
     for (const p of [this.menuEx, this.menuExp, this.dois, this.res, this.avisoGeo, this.pop]) p.pintar(olho);
+    this.tutorial.painel.pintar(olho);
+    this.menuD.pintar(olho);
     const m = this.miraFerr;
     if (m?.dica && this.ferr.visivel) { // dica da ferramenta, como no computador (à esquerda da barra)
       if (this.dicaTexto !== m.dica) {
@@ -233,6 +252,7 @@ export class Plataforma {
     pilula(null, 'Exemplos', $('#cm-bt-ex svg'), { id: 'ex', ativo: this.menu === 'ex' });
     pilula(null, 'Experimentos', $('#cm-bt-exp svg'), { id: 'exp', escuro: true });
     x += 24;
+    pilula(null, 'Menu', null, { id: 'menuD', ativo: this.menuD.visivel });
     pilula(null, 'Recentrar', null, { id: 'recentrar' });
     pilula(null, 'Sair do VR', null, { id: 'sair' });
     return regs;

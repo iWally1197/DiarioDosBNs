@@ -77,3 +77,10 @@ O proprietário rejeitou a sala física (bancada, paredes, teto, piso). Tudo o q
 - **Clique num átomo** = `api.clicar` (o mesmo clique do ponteiro); segurar = arraste com a ferramenta ativa.
 - **Deslocamento**: joystick num círculo ao redor das moléculas; teleporte em qualquer ponto da grade.
 - **Painéis presos ao corpo** do aluno (não à cabeça); D oculta/mostra.
+
+### Etapa 4 sobre a nova arquitetura (15/12/2026)
+
+- **D** abre o menu do laboratório (9 opções). Com os painéis ocultos pela doca, D primeiro os mostra. Botão **Menu** na barra para controles sem D.
+- Tabela periódica e Moléculas construídas abrem os painéis do próprio laboratório; Ferramentas químicas lista os botões originais; Propriedades usa os mesmos dados da tabela lateral (e `eletrosfera.js` para a configuração eletrônica).
+- Configurações, calibração e tutorial existem só no VR e ficam no menu.
+- Qualidade: a mesma escolha do laboratório, com metas de VR e sem limite de 30 quadros.

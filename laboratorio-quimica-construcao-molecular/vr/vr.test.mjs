@@ -243,3 +243,118 @@ test('acerto num painel: raio → coordenadas do painel', () => {
   assert.equal(pontoNoPainel({ origin: [0.3, 1, 0], dir: [0, 0, -1] }, p), null, 'fora do painel');
   assert.equal(pontoNoPainel({ origin: [0, 1, 0], dir: [0, 0, 1] }, p), null, 'atrás de quem olha');
 });
+
+/* ---------- Etapa 4: conforto, qualidade, calibração no óculos e tutorial ---------- */
+import { QualidadeVR, NIVEIS_VR, passoAjuste, trocarAjuste, linhasConfig, LIMITES } from './conforto.js';
+import { CalibracaoVR } from './calibracao.js';
+import { TutorialVR, PASSOS_TUTORIAL } from './tutorial.js';
+
+const labQualidade = (escolha = 'auto', nivel = 'medio') => ({ escolha, nivel, escolhas: [], escolher(v) { this.escolha = v; this.escolhas.push(v); if (v !== 'auto') this.nivel = v; } });
+
+test('qualidade do VR: baixa com quadros lentos e sobe só com folga', () => {
+  const q = new QualidadeVR(labQualidade('auto', 'alto'));
+  assert.equal(q.nivel, 'alto');
+  let t = 0;
+  for (let i = 0; i < 200; i++) { t += 33; q.desenhou(t); } // ~30 quadros por segundo
+  assert.equal(q.nivel, 'medio', 'quadros de 33 ms baixam um nível');
+  for (let i = 0; i < 300; i++) { t += 33; q.desenhou(t); }
+  assert.equal(q.nivel, 'baixo');
+  assert.equal(q.params.lente, false, 'no Baixo a correção da lente desliga');
+  for (let i = 0; i < 2000; i++) { t += 11; q.desenhou(t); } // folga: 90 quadros por segundo por ~22 s
+  assert.notEqual(q.nivel, 'baixo', 'com folga, volta a subir');
+  assert.equal(q.esperar(t), false, 'no VR o quadro nunca é pulado');
+});
+
+test('qualidade do VR: escolha fixa do aluno não muda sozinha e fica no laboratório', () => {
+  const lab = labQualidade('auto', 'medio');
+  const q = new QualidadeVR(lab);
+  const mudou = [];
+  q.aoMudar = (n) => mudou.push(n);
+  q.escolher('alto');
+  assert.equal(q.nivel, 'alto'); assert.deepEqual(lab.escolhas, ['alto']); assert.deepEqual(mudou, ['alto']);
+  let t = 0;
+  for (let i = 0; i < 300; i++) { t += 50; q.desenhou(t); }
+  assert.equal(q.nivel, 'alto', 'escolha fixa: sem adaptação');
+  assert.match(q.descricao, /Alto/);
+  assert.ok(NIVEIS_VR.baixo.escala < NIVEIS_VR.medio.escala && NIVEIS_VR.medio.escala < NIVEIS_VR.alto.escala);
+});
+
+test('configurações: passos dentro dos limites e trocas', () => {
+  const a = { tamanho: 0.4, velocidade: 1, luz: 1, k1: 0.22, k2: 0.1, ipd: 0.064, andar: 'continuo', vinheta: true, reduzir: false, sentado: false, lente: true };
+  assert.equal(passoAjuste(a, 'tamanho', 1), 0.45);
+  for (let i = 0; i < 30; i++) passoAjuste(a, 'tamanho', 1);
+  assert.equal(a.tamanho, LIMITES.tamanho[1]);
+  for (let i = 0; i < 30; i++) passoAjuste(a, 'velocidade', -1);
+  assert.equal(a.velocidade, LIMITES.velocidade[0]);
+  passoAjuste(a, 'k1', 1);
+  assert.ok(Math.abs(a.k2 - a.k1 * 0.45) < 1e-3, 'k2 acompanha k1');
+  assert.equal(passoAjuste(a, 'ipd', 1), 0.066);
+  assert.equal(trocarAjuste(a, 'andar'), 'teleporte');
+  assert.equal(trocarAjuste(a, 'andar'), 'parado');
+  assert.equal(trocarAjuste(a, 'andar'), 'continuo');
+  assert.equal(trocarAjuste(a, 'reduzir'), true);
+  const lab = labQualidade('auto', 'medio'), q = new QualidadeVR(lab);
+  trocarAjuste(a, 'qualidade', { qualidade: q });
+  assert.equal(lab.escolha, 'alto', 'Automática → Alto');
+  const est = linhasConfig(a, { modo: 'estereo', qualidade: q }).map((l) => l.k);
+  const xr = linhasConfig(a, { modo: 'webxr', qualidade: q }).map((l) => l.k);
+  assert.ok(est.includes('ipd') && est.includes('lente'), 'no estéreo do site, as lentes aparecem');
+  assert.ok(!xr.includes('ipd'), 'no WebXR, o navegador cuida das lentes');
+  for (const k of ['tamanho', 'andar', 'velocidade', 'vinheta', 'reduzir', 'sentado', 'luz', 'qualidade']) assert.ok(xr.includes(k), k);
+});
+
+/* entrada falsa: o teste decide o que está pressionado */
+function entradaFalsa() {
+  const mem = new Map();
+  const store = { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, String(v)) };
+  const botoes = Array.from({ length: 16 }, () => ({ pressed: false, value: 0 }));
+  const gp = { id: 'Controle VR Box', connected: true, buttons: botoes, axes: [0, 0, 0, 0] };
+  const e = new Entrada({ store, gamepads: () => [gp] });
+  return { e, gp, mem, apertar: (i, v = true) => { botoes[i].pressed = v; } };
+}
+
+test('calibração no óculos: reconhece, avança sozinha, pula sem resposta e salva', async () => {
+  let agora = 0;
+  const { e, apertar, mem } = entradaFalsa();
+  const k = new CalibracaoVR(e, { espera: 5000, avanco: 500, agora: () => agora });
+  const quadro = async (ms) => { agora += ms; e.atualizar(); await Promise.resolve(); await Promise.resolve(); k.passo(); };
+  await quadro(16); // base da captura
+  assert.equal(k.acao, 'A');
+  apertar(7); await quadro(16);
+  assert.equal(k.reconhecido, 'gp:b7');
+  apertar(7, false); await quadro(600);
+  assert.equal(k.acao, 'B', 'avança depois de mostrar o reconhecido');
+  await quadro(16); await quadro(5100); // B sem resposta: pula
+  assert.equal(k.acao, 'C');
+  assert.equal(k.escolhas.B, null);
+  while (!k.fim) await quadro(5100);
+  assert.deepEqual(e.mapa.A.slice(0, 1), ['gp:b7'], 'A passou a ser o botão 7');
+  assert.ok(!e.mapa.A.includes('gp:b0'), 'o botão antigo do controle sai do A');
+  assert.ok(e.mapa.B.includes('gp:b1'), 'B ficou como estava');
+  assert.ok(JSON.parse(mem.get('diario-bns-vr-controle'))['Controle VR Box'], 'salvo para este controle');
+  assert.equal(k.resumo().length, ACOES.length + DIRECOES.length);
+});
+
+test('tutorial: cada passo avança quando o aluno faz o que ele pede', () => {
+  let agora = 0, atomos = 0, ligacoes = 0, alvo = null, pos = [0, 0, 0], cat = null, ex = false, menuD = false, arr = false;
+  const c = { atomos: () => atomos, ligacoes: () => ligacoes, arrastou: () => arr, pos: () => pos, alvo: () => alvo, menuEx: () => ex, categoria: () => cat, menuD: () => menuD };
+  const t = new TutorialVR(null, { agora: () => agora });
+  t.iniciar(c);
+  const quadro = (desceu = []) => { agora += 100; t.atualizar(new Set(desceu), c); };
+  const concluir = () => { quadro(); agora += 2000; quadro(); };
+  assert.equal(t.passo.titulo, 'A mira');
+  quadro(); assert.equal(t.emFeito, false);
+  alvo = { tipo: 'painel' }; concluir(); assert.equal(t.passo.titulo, 'Painel Elementos');
+  quadro(['A']); assert.equal(t.emFeito, false, 'A não é o C');
+  quadro(['C']); agora += 2000; quadro(); assert.equal(t.passo.titulo, 'Escolha um elemento');
+  atomos = 1; concluir(); assert.equal(t.passo.titulo, 'Faça uma ligação');
+  atomos = 2; quadro(); assert.equal(t.emFeito, false, 'outro átomo sem ligação não conclui');
+  ligacoes = 1; concluir(); assert.equal(t.passo.titulo, 'Mova e gire');
+  arr = true; concluir(); assert.equal(t.passo.titulo, 'Exemplos prontos');
+  t.pular(c); assert.equal(t.passo.titulo, 'Painel Molécula', 'Pular passo');
+  cat = 'molecula'; concluir(); assert.equal(t.passo.titulo, 'Andar');
+  pos = [0.9, 0, 0]; concluir(); assert.equal(t.passo.titulo, 'Menu D');
+  quadro(['D']); agora += 2000; quadro();
+  assert.equal(t.ativo, false); assert.equal(t.concluido, true);
+  assert.equal(PASSOS_TUTORIAL.length, 9);
+});

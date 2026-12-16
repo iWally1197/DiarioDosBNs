@@ -151,6 +151,33 @@ export class PainelInterativo {
   pintar(olho) { if (this.aberto) this.p.pintar(olho, { c: this.c, direita: this.direita, cima: this.cima }); }
 }
 
+const ids = new WeakMap(); let seq = 0;
+const chave = (m) => (m == null ? '' : typeof m === 'string' ? m : (ids.get(m) ?? (ids.set(m, ++seq), seq)));
+
+/** Painel desenhado pelo VR (barra, doca, ferramentas, menu) com regiões clicáveis.
+    desenhar(ctx, W, H, mira) devolve [{ x, y, w, h, el | id, desligado? }]; redesenha quando a assinatura ou a mira mudam. */
+export class PainelProprio {
+  constructor(E, { px, metros, desenhar }) { this.p = new PainelTexto(E, { px, metros }); this.fn = desenhar; this.regioes = []; this.mira = null; this.assinatura = ''; this.visivel = true; this.c = [0, 0, 0]; this.direita = [1, 0, 0]; this.cima = [0, 1, 0]; }
+  get metros() { return this.p.metros; }
+  recriar(E) { this.p.recriar(E); this.assinatura = ''; }
+  atualizar(assinatura) {
+    const a = `${assinatura}|${chave(this.mira)}`;
+    if (a === this.assinatura && !this.sujo) return;
+    this.assinatura = a; this.sujo = false;
+    this.p.desenhar((c, W, H) => { this.regioes = this.fn(c, W, H, this.mira) || []; });
+  }
+  acertar(raio) {
+    if (!this.visivel) return null;
+    const a = pontoNoPainel(raio, { c: this.c, direita: this.direita, cima: this.cima, metros: this.metros });
+    if (!a) return null;
+    const x = a.u * this.p.px[0], y = a.v * this.p.px[1];
+    const g = this.regioes.find((r) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h && !r.desligado);
+    return { t: a.t, painel: this, regiao: g ? (g.el || g.id) : null, info: g };
+  }
+  marcarMira(m) { if (m !== this.mira) this.mira = m; }
+  pintar(olho) { if (this.visivel) this.p.pintar(olho, { c: this.c, direita: this.direita, cima: this.cima }); }
+}
+
 /** botão desenhado num painel (estilo do site: latão no destaque) */
 export function botao(ctx, { x, y, w, h, texto, sub = '', mira = false, principal = false, perigo = false, desligado = false }) {
   retanguloArredondado(ctx, x, y, w, h, Math.min(26, h / 3));

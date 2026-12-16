@@ -1,20 +1,20 @@
-/* Diário dos BNs — Construção molecular VR: o ambiente (sala, mesa, área de trabalho) e o ponto branco da mira.
-   Tudo em metros, no mesmo contexto WebGL2 do palco. Os átomos continuam sendo desenhados pelo palco
-   (render/palco.js), sobre o tampo, pela matriz da bancada. */
+/* Diário dos BNs — Construção molecular VR: o fundo do laboratório em volta do aluno, o anel do teleporte,
+   o véu de conforto e o ponto branco da mira. Tudo em metros, no mesmo contexto WebGL2 do palco. Os átomos e a
+   grade continuam sendo desenhados pelo palco (render/palco.js), pela matriz da bancada. */
 import { m4 } from '../../cosmos/engine.js';
 
 /* O ambiente do VR é o MESMO espaço do laboratório do computador: o fundo escuro em degradê do palco e a grade
    da bancada (desenhada pelo próprio palco, em pintarPiso). Não há sala, mesa nem móveis. */
 /* céu: o degradê do fundo do palco (render/palco.js), agora em volta do aluno, pela direção do olhar */
 const CEU_VS = `in vec2 aPos; out vec2 vP; void main(){ vP = aPos; gl_Position = vec4(aPos, 0.9999, 1.0); }`;
-const CEU_FS = `in vec2 vP; uniform mat4 uInv; out vec4 o;
+const CEU_FS = `in vec2 vP; uniform mat4 uInv; uniform float uLuz; out vec4 o;
 float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 void main(){
   vec4 a = uInv * vec4(vP, -1.0, 1.0), b = uInv * vec4(vP, 1.0, 1.0);
   vec3 d = normalize(b.xyz / b.w - a.xyz / a.w);
   float t = clamp(d.y * 0.75 + 0.5, 0.0, 1.0);
   vec3 c = mix(vec3(0.062, 0.066, 0.074), vec3(0.15, 0.158, 0.175), t * t);
-  o = vec4(c + (h(gl_FragCoord.xy) - 0.5) / 255.0, 1.0);
+  o = vec4(c * uLuz + (h(gl_FragCoord.xy) - 0.5) / 255.0, 1.0);
 }`;
 const MIRA_VS = `in vec2 aPos; uniform mat4 uViewProj; uniform vec3 uC; uniform vec3 uR; uniform vec3 uU; out vec2 vP;
 void main(){ vP = aPos; gl_Position = uViewProj * vec4(uC + uR * aPos.x + uU * aPos.y, 1.0); }`;
@@ -60,8 +60,9 @@ export class CenaVR {
   }
   recriar(E) { this.criar(E); }
   /** fundo do espaço digital (sem escrever profundidade) */
-  desenharCeu(olho) {
-    this.E.draw(this.E.quad, this.pCeu, { uInv: m4.invert(olho.viewProj) }, { depthTest: false, depthWrite: false, cull: 'none' });
+  /** luz: brilho do fundo (configurações; 1 = o mesmo do laboratório) */
+  desenharCeu(olho, luz = 1) {
+    this.E.draw(this.E.quad, this.pCeu, { uInv: m4.invert(olho.viewProj), uLuz: luz }, { depthTest: false, depthWrite: false, cull: 'none' });
   }
 
   /** anel no piso (raio em m); `mira` acende o miolo */

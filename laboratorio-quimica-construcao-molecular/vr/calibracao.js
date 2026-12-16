@@ -2,7 +2,7 @@
    Cada controle de VR Box manda códigos diferentes. O aluno pressiona, um por vez, o botão que quer usar para
    cada ação; a tela mostra o que foi reconhecido. Dá para pular (a ação fica com o padrão), refazer e voltar.
    No fim, o mapa é salvo para aquele modelo de controle. */
-import { ACOES, DIRECOES, NOMES, FUNCOES, descrever, MAPA_PADRAO } from './entrada.js?v=construcao-20261215-4';
+import { ACOES, DIRECOES, NOMES, FUNCOES, descrever, MAPA_PADRAO } from './entrada.js?v=construcao-20261215-5';
 
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const PASSOS = [...ACOES, ...DIRECOES];
@@ -54,8 +54,8 @@ export function calibrar(entrada) {
       } else {
         const linhas = PASSOS.map((a) => `<tr><th scope="row">${esc(NOMES[a])}</th><td>${escolhas[a] ? esc(descrever(escolhas[a])) : '<span class="cmvr-padrao">padrão</span>'}</td></tr>`).join('');
         const faltam = [];
-        if (!escolhas.C || !escolhas.D) faltam.push('Sem C ou D: a tabela e o menu também abrem olhando para os botões na borda da mesa e segurando A.');
-        if (DIRECOES.every((d) => !escolhas[d])) faltam.push('Sem joystick: ande pelo teleporte (olhe para o piso e segure A) ou pelos pontos marcados no chão.');
+        if (!escolhas.C || !escolhas.D) faltam.push('Sem C ou D: no VR, a tabela abre pela doca à esquerda (Elementos) e o menu pelo botão Menu da barra de cima, mirando e apertando A.');
+        if (DIRECOES.every((d) => !escolhas[d])) faltam.push('Sem joystick: use o teleporte (@ ou menu → Configurações → Modo de andar), olhe para a grade e aperte A.');
         const html = `<div class="cmvr-prep-caixa">
           <p class="cmvr-sobre">BNS VR Controller · resumo</p>
           <h2 id="cmvr-calib-t">Seu controle ficou assim</h2>
@@ -121,4 +121,45 @@ export function resumoMapa(entrada) {
   const doControle = (a) => m[a].find((x) => x.startsWith('gp:'));
   const personal = PASSOS.some((a) => doControle(a) !== MAPA_PADRAO[a].find((x) => x.startsWith('gp:')));
   return personal ? 'Calibração própria deste controle em uso.' : 'Mapa padrão em uso (botões 0 a 5 e joystick). Se algo não responder, calibre.';
+}
+
+/** Calibração dentro do óculos (menu D → Calibração do controle). Sem tirar o óculos e sem depender de botões
+    já mapeados: cada passo espera a próxima entrada nova; se nada for pressionado em `espera` ms, a ação fica
+    como está e o passo avança. No fim, o mapa é salvo para o controle conectado. */
+export class CalibracaoVR {
+  constructor(entrada, { espera = 7000, avanco = 700, agora = () => performance.now() } = {}) {
+    Object.assign(this, { entrada, espera, avanco, agora });
+    this.passos = PASSOS; this.i = 0; this.escolhas = {}; this.reconhecido = null; this.fim = false; this.cancelada = false;
+    this.esperar();
+  }
+  get acao() { return this.passos[this.i] || null; }
+  get restante() { return this.fim || this.reconhecido ? 0 : Math.max(0, this.espera - (this.agora() - this.inicio)); }
+  esperar() {
+    this.inicio = this.agora(); this.reconhecido = null;
+    const i = this.i;
+    this.entrada.capturar().then((id) => {
+      if (this.fim || !id || i !== this.i) return;
+      this.escolhas[this.passos[i]] = id; this.reconhecido = id; this.tAvanco = this.agora() + this.avanco;
+    });
+  }
+  /** a cada quadro */
+  passo() {
+    if (this.fim) return;
+    const t = this.agora();
+    if (this.reconhecido ? t >= this.tAvanco : t - this.inicio >= this.espera) {
+      if (!this.reconhecido) { this.escolhas[this.acao] = null; this.entrada.cancelarCaptura(); }
+      this.i++;
+      if (this.i >= this.passos.length) this.concluir(); else this.esperar();
+    }
+  }
+  concluir() {
+    this.fim = true;
+    for (const a of this.passos) if (this.escolhas[a]) this.entrada.aplicar(a, [this.escolhas[a]]);
+    this.entrada.salvar();
+  }
+  cancelar() { if (this.fim) return; this.fim = true; this.cancelada = true; this.entrada.cancelarCaptura(); }
+  /** linhas do resumo: ação, o que ficou valendo e se mudou */
+  resumo() {
+    return this.passos.map((a) => ({ acao: a, nome: NOMES[a], funcao: FUNCOES[a], novo: !!this.escolhas[a], texto: descrever(this.entrada.mapa[a].find((x) => x.startsWith('gp:')) || this.entrada.mapa[a][0]) }));
+  }
 }

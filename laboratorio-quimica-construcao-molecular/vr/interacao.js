@@ -5,9 +5,9 @@
    • segurar A num átomo da bancada e mover → arraste com a ferramenta escolhida (iniciarArraste/moverArrastePara);
    • apertar e soltar A num átomo (sem mover) = o mesmo clique do mouse: seleciona; clicar em dois átomos seguidos
      abre a janela de ligação. Os painéis (ferramentas, propriedades, janela de ligação) ficam em plataforma.js. */
-import { byZ, cor } from '../quimica/dados.js?v=construcao-20261215-4';
-import { raioBola } from '../quimica/geometria.js?v=construcao-20261215-4';
-import { paraQuimica } from './matematica.js?v=construcao-20261215-4';
+import { byZ, cor } from '../quimica/dados.js?v=construcao-20261215-5';
+import { raioBola } from '../quimica/geometria.js?v=construcao-20261215-5';
+import { paraQuimica } from './matematica.js?v=construcao-20261215-5';
 
 const lerp = (a, b, k) => a.map((x, i) => x + (b[i] - x) * k);
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -23,7 +23,7 @@ export class Interacao {
     const usadas = new Set();
     if (est.desceu.has('B') && this.transporte) { this.cancelarTransporte('O átomo voltou para a tabela'); usadas.add('B'); }
     if (est.desceu.has('A') && !this.transporte && !this.arraste) {
-      if (mira?.tipo === 'tabela' && mira.z) { this.comecarTransporte(mira.z, mira.t, mira.rapido); usadas.add('A'); }
+      if (mira?.tipo === 'tabela' && mira.z) { this.comecarTransporte(mira.z, mira.t, mira.rapido, mira.fonte); usadas.add('A'); }
       else if (mira?.tipo === 'atomo') { this.comecarArraste(mira.id); usadas.add('A'); }
       else if (mira?.tipo === 'ligacao') { this.api.clicar({ tipo: 'ligacao', id: mira.id }); usadas.add('A'); }
     }
@@ -42,9 +42,11 @@ export class Interacao {
   }
 
   /* ---------- transporte: da tabela até a bancada (como arrastar da tabela no computador) ---------- */
-  comecarTransporte(z, t, rapido) {
+  /** fonte: de onde o átomo sai — a tabela (padrão) ou outro painel com casas (menu D → Elementos disponíveis) */
+  comecarTransporte(z, t, rapido, fonte = null) {
     const banc = this.banc();
-    const inicio = paraQuimica(banc.Minv, rapido ? this.tabela.centroRapidoMundo(z) : this.tabela.centroMundo(z));
+    const centro = fonte ? fonte.centroMundo(z) : rapido ? this.tabela.centroRapidoMundo(z) : this.tabela.centroMundo(z);
+    const inicio = paraQuimica(banc.Minv, centro);
     this.transporte = { z, dist: Math.min(3, Math.max(0.6, t)), p: inicio, alvo: null, valido: false, pAlvo: inicio };
     this.tabela.pego = z;
     this.api.cancelarPegar?.();

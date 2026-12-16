@@ -4,17 +4,18 @@
    montada em laboratorio.js. O espaço é o do laboratório do computador — o fundo escuro e a grade da bancada,
    em escala gigante — e a interface (barra, doca de painéis, ferramentas, janela de ligação) é a do laboratório,
    espelhada em painéis 3D em volta do aluno (plataforma.js). Controle: BNS VR Controller (entrada.js). */
-import { SessaoVR, AJUSTES_PADRAO } from './sessao.js?v=construcao-20261215-4';
-import { Cabeca } from './cabeca.js?v=construcao-20261215-4';
-import { CenaVR } from './cena.js?v=construcao-20261215-4';
-import { matrizBancada, paraQuimica, raioParaQuimica, intersecaoPlanoY, mul4, q } from './matematica.js?v=construcao-20261215-4';
-import { Entrada } from './entrada.js?v=construcao-20261215-4';
-import { calibrar, resumoMapa } from './calibracao.js?v=construcao-20261215-4';
-import { Locomocao, NOMES_MODOS, MODOS } from './locomocao.js?v=construcao-20261215-4';
-import { Aviso } from './painel.js?v=construcao-20261215-4';
-import { Plataforma } from './plataforma.js?v=construcao-20261215-4';
-import { Interacao } from './interacao.js?v=construcao-20261215-4';
-import { RotulosVR } from './rotulos.js?v=construcao-20261215-4';
+import { SessaoVR, AJUSTES_PADRAO } from './sessao.js?v=construcao-20261215-5';
+import { Cabeca } from './cabeca.js?v=construcao-20261215-5';
+import { CenaVR } from './cena.js?v=construcao-20261215-5';
+import { matrizBancada, paraQuimica, raioParaQuimica, intersecaoPlanoY, mul4, q } from './matematica.js?v=construcao-20261215-5';
+import { Entrada } from './entrada.js?v=construcao-20261215-5';
+import { calibrar, resumoMapa } from './calibracao.js?v=construcao-20261215-5';
+import { Locomocao, NOMES_MODOS, MODOS } from './locomocao.js?v=construcao-20261215-5';
+import { Aviso } from './painel.js?v=construcao-20261215-5';
+import { Plataforma } from './plataforma.js?v=construcao-20261215-5';
+import { Interacao } from './interacao.js?v=construcao-20261215-5';
+import { RotulosVR } from './rotulos.js?v=construcao-20261215-5';
+import { QualidadeVR } from './conforto.js?v=construcao-20261215-5';
 
 const CHAVE_AJUSTES = 'diario-bns-vr-ajustes';
 const TAMANHO_PADRAO = 0.4; // metros por ångström: a água fica com ~60 cm (escala gigante, como no computador)
@@ -36,6 +37,8 @@ export function lerAjustes(store = globalThis.localStorage) {
   a.andar = MODOS.includes(a.andar) ? a.andar : 'continuo';
   a.velocidade = lim(a.velocidade, 0.5, 2, 1);
   a.vinheta = a.vinheta !== false;
+  a.luz = lim(a.luz, 0.6, 1.6, 1);
+  a.reduzir = !!a.reduzir;
   return a;
 }
 function salvarAjustes(a) { try { localStorage.setItem(CHAVE_AJUSTES, JSON.stringify(a)); } catch {} }
@@ -200,7 +203,11 @@ export async function iniciarVR(api, { aoSair } = {}) {
   const avisar = (t, ms = 5000) => { aviso.textContent = t; aviso.hidden = false; clearTimeout(avisar.tm); avisar.tm = setTimeout(() => { aviso.hidden = true; }, ms); };
 
   const cabeca = new Cabeca({ superficie: tela });
-  const sessao = new SessaoVR(palco, { cabeca, qualidade: api.qualidade });
+  /* a qualidade do laboratório (a mesma escolha do painel Exibir), com metas de VR; o palco usa a resolução dela */
+  const qualidade = new QualidadeVR(api.qualidade);
+  const qLab = palco.q;
+  palco.q = qualidade;
+  const sessao = new SessaoVR(palco, { cabeca, qualidade });
   Object.assign(sessao.ajustes, ajustes);
   let cena = new CenaVR(palco.E);
   /* a bancada em escala gigante: a grade fica no chão (y = 0) e o centro dela à frente do aluno */
@@ -212,7 +219,15 @@ export async function iniciarVR(api, { aoSair } = {}) {
   ajustarLimite();
   let aviso3d = new Aviso(palco.E);
   let rotulos = new RotulosVR(palco.E);
-  const reduzido = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduzido = () => ajustes.reduzir || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  qualidade.aoMudar = (n) => { palco.ajustar(); sessao.escalaXR(qualidade.params.escala); vr.nivel = n; };
+  /* ajustes mudados dentro do óculos (menu D → Configurações): valem na hora e ficam guardados */
+  const aplicarAjuste = (k) => {
+    salvarAjustes(ajustes);
+    if (k === 'andar') { loc.modo = ajustes.andar; anunciar(NOMES_MODOS[ajustes.andar]); }
+    if (k === 'velocidade') loc.velocidade = ajustes.velocidade;
+    Object.assign(sessao.ajustes, { sentado: ajustes.sentado, lente: ajustes.lente, k1: ajustes.k1, k2: ajustes.k2, ipd: ajustes.ipd });
+  };
   const anunciar = (titulo, texto = '', ms = 2600) => { aviso3d.mostrar(titulo, texto, ms); vr.ultimoAviso = `${titulo} ${texto}`.trim(); };
   const yawMundo = (f) => Math.atan2(-f[0], -f[2]);
   const recentrar = () => {
@@ -232,9 +247,11 @@ export async function iniciarVR(api, { aoSair } = {}) {
     },
     cima() { sessao.corpo.pos[1] = sessao.corpo.pos[1] > 0.5 ? 0 : 2.2; anunciar(sessao.corpo.pos[1] > 0.5 ? 'Vista de cima' : 'Vista de frente'); }
   };
-  let plat = new Plataforma(palco.E, { api, anunciar: (...a) => anunciar(...a), sair: () => sair(), recentrar: () => recentrar(), banc: () => banc, camera });
+  const ctxPlat = { api, anunciar: (...a) => anunciar(...a), sair: () => sair(), recentrar: () => recentrar(), banc: () => banc, camera,
+    entrada, ajustes, aplicarAjuste, qualidade, modo: () => vr.modo, alvo: () => vr.alvo, pego: () => inter.transporte?.z || null };
+  let plat = new Plataforma(palco.E, ctxPlat);
   const inter = new Interacao({ api, tabela: plat.tabela, anunciar: (...a) => anunciar(...a), banc: () => banc });
-  const vr = { sessao, cabeca, cena, ajustes, entrada, loc, inter, rotulos, alvo: null, dist: 2, raio: null, tel: null, fade: null, movendo: 0, ultimaAcao: null };
+  const vr = { sessao, cabeca, cena, ajustes, entrada, loc, inter, rotulos, qualidade, nivel: qualidade.nivel, alvo: null, dist: 2, raio: null, tel: null, fade: null, movendo: 0, ultimaAcao: null, esperarSoltar: false };
   Object.defineProperty(vr, 'plat', { get: () => plat });
   Object.defineProperty(vr, 'tabela', { get: () => plat.tabela });
   Object.defineProperty(vr, 'banc', { get: () => banc });
@@ -272,7 +289,7 @@ export async function iniciarVR(api, { aoSair } = {}) {
     }
     if (livre('R1') && plat.confirmar()) usadas.add('R1');
     if (livre('C')) { const ab = plat.alternarElementos(); anunciar(ab ? 'Elementos' : 'Painel Elementos fechado', ab ? 'Olhe para um elemento e segure A.' : 'C abre de novo.'); }
-    if (livre('D')) { const ab = plat.alternarPaineis(); anunciar(ab ? 'Painéis à vista' : 'Painéis ocultos', ab ? 'Doca à esquerda, ferramentas à direita.' : 'D mostra de novo.'); }
+    if (livre('D') && plat.alternarMenu() === 'paineis') anunciar('Painéis à vista', 'Doca à esquerda, ferramentas à direita. D abre o menu.');
     if (livre('B')) { if (vr.fade) vr.fade = null; else if (!plat.voltar()) aviso3d.esconder(); }
     if (livre('A') && !vr.fade && vr.tel) vr.fade = { t: 0, dur: reduzido() ? 0 : 0.36, tel: vr.tel, feito: false };
   };
@@ -288,7 +305,10 @@ export async function iniciarVR(api, { aoSair } = {}) {
   const atualizar = (quadro) => {
     if (cena.E !== palco.E) { // contexto recriado: refaz os recursos no motor novo
       cena = new CenaVR(palco.E); vr.cena = cena; aviso3d = new Aviso(palco.E); rotulos.recriar(palco.E);
-      plat = new Plataforma(palco.E, { api, anunciar: (...a) => anunciar(...a), sair: () => sair(), recentrar: () => recentrar(), banc: () => banc, camera });
+      const antiga = plat;
+      plat = new Plataforma(palco.E, ctxPlat);
+      Object.assign(plat, { oculto: antiga.oculto, menu: antiga.menu, menuD: Object.assign(plat.menuD, { aberto: antiga.menuD.aberto, calib: antiga.menuD.calib }) });
+      plat.tutorial = Object.assign(plat.tutorial, { ativo: antiga.tutorial.ativo, i: antiga.tutorial.i, inicio: antiga.tutorial.inicio, acoes: antiga.tutorial.acoes });
       inter.tabela = plat.tabela;
     }
     if (banc.escala !== ajustes.tamanho) { banc = novaBancada(); ajustarLimite(); }
@@ -303,11 +323,16 @@ export async function iniciarVR(api, { aoSair } = {}) {
     }
     const est = entrada.atualizar(sessao.entradasXR.map((x) => x.gamepad).filter(Boolean));
     vr.est = est;
+    /* durante a calibração do controle, nenhum botão age; depois dela, espera soltar tudo (o último botão
+       pressionado na calibração não pode clicar no que estiver na mira) */
+    if (plat.menuD.calibrando) vr.esperarSoltar = true;
+    else if (vr.esperarSoltar && !est.segurando.size) vr.esperarSoltar = false;
+    const bloqueado = vr.esperarSoltar;
     const corpo = sessao.corpo, olhoCorpo = [corpo.pos[0], corpo.pos[1] + sessao.alturaOlhos, corpo.pos[2]];
     plat.atualizar(dt, corpo, olhoCorpo);
     // joystick sobre um painel com rolagem rola o painel; levando um átomo, aproxima/afasta o átomo; senão, anda
     const rolando = !inter.transporte && vr.alvo?.tipo === 'painel' && Math.abs(est.mover[1]) > 0.2 && plat.rolar(vr.alvo, -est.mover[1] * 900 * dt);
-    vr.movendo = loc.passo(dt, inter.transporte || rolando ? [0, 0] : est.mover, cab);
+    vr.movendo = loc.passo(dt, inter.transporte || rolando || bloqueado ? [0, 0] : est.mover, cab);
     const st = palco.estado(dt);
     palco.quadroExterno(st, dt, { pos: paraQuimica(banc.Minv, cab.pos), fwd: cab.fwd, up: cab.up, larguraLinha: 0.0016 / banc.escala });
     // mira: o centro da visão (ou o controle do Quest). Painéis por cima; depois átomos; por fim a grade (teleporte)
@@ -323,8 +348,8 @@ export async function iniciarVR(api, { aoSair } = {}) {
     plat.marcar(alvo);
     const dist = alvo ? alvo.t : tel ? distAte(tel.p) : 2.4;
     vr.alvo = alvo; vr.dist = dist; vr.raio = quadro.mira ? raio : null; vr.tel = tel;
-    const usadas = inter.atualizar(dt, est, alvo, raio, raioQ);
-    acoes(est, usadas);
+    if (!bloqueado) acoes(est, inter.atualizar(dt, est, alvo, raio, raioQ));
+    plat.atualizarTutorial(bloqueado ? [] : est.desceu);
     vr.escuro = passoFade(dt);
     aviso3d.atualizar(dt, cab);
   };
@@ -332,19 +357,22 @@ export async function iniciarVR(api, { aoSair } = {}) {
   let rotCache = { q: -1, itens: [] };
   const itensRotulos = () => {
     if (rotCache.q === sessao.t0) return rotCache.itens;
+    const max = qualidade.params.rotulos, perto = vr.cab?.pos || [0, 1.6, 0];
     const lista = palco.ultimo?.rotulos?.(palco) || [], itens = [];
     for (const L of lista) {
       const at = L.id?.startsWith('a') ? palco.vis.get(Number(L.id.slice(1))) : null;
       const r = at ? at.r * banc.escala : 0;
       itens.push({ texto: L.texto, cls: L.cls || '', p: paraQuimica(banc.M, L.pos), r, h: at ? Math.max(0.05, at.r * banc.escala * 0.95) : 0.3 * banc.escala });
     }
+    // no nível mais leve, só os rótulos mais perto do aluno
+    if (itens.length > max) itens.sort((a, b) => Math.hypot(a.p[0] - perto[0], a.p[1] - perto[1], a.p[2] - perto[2]) - Math.hypot(b.p[0] - perto[0], b.p[1] - perto[1], b.p[2] - perto[2])).length = max;
     rotCache = { q: sessao.t0, itens };
     return itens;
   };
   const desenharOlho = (olho, quadro) => {
     const cab = quadro.cabeca;
     const vpB = mul4(olho.viewProj, banc.M), olhoB = paraQuimica(banc.Minv, olho.pos);
-    cena.desenharCeu(olho);
+    cena.desenharCeu(olho, ajustes.luz);
     palco.pintarPiso(vpB, olhoB);
     if (vr.tel) cena.desenharAnel(olho, vr.tel.p, 0.3, [1, 1, 1, 0.75], true);
     palco.pintarOlho(vpB, olhoB);
@@ -377,6 +405,7 @@ export async function iniciarVR(api, { aoSair } = {}) {
     S.hover = null; S.fantasma = null;
     if (S.drag) api.fimArraste();
     palco.externo = null;
+    palco.q = qLab;
     palco.ajustar();
     palco.kick();
     setTimeout(() => palco.kick(), 150);
@@ -418,6 +447,6 @@ export async function iniciarVR(api, { aoSair } = {}) {
     if (fonte === 'arrastar') avisar('Sem sensores de movimento: olhe em volta arrastando o dedo ou o mouse.', 7000);
   }
   const g = entrada.idControleAtual();
-  anunciar('Bem-vindo ao laboratório VR', g ? 'Controle conectado. Joystick anda; @ troca o modo de andar.' : 'Olhe em volta. O ponto branco mostra o que está na mira.', 4000);
+  anunciar('Bem-vindo ao laboratório VR', g ? 'Controle conectado. D abre o menu, com o tutorial e as configurações.' : 'Olhe em volta. O ponto branco mostra o que está na mira.', 4000);
   return fim;
 }

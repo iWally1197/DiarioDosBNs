@@ -4,7 +4,7 @@
      navegador do Meta Quest). Usa o mesmo contexto WebGL2 do laboratório (makeXRCompatible).
    • Estéreo do site: metade da tela por olho, cabeça pelos sensores (cabeca.js), distância entre as lentes
      ajustável e correção de lente opcional (render target + distorção radial). */
-import { q, olhosEstereo, perspectiva, mul4, poseDeMatriz, frente } from './matematica.js?v=construcao-20261215-4';
+import { q, olhosEstereo, perspectiva, mul4, poseDeMatriz, frente } from './matematica.js?v=construcao-20261215-5';
 
 const DIST_VS = `in vec2 aPos; out vec2 vUv; void main(){ vUv = aPos * 0.5 + 0.5; gl_Position = vec4(aPos, 0.0, 1.0); }`;
 const DIST_FS = `in vec2 vUv; uniform sampler2D uTex; uniform vec2 uK; uniform float uAsp; uniform float uCx; uniform float uEscala; out vec4 o;
@@ -57,9 +57,7 @@ export class SessaoVR {
     await gl.makeXRCompatible?.();
     const s = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor'] });
     this.xr = s;
-    const escala = { alto: 1, medio: 0.85, baixo: 0.7 }[this.qualidade?.nivel] || 0.85;
-    const camada = new XRWebGLLayer(s, gl, { framebufferScaleFactor: escala, antialias: true });
-    s.updateRenderState({ baseLayer: camada, depthNear: 0.03, depthFar: 60 });
+    this.escalaXR(this.qualidade?.params?.escala ?? 0.85, { depthNear: 0.03, depthFar: 60 });
     try { this.espacoBase = await s.requestReferenceSpace('local-floor'); this.chao = true; }
     catch { this.espacoBase = await s.requestReferenceSpace('local'); this.chao = false; }
     this.aplicarCorpoXR();
@@ -68,6 +66,15 @@ export class SessaoVR {
     for (const tipo of ['selectstart', 'selectend', 'select', 'squeezestart', 'squeezeend']) s.addEventListener(tipo, (e) => this.eventosXR.push({ tipo, fonte: e.inputSource }));
     this.entradasXR = [...s.inputSources];
     s.requestAnimationFrame((t, f) => this.quadroXR(t, f));
+  }
+  /** resolução do WebXR (fração da resolução recomendada pelo navegador); pode mudar durante a sessão */
+  escalaXR(escala, extra = {}) {
+    const s = this.xr;
+    if (!s || this.escalaAtual === escala) return;
+    try {
+      s.updateRenderState({ baseLayer: new XRWebGLLayer(s, this.gl, { framebufferScaleFactor: escala, antialias: true }), ...extra });
+      this.escalaAtual = escala;
+    } catch (e) { console.warn('[vr] não foi possível mudar a resolução do WebXR:', e); }
   }
   /* o aluno anda (ou gira) mudando a origem do espaço de referência */
   aplicarCorpoXR() {
@@ -102,6 +109,7 @@ export class SessaoVR {
       gl.viewport(vp.x, vp.y, vp.width, vp.height);
       this.desenharOlho?.(olho, quadro);
     }
+    this.qualidade?.desenhou(t, true);
   }
   /* raio de um controle rastreado (Quest); sem ele, a mira é o centro da visão */
   miraXR(frame) {
@@ -133,7 +141,7 @@ export class SessaoVR {
     const palco = this.palco, E = this.E, gl = E.gl, A = this.ajustes;
     palco.ajustar();
     const W = gl.canvas.width, H = gl.canvas.height, w = Math.floor(W / 2);
-    const lente = A.lente && this.qualidade?.nivel !== 'baixo';
+    const lente = A.lente && (this.qualidade?.params ? this.qualidade.params.lente : this.qualidade?.nivel !== 'baixo');
     E.bind(null);
     gl.clearColor(0, 0, 0, 1); gl.depthMask(true);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);

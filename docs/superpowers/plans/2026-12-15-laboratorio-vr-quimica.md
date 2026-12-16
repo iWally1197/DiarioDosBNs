@@ -158,3 +158,12 @@ Feita após a Etapa 3, a pedido do proprietário (ver a revisão no fim do desig
 - [x] Verificação no navegador (50/50), comparação visual computador × VR, suíte e segurança.
 
 As Etapas 4 e 5 seguem sobre esta base (não sobre a mesa).
+
+## Etapa 4 executada (15/12/2026, versão `construcao-20261215-5`)
+
+Sobre a base da correção de arquitetura (sem mesa):
+
+- [x] `vr/menu.js`: menu D com as 9 opções; subpainéis Elementos disponíveis, Ferramentas químicas (botões originais), Propriedades, Configurações, Calibração; botão Menu na barra.
+- [x] `vr/conforto.js`: `QualidadeVR` (mesma escolha do laboratório, metas de VR) e configurações no óculos (inclui reduzir estímulos e brilho do fundo). O "suavização" do plano ficou de fora: a cabeça já é filtrada pelo sensor e o transporte já é suavizado.
+- [x] `CalibracaoVR` em `vr/calibracao.js`; `vr/tutorial.js` com 9 passos que avançam por ação.
+- [x] Testes unitários (45/45 com o laboratório) e Playwright 76/76; etapas anteriores sem regressão.
