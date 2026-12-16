@@ -4,8 +4,46 @@
 
 const VS = `in vec2 aPos; uniform mat4 uViewProj; uniform vec3 uC; uniform vec3 uR; uniform vec3 uU; out vec2 vUv;
 void main(){ vUv = vec2(aPos.x * 0.5 + 0.5, 0.5 - aPos.y * 0.5); gl_Position = uViewProj * vec4(uC + uR * aPos.x + uU * aPos.y, 1.0); }`;
-const FS = `in vec2 vUv; uniform sampler2D uTex; uniform float uAlfa; out vec4 o;
-void main(){ vec4 c = texture(uTex, vUv); o = vec4(c.rgb, c.a * uAlfa); if (o.a < 0.01) discard; }`;
+/* textura pré-multiplicada (sem franjas escuras nas bordas dos mipmaps). Com uAmostras = 4: supersampling 2×2 em
+   grade girada, cada amostra um nível de mipmap mais fino — o texto fica tão nítido quanto numa textura do tamanho
+   certo, sem serrilhar quando a cabeça se move. */
+export const AMOSTRA_NITIDA = `
+vec4 amostraNitida(sampler2D t, vec2 uv, float n){
+  if (n < 1.5) return texture(t, uv);
+  vec2 dx = dFdx(uv), dy = dFdy(uv), hx = dx * 0.5, hy = dy * 0.5;
+  return 0.25 * (textureGrad(t, uv + 0.125 * dx + 0.375 * dy, hx, hy) + textureGrad(t, uv - 0.375 * dx + 0.125 * dy, hx, hy)
+               + textureGrad(t, uv + 0.375 * dx - 0.125 * dy, hx, hy) + textureGrad(t, uv - 0.125 * dx - 0.375 * dy, hx, hy));
+}`;
+const FS = `in vec2 vUv; uniform sampler2D uTex; uniform float uAlfa; uniform float uAmostras; out vec4 o;
+${AMOSTRA_NITIDA}
+void main(){ o = amostraNitida(uTex, vUv, uAmostras) * uAlfa; if (o.a < 0.004) discard; }`;
+
+/* nitidez dos painéis (definida pelo nível de qualidade): amostras por pixel e filtragem anisotrópica */
+export const NITIDEZ = { amostras: 4, aniso: 4 };
+export function definirNitidez({ nitidez, aniso }) { NITIDEZ.amostras = nitidez; NITIDEZ.aniso = aniso; }
+/** envia um canvas 2D como textura pré-multiplicada, com mipmaps e anisotropia */
+export function enviarTextura(gl, tex, canvas) {
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvas);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  return anisotropia(gl, tex);
+}
+/** aplica a anisotropia do nível atual (sem reenviar a textura); devolve o valor aplicado */
+export function anisotropia(gl, tex, atual) {
+  const ext = gl.getExtension('EXT_texture_filter_anisotropic');
+  if (!ext) return 1;
+  const v = Math.min(NITIDEZ.aniso, gl.getParameter(ext.MAX_TEXTURE_MAX_ANISOTROPY_EXT) || 1);
+  if (v === atual) return v;
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texParameterf(gl.TEXTURE_2D, ext.TEXTURE_MAX_ANISOTROPY_EXT, v);
+  return v;
+}
 
 /* Recursos de GPU do VR. Cada programa é compilado uma vez por motor (os painéis o compartilham) e toda textura
    ou programa criado pelo VR é liberado ao sair: sem isso, cada ida ao VR deixaria dezenas de MB na placa de vídeo. */
@@ -55,24 +93,16 @@ export class PainelTexto {
   /** fn(ctx, largura, altura) desenha o conteúdo; a textura é enviada no próximo quadro */
   desenhar(fn) { const c = this.ctx; c.clearRect(0, 0, this.px[0], this.px[1]); fn(c, this.px[0], this.px[1]); this.sujo = true; }
   enviar() {
-    if (!this.sujo) return;
     const gl = this.E.gl;
-    gl.bindTexture(gl.TEXTURE_2D, this.tex);
-    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.canvas);
-    gl.generateMipmap(gl.TEXTURE_2D);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    this.sujo = false;
+    if (this.sujo) { this.aniso = enviarTextura(gl, this.tex, this.canvas); this.sujo = false; }
+    else if (this.aniso !== NITIDEZ.aniso) this.aniso = anisotropia(gl, this.tex, this.aniso);
   }
   /** centro c e eixos do painel no mundo (direita e cima, unitários) */
   pintar(olho, { c, direita, cima, alfa = 1, profundidade = false }) {
     if (alfa <= 0.01) return;
     this.enviar();
     const w = this.metros[0] / 2, h = this.metros[1] / 2;
-    this.E.draw(this.E.quad, this.prog, { uViewProj: olho.viewProj, uTex: this.tex, uC: c, uR: direita.map((x) => x * w), uU: cima.map((x) => x * h), uAlfa: alfa }, { blend: 'alpha', depthTest: profundidade, depthWrite: false, cull: 'none' });
+    this.E.draw(this.E.quad, this.prog, { uViewProj: olho.viewProj, uTex: this.tex, uC: c, uR: direita.map((x) => x * w), uU: cima.map((x) => x * h), uAlfa: alfa, uAmostras: NITIDEZ.amostras }, { blend: 'premul', depthTest: profundidade, depthWrite: false, cull: 'none' });
   }
 }
 

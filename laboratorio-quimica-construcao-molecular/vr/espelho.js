@@ -3,12 +3,14 @@
    laboratório (painel de propriedades, exibição, câmera, conceitos, menus, janela de ligação, avisos, vista 2D)
    e os desenha num painel 3D com a mesma organização e o mesmo estilo. Mirar um botão e apertar A clica
    no botão original: toda a lógica continua sendo a do laboratório padrão. Redesenha quando o HTML muda. */
-import { PainelTexto, pontoNoPainel, retanguloArredondado, quebrar, FONTE } from './painel.js?v=construcao-20261215-6';
+import { PainelTexto, pontoNoPainel, retanguloArredondado, quebrar, FONTE } from './painel.js?v=construcao-20261215-7';
 
 export const TEMAS = {
   claro: { fundo: '#fbf8f2', borda: 'rgba(21, 25, 42, 0.16)', texto: '#15192a', suave: '#545b6d', latao: '#8f5a0a', chip: '#ffffff', chipBorda: 'rgba(21, 25, 42, 0.2)', ativo: '#15192a', ativoTexto: '#fbf8f2', mira: '#e3b65e', ok: '#1f7a4a' },
   escuro: { fundo: '#121826', borda: 'rgba(236, 232, 223, 0.18)', texto: '#ece8df', suave: '#a3a9b8', latao: '#e3b65e', chip: 'rgba(255,255,255,0.06)', chipBorda: 'rgba(236, 232, 223, 0.25)', ativo: '#e3b65e', ativoTexto: '#15192a', mira: '#e3b65e', ok: '#6fcf97' }
 };
+/* tamanho mínimo das letras nos painéis (px da textura de 1024): ~0,95° de altura na distância dos painéis */
+export const LETRA_MIN = 25;
 const INTERATIVOS = new Set(['BUTTON', 'A', 'SUMMARY']);
 const BLOCOS = new Set(['DIV', 'P', 'SECTION', 'HEADER', 'FOOTER', 'UL', 'OL', 'LI', 'DL', 'DT', 'DD', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'TABLE', 'TBODY', 'TR', 'TD', 'TH', 'DETAILS', 'FIGURE', 'NAV', 'ARTICLE', 'ASIDE', 'FIELDSET', 'LABEL', 'FORM']);
 const texto = (el) => (el?.textContent || '').replace(/\s+/g, ' ').trim();
@@ -63,8 +65,18 @@ export function desenharDom(ctx, raiz, { x, y, w, tema = TEMAS.claro, mira = nul
   const T = tema, k = escala;
   let cy = y, cx = x, linhaH = 0;
   const quebraLinha = () => { if (cx !== x) { cy += linhaH + 10 * k; cx = x; linhaH = 0; } };
+  const trecho = (t, { tam = 27, peso = 500, cor = T.texto } = {}) => { // texto em linha, ao lado de selos e bolinhas
+    t = String(t || '').replace(/\s+/g, ' ').trim();
+    if (!t) return;
+    ctx.font = `${peso} ${Math.round(Math.max(tam, LETRA_MIN) * k)}px ${FONTE}`;
+    const tw = Math.min(ctx.measureText(t).width, w), h = 40 * k;
+    if (cx !== x && cx + tw > x + w) quebraLinha();
+    ctx.fillStyle = cor; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(t, cx, cy + h / 2, w);
+    cx += tw + 12 * k; linhaH = Math.max(linhaH, h);
+  };
   const paragrafo = (t, { tam = 28, peso = 500, cor = T.texto, recuo = 0, marcador = '' } = {}) => {
     if (!t) return;
+    tam = Math.max(tam, LETRA_MIN); // no óculos, letra menor que ~1° de altura fica difícil de ler
     quebraLinha();
     ctx.font = `${peso} ${Math.round(tam * k)}px ${FONTE}`; ctx.fillStyle = cor; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
     const linhas = quebrar(ctx, t, w - recuo - (marcador ? 26 * k : 0));
@@ -110,7 +122,7 @@ export function desenharDom(ctx, raiz, { x, y, w, tema = TEMAS.claro, mira = nul
     ctx.fillStyle = corTxt; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     ctx.font = `${duasLinhas ? 700 : 600} ${Math.round((duasLinhas ? 28 : 26) * k)}px ${FONTE}`;
     ctx.fillText(principal, tx, duasLinhas ? by + 30 * k : by + bh / 2, bw - (tx - bx) - 16 * k);
-    if (sub) { ctx.fillStyle = naMira ? '#3a2c08' : T.suave; ctx.font = `500 ${Math.round(22 * k)}px ${FONTE}`; ctx.fillText(sub, tx, by + 66 * k, bw - (tx - bx) - 16 * k); }
+    if (sub) { ctx.fillStyle = naMira ? '#3a2c08' : T.suave; ctx.font = `500 ${Math.round(24 * k)}px ${FONTE}`; ctx.fillText(sub, tx, by + 66 * k, bw - (tx - bx) - 16 * k); }
     ctx.globalAlpha = 1;
     regs.push({ x: bx, y: by, w: bw, h: bh, el, desligado });
     cx = bx + bw + 12 * k; linhaH = Math.max(linhaH, bh);
@@ -131,7 +143,7 @@ export function desenharDom(ctx, raiz, { x, y, w, tema = TEMAS.claro, mira = nul
     if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || tag === 'SCRIPT' || tag === 'STYLE' || tag === 'TEMPLATE') return; // busca por teclado não existe no óculos
     if (interativo(el)) { botao(el); return; }
     if (el.classList.contains('cm-badge') || el.classList.contains('cm-chip')) {
-      ctx.font = `700 ${Math.round(22 * k)}px ${FONTE}`;
+      ctx.font = `700 ${Math.round(24 * k)}px ${FONTE}`;
       const t = texto(el), bw = ctx.measureText(t).width + 30 * k, bh = 40 * k;
       if (cx !== x && cx + bw > x + w) quebraLinha();
       retanguloArredondado(ctx, cx, cy, bw, bh, bh / 2);
@@ -155,12 +167,25 @@ export function desenharDom(ctx, raiz, { x, y, w, tema = TEMAS.claro, mira = nul
       const dt = el.querySelector('dt'), dd = el.querySelector('dd');
       quebraLinha();
       ctx.textBaseline = 'top'; ctx.textAlign = 'left';
-      ctx.font = `500 ${Math.round(24 * k)}px ${FONTE}`; ctx.fillStyle = T.suave; ctx.fillText(texto(dt), x, cy + 4 * k, w * 0.46);
+      ctx.font = `500 ${Math.round(LETRA_MIN * k)}px ${FONTE}`; ctx.fillStyle = T.suave; ctx.fillText(texto(dt), x, cy + 4 * k, w * 0.46);
       ctx.font = `700 ${Math.round(26 * k)}px ${FONTE}`; ctx.fillStyle = T.texto;
       const linhas = quebrar(ctx, texto(dd), w * 0.52);
       linhas.forEach((l, i) => ctx.fillText(l, x + w * 0.48, cy + i * 32 * k, w * 0.52));
       cy += Math.max(1, linhas.length) * 32 * k + 10 * k;
       ctx.strokeStyle = T.borda; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, cy - 5 * k); ctx.lineTo(x + w, cy - 5 * k); ctx.stroke();
+      return;
+    }
+    /* linha mista (ex.: bolinha do átomo + "Angular" + selo "sp³"): cada parte na ordem, lado a lado, como na tela */
+    if (BLOCOS.has(tag) && el.querySelector(':scope > .cm-bola, :scope > .cm-chip, :scope > .cm-badge') && ![...el.children].some((c) => BLOCOS.has(c.tagName) || interativo(c))) {
+      quebraLinha();
+      for (const n of el.childNodes) {
+        if (n.nodeType === 3) trecho(n.textContent, { peso: 500 });
+        else if (n.nodeType === 1 && !escondido(n, modo)) {
+          if (['cm-bola', 'cm-chip', 'cm-badge'].some((c) => n.classList.contains(c))) andar(n);
+          else trecho(texto(n), { peso: /^(B|STRONG)$/.test(n.tagName) ? 700 : 500 });
+        }
+      }
+      quebraLinha();
       return;
     }
     if (!BLOCOS.has(tag) && !temEstrutura(el)) { // trecho em linha: vira parte do parágrafo do pai
@@ -229,7 +254,7 @@ export class PainelEspelho {
       if (this.titulo) { // cabeçalho igual ao dos painéis do laboratório
         c.textAlign = 'left'; c.textBaseline = 'top';
         c.fillStyle = T.latao; c.font = `700 26px ${FONTE}`; c.fillText(this.titulo.toUpperCase(), 34, 30, W - 140);
-        if (this.descricao) { c.fillStyle = T.suave; c.font = `500 24px ${FONTE}`; quebrar(c, this.descricao, W - 150).slice(0, 2).forEach((l, i) => c.fillText(l, 34, 68 + i * 30)); }
+        if (this.descricao) { c.fillStyle = T.suave; c.font = `500 ${LETRA_MIN}px ${FONTE}`; quebrar(c, this.descricao, W - 150).slice(0, 2).forEach((l, i) => c.fillText(l, 34, 68 + i * 30)); }
         topo = this.descricao ? 140 : 84;
         if (this.botaoFechar) {
           const g = { x: W - 92, y: 22, w: 64, h: 64, id: 'fechar' };

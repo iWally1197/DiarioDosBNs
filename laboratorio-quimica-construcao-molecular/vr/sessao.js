@@ -4,8 +4,8 @@
      navegador do Meta Quest). Usa o mesmo contexto WebGL2 do laboratório (makeXRCompatible).
    • Estéreo do site: metade da tela por olho, cabeça pelos sensores (cabeca.js), distância entre as lentes
      ajustável e correção de lente opcional (render target + distorção radial). */
-import { q, olhosEstereo, perspectiva, mul4, poseDeMatriz, frente } from './matematica.js?v=construcao-20261215-6';
-import { programaVR } from './painel.js?v=construcao-20261215-6';
+import { q, olhosEstereo, perspectiva, mul4, poseDeMatriz, frente } from './matematica.js?v=construcao-20261215-7';
+import { programaVR } from './painel.js?v=construcao-20261215-7';
 
 const DIST_VS = `in vec2 aPos; out vec2 vUv; void main(){ vUv = aPos * 0.5 + 0.5; gl_Position = vec4(aPos, 0.0, 1.0); }`;
 const DIST_FS = `in vec2 vUv; uniform sampler2D uTex; uniform vec2 uK; uniform float uAsp; uniform float uCx; uniform float uEscala; out vec4 o;
@@ -58,7 +58,7 @@ export class SessaoVR {
     await gl.makeXRCompatible?.();
     const s = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor'] });
     this.xr = s;
-    this.escalaXR(this.qualidade?.params?.escala ?? 0.85, { depthNear: 0.03, depthFar: 60 });
+    this.escalaXR(this.qualidade?.params?.escalaXR ?? 1, { depthNear: 0.03, depthFar: 60 });
     try { this.espacoBase = await s.requestReferenceSpace('local-floor'); this.chao = true; }
     catch { this.espacoBase = await s.requestReferenceSpace('local'); this.chao = false; }
     this.aplicarCorpoXR();
@@ -68,15 +68,24 @@ export class SessaoVR {
     this.entradasXR = [...s.inputSources];
     s.requestAnimationFrame((t, f) => this.quadroXR(t, f));
   }
-  /** resolução do WebXR (fração da resolução recomendada pelo navegador); pode mudar durante a sessão */
+  /** resolução do WebXR: fração da resolução recomendada pelo navegador (1 = a dele). Acima de 1 só até a resolução
+      nativa da tela; abaixo de 1 nunca (imagem ampliada embaça o texto). Pode mudar durante a sessão. */
   escalaXR(escala, extra = {}) {
     const s = this.xr;
-    if (!s || this.escalaAtual === escala) return;
+    if (!s) return;
+    let nativa = 1;
+    try { nativa = globalThis.XRWebGLLayer?.getNativeFramebufferScaleFactor?.(s) || 1; } catch {}
+    const f = Math.max(1, Math.min(escala, Math.max(1, nativa)));
+    const fov = this.qualidade?.params?.foveacao ?? 0;
+    if (this.escalaAtual === f && !Object.keys(extra).length) { this.foveacao(fov); return; }
     try {
-      s.updateRenderState({ baseLayer: new XRWebGLLayer(s, this.gl, { framebufferScaleFactor: escala, antialias: true }), ...extra });
-      this.escalaAtual = escala;
+      s.updateRenderState({ baseLayer: new XRWebGLLayer(s, this.gl, { framebufferScaleFactor: f, antialias: true }), ...extra });
+      this.escalaAtual = f;
+      this.foveacao(fov);
     } catch (e) { console.warn('[vr] não foi possível mudar a resolução do WebXR:', e); }
   }
+  /** foveação fixa (Quest): menos pixels só na periferia da lente; o centro, onde se lê, fica igual */
+  foveacao(v) { const L = this.xr?.renderState?.baseLayer; if (L && 'fixedFoveation' in L) { try { L.fixedFoveation = v; } catch {} } }
   /* o aluno anda (ou gira) mudando a origem do espaço de referência */
   aplicarCorpoXR() {
     if (!this.xr || !this.espacoBase) return;
@@ -142,7 +151,9 @@ export class SessaoVR {
     const palco = this.palco, E = this.E, gl = E.gl, A = this.ajustes;
     palco.ajustar();
     const W = gl.canvas.width, H = gl.canvas.height, w = Math.floor(W / 2);
-    const lente = A.lente && (this.qualidade?.params ? this.qualidade.params.lente : this.qualidade?.nivel !== 'baixo');
+    const lente = A.lente;
+    const escalaLente = 1 + A.k1 * 0.5 + A.k2 * 0.25; // a correção amplia o centro nesse tanto
+    const amostras = Math.min(this.qualidade?.params?.amostras ?? 0, gl.getParameter(gl.MAX_SAMPLES) || 0);
     E.bind(null);
     gl.clearColor(0, 0, 0, 1); gl.depthMask(true);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -151,15 +162,24 @@ export class SessaoVR {
     olhos.forEach((ol, i) => {
       const olho = { viewProj: mul4(proj, ol.view), pos: ol.pos, viewport: [i * w, 0, w, H], lado: i ? 'right' : 'left' };
       if (lente) {
-        const alvo = this.alvoLente(w, H);
-        E.bind(alvo);
+        /* a imagem do olho é feita maior que a área da tela na proporção em que a correção amplia o centro:
+           no centro da visão, 1 pixel da imagem = 1 pixel da tela (antes ficava ampliado e embaçado) */
+        const rw = Math.round(w * escalaLente), rh = Math.round(H * escalaLente);
+        const alvo = this.alvoLente(rw, rh);
+        const ms = amostras > 1 ? this.alvoMsaa(rw, rh, amostras) : null;
+        if (ms) { gl.bindFramebuffer(gl.FRAMEBUFFER, ms.fb); gl.viewport(0, 0, rw, rh); } else E.bind(alvo);
         gl.clearColor(0.06, 0.065, 0.075, 1);
         gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
         this.desenharOlho?.(olho, quadro);
+        if (ms) { // resolve o MSAA na textura que a lente usa
+          gl.bindFramebuffer(gl.READ_FRAMEBUFFER, ms.fb); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, alvo.fb);
+          gl.blitFramebuffer(0, 0, rw, rh, 0, 0, rw, rh, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+          gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
+        }
         E.bind(null);
         gl.viewport(i * w, 0, w, H);
         // as duas lentes ficam simétricas: o deslocamento do centro é espelhado
-        E.draw(E.quad, this.progDist(), { uTex: alvo.tex, uK: [A.k1, A.k2], uAsp: w / H, uCx: (i ? -1 : 1) * A.centroX, uEscala: 1 + A.k1 * 0.5 + A.k2 * 0.25 }, { depthTest: false, depthWrite: false, cull: 'none' });
+        E.draw(E.quad, this.progDist(), { uTex: alvo.tex, uK: [A.k1, A.k2], uAsp: w / H, uCx: (i ? -1 : 1) * A.centroX, uEscala: escalaLente }, { depthTest: false, depthWrite: false, cull: 'none' });
       } else {
         gl.viewport(i * w, 0, w, H);
         gl.enable(gl.SCISSOR_TEST); gl.scissor(i * w, 0, w, H);
@@ -174,6 +194,29 @@ export class SessaoVR {
     if (this.alvo && (this.alvo.w !== w || this.alvo.h !== h || this.alvoE !== this.E)) { if (this.alvoE === this.E) this.E.release(this.alvo); this.alvo = null; }
     if (!this.alvo) { this.alvo = this.E.target(w, h, { depth: true, hdr: false }); this.alvoE = this.E; }
     return this.alvo;
+  }
+  /** imagem com MSAA (cor + profundidade de 16 bits, um só para os dois olhos: desenha, resolve, reaproveita) */
+  alvoMsaa(w, h, amostras) {
+    const m = this.msaa, gl = this.gl;
+    if (m && m.w === w && m.h === h && m.n === amostras && m.gl === gl) return m;
+    this.liberarMsaa();
+    const fb = gl.createFramebuffer(), cor = gl.createRenderbuffer(), prof = gl.createRenderbuffer();
+    gl.bindRenderbuffer(gl.RENDERBUFFER, cor); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, amostras, gl.RGBA8, w, h);
+    gl.bindRenderbuffer(gl.RENDERBUFFER, prof); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, amostras, gl.DEPTH_COMPONENT16, w, h);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, cor);
+    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, prof);
+    const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    this.msaa = { fb, cor, prof, w, h, n: amostras, gl };
+    if (!ok) { this.liberarMsaa(); return null; }
+    return this.msaa;
+  }
+  liberarMsaa() {
+    const m = this.msaa;
+    if (!m) return;
+    if (!m.gl.isContextLost()) { m.gl.deleteFramebuffer(m.fb); m.gl.deleteRenderbuffer(m.cor); m.gl.deleteRenderbuffer(m.prof); }
+    this.msaa = null;
   }
   progDist() {
     if (!this.pDist || this.pDistE !== this.E) { this.pDist = programaVR(this.E, DIST_VS, DIST_FS); this.pDistE = this.E; }
@@ -196,6 +239,7 @@ export class SessaoVR {
     this.xr = null;
     if (this.alvo && this.alvoE === this.E) this.E.release(this.alvo);
     this.alvo = null;
+    this.liberarMsaa();
     const gl = this.gl;
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     this.aoFim.forEach((f) => f());

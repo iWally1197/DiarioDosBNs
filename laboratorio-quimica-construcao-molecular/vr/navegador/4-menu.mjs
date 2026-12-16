@@ -139,7 +139,7 @@ await clicarPainel(menu, '(r) => r === "cfg:qualidade:t"', 'Qualidade');
 conferir(await ev(() => document.querySelector('#cm-qualidade').value === 'alto' && __cmvr.qualidade.nivel === 'alto'), 'Qualidade → Alto: a mesma escolha do painel Exibir do laboratório');
 await clicarPainel(menu, '(r) => r === "cfg:qualidade:t"', 'Qualidade');
 await clicarPainel(menu, '(r) => r === "cfg:qualidade:t"', 'Qualidade');
-conferir(await ev(() => __cmvr.qualidade.nivel === 'baixo' && __cmvr.nivel === 'baixo' && __cmvr.qualidade.params.lente === false && __cm.palco.dpr === 1), 'Qualidade → Baixo: resolução menor e sem correção de lente');
+conferir(await ev(() => __cmvr.qualidade.nivel === 'baixo' && __cmvr.nivel === 'baixo' && __cmvr.qualidade.params.amostras === 0 && __cm.palco.dpr === Math.min(devicePixelRatio, 2)), 'Qualidade → Econômico: corta efeitos, não a resolução');
 await clicarPainel(menu, '(r) => r === "cfg:qualidade:t"', 'Qualidade');
 conferir(await ev(() => document.querySelector('#cm-qualidade').value === 'auto'), 'Qualidade volta a Automática');
 // desfaz para as próximas verificações

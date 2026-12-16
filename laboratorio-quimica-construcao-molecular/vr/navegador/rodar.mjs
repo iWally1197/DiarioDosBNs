@@ -20,11 +20,10 @@ try { await import('playwright'); } catch {
 }
 
 const portaLivre = () => new Promise((ok) => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => ok(p)); }); });
+/* espera a porta do servidor local aceitar conexões (TCP, sem requisição web) */
+const aceita = (porta) => new Promise((ok) => { const c = net.connect(porta, '127.0.0.1'); c.once('connect', () => { c.end(); ok(true); }); c.once('error', () => ok(false)); });
 const esperarServidor = async (porta) => {
-  for (let i = 0; i < 100; i++) {
-    try { const r = await fetch(`http://127.0.0.1:${porta}/laboratorio-quimica-construcao-molecular/`); if (r.ok) return; } catch {}
-    await new Promise((r) => setTimeout(r, 100));
-  }
+  for (let i = 0; i < 100; i++) { if (await aceita(porta)) return; await new Promise((r) => setTimeout(r, 100)); }
   throw new Error('o servidor do site não respondeu');
 };
 

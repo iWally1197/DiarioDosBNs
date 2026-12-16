@@ -2,11 +2,13 @@
    No computador, símbolos, cargas, ângulos e δ+/δ− são HTML posicionado sobre a cena (rotulos() em laboratorio.js).
    Dentro do óculos o HTML não aparece: aqui a MESMA lista de rótulos é desenhada num atlas (Canvas 2D → textura)
    e cada rótulo vira um pequeno cartaz voltado para o aluno, com o estilo de cada tipo. */
-import { FONTE, programaVR, texturaVR } from './painel.js?v=construcao-20261215-6';
+import { FONTE, programaVR, texturaVR, AMOSTRA_NITIDA, NITIDEZ, enviarTextura, anisotropia } from './painel.js?v=construcao-20261215-7';
 
 const VS = `in vec2 aPos; uniform mat4 uViewProj; uniform vec3 uC; uniform vec3 uR; uniform vec3 uU; uniform vec4 uUv; out vec2 vUv;
 void main(){ vUv = uUv.xy + (vec2(aPos.x, -aPos.y) * 0.5 + 0.5) * uUv.zw; gl_Position = uViewProj * vec4(uC + uR * aPos.x + uU * aPos.y, 1.0); }`;
-const FS = `in vec2 vUv; uniform sampler2D uTex; out vec4 o; void main(){ vec4 c = texture(uTex, vUv); if (c.a < 0.04) discard; o = c; }`;
+const FS = `in vec2 vUv; uniform sampler2D uTex; uniform float uAmostras; out vec4 o;
+${AMOSTRA_NITIDA}
+void main(){ vec4 c = amostraNitida(uTex, vUv, uAmostras); if (c.a < 0.02) discard; o = c; }`; // pré-multiplicada
 const W = 2048, CW = 256, CH = 96, COLS = W / CW, ROWS = Math.floor(W / CH); // 8 × 21 rótulos
 
 /* estilo de cada tipo de rótulo (como em construcao.css) */
@@ -52,15 +54,9 @@ export class RotulosVR {
     return uv;
   }
   enviar() {
-    if (!this.sujo) return;
     const gl = this.E.gl;
-    gl.bindTexture(gl.TEXTURE_2D, this.tex);
-    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.canvas);
-    gl.generateMipmap(gl.TEXTURE_2D);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    this.sujo = false;
+    if (this.sujo) { this.aniso = enviarTextura(gl, this.tex, this.canvas); this.sujo = false; }
+    else if (this.aniso !== NITIDEZ.aniso) this.aniso = anisotropia(gl, this.tex, this.aniso);
   }
   /** itens: [{ texto, cls, p (mundo), r (m: raio do átomo para os símbolos), h (m: altura do rótulo) }] */
   pintar(olho, itens, cabeca) {
@@ -72,7 +68,7 @@ export class RotulosVR {
       const d = [0, 1, 2].map((i) => olho.pos[i] - it.p[i]), L = Math.hypot(...d) || 1;
       const c = [0, 1, 2].map((i) => it.p[i] + d[i] / L * (it.r || 0) * 1.05);
       const h = it.h / 2, w = h * (CW / CH);
-      E.draw(E.quad, this.prog, { uViewProj: olho.viewProj, uTex: this.tex, uC: c, uR: cabeca.right.map((x) => x * w), uU: cabeca.up.map((x) => x * h), uUv: it.cel.uv }, { blend: 'alpha', depthTest: !!it.r, depthWrite: false, cull: 'none' });
+      E.draw(E.quad, this.prog, { uViewProj: olho.viewProj, uTex: this.tex, uC: c, uR: cabeca.right.map((x) => x * w), uU: cabeca.up.map((x) => x * h), uUv: it.cel.uv, uAmostras: NITIDEZ.amostras }, { blend: 'premul', depthTest: !!it.r, depthWrite: false, cull: 'none' });
     }
   }
 }

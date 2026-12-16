@@ -161,7 +161,7 @@ export class Palco {
       this.P = programs(this.E);
       const E = this.E;
       this.Pp = { fundo: E.program(FUNDO_VS, FUNDO_FS), piso: E.program(PISO_VS, PISO_FS), sombra: E.program(SOMBRA_VS, SOMBRA_FS), cil: E.program(CIL_VS, CIL_FS) };
-      this.esf = new Esferas(E, 'hi'); this.esfLeve = new Esferas(E, 'mid');
+      this.esf = new Esferas(E, 'hi'); this.esfLeve = new Esferas(E, 'mid'); this.lod = null;
       this.cil = new CilindroSet(E, this.Pp.cil, 512);
       this.sombras = new SombraSet(E, this.Pp.sombra, 4096);
       this.brilho = new Sinais(E); this.sinais = new Sinais(E); this.pontos = new Sinais(E);
@@ -328,7 +328,7 @@ export class Palco {
   /* ---------- quadro conduzido de fora (modo VR) ----------
      A câmera é a cabeça, em coordenadas da bancada (Å). A cena é montada uma vez por quadro
      e pintada uma vez por olho com pintarOlho. */
-  quadroExterno(st, dt, { pos, fwd, up, larguraLinha = 0.012 }) {
+  quadroExterno(st, dt, { pos, fwd, up, larguraLinha = 0.012, lod = 1 }) {
     if (!this.ok || this.perdido || !st) return false;
     this.ultimo = st;
     const c = this.cam;
@@ -341,7 +341,25 @@ export class Palco {
     this.L2 = v3.norm(v3.add(v3.add(v3.scale(this.right, 0.6), v3.scale(this.up, -0.1)), v3.scale(this.fwd, 0.8)));
     this.larguraLinha = larguraLinha;
     const r = this.contexto(this.cam.viewProj, pos);
-    return this.preparar(st, r, dt);
+    const anim = this.preparar(st, r, dt);
+    this.lodVR(pos, lod);
+    return anim;
+  }
+  /** VR: detalhe das esferas pelo tamanho no campo de visão (perto: 40×26; médio: 24×16; longe: 14×9).
+      lod > 1 troca de detalhe mais cedo (níveis de qualidade mais leves). Só no VR: no computador nada muda. */
+  lodVR(cam, lod = 1) {
+    const S = this.esfAtual.s, n = S.n;
+    if (n < 24) return; // poucas esferas: todas com o detalhe máximo
+    if (!this.lod) this.lod = [new Esferas(this.E, 'hi'), new Esferas(this.E, 'mid'), new Esferas(this.E, 'lo')];
+    for (const e of this.lod) e.clear();
+    const lim1 = 0.035 * lod, lim2 = 0.012 * lod; // raio angular (rad): ~2° e ~0,7°
+    for (let i = 0; i < n; i++) {
+      const p = [S.pos[i * 3], S.pos[i * 3 + 1], S.pos[i * 3 + 2]];
+      const a = S.rad[i] / Math.max(1e-3, Math.hypot(p[0] - cam[0], p[1] - cam[1], p[2] - cam[2]));
+      const k = a > lim1 ? 0 : a > lim2 ? 1 : 2;
+      this.lod[k].add(p, S.rad[i], [S.col[i * 3], S.col[i * 3 + 1], S.col[i * 3 + 2]], S.fx[i * 2], S.fx[i * 2 + 1]);
+    }
+    this.esfLista = this.lod;
   }
   /** a grade da bancada (o "chão" do espaço digital), com a câmera de um olho do VR */
   pintarPiso(viewProjBancada, olhoBancada) {
@@ -361,7 +379,7 @@ export class Palco {
     const { b } = st;
     this.r = r;
     const esf = b.atomos.size > 220 ? this.esfLeve : this.esf;
-    this.esfAtual = esf;
+    this.esfAtual = esf; this.esfLista = null;
     esf.clear(); this.cil.clear(); this.sombras.clear(); this.brilho.clear(); this.sinais.clear(); this.pontos.clear(); this.fita.begin();
     let animando = false;
     if (st.mostrarEletrons) this.avancarEletrons(b, dt);
@@ -474,7 +492,7 @@ export class Palco {
   pintar(r, st) {
     const I = m4.identity();
     this.sombras.draw(r);
-    this.esfAtual.draw(r, I, { gloss: 0.62 });
+    for (const e of this.esfLista || [this.esfAtual]) e.draw(r, I, { gloss: 0.62 });
     this.cil.draw(r, 0.5);
     if (st.modo === 'polaridade' && st.nuvens) this.nuvens(st, r);
     this.fita.draw(r, { additive: false });

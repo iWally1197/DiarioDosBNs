@@ -1,19 +1,25 @@
 /* Diário dos BNs — Construção molecular VR: conforto e qualidade dentro do óculos.
-   • QualidadeVR: a MESMA escolha de qualidade do laboratório (Automática, Alto, Médio, Baixo — o seletor
-     "Qualidade gráfica" do painel Exibir), com metas mais exigentes no VR: quadros lentos dão enjoo, então o nível
-     baixa antes (acima de ~24 ms por quadro) e só sobe com folga. Cada nível muda só a resolução, a correção da
-     lente e o número de rótulos; a química nunca depende do nível. No Baixo o VR não limita a 30 quadros por
-     segundo (no óculos isso incomoda mais que a resolução menor).
+   • QualidadeVR: a MESMA escolha de qualidade do laboratório (seletor "Qualidade gráfica" do painel Exibir), que no
+     óculos se chama Econômico · Equilibrado · Alto. Metas de VR: quadros lentos dão enjoo, então o nível baixa
+     antes (acima de ~24 ms por quadro) e só sobe com folga. Os níveis cortam EFEITOS antes de resolução: a imagem
+     fica sempre perto da resolução real da tela (nada de imagem pequena ampliada, que embaça o texto); o que muda é
+     o antisserrilhado da lente (MSAA), a filtragem dos painéis, o detalhe das esferas distantes e os rótulos.
+     A correção da lente vale em todos os níveis (sem ela a imagem fica deformada no VR Box). A química nunca
+     depende do nível. No VR não há limite de 30 quadros por segundo.
    • As configurações que o aluno muda sem tirar o óculos (menu D → Configurações): tamanho, andar, velocidade,
      bordas, estímulos, posição, brilho, qualidade e, no estéreo do site, as lentes. */
-import { Adaptador, ROTULOS, abaixo, acima } from '../../laboratorio-3d/qualidade.js?v=lab3d-20261209-2';
-import { MODOS, NOMES_MODOS } from './locomocao.js?v=construcao-20261215-6';
+import { Adaptador, abaixo, acima } from '../../laboratorio-3d/qualidade.js?v=lab3d-20261209-2';
+import { MODOS, NOMES_MODOS } from './locomocao.js?v=construcao-20261215-7';
 
+/* dpr: densidade máxima do canvas (o celular tem ~2,6–3); escalaXR: fração da resolução do WebXR (nunca abaixo de 1);
+   amostras: MSAA no caminho da lente; nitidez: amostras por pixel nos painéis de texto (4 = supersampling 2×2);
+   aniso: filtragem anisotrópica; lod: quanto antes as esferas distantes perdem detalhe; foveacao: só no Quest */
 export const NIVEIS_VR = {
-  alto: { escala: 1, dpr: 2, lente: true, rotulos: 60 },
-  medio: { escala: 0.85, dpr: 1.5, lente: true, rotulos: 40 },
-  baixo: { escala: 0.7, dpr: 1, lente: false, rotulos: 24 }
+  alto: { dpr: 3, escalaXR: 1.2, amostras: 4, nitidez: 4, aniso: 8, lod: 1, rotulos: 60, foveacao: 0 },
+  medio: { dpr: 2.5, escalaXR: 1, amostras: 2, nitidez: 4, aniso: 4, lod: 1.4, rotulos: 40, foveacao: 0.5 },
+  baixo: { dpr: 2, escalaXR: 1, amostras: 0, nitidez: 1, aniso: 2, lod: 2, rotulos: 24, foveacao: 1 }
 };
+export const NOMES_NIVEIS = { auto: 'Automática', alto: 'Alto', medio: 'Equilibrado', baixo: 'Econômico' };
 export const ESCOLHAS = ['auto', 'alto', 'medio', 'baixo'];
 
 export class QualidadeVR {
@@ -25,30 +31,36 @@ export class QualidadeVR {
     this.ultimo = null; this.aoMudar = null;
   }
   get escolha() { return this.lab?.escolha || 'auto'; }
-  get params() { return NIVEIS_VR[this.nivel]; }
+  /* alívio: último recurso, só no Econômico automático quando ainda falta fluidez — a densidade desce de 2 para 1,6
+     (ainda bem acima da imagem ampliada de antes) e volta assim que houver folga */
+  get params() { return this.alivio ? { ...NIVEIS_VR.baixo, dpr: 1.6 } : NIVEIS_VR[this.nivel]; }
   /* a mesma interface que o palco e a sessão usam no laboratório */
-  dpr(maximo = 2) { return Math.min(globalThis.devicePixelRatio || 1, this.params.dpr, maximo); }
+  /** densidade do canvas: a do aparelho, até o teto do nível (o teto de 2 do palco vale só no computador) */
+  dpr() { return Math.min(globalThis.devicePixelRatio || 1, this.params.dpr); }
   esperar() { return false; }
   desenhou(t) {
     if (this.ultimo != null && this.escolha === 'auto') {
       const d = this.adaptador.registrar(t - this.ultimo, t);
       if (d === 'baixar' && this.nivel !== 'baixo') this.trocar(abaixo(this.nivel));
+      else if (d === 'baixar' && !this.alivio) { this.alivio = true; this.trocar('baixo', true); }
+      else if (d === 'subir' && this.alivio) { this.alivio = false; this.trocar('baixo', true); }
       else if (d === 'subir' && this.nivel !== 'alto') this.trocar(acima(this.nivel));
     }
     this.ultimo = t;
   }
   /** escolha do aluno (fica salva no laboratório e aparece no seletor do painel Exibir) */
   escolher(valor) {
+    this.alivio = false;
     this.lab?.escolher?.(valor);
     this.trocar(this.escolha === 'auto' ? (this.lab?.nivel || this.nivel) : this.escolha);
   }
-  trocar(nivel) {
+  trocar(nivel, forcar = false) {
     if (!NIVEIS_VR[nivel]) return;
-    const mudou = nivel !== this.nivel;
+    const mudou = forcar || nivel !== this.nivel;
     this.nivel = nivel; this.adaptador.reiniciar(); this.ultimo = null;
     if (mudou) this.aoMudar?.(nivel);
   }
-  get descricao() { return this.escolha === 'auto' ? `Automática · agora ${ROTULOS[this.nivel]}` : ROTULOS[this.nivel]; }
+  get descricao() { return this.escolha === 'auto' ? `Automática · agora ${NOMES_NIVEIS[this.nivel]}${this.alivio ? ' (aliviado)' : ''}` : NOMES_NIVEIS[this.nivel]; }
 }
 
 /* ---------- configurações ---------- */
@@ -92,7 +104,7 @@ export function linhasConfig(a, { modo, qualidade } = {}) {
     { k: 'qualidade', rotulo: 'Qualidade gráfica', valor: qualidade ? qualidade.descricao : '—', tipo: 'trocar' }
   ];
   if (modo === 'estereo') linhas.push(
-    { k: 'lente', rotulo: 'Corrigir a curvatura da lente', valor: sn(a.lente), tipo: 'trocar', nota: qualidade?.nivel === 'baixo' ? 'Desligada no nível Baixo.' : '' },
+    { k: 'lente', rotulo: 'Corrigir a curvatura da lente', valor: sn(a.lente), tipo: 'trocar' },
     { k: 'k1', rotulo: 'Intensidade da correção', valor: `${Math.round(a.k1 * 100)}`, tipo: 'passo' },
     { k: 'ipd', rotulo: 'Distância entre as lentes', valor: `${Math.round(a.ipd * 1000)} mm`, tipo: 'passo' }
   );

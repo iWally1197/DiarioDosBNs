@@ -6,12 +6,12 @@
      • no centro: a bancada 3D com a grade — o próprio palco do laboratório.
    Todos os painéis ESPELHAM os elementos do laboratório (botões, textos, estados) e mirar + A clica nos botões
    originais. Os painéis acompanham o corpo do aluno (não a cabeça): ao andar, a interface vai junto. */
-import { PainelTexto, PainelProprio, retanguloArredondado, eixosVoltadosPara, FONTE } from './painel.js?v=construcao-20261215-6';
-import { PainelEspelho, TEMAS, imagemSvg } from './espelho.js?v=construcao-20261215-6';
-import { TabelaVR } from './tabela.js?v=construcao-20261215-6';
-import { paraQuimica } from './matematica.js?v=construcao-20261215-6';
-import { MenuVR } from './menu.js?v=construcao-20261215-6';
-import { TutorialVR } from './tutorial.js?v=construcao-20261215-6';
+import { PainelTexto, PainelProprio, retanguloArredondado, eixosVoltadosPara, FONTE } from './painel.js?v=construcao-20261215-7';
+import { PainelEspelho, TEMAS, imagemSvg } from './espelho.js?v=construcao-20261215-7';
+import { TabelaVR } from './tabela.js?v=construcao-20261215-7';
+import { paraQuimica } from './matematica.js?v=construcao-20261215-7';
+import { MenuVR } from './menu.js?v=construcao-20261215-7';
+import { TutorialVR } from './tutorial.js?v=construcao-20261215-7';
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
@@ -23,6 +23,7 @@ export const LUGARES = {
   barra: { ang: 0, y: 2.36, R: 2.6 },
   doca: { ang: 64, y: 1.45, R: 2.05 },
   painel: { ang: 37, y: 1.5, R: 2.1 },
+  categoria: { ang: 36, y: 1.5, R: 1.85 }, // painéis de texto um pouco mais perto: letras maiores no campo de visão
   ferramentas: { ang: -40, y: 1.45, R: 2.05 },
   menu: { ang: -14, y: 1.7, R: 2.2 },
   centro: { ang: 0, y: 1.62, R: 1.9 },
@@ -123,7 +124,7 @@ export class Plataforma {
     this.colocar(this.barra, LUGARES.barra, olho, corpo);
     this.colocar(this.doca, LUGARES.doca, olho, corpo);
     this.colocar(this.tabela, LUGARES.painel, olho, corpo);
-    this.colocar(this.categoria, LUGARES.painel, olho, corpo);
+    this.colocar(this.categoria, LUGARES.categoria, olho, corpo);
     this.colocar(this.ferr, LUGARES.ferramentas, olho, corpo);
     for (const m of [this.menuEx, this.menuExp]) this.colocar(m, LUGARES.menu, olho, corpo);
     this.colocar(this.avisoGeo, LUGARES.aviso, olho, corpo);

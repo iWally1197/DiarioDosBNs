@@ -60,7 +60,8 @@ const p95 = (l) => { const o = [...l].sort((a, b) => a - b); return o.length ? o
   await page.waitForTimeout(1500);
   const cel = await page.evaluate(() => ({ fonte: __cmvr.fonte, modo: __cmvr.modo, nivel: __cmvr.qualidade.nivel, w: __cm.palco.canvas.width, h: __cm.palco.canvas.height, painel: __cmvr.plat.categoriaAtiva }));
   conferir(cel.modo === 'estereo' && cel.fonte === 'orientacao', 'celular: estéreo do site com a cabeça pelos sensores', JSON.stringify(cel));
-  conferir(cel.nivel === 'baixo' && cel.w <= 915 * 1.01, 'celular: começa no nível Baixo (resolução 1×, sem lente)', `${cel.w}×${cel.h}`);
+  conferir(cel.nivel === 'baixo' && cel.w >= 915 * 1.6 * 0.99, 'celular: começa no Econômico com resolução perto da real (2 px por px CSS; 1,6 no alívio; nunca 1)', `${cel.w}×${cel.h}`);
+  conferir(await page.evaluate(() => __cmvr.sessao.alvo && __cmvr.sessao.alvo.w > __cm.palco.canvas.width / 2), 'celular: com a lente, a imagem do olho é maior que a área da tela (centro 1:1, sem ampliar)', JSON.stringify(await page.evaluate(() => __cmvr.sessao.alvo && [__cmvr.sessao.alvo.w, __cmvr.sessao.alvo.h])));
   medidas.celular = cel;
   // o botão do VR Box (toque na tela) vale A: com a mira na grade, teleporta
   await page.evaluate(() => { __cmvr.loc.modo = 'teleporte'; });
@@ -200,7 +201,7 @@ await ctx.close();
     window.XRRigidTransform = XRRigidTransform;
     window.__xr = { quadros: 0, escalas: [] };
     class Espaco { constructor(off) { this.off = off; } getOffsetReferenceSpace(t) { return new Espaco(t); } }
-    class XRWebGLLayer { constructor(s, gl, op) { this.framebuffer = null; this.gl = gl; __xr.escalas.push(op?.framebufferScaleFactor); } getViewport(v) { const w = this.gl.canvas.width / 2; return { x: v.eye === 'left' ? 0 : w, y: 0, width: w, height: this.gl.canvas.height }; } }
+    class XRWebGLLayer { static getNativeFramebufferScaleFactor() { return 1.5; } constructor(s, gl, op) { this.framebuffer = null; this.gl = gl; this.fixedFoveation = 0; __xr.escalas.push(op?.framebufferScaleFactor); } getViewport(v) { const w = this.gl.canvas.width / 2; return { x: v.eye === 'left' ? 0 : w, y: 0, width: w, height: this.gl.canvas.height }; } }
     window.XRWebGLLayer = XRWebGLLayer;
     const ouvintes = {};
     const sessao = {
@@ -227,7 +228,7 @@ await ctx.close();
   await p4.click('[data-acao="entrar"]');
   await p4.waitForFunction(() => window.__cmvr?.modo === 'webxr' && __xr.quadros > 20, null, { timeout: 10000 });
   const x0 = await p4.evaluate(() => ({ escalas: __xr.escalas.slice(), nivel: __cmvr.qualidade.nivel, alt: __cmvr.cab.pos[1] }));
-  conferir(x0.escalas.length === 1 && x0.escalas[0] === { alto: 1, medio: 0.85, baixo: 0.7 }[x0.nivel], 'WebXR: resolução inicial pelo nível de qualidade', JSON.stringify(x0));
+  conferir(x0.escalas.length === 1 && x0.escalas[0] === { alto: 1.2, medio: 1, baixo: 1 }[x0.nivel], 'WebXR: resolução inicial pelo nível, nunca abaixo da do navegador', JSON.stringify(x0));
   conferir(Math.abs(x0.alt - 1.6) < 0.02, 'WebXR com "local-floor": a altura vem do navegador', String(x0.alt));
   await p4.evaluate(() => window.__pad.b.add(3)); await p4.waitForTimeout(150); await p4.evaluate(() => window.__pad.b.delete(3)); await p4.waitForTimeout(250);
   conferir(await p4.evaluate(() => __cmvr.plat.menuD.aberto === 'menu'), 'WebXR: D abre o menu dentro da sessão');
@@ -237,7 +238,8 @@ await ctx.close();
   await p4.evaluate(() => { __cmvr.qualidade.escolher('baixo'); });
   await p4.waitForTimeout(200);
   const esc = await p4.evaluate(() => __xr.escalas.slice());
-  conferir(esc.includes(1) && esc[esc.length - 1] === 0.7, 'WebXR: mudar a qualidade troca a resolução sem sair da sessão', esc.join(' → '));
+  conferir(esc.includes(1.2) && esc[esc.length - 1] === 1 && Math.min(...esc) >= 1, 'WebXR: Alto sobe até 1,2× (sem passar da tela) e o Econômico volta a 1× — nunca menos', esc.join(' → '));
+  conferir(await p4.evaluate(() => __xr.sessao.renderState.baseLayer.fixedFoveation === 1), 'WebXR: Econômico usa foveação fixa (periferia) em vez de baixar a resolução');
   conferir(await p4.evaluate(() => __cmvr.qualidade.ultimo != null), 'WebXR: os quadros da sessão alimentam a qualidade automática');
   await p4.evaluate(() => { __cmvr.qualidade.escolher('auto'); });
   await p4.evaluate(() => __xr.sessao.end());

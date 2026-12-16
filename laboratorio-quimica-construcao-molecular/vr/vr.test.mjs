@@ -259,8 +259,12 @@ test('qualidade do VR: baixa com quadros lentos e sobe só com folga', () => {
   assert.equal(q.nivel, 'medio', 'quadros de 33 ms baixam um nível');
   for (let i = 0; i < 300; i++) { t += 33; q.desenhou(t); }
   assert.equal(q.nivel, 'baixo');
-  assert.equal(q.params.lente, false, 'no Baixo a correção da lente desliga');
+  assert.equal(q.params.amostras, 0, 'no Econômico o MSAA da lente sai primeiro');
+  assert.ok(q.params.dpr >= 1.6 && q.params.escalaXR >= 1, 'mas a resolução continua perto da real (nada de imagem 1× ampliada)');
+  for (let i = 0; i < 300; i++) { t += 40; q.desenhou(t); } // ainda lento no Econômico: último recurso
+  assert.ok(q.alivio && q.params.dpr === 1.6 && q.nivel === 'baixo', 'alívio: densidade 1,6, nunca a imagem 1× ampliada');
   for (let i = 0; i < 2000; i++) { t += 11; q.desenhou(t); } // folga: 90 quadros por segundo por ~22 s
+  assert.equal(q.alivio, false, 'com folga, o alívio sai primeiro');
   assert.notEqual(q.nivel, 'baixo', 'com folga, volta a subir');
   assert.equal(q.esperar(t), false, 'no VR o quadro nunca é pulado');
 });
@@ -276,7 +280,9 @@ test('qualidade do VR: escolha fixa do aluno não muda sozinha e fica no laborat
   for (let i = 0; i < 300; i++) { t += 50; q.desenhou(t); }
   assert.equal(q.nivel, 'alto', 'escolha fixa: sem adaptação');
   assert.match(q.descricao, /Alto/);
-  assert.ok(NIVEIS_VR.baixo.escala < NIVEIS_VR.medio.escala && NIVEIS_VR.medio.escala < NIVEIS_VR.alto.escala);
+  for (const n of ['alto', 'medio', 'baixo']) assert.ok(NIVEIS_VR[n].escalaXR >= 1 && NIVEIS_VR[n].dpr >= 2, `${n}: resolução preservada`);
+  assert.ok(NIVEIS_VR.baixo.amostras < NIVEIS_VR.medio.amostras && NIVEIS_VR.medio.amostras < NIVEIS_VR.alto.amostras, 'os níveis mudam efeitos');
+  assert.match(new QualidadeVR(labQualidade('baixo', 'baixo')).descricao, /Econômico/);
 });
 
 test('configurações: passos dentro dos limites e trocas', () => {

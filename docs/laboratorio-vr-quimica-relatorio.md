@@ -1,6 +1,6 @@
 # Laboratório de Química VR — relatório técnico final
 
-Diário dos BNs · Construção e análise molecular 3D · 15/12/2026 · versão `construcao-20261215-6`
+Diário dos BNs · Construção e análise molecular 3D · 15/12/2026 · versão `construcao-20261215-7` (inclui a otimização de nitidez, seção 10)
 
 ## 1. Resumo
 
@@ -118,7 +118,7 @@ A calibração funciona na preparação e dentro do óculos, e o mapa fica salvo
 - Painéis presos ao corpo e avisos que seguem a cabeça com calma.
 - Aviso para girar o celular na horizontal; tela cheia, paisagem e tela sempre acesa quando o navegador deixa.
 
-**Qualidade.** O VR usa a mesma escolha "Qualidade gráfica" do laboratório. No modo Automático, baixa o nível acima de ~24 ms por quadro e só sobe abaixo de ~14 ms, depois de um tempo. Cada nível muda a resolução (no WebXR, pelo `framebufferScaleFactor`, sem sair da sessão), a correção da lente e o número de rótulos (60/40/24). No VR não há limite de 30 quadros por segundo. A química nunca depende do nível.
+**Qualidade.** O VR usa a mesma escolha "Qualidade gráfica" do laboratório, mostrada no óculos como Econômico · Equilibrado · Alto. No modo Automático, baixa o nível acima de ~24 ms por quadro e só sobe abaixo de ~14 ms, depois de um tempo. Os níveis **cortam efeitos antes de resolução** (seção 10): MSAA da lente, supersampling do texto, filtragem anisotrópica, detalhe das esferas distantes e número de rótulos. A imagem fica sempre perto da resolução real da tela. No VR não há limite de 30 quadros por segundo. A química nunca depende do nível.
 
 ## 5. Verificação
 
@@ -210,3 +210,68 @@ npm run test:vr-navegador    # navegador; precisa do Playwright (fora das depend
                              # npm i --no-save playwright && npx playwright install chromium
 npm run seguranca
 ```
+
+## 10. Otimização de nitidez (15/12/2026, versão `construcao-20261215-7`)
+
+**Auditoria (antes).** Celular simulado com tela real (915 × 412 px CSS, densidade 2,625, 1.201 px por olho = 14,1 px/grau):
+
+| Causa | O que acontecia |
+|---|---|
+| Resolução por olho | No nível Baixo, o canvas tinha 1 px por px CSS: **457 px por olho (5,4 px/grau)**, ampliados 2,6× pelo navegador. Era a principal causa do borrão. O palco ainda limitava a densidade a 2× em qualquer nível |
+| Correção da lente | Desligada no Baixo (imagem deformada no VR Box). Quando ligada, a imagem intermediária tinha o tamanho do olho, mas a correção amplia o centro ~13%: borrão no centro da visão |
+| Antisserrilhado | O canvas tem MSAA, mas o caminho com lente desenhava numa textura sem antisserrilhado: ligações e bordas serrilhadas |
+| Texto dos painéis | Textura com ~2× mais texels que a tela; o mipmap trilinear misturava níveis e amolecia as letras. Sem filtragem anisotrópica (o aparelho oferece 16×). Alfa não pré-multiplicado: franjas escuras nas bordas dos mipmaps |
+| Tamanho do texto | Corpo dos painéis com ~0,8° de altura (abaixo do confortável, ~1°) |
+| WebXR | Resolução 0,7× (Baixo) e 0,85× (Médio) da recomendada pelo navegador |
+| Linha mista | "O · Angular · sp³" aparecia colado ("OAngularsp³") no painel Molécula |
+| Esferas e ligações | Facetação abaixo de 1 px (não era causa); instanciadas desde o início. Faltava LOD por distância |
+| Iluminação | O mesmo shader do computador; sem regiões pretas puras; o "estouro" medido nos painéis é o papel claro (#fbf8f2), não luz estourada. Mantida sem mudança, para preservar a identidade visual |
+
+**Correções.**
+
+- **Resolução:** densidade do canvas até a real da tela: Econômico 2×, Equilibrado 2,5×, Alto 3× (no celular de teste, 10,8 / 13,5 / 14,1 px/grau). O WebXR nunca fica abaixo de 1× (Alto até 1,2×, sem passar da resolução nativa). Como último recurso, se nem o Econômico segurar a fluidez, a densidade desce para 1,6× e volta quando houver folga (antes eram 1×).
+- **Lente:** a correção fica ligada em todos os níveis. A imagem do olho é feita maior que a área da tela, na mesma proporção em que a lente amplia o centro, então no centro da visão 1 pixel da imagem = 1 pixel da tela.
+- **MSAA na lente:** 4× no Alto e 2× no Equilibrado, com profundidade de 16 bits. Um único buffer serve aos dois olhos e é resolvido por `blitFramebuffer`.
+- **Texto:**
+  - textura com alfa pré-multiplicado;
+  - filtragem anisotrópica (8× / 4× / 2×);
+  - supersampling 2×2 em grade girada no shader (Alto e Equilibrado), cada amostra um nível de mipmap mais fino: nitidez de textura no tamanho certo, sem cintilar ao mover a cabeça;
+  - letra mínima de 25 px nos painéis espelhados e painel da categoria um pouco mais perto (1,85 m): corpo do texto com ~1° de altura;
+  - linhas mistas desenhadas lado a lado.
+- **Rótulos dos átomos:** a mesma amostragem nítida e o alfa pré-multiplicado.
+- **LOD das esferas (só no VR):** pelo tamanho no campo de visão, perto 40×26 segmentos, médio 24×16, longe 14×9. O nível de qualidade antecipa a troca.
+- **WebXR no Econômico:** foveação fixa (só no Quest), que reduz pixels na periferia da lente em vez de reduzir a resolução.
+- **O que não se aplica:**
+  - compressão de texturas: os painéis são desenhados em tempo real a partir da página, e comprimi-los a cada mudança custaria mais do que economiza;
+  - sombras: já são manchas instanciadas, a forma mais barata;
+  - carregamento progressivo: a pasta `vr/` só é baixada ao escolher o VR, e cada textura só é enviada à GPU quando o painel aparece.
+- **Defeito antigo corrigido (também no computador):** trocar de exemplo ou limpar a bancada antes da animação dos pares iônicos (NaCl, MgCl₂, Na₂O) gerava um erro, porque a transferência de elétrons agendada procurava átomos que já não existiam.
+- **Teste:** o runner `rodar.mjs` espera o servidor por conexão TCP. O `fetch` local era tomado pelo auditor de segurança como origem externa.
+
+**Resultado (depois), mesmo celular simulado e mesmas poses.** A nitidez abaixo é a energia média do gradiente num recorte de 520 × 420 px do centro de cada olho; maior = mais nítido.
+
+| Pose | Antes | Econômico | Alto |
+|---|---|---|---|
+| Tabela periódica | 75 | 115 (+53%) | 107 |
+| Molécula (água) | 47 | 67 (+42%) | 84 (+78%) |
+| Barra de cima | 57 | 77 (+35%) | 94 (+65%) |
+
+Na tabela, o Alto mede um pouco menos que o Econômico. A explicação provável é que o MSAA e o supersampling do Alto suavizam o serrilhado das bordas, que a medida também conta como "detalhe". Nas capturas, as letras do Alto são as mais limpas.
+
+- **Movimento da cabeça:** entre poses a 0,25° de distância, a nitidez varia 1,5%, ou seja, sem cintilação.
+- **Dois olhos:** diferença de 1,7%.
+- **Modo do computador:** idêntico ao site de antes do VR, pixel a pixel.
+
+**Custo, memória e limites:**
+
+| Nível | Canvas | Imagem da lente por olho | MSAA | Memória de vídeo estimada* |
+|---|---|---|---|---|
+| Econômico | 1830 × 824 | 1039 × 935 | — | ~100 MB |
+| Equilibrado | 2288 × 1030 | 1298 × 1169 | 2× | ~147 MB |
+| Alto | 2402 × 1082 | 1363 × 1228 | 4× | ~176 MB |
+
+\* Teto: conta o MSAA 4× do próprio canvas (~46–79 MB), que o Chrome do Android costuma resolver no chip, sem alocar memória. As texturas dos painéis ocupam ~47 MB, e tudo sai da GPU ao fechar o VR.
+
+- **Custo de desenho:** sobe com os pixels. No Chrome sem placa de vídeo (SwiftShader, só comparativo), o quadro passou de ~19 ms (imagem pequena e borrada) para ~47–60 ms no Econômico.
+- **Num celular real**, desenhar na resolução da tela é o custo normal de qualquer app de VR. A qualidade automática começa no Econômico no celular e só sobe com folga.
+- **Ainda não testado em celular real nem no Quest.** Os valores de lente (`k1`, `k2`) e de foveação podem precisar de ajuste no aparelho.
