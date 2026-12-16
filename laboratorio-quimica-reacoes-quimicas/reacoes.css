@@ -125,6 +125,7 @@
 .rq-atomos caption { text-align: left; font-weight: 700; margin-bottom: 6px; }
 .rq-atomos th, .rq-atomos td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; }
 .rq-atomos td:nth-child(2), .rq-atomos td:nth-child(3) { font-family: var(--mono); text-align: center; }
+.rq-sit { white-space: nowrap; }
 .rq-atomos tr.rq-ok .rq-sit { color: var(--rq-ok); font-weight: 600; }
 .rq-atomos tr.rq-dif .rq-sit { color: var(--rq-err); font-weight: 600; }
 .rq-atomos tr.rq-dif td:nth-child(2), .rq-atomos tr.rq-dif td:nth-child(3) { background: color-mix(in srgb, var(--rq-err) 12%, transparent); }

@@ -428,7 +428,7 @@ function escolher(v, sel) {
   const cont = [...x.contagem].map(([s, n]) => `${s}: ${n}`).join(' · ');
   const itens = [linha('Fórmula', x.formula), linha('Tipo', TIPO_SUB[sub.tipo]), linha('Classe', CLASSE[sub.classe] || sub.classe), linha('Massa molar', `${num(massaMolar(x.contagem))} g/mol`),
     linha('Estado a 25 °C e 1 atm', ESTADO_NOME[sub.estado] || sub.estado), linha('Átomos de cada elemento', cont)];
-  if (m.centros.length) itens.push(linha('Geometria molecular', m.centros.map((c) => `${m.atomos[c.i].s}${m.ions ? ` (${m.ions[m.atomos[c.i].ion].formula})` : ''}: ${c.nome.toLowerCase()} — ${c.angulos.length ? c.angulos.map((g) => num(g, 1) + '°').join(', ') : ''}`).join('; ')));
+  if (m.centros.length) itens.push(linha('Geometria molecular', [...new Set(m.centros.map((c) => `${m.atomos[c.i].s}${m.ions ? ` (${m.ions[m.atomos[c.i].ion].formula})` : ''}: ${c.nome.toLowerCase()} — ${c.angulos.map((g) => num(g, 1) + '°').join(', ')}`))].join('; ')));
   else if (sub.tipo === 'molecular') itens.push(linha('Geometria molecular', m.atomos.length === 2 ? 'Linear (dois átomos)' : 'Linear'));
   if (m.polar) itens.push(linha('Polaridade', `${m.polar.titulo}. ${m.polar.texto}`));
   else if (sub.tipo === 'ionica') itens.push(linha('Polaridade', 'Não se aplica: é um composto iônico (íons com cargas opostas).'));

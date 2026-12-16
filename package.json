@@ -17,7 +17,8 @@
     "test:relatividade": "node --test laboratorio-relatividade-geral/fisica/*.test.mjs laboratorio-relatividade-geral/nucleo/*.test.mjs laboratorio-relatividade-geral/experimentos/*.test.mjs laboratorio-relatividade-geral/pagina.test.mjs",
     "test:vr": "node --test laboratorio-quimica-construcao-molecular/vr/vr.test.mjs",
     "test:vr-navegador": "node laboratorio-quimica-construcao-molecular/vr/navegador/rodar.mjs",
-    "test:reacoes": "node --test laboratorio-quimica-reacoes-quimicas/quimica/quimica.test.mjs laboratorio-quimica-reacoes-quimicas/pagina.test.mjs"
+    "test:reacoes": "node --test laboratorio-quimica-reacoes-quimicas/quimica/quimica.test.mjs laboratorio-quimica-reacoes-quimicas/pagina.test.mjs",
+    "test:reacoes-navegador": "node laboratorio-quimica-reacoes-quimicas/navegador.mjs"
   },
   "engines": {
     "node": ">=20"

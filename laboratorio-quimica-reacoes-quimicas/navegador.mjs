@@ -91,6 +91,13 @@ await caso('diferentes geometrias moleculares (painel da molécula)', async () =
     await p.close();
   }
 });
+await caso('composto com íons repetidos: geometria de cada íon aparece uma vez', async () => {
+  const p = await abrir('r=Al2(SO4)3');
+  await p.click('.rq-cartao .rq-link');
+  const t = await p.textContent('#rq-info');
+  certo((t.match(/SO₄²⁻\): tetraédrica/g) || []).length === 1, t.slice(0, 300));
+  await p.close();
+});
 await caso('fórmula inválida e elemento inexistente não entram na lista', async () => {
   const p = await abrir();
   await p.fill('#rq-formula', 'Xx2');
