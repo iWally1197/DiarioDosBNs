@@ -2,7 +2,7 @@
    Cada controle de VR Box manda códigos diferentes. O aluno pressiona, um por vez, o botão que quer usar para
    cada ação; a tela mostra o que foi reconhecido. Dá para pular (a ação fica com o padrão), refazer e voltar.
    No fim, o mapa é salvo para aquele modelo de controle. */
-import { ACOES, DIRECOES, NOMES, FUNCOES, descrever, MAPA_PADRAO } from './entrada.js?v=construcao-20261215-7';
+import { ACOES, DIRECOES, NOMES, FUNCOES, descrever, MAPA_PADRAO } from './entrada.js?v=construcao-20261215-8';
 
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const PASSOS = [...ACOES, ...DIRECOES];

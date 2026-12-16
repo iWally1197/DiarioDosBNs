@@ -1,23 +1,23 @@
 /* Diário dos BNs — Laboratório de Construção Molecular 3D: controlador da página.
    Liga a tabela periódica, a bancada (estado químico), o palco 3D e o painel. A química fica em ./quimica/,
    o desenho em ./render/ e as partes da interface em ./ui/. */
-import { Bancada, rotEixo, multR, aplicarR } from './quimica/bancada.js?v=construcao-20261215-7';
-import { analisarBancada } from './quimica/analise.js?v=construcao-20261215-7';
-import { opcoesLigacao, podeFormarMetal } from './quimica/regras.js?v=construcao-20261215-7';
-import { Geometria, posicoesIniciais, raioBola, vet as v } from './quimica/geometria.js?v=construcao-20261215-7';
-import { dipolos, cargasParciais } from './quimica/polaridade.js?v=construcao-20261215-7';
-import { interacoes } from './quimica/intermolecular.js?v=construcao-20261215-7';
-import { sitiosMetal, cristalIonico, tipoCristal } from './quimica/cristais.js?v=construcao-20261215-7';
-import { MOLECULAS, IONICOS, lerSpec, molecula, supCarga } from './quimica/biblioteca.js?v=construcao-20261215-7';
-import { byZ, zOf, cor, corHex, raioVdW, raioIonico, raioMetalico, raioAtomico, estruturaMetal, cargaIonPadrao, eletronsDeslocalizados, comprimentoLigacao, en } from './quimica/dados.js?v=construcao-20261215-7';
-import { Palco } from './render/palco.js?v=construcao-20261215-7';
+import { Bancada, rotEixo, multR, aplicarR } from './quimica/bancada.js?v=construcao-20261215-8';
+import { analisarBancada } from './quimica/analise.js?v=construcao-20261215-8';
+import { opcoesLigacao, podeFormarMetal } from './quimica/regras.js?v=construcao-20261215-8';
+import { Geometria, posicoesIniciais, raioBola, vet as v } from './quimica/geometria.js?v=construcao-20261215-8';
+import { dipolos, cargasParciais } from './quimica/polaridade.js?v=construcao-20261215-8';
+import { interacoes } from './quimica/intermolecular.js?v=construcao-20261215-8';
+import { sitiosMetal, cristalIonico, tipoCristal } from './quimica/cristais.js?v=construcao-20261215-8';
+import { MOLECULAS, IONICOS, lerSpec, molecula, supCarga } from './quimica/biblioteca.js?v=construcao-20261215-8';
+import { byZ, zOf, cor, corHex, raioVdW, raioIonico, raioMetalico, raioAtomico, estruturaMetal, cargaIonPadrao, eletronsDeslocalizados, comprimentoLigacao, en } from './quimica/dados.js?v=construcao-20261215-8';
+import { Palco } from './render/palco.js?v=construcao-20261215-8';
 import { ControleQualidade } from '../laboratorio-3d/qualidade.js?v=lab3d-20261209-2';
-import { TabelaLateral } from './ui/tabela.js?v=construcao-20261215-7';
-import { painelAtomo, painelLigacao, painelEstrutura, painelForcas, painelGeral, painelExperimento } from './ui/painel.js?v=construcao-20261215-7';
-import { svgEstrutural } from './ui/estrutural.js?v=construcao-20261215-7';
-import { EXPERIMENTOS, experimento } from './ui/experimentos.js?v=construcao-20261215-7';
-import { painelRessonancia, LEGENDAS } from './ui/ressonancia.js?v=construcao-20261215-7';
-import { ligarModalidade } from './vr/escolha.js?v=construcao-20261215-7';
+import { TabelaLateral } from './ui/tabela.js?v=construcao-20261215-8';
+import { painelAtomo, painelLigacao, painelEstrutura, painelForcas, painelGeral, painelExperimento } from './ui/painel.js?v=construcao-20261215-8';
+import { svgEstrutural } from './ui/estrutural.js?v=construcao-20261215-8';
+import { EXPERIMENTOS, experimento } from './ui/experimentos.js?v=construcao-20261215-8';
+import { painelRessonancia, LEGENDAS } from './ui/ressonancia.js?v=construcao-20261215-8';
+import { ligarModalidade } from './vr/escolha.js?v=construcao-20261215-8';
 
 const $ = (s) => document.querySelector(s);
 const Y0 = 1.8; // altura do plano onde os átomos são colocados (Å acima da bancada)

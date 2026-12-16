@@ -184,6 +184,31 @@ conferir(perf.texMB < 64, 'texturas dos painéis enviadas à GPU abaixo de 64 MB
 await page.keyboard.press('Escape'); await espera(600);
 await ctx.close();
 
+/* 4b) piscada do chão num olho: cada olho do estéreo com lente precisa limpar a profundidade de verdade
+   (o clear ignora a profundidade se a escrita estiver desligada pelo olho anterior) */
+{
+  const c3 = await browser.newContext({ viewport: { width: 900, height: 420 } });
+  await c3.addInitScript(semTutorial);
+  await c3.addInitScript(() => { window.DeviceOrientationEvent = undefined; window.RelativeOrientationSensor = undefined; });
+  const p3 = await c3.newPage(); ouvir(p3);
+  await p3.goto(BASE + '?modalidade=vr&exemplo=h2o');
+  await p3.waitForSelector('.cmvr-prep'); await p3.click('[data-acao="entrar"]');
+  await p3.waitForFunction(() => window.__cmvr?.cab, null, { timeout: 10000 });
+  for (const n of ['baixo', 'medio', 'alto']) {
+    const limpezas = await p3.evaluate(async (n) => {
+      __cmvr.qualidade.escolher(n); __cmvr.sessao.ajustes.lente = true;
+      await new Promise((ok) => setTimeout(ok, 300));
+      const gl = __cm.palco.E.gl, orig = gl.clear.bind(gl), log = [];
+      gl.clear = (b) => { if (gl.getParameter(gl.FRAMEBUFFER_BINDING) && (b & gl.DEPTH_BUFFER_BIT)) log.push(gl.getParameter(gl.DEPTH_WRITEMASK)); return orig(b); };
+      await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
+      gl.clear = orig;
+      return log.slice(-2);
+    }, n);
+    conferir(limpezas.length === 2 && limpezas.every(Boolean), `estéreo com lente (${n}): os dois olhos limpam a profundidade (sem piscada do chão num olho)`, JSON.stringify(limpezas));
+  }
+  await c3.close();
+}
+
 /* 5) WebXR simulado: menu D e troca de resolução durante a sessão */
 {
   const c4 = await browser.newContext({ viewport: { width: 900, height: 450 } });

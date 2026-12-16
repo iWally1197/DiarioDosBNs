@@ -4,8 +4,8 @@
      navegador do Meta Quest). Usa o mesmo contexto WebGL2 do laboratório (makeXRCompatible).
    • Estéreo do site: metade da tela por olho, cabeça pelos sensores (cabeca.js), distância entre as lentes
      ajustável e correção de lente opcional (render target + distorção radial). */
-import { q, olhosEstereo, perspectiva, mul4, poseDeMatriz, frente } from './matematica.js?v=construcao-20261215-7';
-import { programaVR } from './painel.js?v=construcao-20261215-7';
+import { q, olhosEstereo, perspectiva, mul4, poseDeMatriz, frente } from './matematica.js?v=construcao-20261215-8';
+import { programaVR } from './painel.js?v=construcao-20261215-8';
 
 const DIST_VS = `in vec2 aPos; out vec2 vUv; void main(){ vUv = aPos * 0.5 + 0.5; gl_Position = vec4(aPos, 0.0, 1.0); }`;
 const DIST_FS = `in vec2 vUv; uniform sampler2D uTex; uniform vec2 uK; uniform float uAsp; uniform float uCx; uniform float uEscala; out vec4 o;
@@ -169,6 +169,7 @@ export class SessaoVR {
         const ms = amostras > 1 ? this.alvoMsaa(rw, rh, amostras) : null;
         if (ms) { gl.bindFramebuffer(gl.FRAMEBUFFER, ms.fb); gl.viewport(0, 0, rw, rh); } else E.bind(alvo);
         gl.clearColor(0.06, 0.065, 0.075, 1);
+        gl.depthMask(true); // o olho anterior deixou a escrita de profundidade desligada; sem isto o clear não limpa a profundidade e o chão pisca neste olho
         gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
         this.desenharOlho?.(olho, quadro);
         if (ms) { // resolve o MSAA na textura que a lente usa

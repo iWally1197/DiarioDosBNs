@@ -6,12 +6,12 @@
      • no centro: a bancada 3D com a grade — o próprio palco do laboratório.
    Todos os painéis ESPELHAM os elementos do laboratório (botões, textos, estados) e mirar + A clica nos botões
    originais. Os painéis acompanham o corpo do aluno (não a cabeça): ao andar, a interface vai junto. */
-import { PainelTexto, PainelProprio, retanguloArredondado, eixosVoltadosPara, FONTE } from './painel.js?v=construcao-20261215-7';
-import { PainelEspelho, TEMAS, imagemSvg } from './espelho.js?v=construcao-20261215-7';
-import { TabelaVR } from './tabela.js?v=construcao-20261215-7';
-import { paraQuimica } from './matematica.js?v=construcao-20261215-7';
-import { MenuVR } from './menu.js?v=construcao-20261215-7';
-import { TutorialVR } from './tutorial.js?v=construcao-20261215-7';
+import { PainelTexto, PainelProprio, retanguloArredondado, eixosVoltadosPara, FONTE } from './painel.js?v=construcao-20261215-8';
+import { PainelEspelho, TEMAS, imagemSvg } from './espelho.js?v=construcao-20261215-8';
+import { TabelaVR } from './tabela.js?v=construcao-20261215-8';
+import { paraQuimica } from './matematica.js?v=construcao-20261215-8';
+import { MenuVR } from './menu.js?v=construcao-20261215-8';
+import { TutorialVR } from './tutorial.js?v=construcao-20261215-8';
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];

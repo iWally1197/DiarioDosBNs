@@ -1,6 +1,6 @@
 # Laboratório de Química VR — relatório técnico final
 
-Diário dos BNs · Construção e análise molecular 3D · 15/12/2026 · versão `construcao-20261215-7` (inclui a otimização de nitidez, seção 10)
+Diário dos BNs · Construção e análise molecular 3D · 15/12/2026 · versão `construcao-20261215-8` (inclui a otimização de nitidez, seção 10, e a correção da piscada do chão, seção 11)
 
 ## 1. Resumo
 
@@ -275,3 +275,18 @@ Na tabela, o Alto mede um pouco menos que o Econômico. A explicação provável
 - **Custo de desenho:** sobe com os pixels. No Chrome sem placa de vídeo (SwiftShader, só comparativo), o quadro passou de ~19 ms (imagem pequena e borrada) para ~47–60 ms no Econômico.
 - **Num celular real**, desenhar na resolução da tela é o custo normal de qualquer app de VR. A qualidade automática começa no Econômico no celular e só sobe com folga.
 - **Ainda não testado em celular real nem no Quest.** Os valores de lente (`k1`, `k2`) e de foveação podem precisar de ajuste no aparelho.
+
+## 11. Correção: chão piscando num olho (16/12/2026, versão `construcao-20261215-8`)
+
+No estéreo do site com correção de lente, o segundo olho desenhado limpava a sua imagem com a escrita de profundidade ainda desligada pelo último desenho do primeiro olho. O `clear` do WebGL respeita essa máscara, então a profundidade não era limpa e o chão desse olho disputava o teste de profundidade com o chão do outro olho. Com a vibração natural dos sensores do celular, a área perdida mudava a cada quadro: piscada só num olho.
+
+| Teste (mesmo quadro, olho a olho) | Primeiro olho | Segundo olho |
+|---|---|---|
+| Antes (Equilibrado / Econômico) | 0% | 10,7% / 6,7% de pixels errados no chão |
+| Chão com cor lisa, sem iluminação | 0% | continua (não é o shader) |
+| Sem lente e MSAA | 0% | 0% (o defeito está no caminho da lente) |
+| Sem sombras nem anel sobre o chão | 0% | continua (não é z-fighting) |
+| Plano próximo 0,03 → 0,05 | 0% | continua |
+| **Depois da correção** (3 níveis) | 0% | **0%** |
+
+A correção é `gl.depthMask(true)` antes do `clear` de cada olho (uma linha em `vr/sessao.js`). O WebXR e o estéreo sem lente já limpavam corretamente. Pela ordem do código, o olho afetado era o desenhado em segundo, a metade direita da tela. Vale confirmar no aparelho que a piscada sumiu também no olho em que foi vista.
