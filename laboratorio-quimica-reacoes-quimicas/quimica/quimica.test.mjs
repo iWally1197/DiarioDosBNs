@@ -251,3 +251,68 @@ test('textos: cátion com carga e concordância de gênero', () => {
   assert.match(R('sintese', 'Fe', 'Cl2').motivo, /Fe³⁺/);
   assert.match(R('metais', 'Cu', 'AgNO3').motivo, /que a prata/);
 });
+
+/* ---------- Task 4: balanceamento ---------- */
+import { balancear, contarLados, verificar } from './balanceamento.js';
+const F = (...fs) => fs.map((f) => lerFormula(f).contagem);
+const bal = (r, p) => balancear(F(...r), F(...p));
+
+test('balanceamento automático: menores inteiros', () => {
+  assert.deepEqual(bal(['H2', 'O2'], ['H2O']).coefs, [2, 1, 2]);
+  assert.deepEqual(bal(['C3H8', 'O2'], ['CO2', 'H2O']).coefs, [1, 5, 3, 4]);
+  assert.deepEqual(bal(['Fe2O3', 'CO'], ['Fe', 'CO2']).coefs, [1, 3, 2, 3]);
+  assert.deepEqual(bal(['Al', 'O2'], ['Al2O3']).coefs, [4, 3, 2]);
+  assert.deepEqual(bal(['KMnO4', 'HCl'], ['KCl', 'MnCl2', 'Cl2', 'H2O']).coefs, [2, 16, 2, 2, 5, 8]);
+  assert.deepEqual(bal(['C8H18', 'O2'], ['CO2', 'H2O']).coefs, [2, 25, 16, 18]);
+  assert.ok(bal(['H2', 'O2'], ['H2O']).passos.length >= 3);
+});
+
+test('balanceamento automático: equações sem solução única são recusadas', () => {
+  const a = bal(['H2'], ['O2']);
+  assert.equal(a.ok, false);
+  assert.match(a.motivo, /só aparece/);
+  const b = bal(['H2', 'O2'], ['H2O', 'H2O2']);
+  assert.equal(b.ok, false);
+  assert.match(b.motivo, /mais de uma/);
+  assert.equal(bal(['NaCl'], ['NaCl']).ok, false);
+});
+
+test('contagem de átomos por lado', () => {
+  const l = contarLados(F('H2', 'O2'), F('H2O'), [1, 1, 1]);
+  assert.deepEqual(l.map((x) => [x.el, x.r, x.p, x.ok]), [['H', 2, 2, true], ['O', 2, 1, false]]);
+});
+
+test('verificar meu balanceamento: certo, errado com dicas sem revelar, inválido', () => {
+  const r = F('H2', 'O2'), p = F('H2O'), nomes = ['H₂', 'O₂', 'H₂O'];
+  const certo = verificar(r, p, [2, 1, 2], nomes);
+  assert.equal(certo.ok, true);
+  const errado = verificar(r, p, [1, 1, 1], nomes);
+  assert.equal(errado.ok, false);
+  const txt = errado.dicas.join(' ');
+  assert.match(txt, /oxigênio ainda está diferente/);
+  assert.match(txt, /hidrogênio já está balanceado/);
+  assert.match(txt, /H₂O/);
+  assert.doesNotMatch(txt, /\b2H|coeficiente 2/);
+  assert.equal(verificar(r, p, [0, 1, 2], nomes).erro !== undefined, true);
+  assert.equal(verificar(r, p, [1.5, 1, 2], nomes).erro !== undefined, true);
+  const dobro = verificar(r, p, [4, 2, 4], nomes);
+  assert.equal(dobro.ok, true);
+  assert.equal(dobro.simplificavel, 2);
+});
+
+test('reagente repetido é considerado uma vez (não quebra o motor)', () => {
+  const a = reconhecer('H2O');
+  const r = reagir('eletrolitica', [a, a]);
+  assert.deepEqual(prods(r), ch('H2', 'O2'));
+  assert.match(r.observacoes.join(' '), /repetid/);
+  assert.deepEqual(prods(reagir('neutralizacao', [reconhecer('HCl'), reconhecer('HCl'), reconhecer('NaOH')])), ch('NaCl', 'H2O'));
+});
+
+test('todo produto previsto tem balanceamento único (rede de segurança)', () => {
+  assert.deepEqual(prods(R('fotolise', 'O3')), ch('O2'));
+  assert.equal(R('gases', 'H2CO3', 'NaHCO3').status, 'nao-ocorre');
+  assert.equal(R('completa', 'H2O2', 'O2').status, 'incompativel');
+  const f = R('incompleta', 'CH3COOH', 'O2');
+  for (const v of f.variantes || []) assert.ok(balancear(f.reagentes.map((x) => x.contagem), v.produtos.map((p) => p.contagem)).ok, v.nome);
+  assert.equal((R('incompleta', 'C', 'O2').variantes || []).length, 0);
+});

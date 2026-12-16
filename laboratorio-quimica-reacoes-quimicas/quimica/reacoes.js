@@ -15,6 +15,7 @@ import { SUBSTANCIAS, reconhecer } from './substancias.js?v=reacoes-20261216-1';
 import { solubilidade } from './ions.js?v=reacoes-20261216-1';
 import { estrutura } from './estrutura.js?v=reacoes-20261216-1';
 import { formatar } from './formula.js?v=reacoes-20261216-1';
+import { balancear } from './balanceamento.js?v=reacoes-20261216-1';
 
 export const CATEGORIAS = [
   { id: 'A', nome: 'Reações de combinação', tipos: [
@@ -160,7 +161,7 @@ const CONHECIDAS = [
   { tipos: ['eletrolitica', 'oxirreducao', 'transferencia'], r: ['HCl'], p: [P('H2', 'g'), P('Cl2', 'g')], cond: ['solução aquosa concentrada de HCl, eletrodos inertes'] },
   { tipos: ['eletrolitica', 'oxirreducao', 'transferencia'], r: ['CuCl2'], p: [P('Cu', 's'), P('Cl2', 'g')], cond: ['solução aquosa, eletrodos inertes: cobre se deposita no cátodo'] },
   { tipos: ['eletrolitica', 'oxirreducao', 'transferencia'], r: ['CuSO4', 'H2O'], p: [P('Cu', 's'), P('O2', 'g'), P('H2SO4', 'aq')], cond: ['solução aquosa, eletrodos inertes: cobre no cátodo, O₂ no ânodo e a solução fica ácida'] },
-  { tipos: ['fotolise', 'oxirreducao', 'transferencia'], r: ['O3'], p: [P('O2', 'g'), P('O', 'g')], cond: ['luz ultravioleta: é assim que a camada de ozônio absorve o UV do Sol'] },
+  { tipos: ['fotolise', 'oxirreducao', 'transferencia'], r: ['O3'], p: [P('O2', 'g')], cond: ['luz ultravioleta: é assim que a camada de ozônio absorve o UV do Sol'], obs: ['O UV quebra cada O₃ em O₂ + O; o oxigênio atômico reage com outro O₃ (O + O₃ → 2 O₂). O resultado líquido é a equação mostrada.'] },
   { tipos: ['fotolise', 'oxirreducao', 'transferencia'], r: ['O2'], p: [P('O', 'g')], condicional: true, cond: ['ultravioleta de alta energia (abaixo de 242 nm), na alta atmosfera'] },
   { tipos: ['fotolise', 'oxirreducao', 'transferencia'], r: ['NO2'], p: [P('NO', 'g'), P('O', 'g')], cond: ['luz solar: início da formação do smog fotoquímico'] },
   // oxirredução com ácido oxidante
@@ -171,7 +172,7 @@ function daTabela(tipo, rs) {
   const k = rs.map((r) => r.sub.chave).sort().join('+');
   const x = CONHECIDAS.find((c) => c.chaves === k && c.tipos.includes(tipo));
   if (!x) return null;
-  return ok(montarProdutos(x.p), { condicional: x.condicional, condicoes: x.cond || [], regra: 'tabela', motivo: 'Reação conhecida, registrada na base de reações do laboratório.', variantes: x.variantes?.map((v) => ({ nome: v.nome, produtos: montarProdutos(v.p) })) });
+  return ok(montarProdutos(x.p), { condicional: x.condicional, condicoes: x.cond || [], observacoes: x.obs || [], regra: 'tabela', motivo: 'Reação conhecida, registrada na base de reações do laboratório.', variantes: x.variantes?.map((v) => ({ nome: v.nome, produtos: montarProdutos(v.p) })) });
 }
 
 /* ---------- A. combinação ---------- */
@@ -382,7 +383,8 @@ function duplaTroca(tipo, rs) {
       return s ? ok([item(s, 'aq')], { regra: 'neutralizacao', motivo: 'A amônia é uma base sem OH⁻: o par isolado do nitrogênio recebe o H⁺ do ácido e forma o íon amônio. Não sobra água como produto.' }) : indet('O sal de amônio não está na base do laboratório.');
     }
   } else if (!ia || !ib) return incomp(`Na dupla troca os dois reagentes precisam ser formados por íons em solução (ácidos, bases ou sais). ${[a, b].filter((s) => !ions(s)).map((s) => s.formula).join(' e ')} não ${[a, b].filter((s) => !ions(s)).length > 1 ? 'são' : 'é'}.`);
-  if (ia.c === ib.c || ia.a === ib.a) return nao('Os dois reagentes têm um íon igual: a troca não forma nenhuma substância nova.');
+  const fam = (a) => (a === 'HCO3' ? 'CO3' : a);
+  if (ia.c === ib.c || fam(ia.a) === fam(ib.a)) return nao('Os dois reagentes têm um íon igual (ou da mesma família, como carbonato e bicarbonato): a troca não forma nenhuma substância nova.');
   if (ia.c === 'H' && ib.c === 'H') return nao('Dois ácidos não trocam íons: os dois têm H⁺ como cátion.');
   const soltos = [a, b].filter((s) => s.tipo === 'ionica' && solubilidade(s.cation, s.anion) !== 'soluvel');
   const p1 = juntar(ia.c, ib.a), p2 = juntar(ib.c, ia.a);
@@ -485,7 +487,8 @@ function combustao(tipo, rs) {
   // já totalmente oxidado?
   const nox = noxPorElemento(f);
   const cMax = !c.has('C') || [...nox.get('C')].every((x) => x >= 4);
-  if (cMax && !c.has('H') || sub?.id === 'h2o' || sub?.id === 'co2' || sub?.id === 'h2co3') return incomp(`${f.formula} não queima: o carbono e o hidrogênio já estão no maior número de oxidação (é um produto de combustão, não um combustível).`);
+  if (!c.has('C') && sub?.id !== 'h2') return incomp(`${f.formula} não é combustível: sem carbono, só o H₂ (hidrogênio com Nox 0) queima formando água — o hidrogênio de ${f.formula} já está oxidado (Nox +1).`);
+  if (cMax || sub?.id === 'h2o' || sub?.id === 'co2' || sub?.id === 'h2co3') return incomp(`${f.formula} não queima: o carbono e o hidrogênio já estão no maior número de oxidação (é um produto de combustão, não um combustível).`);
   const temH = c.has('H') && (!sub || sub.id !== 'h2o'), temC = c.has('C');
   const cond = [], obs = [];
   if (!sub) obs.push(`${f.formula} não está na base de substâncias: a fórmula molecular não basta para desenhar a estrutura (pode haver vários isômeros), mas os produtos da combustão de qualquer composto de C, H e O são sempre os mesmos.`);
@@ -502,20 +505,34 @@ function combustao(tipo, rs) {
   if (temH) p.push(item(S('H2O'), 'g'));
   const pf = [item(S('C'), 's')];
   if (temH) pf.push(item(S('H2O'), 'g'));
-  return ok(p, { condicional: true, regra: 'combustao', motivo: 'Com pouco oxigênio o carbono não chega a CO₂: forma monóxido de carbono (CO, gás tóxico) ou fuligem (C).', condicoes: ['pouco oxigênio disponível', 'na prática forma-se uma mistura de CO, C e CO₂ — a proporção depende da quantidade de O₂'], variantes: temH || sub?.id !== 'c' ? [{ nome: 'Com fuligem (muito pouco O₂)', produtos: pf }] : [], observacoes: obs });
+  return ok(p, { condicional: true, regra: 'combustao', motivo: 'Com pouco oxigênio o carbono não chega a CO₂: forma monóxido de carbono (CO, gás tóxico) ou fuligem (C).', condicoes: ['pouco oxigênio disponível', 'na prática forma-se uma mistura de CO, C e CO₂ — a proporção depende da quantidade de O₂'], variantes: sub?.formula !== 'C' ? [{ nome: 'Com fuligem (muito pouco O₂)', produtos: pf }] : [], observacoes: obs });
 }
 
 /* ---------- entrada ---------- */
 const ESTADO_AQ = new Set(['C', 'D']);
 /* reagir(tipoId, reagentes) — reagentes: resultados de reconhecer() */
-export function reagir(tipoId, reagentes = []) {
+export function reagir(tipoId, entrada = []) {
   const tipo = tipoPorId(tipoId);
   if (!tipo) throw new Error('tipo de reação desconhecido: ' + tipoId);
+  // a mesma substância inserida duas vezes conta uma vez (a quantidade vem dos coeficientes)
+  const vistos = new Set(), repetidos = [];
+  const reagentes = entrada.filter((x) => {
+    if (!x.ok) return true;
+    const k = x.sub ? x.sub.chave : [...x.contagem].sort().join();
+    if (vistos.has(k)) { repetidos.push(x.formula); return false; }
+    vistos.add(k);
+    return true;
+  });
   const fim = (r) => {
     const aq = ESTADO_AQ.has(tipo.categoria) || r.regra === 'eletrolise-aquosa';
     r.reagentes = reagentes.filter((x) => x.ok).map((x) => ({ sub: x.sub, formula: x.formula, contagem: x.contagem, estado: x.sub ? (aq && (x.sub.tipo === 'ionica' ? solubilidade(x.sub.cation, x.sub.anion) === 'soluvel' : ehAcido(x.sub)) ? 'aq' : x.sub.estado) : null }));
     if (!r.status.match(/conhecida|condicional/)) r.produtos = [];
+    // rede de segurança: só vale um resultado que tenha balanceamento único com coeficientes positivos
+    const balanceia = (ps) => balancear(r.reagentes.map((x) => x.contagem), ps.map((p) => p.contagem)).ok;
+    if (r.produtos.length && !balanceia(r.produtos)) Object.assign(r, { status: 'indeterminada', produtos: [], motivo: 'Os produtos encontrados pelas regras não formam uma equação com balanceamento único e coeficientes positivos com esses reagentes: o laboratório não mostra um resultado que não possa garantir.' });
+    if (r.variantes) r.variantes = r.variantes.filter((v) => balanceia(v.produtos));
     if (r.produtos.length) r.redox = analisarRedox(r.reagentes, r.produtos);
+    if (repetidos.length) r.observacoes = [...r.observacoes, `${[...new Set(repetidos)].join(', ')} foi repetido na lista e é considerado uma só vez: a quantidade de cada substância é dada pelo coeficiente, no balanceamento.`];
     r.tipo = tipo;
     return r;
   };
