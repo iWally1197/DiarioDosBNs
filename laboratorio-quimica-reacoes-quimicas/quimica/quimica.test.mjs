@@ -316,3 +316,29 @@ test('todo produto previsto tem balanceamento único (rede de segurança)', () =
   for (const v of f.variantes || []) assert.ok(balancear(f.reagentes.map((x) => x.contagem), v.produtos.map((p) => p.contagem)).ok, v.nome);
   assert.equal((R('incompleta', 'C', 'O2').variantes || []).length, 0);
 });
+
+/* ---------- Task 5: explicação ---------- */
+import { explicar, ligacoesDe } from './explicacao.js';
+
+test('explicação da síntese da água', () => {
+  const r = R('sintese', 'H2', 'O2');
+  const e = explicar(r, [2, 1, 2]);
+  const txt = e.secoes.map((s) => s.titulo + ' ' + s.texto).join(' ');
+  const lig = e.secoes.find((s) => /ligações/i.test(s.titulo)).texto;
+  assert.match(lig, /quebr[a-z]*[^.]*H–H/);
+  assert.match(lig, /O=O/);
+  assert.match(lig, /form[a-z]*[^.]*O–H/);
+  assert.match(txt, /Lavoisier/);
+  assert.match(txt, /36,03 g/);
+  assert.match(e.classificacao, /Síntese/);
+  assert.match(e.classificacao, /oxirredução/);
+});
+
+test('explicação: sem balanceamento pede para balancear; dupla troca sem redox', () => {
+  const r = R('neutralizacao', 'HCl', 'NaOH');
+  const e = explicar(r, null);
+  const txt = e.secoes.map((s) => s.texto).join(' ');
+  assert.match(txt, /balance/);
+  assert.doesNotMatch(e.classificacao, /oxirredução/);
+  assert.deepEqual(ligacoesDe(reconhecer('NaCl').sub).map((l) => l.rotulo), ['Na⁺···Cl⁻']);
+});
