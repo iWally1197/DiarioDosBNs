@@ -29,6 +29,7 @@ export const ICONES = {
   frasco: '<path d="M9 3h6M10 3v6l-5 8.5A2 2 0 0 0 6.7 20h10.6a2 2 0 0 0 1.7-2.5L14 9V3"/><path d="M7.5 15h9"/>',
   atomo: '<circle cx="12" cy="12" r="1.8"/><ellipse cx="12" cy="12" rx="9" ry="3.6"/><ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(-60 12 12)"/>',
   tabela: '<rect x="3" y="5" width="4" height="4"/><rect x="17" y="5" width="4" height="4"/><rect x="3" y="11" width="18" height="4"/><rect x="6" y="17" width="12" height="3"/>',
+  pilha: '<rect x="3" y="7" width="16" height="10" rx="2"/><path d="M21 10.5v3M6.5 12h3M8 10.5v3M13 12h3"/>',
   molecula: '<circle cx="7" cy="14" r="3"/><circle cx="17" cy="8" r="2.5"/><circle cx="17" cy="17" r="2"/><path d="m9.5 12.5 5.2-3.2M9.9 15l5.1 1.6"/>',
   movimento: '<path d="M3 17h18"/><circle cx="8" cy="14" r="2.5"/><path d="M13 10h7m-3-3 3 3-3 3"/>',
   queda: '<path d="M12 3v14m0 0-4-4m4 4 4-4"/><path d="M5 21h14"/>',
@@ -123,6 +124,8 @@ export const PAGINAS = {
     descricao: 'Monte moléculas, compostos iônicos e metais; veja geometria, polaridade e forças intermoleculares.', palavras: 'molécula moléculas ligação ligações químicas covalente iônica metálica vsepr geometria molecular polaridade dipolo eletronegatividade forças intermoleculares ligação de hidrogênio pares de elétrons lewis octeto cristal retículo construir montar', relacionados: ['tabela-periodica', 'modelos-atomicos'] },
   'reacoes-quimicas': { url: '/laboratorio-quimica-reacoes-quimicas/', titulo: 'Reações químicas 3D', curta: 'Equações, produtos e balanceamento', secao: 'laboratorios', pai: 'lab-quimica', gerar: 'completo', icone: 'molecula', area: 'quimica', busca: true,
     descricao: 'Digite os reagentes, escolha o tipo de reação, veja os produtos e as moléculas em 3D e balanceie a equação (sozinho ou automaticamente).', palavras: 'reação química reações equação química reagente produto balanceamento coeficiente estequiométrico lavoisier conservação da massa síntese decomposição simples troca deslocamento dupla troca neutralização precipitação combustão oxirredução redox nox eletrólise fotólise', relacionados: ['construcao-molecular', 'tabela-periodica'] },
+  'pilhas': { url: '/laboratorio-quimica-pilhas/', titulo: 'Pilhas e eletroquímica 3D', curta: 'Daniell, ânodo, cátodo e Nernst', tituloLongo: 'Laboratório de Pilhas', secao: 'laboratorios', pai: 'lab-quimica', gerar: 'completo', icone: 'pilha', area: 'quimica', busca: true,
+    descricao: 'Monte a pilha de Daniell em 3D, troque metais, soluções e a ponte salina e veja ânodo, cátodo, semirreações e a tensão calculada pela equação de Nernst.', palavras: 'pilha pilhas bateria eletroquímica célula galvânica daniell volta ânodo cátodo oxidação redução oxirredução redox semirreação potencial padrão de redução ddp força eletromotriz voltímetro ponte salina eletrodo zinco cobre equação de nernst', relacionados: ['reacoes-quimicas', 'tabela-periodica'] },
   'lab-antigo': { url: '/laboratorio-antigo/', titulo: 'Laboratório antigo em 3D', curta: 'Modo interativo, com rolagem guiada', secao: 'laboratorios', pai: 'laboratorios', gerar: 'nenhum', icone: 'predio', area: 'exp3d', busca: true,
     descricao: 'O modo interativo: um laboratório científico antigo em 3D, com quadro de giz e telas de pesquisa.', palavras: 'modo interativo experiência 3d laboratório antigo imersivo quadro de giz' },
   'lab-digital': { url: '/laboratorio-digital/', titulo: 'Laboratório Digital 3D', curta: 'Bancadas com hologramas e moléculas', secao: 'laboratorios', pai: 'laboratorios', gerar: 'nenhum', icone: 'universo', area: 'exp3d', busca: true,
@@ -184,7 +187,7 @@ export const MENU = [
   { id: 'laboratorios', rotulo: 'Laboratórios', url: '/laboratorios/', resumo: 'Simulações interativas para experimentar, medir e comparar.',
     grupos: [
       { titulo: 'Física', area: 'fisica', url: '/laboratorio/', todos: 'Todos os de Física', itens: ['vetores'], dinamico: 'fisica' },
-      { titulo: 'Química', area: 'quimica', url: '/laboratorio-quimica/', todos: 'Todos os de Química', itens: ['tabela-periodica', 'modelos-atomicos', 'experimentos-atomicos', 'construcao-molecular', 'reacoes-quimicas'] },
+      { titulo: 'Química', area: 'quimica', url: '/laboratorio-quimica/', todos: 'Todos os de Química', itens: ['tabela-periodica', 'modelos-atomicos', 'experimentos-atomicos', 'construcao-molecular', 'reacoes-quimicas', 'pilhas'] },
       { titulo: 'Experiências 3D', area: 'exp3d', itens: ['lab-antigo', 'lab-digital'] }
     ],
     todos: 'Ver todos os laboratórios' },
@@ -206,13 +209,14 @@ export const MENU = [
 export const RODAPE = [
   { titulo: 'Aprender', itens: ['aprender', 'animacoes', 'questoes', 'blender'] },
   { titulo: 'Biblioteca', itens: ['biblioteca', 'downloads'] },
-  { titulo: 'Laboratórios', itens: ['laboratorios', 'lab-fisica', 'lab-quimica', 'tabela-periodica', 'modelos-atomicos', 'experimentos-atomicos', 'construcao-molecular', 'reacoes-quimicas', 'lab-antigo'] },
+  { titulo: 'Laboratórios', itens: ['laboratorios', 'lab-fisica', 'lab-quimica', 'tabela-periodica', 'modelos-atomicos', 'experimentos-atomicos', 'construcao-molecular', 'reacoes-quimicas', 'pilhas', 'lab-antigo'] },
   { titulo: 'Turmas e conta', itens: ['turmas', 'login', 'cadastro'] },
   { titulo: 'Sobre', itens: ['pesquisa', 'apoie', 'contato', 'privacidade', 'termos'] }
 ];
 
 /* novidades da página inicial (do mais recente para o mais antigo) */
 export const NOVIDADES = [
+  { data: '2026-12-17', pagina: 'pilhas', texto: 'Laboratório de Pilhas: a pilha de Daniell em 3D, com 8 metais, 5 pontes salinas e a equação de Nernst.' },
   { data: '2026-12-16', pagina: 'reacoes-quimicas', texto: 'Laboratório de Reações químicas 3D: monte a equação, veja os produtos e as moléculas em 3D e aprenda a balancear.' },
   { data: '2026-12-03', pagina: 'experimentos-atomicos', texto: 'Laboratório de Experimentos Atômicos: Thomson, Millikan, Rutherford e Bohr, cada um com seu aparelho em 3D.' },
   { data: '2026-12-03', pagina: 'construcao-molecular', texto: 'Construção molecular, geometria e polaridade agora num laboratório só, com tela cheia e a tabela periódica ao lado.' },

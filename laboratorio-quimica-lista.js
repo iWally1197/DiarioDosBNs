@@ -9,6 +9,7 @@ export const CHEM_AREAS = [
   { key: "sol", name: "Misturas e soluções" },
   { key: "acb", name: "Ácidos e bases" },
   { key: "rea", name: "Reações químicas" },
+  { key: "ele", name: "Eletroquímica" },
   { key: "cin", name: "Cinética química" }
 ];
 
@@ -50,6 +51,10 @@ export const CHEM_EXPERIMENTS = [
   { id: "estequiometria", area: "rea", title: "Estequiometria", level: "Ensino médio", mode: "Gráficos em tempo real",
     description: "Relacione massas, mols e volumes de reagentes e produtos, encontre o reagente limitante e calcule o rendimento.",
     keywords: "estequiometria mol massa molar reagente limitante excesso rendimento proporção" },
+  /* laboratório de pilhas (17/12/2026): bancada 3D com a pilha de Daniell, 8 metais, pontes salinas e Nernst */
+  { id: "pilhas", area: "ele", title: "Pilhas e eletroquímica 3D", level: "Ensino médio", mode: "Modelo 3D", available: true,
+    description: "Monte a pilha de Daniell sobre a bancada, troque eletrodos, soluções, concentrações e a ponte salina e veja ânodo, cátodo, semirreações e a tensão calculada pela equação de Nernst.",
+    keywords: "pilha pilhas bateria eletroquímica célula galvânica daniell ânodo cátodo oxidação redução semirreação potencial padrão de redução ddp força eletromotriz voltímetro ponte salina eletrodo zinco cobre nernst" },
   { id: "cinetica-quimica", area: "cin", title: "Cinética química", level: "Ensino médio", mode: "Gráficos em tempo real",
     description: "Mude temperatura, concentração, superfície de contato e catalisador e veja a velocidade da reação mudar no gráfico.",
     keywords: "velocidade reação colisão energia de ativação catalisador temperatura superfície concentração" }
@@ -70,6 +75,7 @@ const ART = {
   "reacoes-quimicas": '<path d="M46 12h20M50 12v24L28 78a6 6 0 0 0 5 9h46a6 6 0 0 0 5-9L62 36V12"/><path class="secondary" d="M38 62h36"/><circle cx="52" cy="72" r="3"/><circle cx="64" cy="66" r="2.5"/><circle cx="58" cy="52" r="2"/><path d="M56 6v-4M68 8l3-3M44 8l-3-3"/>',
   "balanceamento": '<path d="M56 14v66M36 86h40M22 28h68"/><path d="M22 28 10 56h24zM90 28 78 56h24z"/><path class="secondary" d="M10 56a12 6 0 0 0 24 0M78 56a12 6 0 0 0 24 0"/><circle cx="56" cy="14" r="4" fill="currentColor"/>',
   "estequiometria": '<circle cx="18" cy="42" r="7"/><circle cx="18" cy="60" r="7"/><path d="M32 51h8M36 47v8"/><circle cx="52" cy="51" r="7" fill="currentColor"/><path d="M64 51h18m-5-5 5 5-5 5"/><circle cx="92" cy="42" r="7"/><circle cx="104" cy="42" r="7" fill="currentColor"/><circle class="secondary" cx="92" cy="62" r="7"/><circle class="secondary" cx="104" cy="62" r="7" fill="currentColor"/><path class="secondary" d="M10 82h100"/>',
+  "pilhas": '<path d="M14 30v50a6 6 0 0 0 6 6h22a6 6 0 0 0 6-6V30M64 30v50a6 6 0 0 0 6 6h22a6 6 0 0 0 6-6V30"/><path d="M24 24v40M88 24v40" stroke-width="3"/><path class="secondary" d="M38 52V36a6 6 0 0 1 6-6h24a6 6 0 0 1 6 6v16"/><path class="secondary" d="M14 56h34M64 56h34"/><path d="M24 24V12h64v12"/><rect x="48" y="6" width="16" height="12" rx="2" fill="currentColor"/>',
   "cinetica-quimica": '<path d="M14 10v76h88"/><path d="M18 22c16 0 22 40 40 52s30 6 40 6"/><path class="secondary" d="M18 50c20 0 30 18 46 24s24 6 34 6" stroke-dasharray="4 4"/><circle cx="30" cy="30" r="3" fill="currentColor"/>'
 };
 export function chemArtSvg(item) {

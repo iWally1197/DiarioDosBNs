@@ -4,6 +4,7 @@
 .chem-hub [data-area="sol"], .chem-hub .lab-chip[data-area-key="sol"] { --area: #3a9bd0; }
 .chem-hub [data-area="acb"], .chem-hub .lab-chip[data-area-key="acb"] { --area: #d9535a; }
 .chem-hub [data-area="rea"], .chem-hub .lab-chip[data-area-key="rea"] { --area: #2f9e8f; }
+.chem-hub [data-area="ele"], .chem-hub .lab-chip[data-area-key="ele"] { --area: #c9952c; }
 .chem-hub [data-area="cin"], .chem-hub .lab-chip[data-area-key="cin"] { --area: #e0703a; }
 
 /* alternância Física | Química */

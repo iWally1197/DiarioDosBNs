@@ -13,6 +13,8 @@ import { bySymbol } from '../../laboratorio-quimica-tabela-periodica/elementos.j
 export const R = 8.314462618;
 export const F = 96485.33212;
 export const C_MIN = 0.001, C_MAX = 1, T_MIN = 0, T_MAX = 80;
+/* volume de solução em cada béquer de 600 mL (o desenho usa a mesma altura de líquido) */
+export const VOLUME_L = 0.4;
 
 const SUB = { 0: '₀', 1: '₁', 2: '₂', 3: '₃', 4: '₄', 5: '₅', 6: '₆', 7: '₇', 8: '₈', 9: '₉' };
 const SUP = { 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
@@ -21,7 +23,8 @@ export const sup = (n) => String(n).split('').map((d) => SUP[d]).join('');
 /** carga como sobrescrito: 2 → ²⁺, 1 → ⁺, −1 → ⁻ */
 export const cargaTxt = (q) => (Math.abs(q) === 1 ? '' : sup(Math.abs(q))) + (q > 0 ? '⁺' : '⁻');
 
-/* cores em sRGB (0–1) */
+/* cores em sRGB (0–1); eps = absortividade visual usada no desenho (Beer-Lambert), não um dado medido.
+   Cu²⁺ com muito cloreto forma clorocomplexos ([CuCl₄]²⁻, amarelo) e a solução fica verde-azulada. */
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
 
 const BASE = {
@@ -39,7 +42,7 @@ const BASE = {
   Cu: {
     E0: 0.3419, carga: 2, cor3d: rgb('#c9774a'), brilho: 0.78,
     solucao: { anions: ['sulfato', 'nitrato', 'cloreto'], padrao: 'sulfato' },
-    cor: { cation: rgb('#2f7fe0') },
+    cor: { cation: rgb('#2f7fe0'), eps: 0.55, comCloreto: rgb('#2a9d9a') },
     aparencia: 'Metal avermelhado, muito brilhante e ótimo condutor elétrico.',
     propriedades: [
       'Potencial-padrão positivo: o íon Cu²⁺ recebe elétrons com mais facilidade que o H⁺.',
@@ -50,7 +53,7 @@ const BASE = {
   Fe: {
     E0: -0.447, carga: 2, cor3d: rgb('#6f757c'), brilho: 0.55,
     solucao: { anions: ['sulfato', 'nitrato', 'cloreto'], padrao: 'sulfato' },
-    cor: { cation: rgb('#a8cf9a') },
+    cor: { cation: rgb('#a8cf9a'), eps: 0.15 },
     aparencia: 'Metal cinza-escuro; enferruja ao ar úmido.',
     propriedades: [
       'O par considerado é Fe²⁺/Fe. O ferro também forma Fe³⁺, que exige outro potencial (Fe³⁺/Fe²⁺ = +0,771 V).',
@@ -107,7 +110,7 @@ const BASE = {
   Ni: {
     E0: -0.257, carga: 2, cor3d: rgb('#b8b2a6'), brilho: 0.68,
     solucao: { anions: ['sulfato', 'nitrato', 'cloreto'], padrao: 'sulfato' },
-    cor: { cation: rgb('#3fae6a') },
+    cor: { cation: rgb('#3fae6a'), eps: 0.4 },
     aparencia: 'Metal prateado com reflexo levemente amarelado, resistente à corrosão.',
     propriedades: [
       'O íon Ni²⁺ hidratado, [Ni(H₂O)₆]²⁺, deixa a solução verde.',

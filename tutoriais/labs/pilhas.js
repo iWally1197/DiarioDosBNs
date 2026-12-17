@@ -1,0 +1,20 @@
+/* Tutorial — Pilhas e eletroquímica 3D (/laboratorio-quimica-pilhas/). */
+export default {
+  id: 'pilhas',
+  nome: 'Pilhas e eletroquímica 3D',
+  resumo: 'Conheça a bancada: a pilha de Daniell, os eletrodos, as soluções, a ponte salina e o voltímetro.',
+  passos: [
+    { titulo: 'A bancada', alvo: '#pl-palco', texto: 'A pilha de Daniell está sobre a mesa: zinco em sulfato de zinco, cobre em sulfato de cobre, a ponte salina entre os béqueres e os fios ligados ao voltímetro. Arraste para girar e use a roda ou dois dedos para aproximar.' },
+    { titulo: 'Clique numa peça', alvo: '#pl-canvas', texto: 'Cada peça é clicável: chapas metálicas, béqueres, ponte salina, fios e voltímetro. As informações aparecem no painel da direita.',
+      acao: { tipo: 'clique', pedido: 'clique numa das chapas metálicas.' }, feito: 'A ficha mostra o elemento, o potencial-padrão de redução e o papel do eletrodo na pilha.' },
+    { titulo: 'Troque um eletrodo', alvo: '#pl-metal1', texto: 'Escolha outro metal para o eletrodo 1. O laboratório consulta os potenciais-padrão e decide de novo quem é o ânodo e quem é o cátodo.',
+      acao: { tipo: 'clique', pedido: 'escolha o magnésio (Mg).' }, feito: 'A chapa, a solução, os polos, as semirreações e a leitura do voltímetro mudaram juntos.' },
+    { titulo: 'Mude a concentração', alvo: '#pl-c2', texto: 'Fora de 1 mol/L, a tensão segue a equação de Nernst. Diluir os íons do cátodo diminui a tensão; diluir os do ânodo aumenta.',
+      acao: { tipo: 'mudar', pedido: 'arraste a concentração da solução 2.' }, feito: 'Veja a leitura e o ponto no gráfico de Nernst se moverem.' },
+    { titulo: 'Escolha a ponte salina', alvo: '#pl-ponte', texto: 'A ponte salina mantém as soluções neutras. Alguns eletrólitos reagem com os íons da solução: o cloreto, por exemplo, precipita AgCl com íons prata.' },
+    { titulo: 'Leia o voltímetro', alvo: '#pl-leitura', texto: 'A leitura é calculada pelo modelo ideal — não é uma medição. O cabo preto (COM) está no eletrodo 1 e o vermelho (V) no eletrodo 2: uma leitura negativa quer dizer que o polo positivo está no cabo preto.' },
+    { titulo: 'Veja o cálculo', alvo: '.pl-pecas [data-peca="voltimetro"]', texto: 'Na ficha do voltímetro, o cálculo aparece passo a passo: E°pilha = E°cátodo − E°ânodo, o número de elétrons e a equação de Nernst.',
+      acao: { tipo: 'clique', pedido: 'toque em Voltímetro.' }, feito: 'Cada passo traz os números da montagem atual.' },
+    { titulo: 'Elétrons e íons', alvo: '#pl-fluxo', texto: 'Ligue o fluxo para ver o sentido dos elétrons no fio (do ânodo para o cátodo) e o dos íons na ponte salina. Elétrons não passam pela solução.' }
+  ]
+};
