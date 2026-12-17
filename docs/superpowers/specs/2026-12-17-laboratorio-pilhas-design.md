@@ -1,0 +1,43 @@
+# Laboratório de Pilhas — design (17/12/2026)
+
+Pedido do proprietário: "LABORATÓRIO DIGITAL INTERATIVO DE PILHAS — DIÁRIO DOS BNS" (18 seções). Aprovado em 17/12/2026: "faça em 4 etapas para ficar muito bom". Imagem de referência enviada: dois béqueres lado a lado, ponte salina em U invertido mergulhada nas duas soluções, chapas metálicas presas por garras jacaré e fio por cima (a imagem mostra Ag/Cu em nitratos).
+
+## Intenção
+Estudante do Ensino Médio entende **de onde vem a tensão de uma pilha**: quem oxida, quem reduz, para onde vão elétrons (fio) e íons (soluções e ponte), por que a tensão depende dos metais, das concentrações e da temperatura — manipulando uma bancada 3D em que cada peça responde. A história das baterias complementa.
+
+## Objetivos / não objetivos / anti-objetivos
+- **Objetivos:** bancada 3D só com a mesa; Daniell no centro e grande; 8 metais × 8; soluções e concentrações; 5 pontes salinas com compatibilidade calculada; voltímetro com os cálculos; Nernst com temperatura; simulação no tempo com modelo; microscópico; comparação; montagem livre; gráficos da simulação; linha do tempo histórica com 10 modelos 3D; tutorial e desafios; celular.
+- **Não objetivos:** sala, paredes, móveis, cenários históricos; eletrólise com fonte externa; coeficientes de atividade; cinética de eletrodo detalhada (sobrepotenciais) além do que a simulação precisa declarar.
+- **Anti-objetivos:** mostrar valor calculado como medição; mudar concentrações sem modelo; partículas que contradigam a estequiometria; confundir elétrons (fio) com íons (soluções e ponte); quebrar outro laboratório.
+
+## Restrições do projeto
+Site estático sem build; CSP só `'self'` + esm.sh → **sem Three.js/React Three Fiber** (regra de decisão do `threejs-specialist`; R3F exige build). Motor WebGL2 do site: `Cena` dos Modelos atômicos (câmera orbital com inércia, pinça, seleção por raio, rótulos HTML, laço que para) e as peças de `malha.js` dos Experimentos atômicos (vidro com Fresnel, metais escovados, cabos) — **importados, nunca copiados nem alterados**. Duas cópias da página; navegação e CSP pelo gerador; `?v=pilhas-AAAAMMDD-n` em tudo; química pura testada no Node; HTML com `esc()`/`textContent`.
+
+## Abordagens consideradas
+1. **Motor do site + `Cena` + `malha.js` importados (escolhida).** Mesma iluminação, vidro e metais dos Experimentos atômicos; nada novo na CSP; malhas pequenas reconstruídas ao trocar metal/solução.
+2. Three.js vendorizado em `vendor/three/`: PBR pronto, mas exige aprovação, SBOM e reescrever câmera/rótulos/seleção já existentes; ganho visual pequeno para béqueres e chapas.
+3. React Three Fiber: incompatível (JSX + build).
+
+## Modelo químico (`laboratorio-quimica-pilhas/quimica/`)
+- **Metais** (E° a 25 °C, V, série de Bard/CRC): Mg²⁺/Mg −2,372; Al³⁺/Al −1,662; Zn²⁺/Zn −0,7618; Fe²⁺/Fe −0,447; Ni²⁺/Ni −0,257; Pb²⁺/Pb −0,1262; Cu²⁺/Cu +0,3419; Ag⁺/Ag +0,7996. Exibição com 2 casas (Zn/Cu = +1,10 V). Nome, símbolo, Z e massa vêm de `laboratorio-quimica-tabela-periodica/elementos.js`; propriedades e observações (Mg reage com água; Al passivado por Al₂O₃; Fe²⁺ oxida no ar) em texto próprio.
+- **Soluções:** cátion do metal do eletrodo + ânion escolhido (sulfato, nitrato, cloreto) quando solúvel: Ag só nitrato (AgCl insolúvel, Ag₂SO₄ pouco solúvel); Pb só nitrato (PbSO₄ insolúvel, PbCl₂ pouco solúvel). Concentração 0,001–1,0 mol/L (escala logarítmica). Cor: Cu²⁺ azul, Ni²⁺ verde, Fe²⁺ verde-claro, demais incolores (inclusive Ag⁺ — a imagem de referência pinta as duas de azul; a cor certa vale mais).
+- **Pontes:** KNO₃, NaNO₃, KCl, NH₄NO₃, Na₂SO₄ (1,0 mol/L no modelo). Compatibilidade por **Q × Ksp** na junção (concentração do compartimento × 1,0 mol/L da ponte): AgCl (1,8·10⁻¹⁰), PbCl₂ (1,7·10⁻⁵), PbSO₄ (2,5·10⁻⁸), Ag₂SO₄ (1,2·10⁻⁵) → "incompatível" com a equação do precipitado e o efeito (íon removido, junção entupida). Avisos menores sem bloquear: NH₄⁺ deixa a ponte levemente ácida; Fe²⁺ + NO₃⁻ em meio ácido.
+- **Pilha:** potencial de cada meia-célula pela Nernst, E = E° + (RT/zF)·ln c; **cátodo = maior E** (não maior E°: com concentrações extremas a ordem pode inverter, e o painel avisa); n = mmc(z₁, z₂); semirreações e reação global balanceadas (massa e carga verificadas por código); E°pilha = E°cát − E°ân; E = E° − (RT/nF)·ln Q, com Q = [ânodo]^(n/zₐ)/[cátodo]^(n/z꜀) (as duas formas conferidas por teste); ΔG = −nFE, K = exp(nFE°/RT). Metais iguais: E° = 0; com concentrações diferentes vira **pilha de concentração** (explicado). Temperatura 0–80 °C só no termo de Nernst (dE°/dT desprezado, declarado).
+- **"Número de elétrons transferidos"** aparece como valor calculado com a explicação: escolher n livremente contradiria o balanceamento.
+- **Voltímetro:** COM (preto) no eletrodo 1, V (vermelho) no eletrodo 2; leitura = E(eletrodo 2) − E(eletrodo 1), com sinal (leitura negativa ensina polaridade); "Inverter cabos". Sempre rotulado "valor calculado pelo modelo ideal".
+- **Simulação no tempo (Etapa 2):** carga resistiva R com interruptor; resistência interna r declarada (ponte); I = E/(R + r); Faraday: dn = I·dt/(zF) para cada meia-reação → concentrações (volume fixo) e massas dos eletrodos; E recalculado a cada passo; tensão nos terminais U = E − I·r; para quando um reagente acaba. Partículas microscópicas em proporção 1 Cu²⁺ reduzido : 1 Zn oxidado : 2 e⁻ (ou a estequiometria do par escolhido).
+
+## Partes por etapa
+1. **Bancada e Daniell (Etapa 1):** página, mesa, 2 béqueres de vidro com soluções translúcidas, chapas metálicas, ponte em U com tampões de algodão, garras e fios, multímetro digital com leitura em rótulo HTML, sinais (+)/(−), ânodo/cátodo; câmera (girar, zoom, vistas frente/topo/perspectiva, recentrar, tela cheia); clique em cada peça → painel direito com os dados pedidos (eletrodo, béquer, ponte, fio, voltímetro com cálculo passo a passo); seletores de eletrodos (8 × 8), ânion e concentração de cada solução, ponte (5), temperatura, inverter cabos; aviso de incompatibilidade; animação de **sentido** de elétrons no fio e íons na ponte (rotulada: com voltímetro ideal a corrente é ≈ 0); gráficos calculados E × log c e E × T; layout de 3 regiões recolhíveis; catálogo (área nova "Eletroquímica"), menu, sitemap, llms.txt, novidades.
+2. **Simulação e análise (Etapa 2):** carga e interruptor, modelo no tempo, desgaste/depósito visíveis nas chapas, cor da solução acompanhando c, visão microscópica sincronizada (superfícies, íons hidratados, elétrons, ponte), iniciar/pausar/reiniciar/velocidade/zoom, clicar num processo → explicação e equação; gráficos E(t), U(t), I(t), c(t) com dados gerados pela simulação, comparação entre pares.
+3. **Comparação e montagem livre (Etapa 3):** 2 a 4 pilhas lado a lado na mesma mesa, adicionar/remover, gráfico comparativo automático; montagem livre com painel de componentes, posicionar eletrodos, ligar fios e voltímetros, diagnóstico com orientações (sem ponte, eletrodo fora da solução, metal na solução de outro cátion → reação direta, mesmo metal, fio solto) e experimentações não convencionais com limitações declaradas.
+4. **Evolução das pilhas, tutorial e desafios (Etapa 4):** linha do tempo em ordem de data (Volta 1800, Daniell 1836, Grove 1839, Planté 1859, Leclanché 1866, alcalina 1959 Lew Urry, NiCd 1899 Jungner, NiMH (anos 1980–1989), íon-lítio (Whittingham/Goodenough/Yoshino, 1991 comercial), tecnologias atuais (fluxo redox, estado sólido, sódio-íon)) com fontes verificáveis; cada modelo 3D sozinho na mesa, girar e cortar para ver o interior; tutorial do site (`tutoriais/labs/pilhas.js`) e desafios verificados pelo estado do laboratório.
+
+## Interface
+Topo: título e abas de modo (só as prontas aparecem). Esquerda (recolhível): Componentes — eletrodos, soluções, ponte, voltímetro, temperatura, visualização. Centro: palco 3D com barra (vistas, zoom, recentrar, tela cheia). Direita (recolhível): Informações — resumo da pilha por padrão; muda com a peça clicada; seção Nernst com gráficos. Celular: palco no alto, painéis viram seções abaixo, sem rolagem lateral.
+
+## Testes
+`npm run test:pilhas` (química: potenciais, ânodo/cátodo, balanceamento de massa e carga dos 64 pares, Nernst nas duas formas, pilha de concentração, Ksp, inversão por concentração; página: versões e importações); roteiro Playwright fora das dependências (`npm run test:pilhas-navegador`); suíte completa sem falha nova; `npm run seguranca`; navegação `--verificar`.
+
+## Decisões do construtor (marcadas como minhas)
+Escala 1 unidade = 1 cm; béquer de 600 mL (≈ 8,5 cm × 12 cm); chapas 3 × 13 cm; layout próprio de 3 regiões (não o componente `paineis/`, que mostra um painel por vez à esquerda — o pedido exige esquerda e direita); cores das soluções; textos.
