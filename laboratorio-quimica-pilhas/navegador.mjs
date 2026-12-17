@@ -273,6 +273,105 @@ await caso('visão microscópica: desenha, reage à simulação e mantém a este
   await p.close();
 });
 
+
+/* ---------- etapa 3: comparação e montagem livre ---------- */
+await caso('comparação: Zn/Cu × Mg/Cu lado a lado, tabela, diferença e gráfico', async () => {
+  const p = await abrir();
+  await p.click('[data-lab="comparar"]');
+  await p.waitForTimeout(300);
+  certo((await p.evaluate(() => window.__pilhas.bancada.model.stats().celulas)) === 2, 'duas células');
+  const tab = await p.$eval('#pl-cmp-tabela', (t) => t.textContent);
+  certo(/\+1,10 V/.test(tab) && /\+2,71 V/.test(tab), tab.slice(0, 200));
+  certo(/1,61 V a mais que A/.test(await p.$eval('#pl-cmp-dif', (e) => e.textContent)), 'diferença');
+  certo((await p.evaluate(() => window.__pilhas.bancada.probe())).lit > 0.04, 'cena vazia');
+  await p.click('[data-cgraf="curvas"]');
+  await p.screenshot({ path: path.join(CAP, '10-comparacao.png') });
+  await p.close();
+});
+
+await caso('comparação: adicionar até 4 e remover até 2 (botões travam nos limites)', async () => {
+  const p = await abrir('lab=comparar');
+  await p.click('#pl-cmp-add'); await p.click('#pl-cmp-add');
+  certo(await p.$eval('#pl-cmp-add', (b) => b.disabled), 'com 4 o botão de adicionar trava');
+  certo((await p.evaluate(() => window.__pilhas.bancada.model.stats().celulas)) === 4, '4 células na cena');
+  await p.screenshot({ path: path.join(CAP, '11-comparacao-4.png') });
+  for (let i = 0; i < 2; i++) await p.click('#pl-cmp-lista li:last-child .pl-btn');
+  certo(await p.$$eval('#pl-cmp-lista li .pl-btn', (bs) => bs.every((b) => b.disabled)), 'com 2 não dá para remover');
+  // trocar um metal atualiza a tabela
+  await p.selectOption('#pl-cmp-lista li:nth-child(2) select >> nth=0', 'Zn');
+  certo(/Zn\/Cu[\s\S]*Zn\/Cu/.test(await p.$eval('#pl-cmp-tabela', (t) => t.textContent)), 'tabela atualizada');
+  await p.close();
+});
+
+await caso('comparação: clique numa peça abre a ficha da montagem certa', async () => {
+  const p = await abrir('lab=comparar');
+  const L = await p.evaluate(() => window.__pilhas.bancada.model.layouts()[1]);
+  await clicar3d(p, [L.ex[1], 12, 0]);
+  const t = await p.$eval('#pl-cmp-ficha', (e) => e.textContent);
+  certo(/Magnésio \(Mg\)/.test(t) && /Montagem B/.test(t), t.slice(0, 120));
+  await p.close();
+});
+
+await caso('montagem livre: começa vazia e aponta o que falta, em ordem', async () => {
+  const p = await abrir('lab=livre');
+  const itens = await p.$$eval('#pl-lv-problemas li b', (l) => l.map((x) => x.textContent));
+  certo(/Eletrodo 1 fora/.test(itens[0]) && itens.some((t) => /Sem ponte/.test(t)) && itens.some((t) => /Sem voltímetro/.test(t)), itens.join(' | '));
+  certo((await p.$eval('#pl-lv-leitura-v', (e) => e.textContent)) === '– – –', 'sem leitura');
+  certo(await p.$eval('#pl-lv-levar', (b) => b.disabled), 'não leva montagem incompleta');
+  await p.close();
+});
+
+await caso('montagem livre: montar Daniell peça por peça dá +1,104 V e leva para a bancada', async () => {
+  const p = await abrir('lab=livre');
+  await p.selectOption('#pl-lv-solA', 'Zn-sulfato'); await p.selectOption('#pl-lv-solB', 'Cu-sulfato');
+  await p.selectOption('#pl-lv-m1', 'Zn'); await p.selectOption('#pl-lv-l1', 'A');
+  await p.selectOption('#pl-lv-m2', 'Cu'); await p.selectOption('#pl-lv-l2', 'B');
+  await p.selectOption('#pl-lv-ponte', 'KNO3');
+  await p.check('#pl-lv-volt');
+  certo(/Fio do eletrodo 1 solto/.test(await p.$eval('#pl-lv-problemas', (e) => e.textContent)), 'fio solto apontado');
+  await p.check('#pl-lv-f1'); await p.check('#pl-lv-f2');
+  certo((await p.$eval('#pl-lv-leitura-v', (e) => e.textContent)) === '+1,104 V', await p.$eval('#pl-lv-leitura-v', (e) => e.textContent));
+  await p.screenshot({ path: path.join(CAP, '12-livre-certa.png') });
+  await p.click('#pl-lv-levar');
+  await p.waitForTimeout(200);
+  certo((await p.evaluate(() => window.__pilhas.estado.lab)) === 'bancada', 'voltou à bancada');
+  certo((await leitura(p)) === '+1,104 V', await leitura(p));
+  await p.close();
+});
+
+await caso('montagem livre: Zn em CuSO₄ é não convencional, explicada e sem leitura', async () => {
+  const p = await abrir('lab=livre');
+  await p.click('#pl-lv-exemplo');
+  await p.selectOption('#pl-lv-solA', 'Cu-sulfato');
+  const t = await p.$eval('#pl-lv-problemas', (e) => e.textContent);
+  certo(/Reação direta/.test(t) && /Zn\(s\) \+ Cu²⁺\(aq\) → Zn²⁺\(aq\) \+ Cu\(s\)/.test(t), t.slice(0, 200));
+  certo((await p.$eval('#pl-lv-leitura-v', (e) => e.textContent)) === '– – –', 'sem leitura');
+  const al = await p.$$eval('#pl-labels .pl-l-problema', (l) => l.map((x) => x.textContent));
+  certo(al.some((x) => /Reação direta no béquer A/.test(x)), `alerta na cena: ${al}`);
+  await p.screenshot({ path: path.join(CAP, '13-livre-nao-convencional.png') });
+  await p.close();
+});
+
+await caso('trocar de modo e voltar mantém a bancada e a simulação', async () => {
+  const p = await abrir('c1=0.1&c2=0.1');
+  await p.click('#pl-ligado'); await p.selectOption('#pl-vel', '86400'); await p.click('#pl-iniciar'); await p.waitForTimeout(1200); await p.click('#pl-pausar');
+  const a = await est(p);
+  await p.click('[data-lab="comparar"]'); await p.click('[data-lab="livre"]'); await p.click('[data-lab="bancada"]');
+  const b = await est(p);
+  certo(b.t === a.t && b.c2 === a.c2, `${a.t} × ${b.t}`);
+  certo((await p.evaluate(() => window.__pilhas.bancada.id)) === 'macro', 'cena da bancada de volta');
+  await p.close();
+});
+
+await caso('celular 390 px nos modos novos: sem rolagem lateral', async () => {
+  for (const lab of ['comparar', 'livre']) {
+    const p = await abrir(`lab=${lab}`, { width: 390, height: 844 });
+    const r = await p.evaluate(() => ({ sw: document.documentElement.scrollWidth, w: innerWidth }));
+    certo(r.sw <= r.w, `${lab}: ${r.sw} > ${r.w}`);
+    await p.close();
+  }
+});
+
 await caso('sem erros de JavaScript', async () => { certo(!erros.length, erros.slice(0, 3).join(' / ')); });
 
 console.log(`\n${ok} ok, ${falhas} falha(s). Capturas em ${CAP}`);

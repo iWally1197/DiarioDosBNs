@@ -29,13 +29,19 @@ const fmtR = (R) => (R >= 1000 ? `${fmt(R / 1000, R >= 10000 ? 0 : 1)} kΩ` : `$
 const fmtCv = (c) => (c >= 0.001 ? fmtC(c) : c > 0 ? c.toExponential(1).replace('.', ',').replace('e-', '·10⁻') : '0');
 
 /* luzes da bancada (as luminárias do teto dos Experimentos atômicos ficariam longe demais nesta escala) */
-const LUZES = { lamp: [-22, 34, 26, 26, 30, 18, 0, 22, -30], cor: [2.2, 2.12, 1.98, 1.45, 1.5, 1.62, 0.9, 0.92, 1.0], amb: 1.25 };
-class PecaBancada extends Peca {
-  uniforms(r, model) { return { ...r.common, uModel: model, uLamp: LUZES.lamp, uLampCol: LUZES.cor, uAmb: LUZES.amb }; }
+export const LUZES = { lamp: [-22, 34, 26, 26, 30, 18, 0, 22, -30], cor: [2.2, 2.12, 1.98, 1.45, 1.5, 1.62, 0.9, 0.92, 1.0], amb: 1.25 };
+/* luzes para uma mesa mais larga (comparação): posições afastadas e intensidade compensada (atenuação 1/(1 + 0,0011·d²)) */
+export function luzesLargas(meia) {
+  const k = Math.max(1, meia / 26);
+  return { lamp: [-meia * 0.85, 34 + 6 * k, 30, meia * 0.85, 32 + 6 * k, 22, 0, 26 + 4 * k, -32], cor: LUZES.cor.map((c) => c * (1 + 0.55 * (k - 1))), amb: 1.25 };
+}
+export class PecaBancada extends Peca {
+  constructor(E, malhas, luzes = LUZES) { super(E, malhas); this.luzes = luzes; }
+  uniforms(r, model) { const Lz = this.luzes; return { ...r.common, uModel: model, uLamp: Lz.lamp, uLampCol: Lz.cor, uAmb: Lz.amb }; }
 }
 
 /* ---------- curvas ---------- */
-function catmull(pts, passos = 10) {
+export function catmull(pts, passos = 10) {
   const out = [];
   for (let i = 0; i < pts.length - 1; i++) {
     const p0 = pts[Math.max(i - 1, 0)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(i + 2, pts.length - 1)];
@@ -48,7 +54,7 @@ function catmull(pts, passos = 10) {
   return out;
 }
 const comprimento = (pts) => { let L = 0; for (let i = 1; i < pts.length; i++) L += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1], pts[i][2] - pts[i - 1][2]); return L; };
-function pontoNa(pts, s) {
+export function pontoNa(pts, s) {
   // s de 0 a 1 ao longo do comprimento
   const L = comprimento(pts) * Math.min(Math.max(s, 0), 1);
   let acc = 0;
@@ -84,15 +90,16 @@ export function layout(x0 = 0) {
   return { x0, cx, ex, px, garra, jack, fio, ponte, topoChapa };
 }
 
-const VIDRO = hex('#dbe9f3');
-const PRETO = hex('#1b1d21'), VERMELHO = hex('#c4302b');
+export const VIDRO = hex('#dbe9f3');
+export const PRETO = hex('#1b1d21'), VERMELHO = hex('#c4302b');
 
-function mesa(m) {
-  m.box([0, -1, -2], [78, 2, 44], hex('#3a4350'), { gloss: 0.32, metal: 0, pattern: 2 });   // tampo com grade de 6 cm
-  m.box([0, -0.05, 19.9], [78.2, 2.1, 0.4], hex('#2a3038'), MAT.liso);                       // borda frontal
-  for (const [x, z] of [[-36, -21], [36, -21], [-36, 17], [36, 17]]) m.box([x, -32, z], [3, 60, 3], hex('#2a3038'), MAT.metal);
+export function mesa(m, larg = 78, prof = 44, zc = -2) {
+  m.box([0, -1, zc], [larg, 2, prof], hex('#3a4350'), { gloss: 0.32, metal: 0, pattern: 2 });   // tampo com grade de 6 cm
+  m.box([0, -0.05, zc + prof / 2 - 0.1], [larg + 0.2, 2.1, 0.4], hex('#2a3038'), MAT.liso);       // borda frontal
+  const xp = larg / 2 - 3, z0 = zc - prof / 2 + 3, z1 = zc + prof / 2 - 3;
+  for (const [x, z] of [[-xp, z0], [xp, z0], [-xp, z1], [xp, z1]]) m.box([x, -32, z], [3, 60, 3], hex('#2a3038'), MAT.metal);
 }
-function bequer(v, m, cx) {
+export function bequer(v, m, cx) {
   const { r, h, parede } = B;
   v.lathe([cx, 0, 0], [cx, h, 0], [[0, r], [0.97, r], [1, r + 0.12]], VIDRO, MAT.liso, { seg: 72 });
   v.lathe([cx, 0.35, 0], [cx, h, 0], [[0, r - parede], [1, r - parede]], VIDRO, MAT.liso, { seg: 72 });
@@ -109,7 +116,7 @@ function bequer(v, m, cx) {
 }
 /* chapa: parte seca (não reage) + parte mergulhada, cujo volume segue a massa calculada pela simulação.
    perda: fração da parte mergulhada já oxidada (ânodo) · ganho: metal depositado / massa inicial (cátodo) */
-function chapa(m, x, metal, sel, { perda = 0, ganho = 0 } = {}) {
+export function chapa(m, x, metal, sel, { perda = 0, ganho = 0 } = {}) {
   const M = METAIS[metal], yL = B.liquido;
   const mat = { gloss: M.brilho, metal: 1, pattern: 3, emit: sel ? 0.18 : 0 };
   m.box([x, (yL + CH.y0 + CH.h) / 2, 0], [CH.w, CH.y0 + CH.h - yL, CH.e], M.cor3d, mat);
@@ -123,7 +130,7 @@ function chapa(m, x, metal, sel, { perda = 0, ganho = 0 } = {}) {
     m.box([x, CH.y0 + hM / 2 - 0.02, 0], [CH.w * g + 0.02, hM + 0.04, CH.e * g + 0.02], dep, { gloss: 0.12, metal: 0.55, pattern: 7, emit: mat.emit });
   }
 }
-function garraJacare(m, p, cor, sel) {
+export function garraJacare(m, p, cor, sel) {
   const mat = { gloss: 0.85, metal: 1, pattern: 0, emit: sel ? 0.15 : 0 };
   const [x, y, z] = p;
   m.box([x, y + 0.2, z + 0.32], [1.1, 1.8, 0.18], hex('#b9bec5'), mat);
@@ -132,7 +139,7 @@ function garraJacare(m, p, cor, sel) {
   m.cilindro([x, y + 0.9, z - 0.5], [x, y + 0.9, z + 0.5], 0.28, hex('#8d939b'), mat, { seg: 14 });
   m.cilindro([x, y + 1.1, z], [x, y + 2.3, z], 0.42, cor, { gloss: 0.4, metal: 0, pattern: 7, emit: sel ? 0.15 : 0 }, { seg: 16 });
 }
-function multimetro(m, x0, sel) {
+export function multimetro(m, x0, sel) {
   const emit = sel ? 0.12 : 0;
   const zf = V.z + V.d / 2;
   m.box([x0, V.h / 2, V.z], [V.w, V.h, V.d], hex('#e2b13c'), { gloss: 0.4, metal: 0, pattern: 7, emit });            // capa amarela
@@ -145,6 +152,36 @@ function multimetro(m, x0, sel) {
     m.cilindro([xj, 1.7, zf + 0.1], [xj, 1.7, zf + 0.3], 0.55, cor, MAT.plastico, { seg: 20 });
     m.cilindro([xj, 1.7, zf + 0.3], [xj, 1.7, zf + 1.3], 0.32, cor, MAT.plastico, { seg: 16 });   // plugue banana
   }
+}
+
+/* peças de uma célula (o que muda com a montagem): chapas, garras, fios, multímetro e ponte.
+   sel: parte selecionada · simu: estado da simulação (massa das chapas) · invertido: cabos trocados
+   pecas: quais peças existem (montagem livre); por padrão, todas */
+export function celula(m, v, L, metais, { sel = null, papeis = {}, simu = null, invertido = false, pecas = null } = {}) {
+  const tem = (k) => !pecas || pecas[k] !== false;
+  const tr = (k) => (!simu ? {} : papeis.anodo === k ? { perda: simu.perdaAnodo } : papeis.catodo === k ? { ganho: simu.ganhoCatodo } : {});
+  const corFio = (k) => ((k === 1) !== !!invertido ? PRETO : VERMELHO);
+  for (const k of [1, 2]) {
+    const x = pecas?.[`x${k}`] ?? L.ex[k];
+    if (tem(`eletrodo${k}`)) chapa(m, x, metais[k], sel === `eletrodo${k}`, tr(k));
+    if (tem(`eletrodo${k}`) && tem(`fio${k}`)) {
+      garraJacare(m, L.garra[k], corFio(k), sel === `fio${k}`);
+      m.cabo(L.fio[k], sel === `fio${k}` ? 0.3 : 0.22, corFio(k), { gloss: 0.45, metal: 0, pattern: 7, emit: sel === `fio${k}` ? 0.25 : 0 }, { lados: 10 });
+    }
+  }
+  if (tem('voltimetro')) multimetro(m, L.x0, sel === 'voltimetro');
+  if (tem('ponte')) {
+    // ponte salina: tubo de vidro, gel do eletrólito por dentro e tampões de algodão nas pontas
+    v.cabo(L.ponte, PT.r, VIDRO, MAT.liso, { lados: 18 });
+    const gel = sel === 'ponte' ? hex('#fff1c4') : hex('#e9eef2');
+    m.cabo(L.ponte.slice(3, -3), PT.r - 0.16, gel, { gloss: 0.15, metal: 0, pattern: 0, emit: sel === 'ponte' ? 0.25 : 0.05 }, { lados: 12 });
+    for (const k of [1, 2]) m.cilindro([L.px[k], PT.base - 0.05, 0], [L.px[k], PT.base + 0.9, 0], PT.r - 0.1, hex('#f4f2ec'), { gloss: 0.05, metal: 0, pattern: 7 }, { seg: 14 });
+  }
+}
+/* cor e absortividade da solução de um béquer (null = incolor) */
+export function corSolucao(metal, anion) {
+  const M = METAIS[metal];
+  return { cor: M.cor.cation ? (anion === 'cloreto' && M.cor.comCloreto ? M.cor.comCloreto : M.cor.cation) : null, eps: M.cor.eps || 0 };
 }
 
 /* caixa de resistência e interruptor de faca, em paralelo com o multímetro (ligados aos mesmos bornes) */
@@ -193,29 +230,14 @@ export function create(cena, estado) {
     movel?.release();
     const m = new Malha(), v = new Malha();
     const e = res.entrada;
-    const tr = (k) => (!simu ? {} : res.anodo === k ? { perda: simu.perdaAnodo } : res.catodo === k ? { ganho: simu.ganhoCatodo } : {});
-    chapa(m, L.ex[1], e.e1.metal, sel === 'eletrodo1', tr(1));
-    chapa(m, L.ex[2], e.e2.metal, sel === 'eletrodo2', tr(2));
+    celula(m, v, L, { 1: e.e1.metal, 2: e.e2.metal }, { sel, papeis: { anodo: res.anodo, catodo: res.catodo }, simu, invertido: res.invertidoCabos });
     carga(m, L.x0, !!simu?.ligado, sel === 'carga');
-    // fios: COM (preto) no eletrodo 1 e V (vermelho) no eletrodo 2; "inverter cabos" troca as cores de lado
-    const corFio = (k) => ((k === 1) !== !!res.invertidoCabos ? PRETO : VERMELHO);
-    for (const k of [1, 2]) {
-      garraJacare(m, L.garra[k], corFio(k), sel === `fio${k}`);
-      m.cabo(L.fio[k], sel === `fio${k}` ? 0.3 : 0.22, corFio(k), { gloss: 0.45, metal: 0, pattern: 7, emit: sel === `fio${k}` ? 0.25 : 0 }, { lados: 10 });
-    }
-    multimetro(m, L.x0, sel === 'voltimetro');
-    // ponte salina: tubo de vidro, gel do eletrólito por dentro e tampões de algodão nas pontas
-    v.cabo(L.ponte, PT.r, VIDRO, MAT.liso, { lados: 18 });
-    const gel = sel === 'ponte' ? hex('#fff1c4') : hex('#e9eef2');
-    m.cabo(L.ponte.slice(3, -3), PT.r - 0.16, gel, { gloss: 0.15, metal: 0, pattern: 0, emit: sel === 'ponte' ? 0.25 : 0.05 }, { lados: 12 });
-    for (const k of [1, 2]) m.cilindro([L.px[k], PT.base - 0.05, 0], [L.px[k], PT.base + 0.9, 0], PT.r - 0.1, hex('#f4f2ec'), { gloss: 0.05, metal: 0, pattern: 7 }, { seg: 14 });
     movel = new PecaBancada(E, { solido: m, vidro: v });
   }
   function tingir() {
     for (const k of [1, 2]) {
-      const e = res.entrada[`e${k}`], M = METAIS[e.metal];
-      const cor = M.cor.cation ? (e.anion === 'cloreto' && M.cor.comCloreto ? M.cor.comCloreto : M.cor.cation) : null;
-      liq[k].tingir(cor, M.cor.eps || 0, e.c);
+      const e = res.entrada[`e${k}`], { cor, eps } = corSolucao(e.metal, e.anion);
+      liq[k].tingir(cor, eps, e.c);
       liq[k].sel = sel === `solucao${k}` ? 1 : 0;
     }
   }

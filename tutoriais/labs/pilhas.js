@@ -21,6 +21,8 @@ export default {
     { titulo: 'Deixe o tempo correr', alvo: '#pl-iniciar', texto: 'A simulação usa a lei de Faraday: a carga que passa pelo fio consome o zinco e o Cu²⁺ e deposita cobre. A tensão cai devagar, conforme a equação de Nernst.',
       acao: { tipo: 'clique', pedido: 'toque em Iniciar.' }, feito: 'Veja o relógio, as concentrações e as chapas mudando.' },
     { titulo: 'Olhe por dentro', alvo: '[data-modo="micro"]', texto: 'A visão microscópica mostra os átomos saindo da rede do ânodo, os elétrons no fio, os íons chegando ao cátodo e os íons da ponte, na proporção certa da reação.' },
-    { titulo: 'Analise os dados', alvo: '.pl-graf-tipo', texto: 'Os gráficos de tensão, corrente e concentração usam os dados que a simulação acabou de gerar — não são medições reais.' }
+    { titulo: 'Analise os dados', alvo: '.pl-graf-tipo', texto: 'Os gráficos de tensão, corrente e concentração usam os dados que a simulação acabou de gerar — não são medições reais.' },
+    { titulo: 'Compare pilhas', alvo: '[data-lab="comparar"]', texto: 'No modo Comparação, até 4 pilhas ficam lado a lado na mesma mesa, com uma tabela e gráficos que mudam sozinhos quando você troca um metal.' },
+    { titulo: 'Monte a sua pilha', alvo: '[data-lab="livre"]', texto: 'Na Montagem livre você coloca cada peça. Se algo estiver errado ou fora do comum, o laboratório explica o problema e como corrigir.' }
   ]
 };

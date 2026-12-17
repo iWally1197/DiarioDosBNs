@@ -138,3 +138,51 @@ export function desenharPares(canvas, dados) {
   });
   return { pares: dados.length };
 }
+
+/* ---------- etapa 3: gráficos comparativos (calculados para as montagens atuais) ---------- */
+const CORES_CMP = ['#e0b252', '#6cc0ff', '#ff9a6a', '#7fd49a'];
+export function desenharComparacao(canvas, comp, tipo, cond) {
+  const c = preparar(canvas); if (!c) return null;
+  const { g, W, H } = c, C = cores();
+  if (tipo === 'barras') {
+    const m = { l: 44, r: 10, t: 22, b: 30 }, n = comp.linhas.length;
+    const vals = comp.linhas.flatMap((l) => [l.pilha.E0, l.pilha.E]);
+    const y1 = Math.max(0.5, ...vals) * 1.15, y0 = 0;
+    const { Y } = eixos(g, C, W, H, m, 0, 1, y0, y1, '', 'Tensão (V)', (y, p) => fmt(y, p < 1 ? 1 : 0));
+    g.clearRect(m.l - 1, H - m.b + 2, W, m.b);   // o eixo x aqui é de categorias
+    const bw = (W - m.l - m.r) / n;
+    comp.linhas.forEach((l, i) => {
+      const x = m.l + i * bw;
+      [[l.pilha.E0, 'rgba(160,170,190,.75)'], [l.pilha.E, CORES_CMP[i]]].forEach(([v, cor], j) => {
+        const bx = x + bw * (0.14 + j * 0.37), w = bw * 0.33;
+        g.fillStyle = cor; g.fillRect(bx, Y(v), w, Y(0) - Y(v));
+        g.fillStyle = C.muted; g.font = '10px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'bottom'; g.fillText(fmt(v, 2), bx + w / 2, Y(v) - 2);
+      });
+      g.fillStyle = C.texto; g.font = '12px system-ui, sans-serif'; g.textBaseline = 'top'; g.fillText(`${l.letra} ${l.pilha.entrada.e1.metal}/${l.pilha.entrada.e2.metal}`, x + bw / 2, H - m.b + 6);
+    });
+    g.fillStyle = C.muted; g.font = '11px system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'top';
+    g.fillText('■ cinza: E° (padrão)   ■ cor: E nas concentrações escolhidas', m.l, 4);
+    return { tipo };
+  }
+  // curvas: E da pilha variando a concentração do cátion do cátodo de cada montagem
+  const m = { l: 48, r: 10, t: 22, b: 34 };
+  const series = comp.linhas.map((l) => {
+    const p = l.pilha, k = p.catodo || 2;
+    const pts = [];
+    for (let i = 0; i <= 40; i++) {
+      const cx = 10 ** (-3 + 3 * i / 40), cfg = { e1: { ...p.entrada.e1 }, e2: { ...p.entrada.e2 }, ponte: cond.ponte, T: cond.T };
+      cfg[`e${k}`].c = cx;
+      pts.push({ x: -3 + 3 * i / 40, y: analisarPilha(cfg).E });
+    }
+    return { l, pts };
+  });
+  const ys = series.flatMap((s) => s.pts.map((q) => q.y));
+  let y0 = Math.min(...ys), y1 = Math.max(...ys); const pad = (y1 - y0) * 0.1 + 0.02; y0 -= pad; y1 += pad;
+  const { X, Y } = eixos(g, C, W, H, m, -3, 0, y0, y1, 'log [íon do cátodo] (mol/L)', 'E (V)', (y, p) => fmt(y, p < 0.1 ? 2 : 1));
+  series.forEach((s, i) => {
+    g.strokeStyle = CORES_CMP[i]; g.lineWidth = 2; g.beginPath();
+    s.pts.forEach((q, j) => (j ? g.lineTo(X(q.x), Y(q.y)) : g.moveTo(X(q.x), Y(q.y)))); g.stroke();
+    g.fillStyle = CORES_CMP[i]; g.font = '11px system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'top'; g.fillText(`■ ${s.l.letra}`, m.l + 4 + i * 44, 4);
+  });
+  return { tipo };
+}

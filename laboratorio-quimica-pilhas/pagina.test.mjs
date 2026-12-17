@@ -38,6 +38,8 @@ test('a página tem as três regiões e os controles da especificação', async 
     assert.match(html, new RegExp(`id="${id}"`), id);
   for (const g of ['Et', 'It', 'ct', 'pares', 'c1', 'c2', 'T']) assert.match(html, new RegExp(`data-graf="${g}"`), g);
   assert.match(html, /data-modo="micro"/);
+  for (const lab of ['bancada', 'comparar', 'livre']) { assert.match(html, new RegExp(`data-lab="${lab}"`), lab); assert.match(html, new RegExp(`data-so="${lab}"`), lab); }
+  for (const id of ['pl-cmp-lista', 'pl-cmp-add', 'pl-cmp-tabela', 'pl-cmp-grafico', 'pl-lv-solA', 'pl-lv-solB', 'pl-lv-m1', 'pl-lv-l1', 'pl-lv-ponte', 'pl-lv-volt', 'pl-lv-f1', 'pl-lv-problemas', 'pl-lv-levar']) assert.match(html, new RegExp(`id="${id}"`), id);
   for (const p of ['resumo', 'eletrodo1', 'eletrodo2', 'solucao1', 'solucao2', 'ponte', 'fio1', 'voltimetro', 'carga']) assert.match(html, new RegExp(`data-peca="${p}"`), p);
   assert.match(html, /valor calculado pelo modelo ideal/);
   assert.match(html, /data-recolher="esq"/); assert.match(html, /data-recolher="dir"/);
@@ -53,6 +55,6 @@ test('o catálogo de Química tem a área Eletroquímica e o cartão leva ao lab
 });
 
 test('a interface não usa innerHTML com dados (tudo por textContent)', async () => {
-  const s = await ler('./laboratorio.js') + await ler('./render/pilha3d.js') + await ler('./render/graficos.js') + await ler('./render/micro3d.js');
+  const s = await ler('./laboratorio.js') + await ler('./render/pilha3d.js') + await ler('./render/graficos.js') + await ler('./render/micro3d.js') + await ler('./render/comparacao3d.js') + await ler('./render/livre3d.js');
   assert.doesNotMatch(s, /innerHTML|insertAdjacentHTML|outerHTML/);
 });

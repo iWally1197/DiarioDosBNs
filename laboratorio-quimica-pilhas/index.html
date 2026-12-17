@@ -29,12 +29,17 @@
 
   <main id="conteudo" class="pl-page">
     <nav class="breadcrumbs nav2-migalhas" aria-label="Você está em"><a href="/">Início</a><span aria-hidden="true">/</span><a href="/laboratorios/">Laboratórios</a><span aria-hidden="true">/</span><a href="/laboratorio-quimica/">Química</a><span aria-hidden="true">/</span><span aria-current="page">Pilhas e eletroquímica 3D</span></nav>
-    <section class="pl-lab" id="pl-lab" aria-labelledby="pl-titulo">
+    <section class="pl-lab" id="pl-lab" aria-labelledby="pl-titulo" data-modo-lab="bancada">
       <div class="pl-top">
         <div>
           <p class="section-kicker">LABORATÓRIO DE QUÍMICA · ELETROQUÍMICA</p>
           <h1 class="pl-title" id="pl-titulo">Laboratório de <span>Pilhas</span></h1>
           <p class="pl-sub">Troque metais, soluções e a ponte salina; clique em cada peça e veja de onde vem a tensão da pilha.</p>
+        </div>
+        <div class="pl-modolab" role="tablist" aria-label="Modo do laboratório">
+          <button type="button" role="tab" class="pl-aba" data-lab="bancada" aria-selected="true">Bancada</button>
+          <button type="button" role="tab" class="pl-aba" data-lab="comparar" aria-selected="false">Comparação</button>
+          <button type="button" role="tab" class="pl-aba" data-lab="livre" aria-selected="false">Montagem livre</button>
         </div>
         <div class="pl-top-acoes" role="group" aria-label="Painéis">
           <button type="button" class="pl-btn pl-alterna" id="pl-alt-esq" aria-controls="pl-esq" aria-expanded="true">Componentes</button>
@@ -49,6 +54,7 @@
             <button type="button" class="pl-recolher" data-recolher="esq" aria-label="Recolher o painel de componentes" title="Recolher">‹</button>
           </header>
           <div class="pl-painel-corpo">
+           <div class="pl-modo-corpo" data-so="bancada">
             <section class="pl-bloco" aria-labelledby="pl-t-e1">
               <h3 class="pl-h" id="pl-t-e1"><span class="pl-cabo pl-cabo-preto" aria-hidden="true"></span>Eletrodo 1</h3>
               <div class="pl-metais" id="pl-metal1" role="radiogroup" aria-labelledby="pl-t-e1"></div>
@@ -109,6 +115,48 @@
               <label class="pl-chk"><input type="checkbox" id="pl-legendas" checked> Legendas das peças</label>
               <button type="button" class="pl-btn pl-btn-largo" id="pl-daniell">Voltar à pilha de Daniell (Zn/Cu)</button>
             </section>
+           </div>
+           <div class="pl-modo-corpo" data-so="comparar">
+            <section class="pl-bloco" aria-labelledby="pl-t-cmp">
+              <h3 class="pl-h" id="pl-t-cmp">Montagens</h3>
+              <p class="pl-dica">De 2 a 4 pilhas lado a lado, com a mesma ponte salina e a mesma temperatura. A concentração é a do cátion de cada solução.</p>
+              <ol class="pl-cmp-lista" id="pl-cmp-lista"></ol>
+              <button type="button" class="pl-btn pl-btn-largo" id="pl-cmp-add">+ Adicionar montagem</button>
+            </section>
+            <section class="pl-bloco" aria-labelledby="pl-t-cmp-cond">
+              <h3 class="pl-h" id="pl-t-cmp-cond">Condições comuns</h3>
+              <label class="pl-rot" for="pl-cmp-ponte">Ponte salina</label>
+              <select id="pl-cmp-ponte"></select>
+              <label class="pl-rot" for="pl-cmp-T">Temperatura <output id="pl-cmp-T-out" for="pl-cmp-T">25 °C</output></label>
+              <input type="range" id="pl-cmp-T" min="0" max="80" step="1" value="25">
+              <label class="pl-chk"><input type="checkbox" id="pl-cmp-fluxo"> Mostrar o sentido dos elétrons</label>
+            </section>
+           </div>
+           <div class="pl-modo-corpo" data-so="livre">
+            <section class="pl-bloco" aria-labelledby="pl-t-lv-bq">
+              <h3 class="pl-h" id="pl-t-lv-bq">Béqueres</h3>
+              <div class="pl-lv-grupo" id="pl-lv-bqA"><label class="pl-rot" for="pl-lv-solA">Béquer A</label><select id="pl-lv-solA"></select><label class="pl-rot" for="pl-lv-cA">[cátion] <output id="pl-lv-cA-out" for="pl-lv-cA">1 mol/L</output></label><input type="range" id="pl-lv-cA" min="-3" max="0" step="0.05" value="0"></div>
+              <div class="pl-lv-grupo" id="pl-lv-bqB"><label class="pl-rot" for="pl-lv-solB">Béquer B</label><select id="pl-lv-solB"></select><label class="pl-rot" for="pl-lv-cB">[cátion] <output id="pl-lv-cB-out" for="pl-lv-cB">1 mol/L</output></label><input type="range" id="pl-lv-cB" min="-3" max="0" step="0.05" value="0"></div>
+            </section>
+            <section class="pl-bloco" aria-labelledby="pl-t-lv-el">
+              <h3 class="pl-h" id="pl-t-lv-el">Eletrodos</h3>
+              <div class="pl-lv-grupo" id="pl-lv-el1"><span class="pl-rot"><span><span class="pl-cabo pl-cabo-preto" aria-hidden="true"></span> Eletrodo 1 (fio do COM)</span></span>
+                <div class="pl-lv-par"><label class="sr-only" for="pl-lv-m1">Metal do eletrodo 1</label><select id="pl-lv-m1"></select><label class="sr-only" for="pl-lv-l1">Onde colocar o eletrodo 1</label><select id="pl-lv-l1"><option value="">sobre a mesa</option><option value="A">no béquer A</option><option value="B">no béquer B</option></select></div></div>
+              <div class="pl-lv-grupo" id="pl-lv-el2"><span class="pl-rot"><span><span class="pl-cabo pl-cabo-vermelho" aria-hidden="true"></span> Eletrodo 2 (fio do V)</span></span>
+                <div class="pl-lv-par"><label class="sr-only" for="pl-lv-m2">Metal do eletrodo 2</label><select id="pl-lv-m2"></select><label class="sr-only" for="pl-lv-l2">Onde colocar o eletrodo 2</label><select id="pl-lv-l2"><option value="">sobre a mesa</option><option value="A">no béquer A</option><option value="B">no béquer B</option></select></div></div>
+            </section>
+            <section class="pl-bloco" aria-labelledby="pl-t-lv-circ">
+              <h3 class="pl-h" id="pl-t-lv-circ">Ponte, voltímetro e fios</h3>
+              <label class="pl-rot" for="pl-lv-ponte">Ponte salina</label>
+              <select id="pl-lv-ponte"></select>
+              <label class="pl-chk"><input type="checkbox" id="pl-lv-volt"> Voltímetro na bancada</label>
+              <label class="pl-chk"><input type="checkbox" id="pl-lv-f1"> Fio do eletrodo 1 ligado ao COM</label>
+              <label class="pl-chk"><input type="checkbox" id="pl-lv-f2"> Fio do eletrodo 2 ligado ao V</label>
+            </section>
+            <section class="pl-bloco">
+              <div class="pl-linha"><button type="button" class="pl-btn" id="pl-lv-limpar">Esvaziar a bancada</button><button type="button" class="pl-btn" id="pl-lv-exemplo">Exemplo montado</button></div>
+            </section>
+           </div>
           </div>
         </aside>
         <button type="button" class="pl-reabrir pl-reabrir-esq" data-reabrir="esq" aria-controls="pl-esq">Componentes</button>
@@ -120,11 +168,11 @@
             <div class="pl-labels" id="pl-labels" aria-hidden="true"></div>
             <div class="pl-tip" id="pl-tip" hidden></div>
             <div class="pl-aviso" id="pl-aviso" role="status" hidden></div>
-            <div class="pl-relogio" id="pl-relogio" aria-live="off"><b id="pl-relogio-t">t = 0</b><span id="pl-relogio-i">interruptor aberto · I = 0</span></div>
+            <div class="pl-relogio" id="pl-relogio" aria-live="off" data-so="bancada"><b id="pl-relogio-t">t = 0</b><span id="pl-relogio-i">interruptor aberto · I = 0</span></div>
             <div class="pl-nogl" id="pl-nogl" hidden><p><b>Não foi possível iniciar o 3D.</b> Seu navegador ou dispositivo não oferece WebGL 2. Os controles, os cálculos e as explicações continuam disponíveis.</p></div>
           </div>
           <div class="pl-barra" role="toolbar" aria-label="Câmera">
-            <div class="pl-modos" role="group" aria-label="Escala da visualização">
+            <div class="pl-modos" role="group" aria-label="Escala da visualização" data-so="bancada">
               <button type="button" class="pl-btn" data-modo="macro" aria-pressed="true">Bancada</button>
               <button type="button" class="pl-btn" data-modo="micro" aria-pressed="false">Microscópico</button>
             </div>
@@ -148,6 +196,7 @@
             <button type="button" class="pl-recolher" data-recolher="dir" aria-label="Recolher o painel de informações" title="Recolher">›</button>
           </header>
           <div class="pl-painel-corpo">
+           <div class="pl-modo-corpo" data-so="bancada">
             <div class="pl-leitura" id="pl-leitura" aria-live="polite">
               <span class="pl-leitura-rot">Voltímetro</span>
               <b class="pl-leitura-v" id="pl-leitura-v">+1,104 V</b>
@@ -184,6 +233,32 @@
               <canvas class="pl-grafico" id="pl-grafico" role="img" aria-label="Gráfico calculado da leitura do voltímetro"></canvas>
               <p class="pl-dica" id="pl-graf-nota"></p>
             </section>
+           </div>
+           <div class="pl-modo-corpo" data-so="comparar">
+            <div class="pl-tabela-rolagem"><table class="pl-cmp-tabela" id="pl-cmp-tabela"><caption>Comparação das montagens (valores calculados pelo modelo ideal)</caption></table></div>
+            <ul class="pl-cmp-dif" id="pl-cmp-dif"></ul>
+            <div class="pl-cmp-reacoes" id="pl-cmp-reacoes"></div>
+            <section class="pl-nernst" aria-labelledby="pl-t-cmp-graf">
+              <h3 class="pl-h" id="pl-t-cmp-graf">Gráficos comparativos</h3>
+              <div class="pl-graf-tipo" role="group" aria-label="Escolher gráfico comparativo">
+                <button type="button" class="pl-peca" data-cgraf="barras" aria-pressed="true">E° e E por montagem</button>
+                <button type="button" class="pl-peca" data-cgraf="curvas" aria-pressed="false">E × [íon do cátodo]</button>
+              </div>
+              <canvas class="pl-grafico" id="pl-cmp-grafico" role="img" aria-label="Gráfico comparativo"></canvas>
+              <p class="pl-dica" id="pl-cmp-nota"></p>
+            </section>
+           </div>
+           <div class="pl-modo-corpo" data-so="livre">
+            <div class="pl-leitura" id="pl-lv-leitura" aria-live="polite">
+              <span class="pl-leitura-rot">Voltímetro</span>
+              <b class="pl-leitura-v" id="pl-lv-leitura-v">– – –</b>
+              <span class="pl-leitura-nota" id="pl-lv-leitura-nota">monte a pilha para medir</span>
+            </div>
+            <p class="pl-lv-estado" id="pl-lv-estado" role="status"></p>
+            <ol class="pl-lv-problemas" id="pl-lv-problemas"></ol>
+            <article class="pl-ficha" id="pl-lv-ficha"></article>
+            <button type="button" class="pl-btn pl-btn-forte pl-btn-largo" id="pl-lv-levar" disabled>Levar para a bancada e simular</button>
+           </div>
           </div>
         </aside>
         <button type="button" class="pl-reabrir pl-reabrir-dir" data-reabrir="dir" aria-controls="pl-dir">Informações</button>

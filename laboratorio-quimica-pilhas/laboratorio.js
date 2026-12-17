@@ -1,12 +1,14 @@
 /* Diário dos BNs — Laboratório de Pilhas: interface (etapas 1 e 2 — bancada, simulação no tempo, microscópico).
    Química em quimica/ (testada no Node), desenho em render/. Esta página só liga controles, simulação, cena e textos.
-   Endereço: ?e1=Zn&e2=Cu&c1=1&c2=1&a1=sulfato&a2=sulfato&ponte=KNO3&T=25&R=10&modo=micro */
+   Endereço: ?e1=Zn&e2=Cu&c1=1&c2=1&a1=sulfato&a2=sulfato&ponte=KNO3&T=25&R=10&modo=micro&lab=bancada|comparar|livre */
 import { METAIS, ORDEM_METAIS, ANIONS, PONTES, ORDEM_PONTES, VOLUME_L, anionsPossiveis, sal, C_MIN, C_MAX } from './quimica/dados.js?v=pilhas-20261217-3';
 import { analisarPilha, compatibilidade, fmt, fmtC } from './quimica/pilha.js?v=pilhas-20261217-3';
 import { criarSimulacao } from './quimica/simulacao.js?v=pilhas-20261217-3';
-import { ficha, fmtV } from './quimica/textos.js?v=pilhas-20261217-3';
+import { ficha, resumo, fmtV } from './quimica/textos.js?v=pilhas-20261217-3';
+import { compararPilhas, LETRAS } from './quimica/comparacao.js?v=pilhas-20261217-3';
+import { diagnosticar, montagemVazia, montagemDaniell, solucoesDisponiveis } from './quimica/montagem.js?v=pilhas-20261217-3';
 import { Bancada } from './render/bancada.js?v=pilhas-20261217-3';
-import { desenharGrafico, desenharSerie, desenharPares, unidadeTempo } from './render/graficos.js?v=pilhas-20261217-3';
+import { desenharGrafico, desenharSerie, desenharPares, desenharComparacao } from './render/graficos.js?v=pilhas-20261217-3';
 
 export const VERSAO = 'pilhas-20261217-3';
 const $ = (id) => document.getElementById(id);
@@ -16,6 +18,7 @@ const NOMES_PECA = {
   eletrodo1: 'Eletrodo 1', eletrodo2: 'Eletrodo 2', solucao1: 'Solução 1', solucao2: 'Solução 2', ponte: 'Ponte salina', fio1: 'Fio do eletrodo 1', fio2: 'Fio do eletrodo 2', voltimetro: 'Voltímetro', carga: 'Carga e interruptor',
   'processo-oxidacao': 'Oxidação no ânodo', 'processo-reducao': 'Redução no cátodo', 'processo-eletrons': 'Elétrons no fio', 'processo-ponte': 'Íons da ponte salina', 'processo-solucao1': 'Íons da solução 1', 'processo-solucao2': 'Íons da solução 2'
 };
+const NOMES_LIVRE = { bequerA: 'Béquer A', bequerB: 'Béquer B' };
 const fmtR = (R) => (R >= 1000 ? `${fmt(R / 1000, R >= 10000 ? 0 : 1)} kΩ` : `${fmt(R, R < 10 ? 1 : 0)} Ω`);
 const fmtI = (i) => (i >= 1e-3 ? `${fmt(i * 1e3, 2)} mA` : i > 0 ? `${fmt(i * 1e6, 1)} µA` : '0');
 const fmtCv = (c) => (c >= 0.001 ? fmtC(c) : c > 0 ? c.toExponential(1).replace('.', ',').replace('e-', '·10⁻') : '0');
@@ -35,7 +38,8 @@ const estado = {
   e2: { metal: METAIS[q.get('e2')] ? q.get('e2') : 'Cu', anion: q.get('a2') || null, c: num(q.get('c2'), 1) },
   ponte: PONTES[q.get('ponte')] ? q.get('ponte') : 'KNO3', T: num(q.get('T'), 25), invertido: false,
   fluxo: false, legendas: true, peca: 'resumo', graf: 'c2',
-  R: Math.min(10000, Math.max(1, num(q.get('R'), 100))), ligado: false, vel: 2592000, modo: q.get('modo') === 'micro' ? 'micro' : 'macro'
+  R: Math.min(10000, Math.max(1, num(q.get('R'), 100))), ligado: false, vel: 2592000, modo: q.get('modo') === 'micro' ? 'micro' : 'macro',
+  lab: ['comparar', 'livre'].includes(q.get('lab')) ? q.get('lab') : 'bancada'
 };
 for (const k of ['e1', 'e2']) {
   const e = estado[k];
@@ -54,11 +58,11 @@ const relogio = { rodando: false, raf: 0, ultimo: 0, ultimaUI: 0 };
 const canvas = $('pl-canvas'), tip = $('pl-tip');
 const bancada = new Bancada(canvas, {
   labels: $('pl-labels'),
-  onPick: (h) => { if (h?.parte) selecionar(h.parte, { daCena: true }); },
+  onPick: (h) => { if (!h?.parte) return; if (estado.lab === 'comparar') escolherCmp(h); else if (estado.lab === 'livre') escolherLivre(h.parte); else selecionar(h.parte, { daCena: true }); },
   onHover: (h) => {
     if (!h) { tip.hidden = true; return; }
     const r = $('pl-palco').getBoundingClientRect();
-    tip.textContent = NOMES_PECA[h.parte] || '';
+    tip.textContent = h.celula != null ? `${LETRAS[h.celula]} · ${NOMES_PECA[h.parte] || ''}` : NOMES_PECA[h.parte] || NOMES_LIVRE[h.parte] || '';
     tip.hidden = !tip.textContent;
     tip.style.transform = `translate(${h.x - r.left + 14}px, ${h.y - r.top + 12}px)`;
   }
@@ -188,8 +192,8 @@ function novaMontagem() {
 }
 
 /* ---------- fichas ---------- */
-function desenharFicha(f) {
-  const box = $('pl-ficha'), out = [el('h3', null, f.titulo)];
+function desenharFicha(f, box = $('pl-ficha')) {
+  const out = [el('h3', null, f.titulo)];
   if (f.subtitulo) out.push(el('p', 'pl-ficha-sub', f.subtitulo));
   for (const b of f.blocos) {
     if (b.tipo === 'dl') { const dl = el('dl'); for (const [k, v] of b.itens) { const d = el('div'); d.append(el('dt', null, k), el('dd', null, v)); dl.append(d); } out.push(dl); }
@@ -208,7 +212,7 @@ function selecionar(peca, { daCena = false } = {}) {
     b.setAttribute('aria-pressed', String(alvo === estado.peca || (alvo === 'fio1' && estado.peca === 'fio2')));
   }
   desenharFicha(ficha(estado.peca, res, st));
-  bancada.atualizar({ selecionado: parteCena });
+  if (estado.lab === 'bancada') bancada.atualizar({ selecionado: parteCena });
   if (estado.peca.startsWith('fio') && !estado.fluxo && res.anodo) { estado.fluxo = true; $('pl-fluxo').checked = true; bancada.atualizar({ fluxo: true }); }
   if (daCena) {
     abrirPainel('dir');
@@ -284,7 +288,7 @@ function atualizar({ leve = false } = {}) {
   dadosSimulacao();
   if (!leve) { sincronizarFaixas(); montarPontes(); mostrarAvisoPermanente(); }
   desenharFicha(ficha(estado.peca, res, st));
-  bancada.atualizar(estadoCena());
+  if (estado.lab === 'bancada') bancada.atualizar(estadoCena());
   grafico();
   if (leve) return;
   const A = res.anodo ? METAIS[res.entrada[`e${res.anodo}`].metal].nome.toLowerCase() : null, C = res.catodo ? METAIS[res.entrada[`e${res.catodo}`].metal].nome.toLowerCase() : null;
@@ -308,6 +312,186 @@ function mudarModo(modo) {
   if (estado.peca !== 'resumo' && !NOMES_PECA[estado.peca]) selecionar('resumo');
 }
 for (const b of document.querySelectorAll('[data-modo]')) b.addEventListener('click', () => mudarModo(b.dataset.modo));
+
+
+/* =================== etapa 3: modo comparação =================== */
+const cmp = { celulas: [{ e1: { metal: 'Zn', c: 1 }, e2: { metal: 'Cu', c: 1 } }, { e1: { metal: 'Mg', c: 1 }, e2: { metal: 'Cu', c: 1 } }], ponte: 'KNO3', T: 25, fluxo: false, graf: 'barras', sel: null };
+let comp = compararPilhas(cmp.celulas, cmp);
+const CONC = [1, 0.1, 0.01, 0.001];
+const opcoes = (sel, itens) => itens.map(([v, t]) => { const o = el('option', null, t); o.value = String(v); o.selected = String(v) === String(sel); return o; });
+function montarListaCmp() {
+  const lista = $('pl-cmp-lista');
+  lista.replaceChildren(...cmp.celulas.map((c, i) => {
+    const li = el('li', 'pl-cmp-item'), cab = el('div', 'pl-cmp-cab');
+    const rm = el('button', 'pl-btn', 'Remover'); rm.type = 'button'; rm.disabled = cmp.celulas.length <= 2;
+    rm.setAttribute('aria-label', `Remover a montagem ${LETRAS[i]}`);
+    rm.addEventListener('click', () => { cmp.celulas.splice(i, 1); cmp.sel = null; atualizarCmp(true); });
+    cab.append(el('b', null, LETRAS[i]), rm); li.append(cab);
+    for (const k of ['e1', 'e2']) {
+      const linha = el('div', 'pl-cmp-linha'), sm = el('select'), sc = el('select');
+      sm.setAttribute('aria-label', `Metal do eletrodo ${k.slice(1)} da montagem ${LETRAS[i]}`);
+      sc.setAttribute('aria-label', `Concentração do cátion, eletrodo ${k.slice(1)} da montagem ${LETRAS[i]}`);
+      sm.append(...opcoes(c[k].metal, ORDEM_METAIS.map((m) => [m, `${m} — ${METAIS[m].nome}`])));
+      sc.append(...opcoes(c[k].c, CONC.map((v) => [v, `${fmtC(v)} mol/L`])));
+      sm.addEventListener('change', () => { c[k].metal = sm.value; atualizarCmp(); });
+      sc.addEventListener('change', () => { c[k].c = +sc.value; atualizarCmp(); });
+      linha.append(el('span', null, `Eletrodo ${k.slice(1)}`), sm, sc); li.append(linha);
+    }
+    return li;
+  }));
+  $('pl-cmp-add').disabled = cmp.celulas.length >= 4;
+}
+function tabelaCmp() {
+  const t = $('pl-cmp-tabela'), cap = t.querySelector('caption');
+  const thead = el('thead'), tr = el('tr'); tr.append(el('th', null, ''));
+  for (const l of comp.linhas) { const th = el('th', null, l.letra); th.scope = 'col'; tr.append(th); }
+  thead.append(tr);
+  const linhas = [
+    ['Par', (l) => `${l.pilha.entrada.e1.metal}/${l.pilha.entrada.e2.metal}`],
+    ['E°', (l) => fmtV(l.pilha.E0)], ['E', (l) => fmtV(l.pilha.E, 3)],
+    ['Ânodo (−)', (l) => (l.pilha.anodo ? `${l.pilha.entrada[`e${l.pilha.anodo}`].metal} (eletrodo ${l.pilha.anodo})` : '—')],
+    ['Cátodo (+)', (l) => (l.pilha.catodo ? `${l.pilha.entrada[`e${l.pilha.catodo}`].metal} (eletrodo ${l.pilha.catodo})` : '—')],
+    ['n', (l) => (l.pilha.n ? String(l.pilha.n) : '—')], ['ΔG (kJ/mol)', (l) => fmt(l.pilha.dG / 1000, 1)],
+    ['Ponte', (l) => (l.pilha.confiavel ? 'compatível' : 'incompatível')]
+  ];
+  const tbody = el('tbody');
+  for (const [rot, f] of linhas) { const r = el('tr'), th = el('th', null, rot); th.scope = 'row'; r.append(th); for (const l of comp.linhas) r.append(el('td', null, f(l))); tbody.append(r); }
+  t.replaceChildren(cap, thead, tbody);
+  $('pl-cmp-dif').replaceChildren(...comp.diferencas.map((d) => el('li', null, d)));
+  $('pl-cmp-reacoes').replaceChildren(...comp.linhas.map((l) => { const f = el('figure', 'pl-eq'); f.append(el('code', null, l.pilha.global || 'sem reação global'), el('figcaption', null, `Montagem ${l.letra}${l.pilha.n ? ` — n = ${l.pilha.n}` : ''}`)); return f; }));
+}
+const NOTAS_CMP = {
+  barras: 'Barras calculadas: E° (condições-padrão) e E nas concentrações escolhidas, para cada montagem. Não são medições.',
+  curvas: 'Curvas calculadas pela equação de Nernst: o E de cada montagem quando só a concentração do íon do cátodo varia. Pares com o mesmo n têm curvas paralelas; n maior deixa a curva mais plana.'
+};
+function graficoCmp() {
+  for (const b of document.querySelectorAll('[data-cgraf]')) b.setAttribute('aria-pressed', String(b.dataset.cgraf === cmp.graf));
+  desenharComparacao($('pl-cmp-grafico'), comp, cmp.graf, cmp);
+  $('pl-cmp-nota').textContent = NOTAS_CMP[cmp.graf];
+}
+function atualizarCmp(lista = false) {
+  comp = compararPilhas(cmp.celulas, cmp);
+  if (lista) montarListaCmp();
+  tabelaCmp(); graficoCmp();
+  if (estado.lab === 'comparar') bancada.atualizar({ comparacao: comp, selecionado: cmp.sel, fluxo: cmp.fluxo, legendas: estado.legendas });
+}
+function escolherCmp(h) {
+  cmp.sel = { parte: h.parte, celula: h.celula };
+  bancada.atualizar({ selecionado: cmp.sel });
+  let box = $('pl-cmp-ficha');
+  if (!box) { box = el('article', 'pl-ficha'); box.id = 'pl-cmp-ficha'; $('pl-cmp-tabela').closest('.pl-modo-corpo').append(box); }
+  const f = ficha(h.parte, comp.linhas[h.celula].pilha);
+  f.subtitulo = `Montagem ${LETRAS[h.celula]} — ${f.subtitulo || ''}`;
+  desenharFicha(f, box);
+  abrirPainel('dir');
+}
+$('pl-cmp-add').addEventListener('click', () => {
+  if (cmp.celulas.length >= 4) return;
+  const ultimos = [['Fe', 'Cu'], ['Zn', 'Ag'], ['Ni', 'Ag']][cmp.celulas.length - 2] || ['Zn', 'Cu'];
+  cmp.celulas.push({ e1: { metal: ultimos[0], c: 1 }, e2: { metal: ultimos[1], c: 1 } });
+  atualizarCmp(true);
+});
+$('pl-cmp-ponte').append(...opcoes(cmp.ponte, ORDEM_PONTES.map((id) => [id, `${PONTES[id].formula} — ${PONTES[id].nome}`])));
+$('pl-cmp-ponte').addEventListener('change', (e) => { cmp.ponte = e.target.value; atualizarCmp(); });
+$('pl-cmp-T').addEventListener('input', (e) => { cmp.T = +e.target.value; $('pl-cmp-T-out').textContent = `${cmp.T} °C`; atualizarCmp(); });
+$('pl-cmp-fluxo').addEventListener('change', (e) => { cmp.fluxo = e.target.checked; bancada.atualizar({ fluxo: cmp.fluxo }); });
+for (const b of document.querySelectorAll('[data-cgraf]')) b.addEventListener('click', () => { cmp.graf = b.dataset.cgraf; graficoCmp(); });
+
+/* =================== etapa 3: montagem livre =================== */
+let livre = montagemVazia();
+const lvC = { A: 1, B: 1 };
+let diag = diagnosticar(livre);
+const SOLS = solucoesDisponiveis();
+function montarControlesLivre() {
+  for (const k of ['A', 'B']) {
+    const b = livre.bequer[k], atual = !b ? '' : b.agua ? 'agua' : `${b.metal}-${b.anion}`;
+    $(`pl-lv-sol${k}`).replaceChildren(...opcoes(atual, [['', 'vazio'], ...SOLS.map((x) => [x.id, x.rotulo])]));
+    $(`pl-lv-c${k}`).value = String(Math.log10(lvC[k])); $(`pl-lv-c${k}-out`).textContent = `${fmtC(lvC[k])} mol/L`;
+    $(`pl-lv-c${k}`).disabled = !b || !!b.agua;
+  }
+  livre.eletrodos.forEach((e, i) => {
+    $(`pl-lv-m${i + 1}`).replaceChildren(...opcoes(e.metal, ORDEM_METAIS.map((m) => [m, `${m} — ${METAIS[m].nome}`])));
+    $(`pl-lv-l${i + 1}`).value = e.local || '';
+  });
+  $('pl-lv-ponte').replaceChildren(...opcoes(livre.ponte || '', [['', 'nenhuma'], ...ORDEM_PONTES.map((id) => [id, `${PONTES[id].formula} — ${PONTES[id].nome}`])]));
+  $('pl-lv-volt').checked = livre.voltimetro; $('pl-lv-f1').checked = livre.fios[0]; $('pl-lv-f2').checked = livre.fios[1];
+}
+function atualizarLivre() {
+  for (const k of ['A', 'B']) if (livre.bequer[k] && !livre.bequer[k].agua) livre.bequer[k].c = lvC[k];
+  diag = diagnosticar(livre);
+  const est = $('pl-lv-estado');
+  est.className = `pl-lv-estado is-${diag.estado}`;
+  est.textContent = { pilha: 'Pilha montada corretamente.', incompleta: `Montagem incompleta: ${diag.problemas.filter((p) => p.nivel === 'erro').length} problema(s) para corrigir.`, 'nao-convencional': 'Montagem não convencional: dá para explicar o que acontece, mas não prever a leitura.' }[diag.estado];
+  $('pl-lv-leitura-v').textContent = diag.leitura == null ? '– – –' : `${diag.leitura < 0 ? '−' : diag.leitura > 0 ? '+' : ''}${fmt(Math.abs(diag.leitura), 3)} V`;
+  $('pl-lv-leitura-nota').textContent = diag.leitura == null ? (diag.estado === 'nao-convencional' ? 'não calculável nesta montagem' : 'monte a pilha para medir') : 'valor calculado pelo modelo ideal';
+  $('pl-lv-leitura').classList.toggle('is-duvida', !!diag.pilha && !diag.pilha.confiavel);
+  $('pl-lv-problemas').replaceChildren(...diag.problemas.map((p) => {
+    const li = el('li', `is-${p.nivel}`); li.append(el('b', null, p.titulo), el('span', null, p.texto));
+    const c = el('span', 'pl-corrigir', `Como corrigir: ${p.correcao}`); li.append(c); return li;
+  }));
+  if (diag.pilha) desenharFicha(resumo(diag.pilha), $('pl-lv-ficha')); else $('pl-lv-ficha').replaceChildren();
+  $('pl-lv-levar').disabled = diag.estado !== 'pilha';
+  montarControlesLivre();
+  if (estado.lab === 'livre') bancada.atualizar({ montagem: livre, diagnostico: diag });
+}
+for (const k of ['A', 'B']) {
+  $(`pl-lv-sol${k}`).addEventListener('change', (e) => {
+    const v = e.target.value, x = SOLS.find((s2) => s2.id === v);
+    livre.bequer[k] = !v ? null : x.valor.agua ? { agua: true } : { ...x.valor, c: lvC[k] };
+    atualizarLivre();
+  });
+  $(`pl-lv-c${k}`).addEventListener('input', (e) => { const lg = +e.target.value; lvC[k] = Math.abs(lg) < 1e-9 ? 1 : +(10 ** lg).toPrecision(2); atualizarLivre(); });
+}
+for (const i of [0, 1]) {
+  $(`pl-lv-m${i + 1}`).addEventListener('change', (e) => { livre.eletrodos[i].metal = e.target.value; atualizarLivre(); });
+  $(`pl-lv-l${i + 1}`).addEventListener('change', (e) => { livre.eletrodos[i].local = e.target.value || null; atualizarLivre(); });
+  $(`pl-lv-f${i + 1}`).addEventListener('change', (e) => { livre.fios[i] = e.target.checked; atualizarLivre(); });
+}
+$('pl-lv-ponte').addEventListener('change', (e) => { livre.ponte = e.target.value || null; atualizarLivre(); });
+$('pl-lv-volt').addEventListener('change', (e) => { livre.voltimetro = e.target.checked; atualizarLivre(); });
+$('pl-lv-limpar').addEventListener('click', () => { livre = montagemVazia(); atualizarLivre(); });
+$('pl-lv-exemplo').addEventListener('click', () => { livre = montagemDaniell(); lvC.A = 1; lvC.B = 1; atualizarLivre(); });
+$('pl-lv-levar').addEventListener('click', () => {
+  if (diag.estado !== 'pilha') return;
+  const [a, b] = livre.eletrodos, sa = livre.bequer[a.local], sb = livre.bequer[b.local];
+  Object.assign(estado, { e1: { metal: a.metal, anion: sa.anion, c: sa.c }, e2: { metal: b.metal, anion: sb.anion, c: sb.c }, ponte: livre.ponte, T: livre.T ?? 25, invertido: false });
+  montarMetais(1); montarMetais(2); montarAnion(1); montarAnion(2);
+  mudarLab('bancada'); novaMontagem(); selecionar('resumo');
+});
+const ALVO_LIVRE = { bequerA: 'pl-lv-bqA', bequerB: 'pl-lv-bqB', eletrodo1: 'pl-lv-el1', eletrodo2: 'pl-lv-el2', ponte: 'pl-lv-ponte', voltimetro: 'pl-lv-volt', fio1: 'pl-lv-f1', fio2: 'pl-lv-f2' };
+function escolherLivre(parte) {
+  bancada.atualizar({ selecionado: parte });
+  abrirPainel('esq');
+  const alvo = $(ALVO_LIVRE[parte]);
+  if (!alvo) return;
+  const grupo = alvo.closest('.pl-lv-grupo') || alvo.closest('.pl-bloco');
+  grupo.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  grupo.classList.add('is-destaque'); setTimeout(() => grupo.classList.remove('is-destaque'), 1600);
+  (grupo.querySelector('select, input') || alvo).focus({ preventScroll: true });
+}
+
+/* =================== troca de modo do laboratório =================== */
+function mudarLab(lab) {
+  estado.lab = lab;
+  $('pl-lab').dataset.modoLab = lab;
+  for (const b of document.querySelectorAll('[data-lab]')) { b.setAttribute('aria-selected', String(b.dataset.lab === lab)); b.tabIndex = b.dataset.lab === lab ? 0 : -1; }
+  if (lab !== 'bancada' && relogio.rodando) rodar(false);
+  if (lab === 'bancada') mudarModo(estado.modo);
+  else if (lab === 'comparar') { montarListaCmp(); atualizarCmp(); bancada.montar({ comparacao: comp, fluxo: cmp.fluxo, legendas: estado.legendas }, 'comparar'); }
+  else { atualizarLivre(); bancada.montar({ montagem: livre, diagnostico: diag, legendas: estado.legendas }, 'livre'); }
+  for (const b of document.querySelectorAll('[data-vista]')) b.disabled = lab === 'bancada' && estado.modo === 'micro';
+  const dica = { bancada: null, comparar: 'Clique numa peça de qualquer montagem para ver a ficha dela. A barra mais alta do gráfico é a montagem com maior tensão.', livre: 'Monte a pilha pelos controles da esquerda; clique numa peça ou numa vaga da bancada para ir direto ao controle dela. Os alertas mostram o que falta.' }[lab];
+  if (dica) $('pl-dica-3d').textContent = dica;
+  const u = new URL(location.href); if (lab === 'bancada') u.searchParams.delete('lab'); else u.searchParams.set('lab', lab); history.replaceState(null, '', u);
+  requestAnimationFrame(() => { dispatchEvent(new Event('resize')); if (lab === 'comparar') graficoCmp(); });
+}
+for (const b of document.querySelectorAll('[data-lab]')) {
+  b.addEventListener('click', () => mudarLab(b.dataset.lab));
+  b.addEventListener('keydown', (e) => {
+    const abas = [...document.querySelectorAll('[data-lab]')], i = abas.indexOf(b), d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (!d) return; e.preventDefault(); const p = abas[(i + d + abas.length) % abas.length]; p.focus(); p.click();
+  });
+}
 
 /* ---------- painéis recolhíveis ---------- */
 const grade = $('pl-grade');
@@ -336,7 +520,7 @@ $('pl-tela').addEventListener('click', async () => {
 });
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) { lab.classList.remove('is-tela-cheia'); $('pl-tela').setAttribute('aria-pressed', 'false'); } });
 let rz = 0;
-addEventListener('resize', () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(grafico); });
+addEventListener('resize', () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { grafico(); if (estado.lab === 'comparar') graficoCmp(); }); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && relogio.rodando) rodar(false); });
 
 /* ---------- início ---------- */
@@ -346,6 +530,7 @@ $('pl-vel').value = String(estado.vel);
 atualizar();
 if (estado.modo === 'micro') mudarModo('micro');
 selecionar('resumo');
+if (estado.lab !== 'bancada') mudarLab(estado.lab);
 
 /* ponte para testes automáticos e para o tutorial */
-window.__pilhas = { versao: VERSAO, estado, resultado: () => res, simulacao: () => sim, estadoSim: () => st, bancada, selecionar, atualizar, mudarModo, rodar, VOLUME_L };
+window.__pilhas = { versao: VERSAO, estado, mudarLab, comparacao: () => comp, cmp, livre: () => livre, diagnostico: () => diag, resultado: () => res, simulacao: () => sim, estadoSim: () => st, bancada, selecionar, atualizar, mudarModo, rodar, VOLUME_L };
