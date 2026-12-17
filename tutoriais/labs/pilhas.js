@@ -23,6 +23,8 @@ export default {
     { titulo: 'Olhe por dentro', alvo: '[data-modo="micro"]', texto: 'A visão microscópica mostra os átomos saindo da rede do ânodo, os elétrons no fio, os íons chegando ao cátodo e os íons da ponte, na proporção certa da reação.' },
     { titulo: 'Analise os dados', alvo: '.pl-graf-tipo', texto: 'Os gráficos de tensão, corrente e concentração usam os dados que a simulação acabou de gerar — não são medições reais.' },
     { titulo: 'Compare pilhas', alvo: '[data-lab="comparar"]', texto: 'No modo Comparação, até 4 pilhas ficam lado a lado na mesma mesa, com uma tabela e gráficos que mudam sozinhos quando você troca um metal.' },
-    { titulo: 'Monte a sua pilha', alvo: '[data-lab="livre"]', texto: 'Na Montagem livre você coloca cada peça. Se algo estiver errado ou fora do comum, o laboratório explica o problema e como corrigir.' }
+    { titulo: 'Monte a sua pilha', alvo: '[data-lab="livre"]', texto: 'Na Montagem livre você coloca cada peça. Se algo estiver errado ou fora do comum, o laboratório explica o problema e como corrigir.' },
+    { titulo: 'Evolução das pilhas', alvo: '[data-lab="historia"]', texto: 'Uma linha do tempo com 10 marcos, da pilha de Volta (1800) às baterias atuais. Cada um tem um modelo 3D com peças clicáveis, que pode ficar transparente ou explodido, e uma ficha com contexto, reações e fontes.' },
+    { titulo: 'Aprenda e se desafie', alvo: '#pl-abrir-aprender', texto: 'Em Aprender ficam 9 lições curtas, cada uma com um exemplo tirado da pilha que está na sua bancada, e 8 desafios que o laboratório confere sozinho enquanto você mexe.' }
   ]
 };

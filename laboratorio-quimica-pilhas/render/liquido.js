@@ -1,23 +1,23 @@
 /* Diário dos BNs — Laboratório de Pilhas: solução translúcida dentro do béquer.
    A cor segue a lei de Beer-Lambert: a luz que atravessa a solução perde intensidade em exp(−k·ε·c·espessura).
    A espessura é calculada no sombreador (raio da câmera × cilindro do líquido), então a cor fica mais forte
-   onde se olha através de mais solução — como num béquer real. ε (absortividade visual) vem de dados.js. */
+   onde se olha através de mais solução — como num béquer real. ε (absortividade visual) vem de dados.js. uOff desloca o líquido inteiro (vista explodida da evolução das pilhas). */
 import { LIGHT } from '../../laboratorio-quimica-modelos-atomicos/gl.js?v=modelos-20261203-1';
 
-const VS = `in vec3 aPos; in vec3 aNor; uniform mat4 uViewProj; out vec3 vW; out vec3 vN;
-void main(){ vW = aPos; vN = aNor; gl_Position = uViewProj * vec4(aPos, 1.0); }`;
+const VS = `in vec3 aPos; in vec3 aNor; uniform mat4 uViewProj; uniform vec3 uOff; out vec3 vW; out vec3 vN;
+void main(){ vW = aPos + uOff; vN = aNor; gl_Position = uViewProj * vec4(vW, 1.0); }`;
 const FS = `in vec3 vW; in vec3 vN; out vec4 o;
-uniform vec2 uC; uniform float uR; uniform vec2 uY; uniform vec3 uK; uniform vec3 uCor; uniform float uSel;
+uniform vec2 uC; uniform float uR; uniform vec2 uY; uniform vec3 uK; uniform vec3 uCor; uniform float uSel; uniform vec3 uOff;
 ${LIGHT}
 void main(){
   vec3 d = normalize(vW - uCam);
   // interseção do raio com o cilindro vertical (eixo em uC, raio uR) entre as alturas uY.x e uY.y
-  vec2 oc = uCam.xz - uC; vec2 dd = d.xz;
+  vec2 oc = uCam.xz - (uC + uOff.xz); vec2 dd = d.xz;
   float a = dot(dd, dd), b = dot(oc, dd), c = dot(oc, oc) - uR * uR, h = b * b - a * c;
   float t0 = 0.0, t1 = 0.0;
   if (h > 0.0 && a > 1e-6) { float s = sqrt(h); t0 = (-b - s) / a; t1 = (-b + s) / a; }
   else if (c < 0.0) { t0 = -1e5; t1 = 1e5; }
-  if (abs(d.y) > 1e-5) { float ya = (uY.x - uCam.y) / d.y, yb = (uY.y - uCam.y) / d.y; t0 = max(t0, min(ya, yb)); t1 = min(t1, max(ya, yb)); }
+  if (abs(d.y) > 1e-5) { float ya = (uY.x + uOff.y - uCam.y) / d.y, yb = (uY.y + uOff.y - uCam.y) / d.y; t0 = max(t0, min(ya, yb)); t1 = min(t1, max(ya, yb)); }
   float tIn = max(t0, dot(vW - uCam, d) - 0.02);
   float esp = max(t1 - tIn, 0.0);
   vec3 tr = exp(-uK * esp);
@@ -51,7 +51,7 @@ function geometria(E, cx, cz, r, y0, y1, seg = 64) {
 }
 
 export class Liquido {
-  constructor(E, { cx, cz = 0, r, y0, y1 }) { this.E = E; this.cfg = { cx, cz, r, y0, y1 }; this.g = geometria(E, cx, cz, r, y0, y1); this.k = [0.075, 0.04, 0.022]; this.cor = [0.8, 0.88, 0.95]; this.sel = 0; }
+  constructor(E, { cx, cz = 0, r, y0, y1 }) { this.E = E; this.cfg = { cx, cz, r, y0, y1 }; this.g = geometria(E, cx, cz, r, y0, y1); this.k = [0.075, 0.04, 0.022]; this.cor = [0.8, 0.88, 0.95]; this.sel = 0; this.off = [0, 0, 0]; }
   /** cor: sRGB do íon (null = incolor) · eps: absortividade visual (cm⁻¹ por mol/L) · c: mol/L */
   tingir(cor, eps, c) {
     const agua = [0.075, 0.04, 0.022];
@@ -63,7 +63,7 @@ export class Liquido {
   }
   draw(r) {
     const { cx, cz, r: R, y0, y1 } = this.cfg;
-    this.E.draw(this.g, prog(this.E), { ...r.common, uC: [cx, cz], uR: R, uY: [y0, y1], uK: this.k, uCor: this.cor, uSel: this.sel }, { blend: 'alpha', depthWrite: false, cull: 'none' }); // faces de trás quase não somam: a espessura começa no fragmento
+    this.E.draw(this.g, prog(this.E), { ...r.common, uC: [cx, cz], uR: R, uY: [y0, y1], uK: this.k, uCor: this.cor, uSel: this.sel, uOff: this.off }, { blend: 'alpha', depthWrite: false, cull: 'none' }); // faces de trás quase não somam: a espessura começa no fragmento
   }
   release() { this.E.release(this.g); }
 }

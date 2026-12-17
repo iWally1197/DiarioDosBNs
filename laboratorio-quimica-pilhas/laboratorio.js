@@ -1,6 +1,6 @@
 /* Diário dos BNs — Laboratório de Pilhas: interface (etapas 1 e 2 — bancada, simulação no tempo, microscópico).
    Química em quimica/ (testada no Node), desenho em render/. Esta página só liga controles, simulação, cena e textos.
-   Endereço: ?e1=Zn&e2=Cu&c1=1&c2=1&a1=sulfato&a2=sulfato&ponte=KNO3&T=25&R=10&modo=micro&lab=bancada|comparar|livre */
+   Endereço: ?e1=Zn&e2=Cu&c1=1&c2=1&a1=sulfato&a2=sulfato&ponte=KNO3&T=25&R=10&modo=micro&lab=bancada|comparar|livre|historia (&marco=daniell&interior=explodido) */
 import { METAIS, ORDEM_METAIS, ANIONS, PONTES, ORDEM_PONTES, VOLUME_L, anionsPossiveis, sal, C_MIN, C_MAX } from './quimica/dados.js?v=pilhas-20261217-4';
 import { analisarPilha, compatibilidade, fmt, fmtC } from './quimica/pilha.js?v=pilhas-20261217-4';
 import { criarSimulacao } from './quimica/simulacao.js?v=pilhas-20261217-4';
@@ -9,6 +9,8 @@ import { compararPilhas, LETRAS } from './quimica/comparacao.js?v=pilhas-2026121
 import { diagnosticar, montagemVazia, montagemDaniell, solucoesDisponiveis } from './quimica/montagem.js?v=pilhas-20261217-4';
 import { Bancada } from './render/bancada.js?v=pilhas-20261217-4';
 import { desenharGrafico, desenharSerie, desenharPares, desenharComparacao } from './render/graficos.js?v=pilhas-20261217-4';
+import { criarEvolucao } from './evolucao.js?v=pilhas-20261217-4';
+import { criarAprender } from './aprender.js?v=pilhas-20261217-4';
 
 export const VERSAO = 'pilhas-20261217-4';
 const $ = (id) => document.getElementById(id);
@@ -39,7 +41,7 @@ const estado = {
   ponte: PONTES[q.get('ponte')] ? q.get('ponte') : 'KNO3', T: num(q.get('T'), 25), invertido: false,
   fluxo: false, legendas: true, peca: 'resumo', graf: 'c2',
   R: Math.min(10000, Math.max(1, num(q.get('R'), 100))), ligado: false, vel: 2592000, modo: q.get('modo') === 'micro' ? 'micro' : 'macro',
-  lab: ['comparar', 'livre'].includes(q.get('lab')) ? q.get('lab') : 'bancada'
+  lab: ['comparar', 'livre', 'historia'].includes(q.get('lab')) ? q.get('lab') : 'bancada'
 };
 for (const k of ['e1', 'e2']) {
   const e = estado[k];
@@ -58,11 +60,11 @@ const relogio = { rodando: false, raf: 0, ultimo: 0, ultimaUI: 0 };
 const canvas = $('pl-canvas'), tip = $('pl-tip');
 const bancada = new Bancada(canvas, {
   labels: $('pl-labels'),
-  onPick: (h) => { if (!h?.parte) return; if (estado.lab === 'comparar') escolherCmp(h); else if (estado.lab === 'livre') escolherLivre(h.parte); else selecionar(h.parte, { daCena: true }); },
+  onPick: (h) => { if (!h?.parte) return; if (estado.lab === 'comparar') escolherCmp(h); else if (estado.lab === 'livre') escolherLivre(h.parte); else if (estado.lab === 'historia') evolucao.selecionarPeca(h.parte, { daCena: true }); else selecionar(h.parte, { daCena: true }); },
   onHover: (h) => {
     if (!h) { tip.hidden = true; return; }
     const r = $('pl-palco').getBoundingClientRect();
-    tip.textContent = h.celula != null ? `${LETRAS[h.celula]} · ${NOMES_PECA[h.parte] || ''}` : NOMES_PECA[h.parte] || NOMES_LIVRE[h.parte] || '';
+    tip.textContent = h.celula != null ? `${LETRAS[h.celula]} · ${NOMES_PECA[h.parte] || ''}` : estado.lab === 'historia' ? evolucao.nomePeca(h.parte) : NOMES_PECA[h.parte] || NOMES_LIVRE[h.parte] || '';
     tip.hidden = !tip.textContent;
     tip.style.transform = `translate(${h.x - r.left + 14}px, ${h.y - r.top + 12}px)`;
   }
@@ -472,15 +474,17 @@ function escolherLivre(parte) {
 
 /* =================== troca de modo do laboratório =================== */
 function mudarLab(lab) {
+  if (estado.lab === 'historia' && lab !== 'historia') evolucao.sair();
   estado.lab = lab;
   $('pl-lab').dataset.modoLab = lab;
   for (const b of document.querySelectorAll('[data-lab]')) { b.setAttribute('aria-selected', String(b.dataset.lab === lab)); b.tabIndex = b.dataset.lab === lab ? 0 : -1; }
   if (lab !== 'bancada' && relogio.rodando) rodar(false);
   if (lab === 'bancada') mudarModo(estado.modo);
   else if (lab === 'comparar') { montarListaCmp(); atualizarCmp(); bancada.montar({ comparacao: comp, fluxo: cmp.fluxo, legendas: estado.legendas }, 'comparar'); }
-  else { atualizarLivre(); bancada.montar({ montagem: livre, diagnostico: diag, legendas: estado.legendas }, 'livre'); }
+  else if (lab === 'livre') { atualizarLivre(); bancada.montar({ montagem: livre, diagnostico: diag, legendas: estado.legendas }, 'livre'); }
+  else evolucao.mostrar();
   for (const b of document.querySelectorAll('[data-vista]')) b.disabled = lab === 'bancada' && estado.modo === 'micro';
-  const dica = { bancada: null, comparar: 'Clique numa peça de qualquer montagem para ver a ficha dela. A barra mais alta do gráfico é a montagem com maior tensão.', livre: 'Monte a pilha pelos controles da esquerda; clique numa peça ou numa vaga da bancada para ir direto ao controle dela. Os alertas mostram o que falta.' }[lab];
+  const dica = { bancada: null, comparar: 'Clique numa peça de qualquer montagem para ver a ficha dela. A barra mais alta do gráfico é a montagem com maior tensão.', livre: 'Monte a pilha pelos controles da esquerda; clique numa peça ou numa vaga da bancada para ir direto ao controle dela. Os alertas mostram o que falta.', historia: 'Escolha um marco na linha do tempo e clique numa peça do modelo para ver o papel dela. Use Transparente ou Explodido para ver o interior.' }[lab];
   if (dica) $('pl-dica-3d').textContent = dica;
   const u = new URL(location.href); if (lab === 'bancada') u.searchParams.delete('lab'); else u.searchParams.set('lab', lab); history.replaceState(null, '', u);
   requestAnimationFrame(() => { dispatchEvent(new Event('resize')); if (lab === 'comparar') graficoCmp(); });
@@ -523,6 +527,19 @@ let rz = 0;
 addEventListener('resize', () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { grafico(); if (estado.lab === 'comparar') graficoCmp(); }); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && relogio.rodando) rodar(false); });
 
+/* ---------- evolução das pilhas e painel Aprender ---------- */
+const evolucao = criarEvolucao({ bancada, legendas: () => estado.legendas, abrirPainel });
+function irPara({ lab = estado.lab, peca, graf }) {
+  if (lab !== estado.lab) mudarLab(lab);
+  if (estado.lab === 'bancada' && estado.modo !== 'macro' && peca) mudarModo('macro');
+  if (peca) {
+    const alvo = peca === 'anodo' ? (res.anodo ? `eletrodo${res.anodo}` : 'resumo') : peca === 'catodo' ? (res.catodo ? `eletrodo${res.catodo}` : 'resumo') : peca;
+    selecionar(alvo, { daCena: true });
+  }
+  if (graf) { estado.graf = graf; abrirPainel('dir'); grafico(); document.querySelector('.pl-nernst')?.scrollIntoView({ block: 'nearest' }); }
+}
+const aprender = criarAprender({ contexto: () => ({ res, st, diag }), irPara });
+
 /* ---------- início ---------- */
 montarMetais(1); montarMetais(2); montarAnion(1); montarAnion(2);
 $('pl-fluxo').checked = estado.fluxo;
@@ -533,4 +550,4 @@ selecionar('resumo');
 if (estado.lab !== 'bancada') mudarLab(estado.lab);
 
 /* ponte para testes automáticos e para o tutorial */
-window.__pilhas = { versao: VERSAO, estado, mudarLab, comparacao: () => comp, cmp, livre: () => livre, diagnostico: () => diag, resultado: () => res, simulacao: () => sim, estadoSim: () => st, bancada, selecionar, atualizar, mudarModo, rodar, VOLUME_L };
+window.__pilhas = { versao: VERSAO, estado, mudarLab, evolucao, aprender, irPara, comparacao: () => comp, cmp, livre: () => livre, diagnostico: () => diag, resultado: () => res, simulacao: () => sim, estadoSim: () => st, bancada, selecionar, atualizar, mudarModo, rodar, VOLUME_L };

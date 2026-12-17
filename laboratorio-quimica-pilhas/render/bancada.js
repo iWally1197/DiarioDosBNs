@@ -7,7 +7,8 @@ import { create as criarMacro } from './pilha3d.js?v=pilhas-20261217-4';
 import { create as criarMicro } from './micro3d.js?v=pilhas-20261217-4';
 import { create as criarComparacao } from './comparacao3d.js?v=pilhas-20261217-4';
 import { create as criarLivre } from './livre3d.js?v=pilhas-20261217-4';
-const CRIAR = { macro: criarMacro, micro: criarMicro, comparar: criarComparacao, livre: criarLivre };
+import { create as criarHistoria } from './historia3d.js?v=pilhas-20261217-4';
+const CRIAR = { macro: criarMacro, micro: criarMicro, comparar: criarComparacao, livre: criarLivre, historia: criarHistoria };
 
 export const VISTAS = {
   frente: { yaw: 0, pitch: 0.12, k: 0.95 },
@@ -21,7 +22,7 @@ export class Bancada extends Cena {
     this.autoRotate = false;
     this.playing = true;
   }
-  /* modos: 'macro' (bancada), 'micro' (visão microscópica), 'comparar' (2 a 4 pilhas) e 'livre' (montagem livre);
+  /* modos: 'macro' (bancada), 'micro' (visão microscópica), 'comparar' (2 a 4 pilhas), 'livre' (montagem livre) e 'historia' (modelos da evolução das pilhas);
      o estado químico vem de fora (laboratorio.js) */
   montar(estado, modo = this.modo || 'macro') {
     if (!this.ok) return;

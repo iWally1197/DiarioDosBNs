@@ -40,8 +40,10 @@
           <button type="button" role="tab" class="pl-aba" data-lab="bancada" aria-selected="true">Bancada</button>
           <button type="button" role="tab" class="pl-aba" data-lab="comparar" aria-selected="false">Comparação</button>
           <button type="button" role="tab" class="pl-aba" data-lab="livre" aria-selected="false">Montagem livre</button>
+          <button type="button" role="tab" class="pl-aba" data-lab="historia" aria-selected="false">Evolução das pilhas</button>
         </div>
         <div class="pl-top-acoes" role="group" aria-label="Painéis">
+          <button type="button" class="pl-btn pl-btn-forte" id="pl-abrir-aprender" aria-controls="pl-aprender" aria-expanded="false">Aprender</button>
           <button type="button" class="pl-btn pl-alterna" id="pl-alt-esq" aria-controls="pl-esq" aria-expanded="true">Componentes</button>
           <button type="button" class="pl-btn pl-alterna" id="pl-alt-dir" aria-controls="pl-dir" aria-expanded="true">Informações</button>
         </div>
@@ -157,6 +159,22 @@
               <div class="pl-linha"><button type="button" class="pl-btn" id="pl-lv-limpar">Esvaziar a bancada</button><button type="button" class="pl-btn" id="pl-lv-exemplo">Exemplo montado</button></div>
             </section>
            </div>
+           <div class="pl-modo-corpo" data-so="historia">
+            <section class="pl-bloco" aria-labelledby="pl-t-hi">
+              <h3 class="pl-h" id="pl-t-hi">Evolução das pilhas — da primeira célula às baterias modernas</h3>
+              <ol class="pl-hi-lista" id="pl-hi-lista" aria-labelledby="pl-t-hi"></ol>
+              <div class="pl-linha pl-hi-passos"><button type="button" class="pl-btn" id="pl-hi-ant">‹ Anterior</button><span class="pl-hi-pos" id="pl-hi-pos" aria-live="polite"></span><button type="button" class="pl-btn" id="pl-hi-prox">Próximo ›</button></div>
+            </section>
+            <section class="pl-bloco" aria-labelledby="pl-t-hi-int">
+              <h3 class="pl-h" id="pl-t-hi-int">Ver o interior</h3>
+              <div class="pl-linha" role="group" aria-labelledby="pl-t-hi-int">
+                <button type="button" class="pl-btn" data-interior="inteiro" aria-pressed="true">Inteiro</button>
+                <button type="button" class="pl-btn" data-interior="transparente" aria-pressed="false">Transparente</button>
+                <button type="button" class="pl-btn" data-interior="explodido" aria-pressed="false">Explodido</button>
+              </div>
+              <p class="pl-dica">Transparente mostra a carcaça como vidro; Explodido afasta as peças. Clique numa peça para ver o papel dela.</p>
+            </section>
+           </div>
           </div>
         </aside>
         <button type="button" class="pl-reabrir pl-reabrir-esq" data-reabrir="esq" aria-controls="pl-esq">Componentes</button>
@@ -169,6 +187,19 @@
             <div class="pl-tip" id="pl-tip" hidden></div>
             <div class="pl-aviso" id="pl-aviso" role="status" hidden></div>
             <div class="pl-relogio" id="pl-relogio" aria-live="off" data-so="bancada"><b id="pl-relogio-t">t = 0</b><span id="pl-relogio-i">interruptor aberto · I = 0</span></div>
+            <section class="pl-aprender" id="pl-aprender" aria-labelledby="pl-ap-t" hidden>
+              <header class="pl-ap-cab">
+                <h2 id="pl-ap-t">Aprender</h2>
+                <span class="pl-ap-progresso" id="pl-ap-progresso"></span>
+                <button type="button" class="pl-recolher" id="pl-ap-fechar" aria-label="Fechar o painel Aprender" title="Fechar (Esc)">×</button>
+              </header>
+              <div class="pl-ap-abas" role="tablist" aria-label="Aprender">
+                <button type="button" role="tab" class="pl-aba" data-ap-aba="conceitos" aria-selected="true" aria-controls="pl-ap-corpo">Conceitos</button>
+                <button type="button" role="tab" class="pl-aba" data-ap-aba="desafios" aria-selected="false" aria-controls="pl-ap-corpo" tabindex="-1">Desafios</button>
+              </div>
+              <div class="pl-ap-corpo" id="pl-ap-corpo" role="tabpanel" aria-labelledby="pl-ap-t"></div>
+              <p class="pl-ap-aviso" id="pl-ap-aviso" role="status"></p>
+            </section>
             <div class="pl-nogl" id="pl-nogl" hidden><p><b>Não foi possível iniciar o 3D.</b> Seu navegador ou dispositivo não oferece WebGL 2. Os controles, os cálculos e as explicações continuam disponíveis.</p></div>
           </div>
           <div class="pl-barra" role="toolbar" aria-label="Câmera">
@@ -258,6 +289,9 @@
             <ol class="pl-lv-problemas" id="pl-lv-problemas"></ol>
             <article class="pl-ficha" id="pl-lv-ficha"></article>
             <button type="button" class="pl-btn pl-btn-forte pl-btn-largo" id="pl-lv-levar" disabled>Levar para a bancada e simular</button>
+           </div>
+           <div class="pl-modo-corpo" data-so="historia">
+            <article class="pl-ficha pl-hi-ficha" id="pl-hi-ficha" aria-live="polite"></article>
            </div>
           </div>
         </aside>

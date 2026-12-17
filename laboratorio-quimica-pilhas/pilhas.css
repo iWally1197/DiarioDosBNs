@@ -152,7 +152,7 @@ html body .pl-page .pl-btn-largo { width: 100%; margin-top: 6px; }
 /* ---------- celular: palco no alto, painéis abaixo ---------- */
 @media (max-width: 760px) {
   .pl-lab { --pl-alt: 58dvh; }
-  .pl-top-acoes { display: none; }
+  .pl-top-acoes .pl-alterna { display: none; }
   .pl-grade { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .pl-centro { grid-column: 1; grid-row: 1; }
   .pl-esq, .pl-reabrir-esq { grid-column: 1; grid-row: 2; }
@@ -185,7 +185,7 @@ html body .pl-page .pl-btn:disabled { opacity: .45; cursor: not-allowed; }
 .pl-labels .pl-l-carga.is-ligada { color: #9be3b4; border: 1px solid rgba(92, 197, 141, .5); }
 @media (max-width: 760px) { .pl-modos { border-right: 0; } .pl-relogio { font-size: .66rem; } }
 /* ---------- etapa 3: modos (bancada, comparação, montagem livre) ---------- */
-.pl-lab:not([data-modo-lab="bancada"]) [data-so="bancada"], .pl-lab:not([data-modo-lab="comparar"]) [data-so="comparar"], .pl-lab:not([data-modo-lab="livre"]) [data-so="livre"] { display: none !important; }
+.pl-lab:not([data-modo-lab="bancada"]) [data-so="bancada"], .pl-lab:not([data-modo-lab="comparar"]) [data-so="comparar"], .pl-lab:not([data-modo-lab="livre"]) [data-so="livre"], .pl-lab:not([data-modo-lab="historia"]) [data-so="historia"] { display: none !important; }
 .pl-modo-corpo { display: grid; gap: 14px; min-width: 0; }
 .pl-modolab { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
 .pl-aba { min-height: 0 !important; padding: 7px 14px; border: 0; border-radius: 999px; background: transparent; color: var(--text); font: 600 .86rem var(--font); cursor: pointer; }
@@ -225,3 +225,58 @@ html body .pl-page .pl-btn:disabled { opacity: .45; cursor: not-allowed; }
 .pl-labels .pl-l-problema.is-limitacao, .pl-labels .pl-l-problema.is-atencao { color: #ffe9b0; border-color: rgba(240, 192, 96, .6); }
 @media (max-width: 760px) { .pl-modolab { order: -1; } .pl-aba { padding: 6px 10px; font-size: .8rem; } }
 @media (prefers-reduced-motion: reduce) { .pl-labels .ma-label { transition: none; } }
+
+/* ---------- etapa 4: evolução das pilhas ---------- */
+.pl-hi-lista { list-style: none; margin: 0; padding: 0 0 0 10px; display: grid; gap: 2px; border-left: 2px solid var(--line-strong); }
+.pl-hi-marco { position: relative; width: 100%; min-height: 0 !important; display: grid; gap: 1px; padding: 6px 10px; border: 0; border-radius: 10px; background: transparent; color: var(--text); text-align: left; cursor: pointer; font: inherit; }
+.pl-hi-marco::before { content: ""; position: absolute; left: -16px; top: 12px; width: 10px; height: 10px; border-radius: 50%; background: var(--surface); border: 2px solid var(--line-strong); }
+.pl-hi-marco:hover { background: var(--bg-soft); }
+.pl-hi-marco[aria-current="step"] { background: color-mix(in srgb, var(--gold) 16%, transparent); }
+.pl-hi-marco[aria-current="step"]::before { background: var(--gold); border-color: var(--gold); }
+.pl-hi-marco:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+.pl-hi-ano { font: 600 .72rem var(--mono); color: var(--muted); }
+.pl-hi-nome { font: 600 .88rem var(--font); }
+.pl-hi-passos { align-items: center; justify-content: space-between; margin-top: 8px; }
+.pl-hi-pos { font-size: .78rem; color: var(--muted); }
+.pl-hi-cab { display: grid; gap: 2px; }
+.pl-hi-ano-g { font: 700 .8rem var(--mono); color: var(--gold); }
+.pl-hi-pessoas { color: var(--muted); font-size: .84rem !important; }
+.pl-hi-peca { display: grid; gap: 4px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--gold); background: color-mix(in srgb, var(--gold) 10%, transparent); font-size: .86rem; }
+.pl-hi-peca .pl-btn { justify-self: start; }
+.pl-hi-pecas { display: flex; flex-wrap: wrap; gap: 6px; }
+.pl-hi-sec { display: grid; gap: 6px; }
+.pl-hi-sec .pl-eq figcaption { margin: 0 0 3px; }
+.pl-h4 { margin: 0; font: 700 .8rem var(--font); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.pl-hi-fontes a { color: var(--gold); overflow-wrap: anywhere; }
+
+/* ---------- etapa 4: painel Aprender (não modal, sobre o palco) ---------- */
+.pl-aprender { position: absolute; top: 12px; right: 12px; bottom: 12px; z-index: 4; width: min(380px, calc(100% - 24px)); display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 14px; background: var(--surface); color: var(--text); border: 1px solid var(--line-strong); box-shadow: 0 12px 40px rgba(0, 0, 0, .45); }
+.pl-aprender[hidden] { display: none; }
+.pl-ap-cab { display: flex; align-items: baseline; gap: 10px; }
+.pl-ap-cab h2 { margin: 0; font: 700 1.05rem var(--display); }
+.pl-ap-progresso { flex: 1; font-size: .76rem; color: var(--muted); }
+.pl-ap-abas { display: flex; gap: 4px; padding: 3px; border-radius: 999px; background: var(--bg-soft); align-self: start; }
+.pl-ap-corpo { flex: 1; min-height: 0; overflow: auto; display: grid; grid-auto-rows: max-content; gap: 10px; align-content: start; padding-right: 2px; }
+.pl-ap-lista { display: flex; flex-wrap: wrap; gap: 5px; }
+.pl-ap-licao { display: grid; gap: 8px; font-size: .88rem; line-height: 1.5; }
+.pl-ap-licao p { margin: 0; }
+.pl-ap-licao .pl-btn { justify-self: start; }
+.pl-ap-exemplo { padding: 8px 10px; border-radius: 10px; background: var(--bg-soft); border: 1px solid var(--line); }
+.pl-ap-desafios { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.pl-ap-desafio { display: grid; gap: 6px; padding: 10px; border-radius: 12px; border: 1px solid var(--line); }
+.pl-ap-desafio.is-ativo { border-color: var(--gold); }
+.pl-ap-desafio[data-feito="true"] { border-color: var(--pl-ok); }
+.pl-ap-dcab { display: flex; gap: 8px; font-size: .88rem; line-height: 1.4; }
+.pl-ap-selo { flex: none; width: 1.3em; text-align: center; font-weight: 700; color: var(--muted); }
+.pl-ap-desafio[data-feito="true"] .pl-ap-selo { color: var(--pl-ok); }
+.pl-ap-resp { margin: 0; font-size: .82rem; color: var(--muted); }
+.pl-ap-resp:empty { display: none; }
+.pl-ap-resp[data-certo="true"] { color: var(--pl-ok); }
+.pl-ap-resp[data-certo="false"] { color: var(--pl-warn); }
+.pl-ap-aviso { margin: 0; font-size: .82rem; font-weight: 600; color: var(--pl-ok); }
+.pl-ap-aviso:empty { display: none; }
+@media (max-width: 760px) {
+  .pl-aprender { position: fixed; left: 8px; right: 8px; top: auto; bottom: 8px; width: auto; max-height: 62dvh; z-index: 60; }
+  .pl-ap-lista { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
+  .pl-ap-lista .pl-peca { flex: none; }
+}

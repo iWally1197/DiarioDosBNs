@@ -1,5 +1,5 @@
 /* Diário dos BNs — Laboratório de Pilhas: testes no navegador (Chrome sem tela, GPU por software).
-   Cobre a etapa 1 pela interface real: Daniell, troca de metais, soluções, ponte, temperatura, voltímetro,
+   Cobre as etapas 1 a 4 pela interface real: Daniell, troca de metais, soluções, ponte, temperatura, voltímetro,
    clique em cada peça da cena, painéis recolhíveis, vistas e celular. Sobe o servidor do site numa porta livre.
    Uso: node laboratorio-quimica-pilhas/navegador.mjs
    O Playwright não faz parte do site: instale só no ambiente de testes (npm i --no-save playwright).
@@ -363,8 +363,92 @@ await caso('trocar de modo e voltar mantém a bancada e a simulação', async ()
   await p.close();
 });
 
+await caso('evolução: os 10 modelos desenham, com as peças da ficha e a ficha completa', async () => {
+  const p = await abrir('lab=historia');
+  const ids = await p.$$eval('[data-marco]', (bs) => bs.map((b) => b.dataset.marco));
+  certo(ids.length === 10, `${ids.length} marcos`);
+  for (const [i, id] of ids.entries()) {
+    await p.click(`[data-marco="${id}"]`); await p.waitForTimeout(250);
+    const st = await p.evaluate(() => window.__pilhas.bancada.model.stats());
+    certo(st.historia === id && st.pecas.length >= 4, `${id}: ${JSON.stringify(st)}`);
+    const f = await p.$eval('#pl-hi-ficha', (e) => e.textContent);
+    for (const t of ['Contexto histórico', 'Como funciona', 'Reações', 'Tensão típica', 'Materiais', 'Aplicações', 'Por que foi importante', 'Fontes']) certo(f.includes(t), `${id}: falta ${t}`);
+    certo((await p.$$eval('#pl-hi-ficha .pl-hi-fontes a[href^="https://"]', (a) => a.length)) >= 1, `${id}: sem fonte`);
+    if (i === 0 || id === 'alcalina' || id === 'atuais') await p.screenshot({ path: path.join(CAP, `14-evolucao-${id}.png`) });
+  }
+  certo(/marco=atuais/.test(p.url()), p.url());
+  await p.close();
+});
+
+await caso('evolução: transparente e explodido afastam as peças; clicar numa peça mostra o papel dela', async () => {
+  const p = await abrir('lab=historia&marco=daniell');
+  await p.click('[data-interior="explodido"]'); await p.waitForTimeout(1400);
+  const st = await p.evaluate(() => window.__pilhas.bancada.model.stats());
+  certo(st.vista === 'explodido' && st.t > 0.99, JSON.stringify(st));
+  // a peça "zinco" sobe 15 unidades na vista explodida. Escolha pelo raio da câmera no ponto da tela (o mesmo
+  // caminho do clique; o clique real com GPU por software às vezes passa dos 500 ms que a Cena aceita como toque)
+  await p.$eval('#pl-palco', (e) => e.scrollIntoView({ block: 'center' }));
+  const h = await p.evaluate(() => { const B = window.__pilhas.bancada, s = B.toScreen([0, 22, 0]); const r = B.pick(s.x, s.y, false); B.onPick(r); return r; });
+  certo(h?.parte === 'zinco', `pick: ${JSON.stringify(h)}`);
+  const f = await p.$eval('#pl-hi-ficha .pl-hi-peca', (e) => e.textContent);
+  certo(/Bastão de zinco/.test(f) && /oxida/.test(f), `ficha da peça: ${f}`);
+  await p.screenshot({ path: path.join(CAP, '15-evolucao-explodido.png') });
+  await p.click('[data-interior="transparente"]'); await p.waitForTimeout(1400);
+  certo((await p.evaluate(() => window.__pilhas.bancada.model.stats().t)) < 0.01, 'volta a montar');
+  await p.screenshot({ path: path.join(CAP, '16-evolucao-transparente.png') });
+  await p.click('[data-hi-peca="vaso"]');
+  certo((await p.evaluate(() => window.__pilhas.bancada.model.stats().selecionado)) === 'vaso', 'botão da peça seleciona na cena');
+  await p.close();
+});
+
+await caso('aprender: lição usa a pilha da bancada e o botão leva à peça', async () => {
+  const p = await abrir('e1=Mg&e2=Ag');
+  await p.click('#pl-abrir-aprender');
+  certo(await p.isVisible('#pl-aprender'), 'painel aberto');
+  await p.click('#pl-ap-corpo .pl-ap-lista button:nth-child(2)');
+  const t = await p.$eval('#pl-ap-licao', (e) => e.textContent);
+  certo(/ânodo é o magnésio \(eletrodo 1\)/.test(t), t.slice(0, 300));
+  await p.click('#pl-ap-licao .pl-btn');
+  certo((await p.evaluate(() => window.__pilhas.estado.peca)) === 'eletrodo1', 'ficha do ânodo');
+  await p.screenshot({ path: path.join(CAP, '17-aprender-conceito.png') });
+  await p.close();
+});
+
+await caso('aprender: desafios conferidos ao vivo (E° > 1 V, maior E°, ânodo, KCl com prata)', async () => {
+  const p = await abrir();
+  await p.evaluate(() => { try { localStorage.removeItem('diario-bns-pilhas-desafios'); } catch {} });
+  await p.click('#pl-abrir-aprender'); await p.click('[data-ap-aba="desafios"]');
+  await p.click('[data-desafio="qual-anodo"] [data-resposta="2"]');
+  certo(/Ainda não/.test(await p.$eval('[data-desafio="qual-anodo"] .pl-ap-resp', (e) => e.textContent)), 'resposta errada explicada');
+  await p.click('[data-desafio="qual-anodo"] [data-resposta="1"]');
+  await p.waitForTimeout(900);
+  certo(!(await p.evaluate(() => window.__pilhas.aprender.feitos())).includes('e0-1v'), 'a Daniell que já abre montada não vale para E° > 1 V');
+  await p.click('[data-ap-aba="conceitos"]'); await p.click('#pl-ap-fechar');   // o painel fica sobre o palco: fecha para usar os controles
+  await p.click('#pl-metal1 [data-valor="Mg"]'); await p.click('#pl-metal2 [data-valor="Ag"]');
+  await p.waitForTimeout(1000);
+  await p.click('#pl-ponte [data-valor="KCl"]');
+  await p.waitForTimeout(1000);
+  await p.click('#pl-abrir-aprender'); await p.click('[data-ap-aba="desafios"]');
+  const feitos = await p.evaluate(() => window.__pilhas.aprender.feitos().sort());
+  for (const id of ['e0-1v', 'maior-e0', 'qual-anodo', 'ponte-errada']) certo(feitos.includes(id), `${id} não conferido: ${feitos}`);
+  certo(/4 de 8/.test(await p.$eval('#pl-ap-progresso', (e) => e.textContent)), 'progresso');
+  await p.screenshot({ path: path.join(CAP, '18-aprender-desafios.png') });
+  await p.reload(); await p.waitForFunction(() => window.__pilhas && window.__pilhas.bancada.model);
+  certo((await p.evaluate(() => window.__pilhas.aprender.feitos().length)) >= 4, 'progresso guardado no navegador');
+  await p.close();
+});
+
+await caso('celular 390 px: evolução e painel Aprender cabem na tela', async () => {
+  const p = await abrir('lab=historia&marco=leclanche', { width: 390, height: 844 });
+  await p.click('#pl-abrir-aprender');
+  const r = await p.evaluate(() => { const a = document.getElementById('pl-aprender').getBoundingClientRect(); return { sw: document.documentElement.scrollWidth, w: innerWidth, a: [a.left, a.right, a.top, a.bottom], h: innerHeight }; });
+  certo(r.sw <= r.w && r.a[0] >= 0 && r.a[1] <= r.w && r.a[2] >= 0 && r.a[3] <= r.h, JSON.stringify(r));
+  await p.screenshot({ path: path.join(CAP, '19-celular-aprender.png') });
+  await p.close();
+});
+
 await caso('celular 390 px nos modos novos: sem rolagem lateral', async () => {
-  for (const lab of ['comparar', 'livre']) {
+  for (const lab of ['comparar', 'livre', 'historia']) {
     const p = await abrir(`lab=${lab}`, { width: 390, height: 844 });
     const r = await p.evaluate(() => ({ sw: document.documentElement.scrollWidth, w: innerWidth }));
     certo(r.sw <= r.w, `${lab}: ${r.sw} > ${r.w}`);
