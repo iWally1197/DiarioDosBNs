@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import { CHEM_EXPERIMENTS, CHEM_AREAS } from '../laboratorio-quimica-lista.js';
 
-const VERSION = 'pilhas-20261217-1';
+const VERSION = 'pilhas-20261217-2';
 const ler = (p) => readFile(new URL(p, import.meta.url), 'utf8');
 const lista = async (pasta) => (await readdir(new URL(pasta, import.meta.url))).filter((f) => f.endsWith('.js')).map((f) => pasta + f);
 
@@ -34,9 +34,11 @@ test('todas as importações internas usam a versão atual; as externas, as vers
 
 test('a página tem as três regiões e os controles da especificação', async () => {
   const html = await ler('./index.html');
-  for (const id of ['pl-esq', 'pl-dir', 'pl-palco', 'pl-canvas', 'pl-metal1', 'pl-metal2', 'pl-anion1', 'pl-anion2', 'pl-c1', 'pl-c2', 'pl-ponte', 'pl-T', 'pl-inverter', 'pl-fluxo', 'pl-leitura', 'pl-ficha', 'pl-grafico', 'pl-tela'])
+  for (const id of ['pl-esq', 'pl-dir', 'pl-palco', 'pl-canvas', 'pl-metal1', 'pl-metal2', 'pl-anion1', 'pl-anion2', 'pl-c1', 'pl-c2', 'pl-ponte', 'pl-T', 'pl-inverter', 'pl-fluxo', 'pl-leitura', 'pl-ficha', 'pl-grafico', 'pl-tela', 'pl-ligado', 'pl-R', 'pl-iniciar', 'pl-pausar', 'pl-reiniciar', 'pl-vel', 'pl-relogio', 'pl-simdados'])
     assert.match(html, new RegExp(`id="${id}"`), id);
-  for (const p of ['resumo', 'eletrodo1', 'eletrodo2', 'solucao1', 'solucao2', 'ponte', 'fio1', 'voltimetro']) assert.match(html, new RegExp(`data-peca="${p}"`), p);
+  for (const g of ['Et', 'It', 'ct', 'pares', 'c1', 'c2', 'T']) assert.match(html, new RegExp(`data-graf="${g}"`), g);
+  assert.match(html, /data-modo="micro"/);
+  for (const p of ['resumo', 'eletrodo1', 'eletrodo2', 'solucao1', 'solucao2', 'ponte', 'fio1', 'voltimetro', 'carga']) assert.match(html, new RegExp(`data-peca="${p}"`), p);
   assert.match(html, /valor calculado pelo modelo ideal/);
   assert.match(html, /data-recolher="esq"/); assert.match(html, /data-recolher="dir"/);
   assert.doesNotMatch(html, /\son[a-z]+="/, 'sem atributos de evento no HTML');
@@ -51,6 +53,6 @@ test('o catálogo de Química tem a área Eletroquímica e o cartão leva ao lab
 });
 
 test('a interface não usa innerHTML com dados (tudo por textContent)', async () => {
-  const s = await ler('./laboratorio.js') + await ler('./render/pilha3d.js') + await ler('./render/graficos.js');
+  const s = await ler('./laboratorio.js') + await ler('./render/pilha3d.js') + await ler('./render/graficos.js') + await ler('./render/micro3d.js');
   assert.doesNotMatch(s, /innerHTML|insertAdjacentHTML|outerHTML/);
 });

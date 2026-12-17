@@ -9,10 +9,10 @@
   <title>Pilhas e eletroquímica 3D — Laboratórios de Química do Diário dos BNs</title>
   <link rel="icon" type="image/jpeg" href="assets-diario-dos-bns-logo.jpeg">
   <link rel="stylesheet" href="styles.css?v=agenda-20261209-1">
-  <link rel="stylesheet" href="laboratorio-quimica-pilhas/pilhas.css?v=pilhas-20261217-1">
+  <link rel="stylesheet" href="laboratorio-quimica-pilhas/pilhas.css?v=pilhas-20261217-2">
   <script src="script.js?v=menu-button-20261014-2" defer></script>
   <script src="quick-menu.js?v=nav-20261211-1" defer></script>
-  <script type="module" src="laboratorio-quimica-pilhas/laboratorio.js?v=pilhas-20261217-1"></script>
+  <script type="module" src="laboratorio-quimica-pilhas/laboratorio.js?v=pilhas-20261217-2"></script>
   <script type="module" src="src-app.js?v=rg-20261211-1"></script>
   <script defer data-diario-accessibility="true" src="accessibility.js?v=accessibility-20261013-1"></script>
 <!-- ds:start --><script>try{var d=document.documentElement;if(!d.dataset.theme){d.dataset.theme=localStorage.getItem('diario-bns-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}}catch(e){}</script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=JetBrains+Mono:wght@400;500&display=swap" media="print" data-fonte-assincrona><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=JetBrains+Mono:wght@400;500&display=swap"></noscript><link rel="stylesheet" href="/ds.css?v=caderno-20261204-1"><script defer src="/ds.js?v=fix-20261208-1"></script><link rel="stylesheet" href="/navegacao/navegacao.css?v=nav-20261211-1"><script type="module" src="/navegacao/navegacao.js?v=nav-20261211-1"></script><script type="module" src="/tutoriais/tutorial.js?v=tut-20261211-2" data-laboratorio="pilhas"></script><!-- ds:end -->
@@ -55,7 +55,7 @@
               <div class="pl-sol">
                 <label class="pl-rot" for="pl-anion1">Solução 1</label>
                 <select id="pl-anion1"></select>
-                <label class="pl-rot" for="pl-c1">Concentração <output id="pl-c1-out" for="pl-c1">1 mol/L</output></label>
+                <label class="pl-rot" for="pl-c1"><span id="pl-c1-rot">Concentração do cátion</span> <output id="pl-c1-out" for="pl-c1">1 mol/L</output></label>
                 <input type="range" id="pl-c1" min="-3" max="0" step="0.05" value="0" aria-describedby="pl-c-dica">
               </div>
             </section>
@@ -65,10 +65,10 @@
               <div class="pl-sol">
                 <label class="pl-rot" for="pl-anion2">Solução 2</label>
                 <select id="pl-anion2"></select>
-                <label class="pl-rot" for="pl-c2">Concentração <output id="pl-c2-out" for="pl-c2">1 mol/L</output></label>
+                <label class="pl-rot" for="pl-c2"><span id="pl-c2-rot">Concentração do cátion</span> <output id="pl-c2-out" for="pl-c2">1 mol/L</output></label>
                 <input type="range" id="pl-c2" min="-3" max="0" step="0.05" value="0" aria-describedby="pl-c-dica">
               </div>
-              <p class="pl-dica" id="pl-c-dica">Escala logarítmica, de 0,001 a 1 mol/L. A solução é sempre de um sal do próprio metal do eletrodo.</p>
+              <p class="pl-dica" id="pl-c-dica">Concentração do cátion [Mᶻ⁺] no início da simulação, em escala logarítmica de 0,001 a 1 mol/L. A solução é sempre de um sal do próprio metal do eletrodo.</p>
             </section>
             <section class="pl-bloco" aria-labelledby="pl-t-ponte">
               <h3 class="pl-h" id="pl-t-ponte">Ponte salina</h3>
@@ -82,6 +82,26 @@
                 <button type="button" class="pl-btn" id="pl-inverter" aria-pressed="false">Inverter cabos do voltímetro</button>
                 <button type="button" class="pl-btn" id="pl-padrao">Condições-padrão</button>
               </div>
+            </section>
+            <section class="pl-bloco" aria-labelledby="pl-t-sim">
+              <h3 class="pl-h" id="pl-t-sim">Circuito e simulação no tempo</h3>
+              <label class="pl-chk pl-interruptor"><input type="checkbox" role="switch" id="pl-ligado"> Interruptor fechado (ligar a carga)</label>
+              <label class="pl-rot" for="pl-R">Carga R <output id="pl-R-out" for="pl-R">100 Ω</output></label>
+              <input type="range" id="pl-R" min="0" max="4" step="0.05" value="2">
+              <div class="pl-linha pl-sim-botoes" role="group" aria-label="Controle da simulação">
+                <button type="button" class="pl-btn pl-btn-forte" id="pl-iniciar">Iniciar</button>
+                <button type="button" class="pl-btn" id="pl-pausar" disabled>Pausar</button>
+                <button type="button" class="pl-btn" id="pl-reiniciar">Reiniciar</button>
+              </div>
+              <label class="pl-rot" for="pl-vel">Velocidade</label>
+              <select id="pl-vel">
+                <option value="60">1 s = 1 minuto</option>
+                <option value="3600">1 s = 1 hora</option>
+                <option value="86400">1 s = 1 dia</option>
+                <option value="604800">1 s = 1 semana</option>
+                <option value="2592000" selected>1 s = 30 dias</option>
+              </select>
+              <p class="pl-dica">A pilha só gasta os reagentes quando fornece corrente: feche o interruptor. Com a resistência interna da ponte (≈ 0,6 kΩ) a corrente é de poucos miliampères, por isso o tempo da simulação corre bem mais rápido que o real.</p>
             </section>
             <section class="pl-bloco" aria-labelledby="pl-t-vis">
               <h3 class="pl-h" id="pl-t-vis">Visualização</h3>
@@ -100,9 +120,14 @@
             <div class="pl-labels" id="pl-labels" aria-hidden="true"></div>
             <div class="pl-tip" id="pl-tip" hidden></div>
             <div class="pl-aviso" id="pl-aviso" role="status" hidden></div>
+            <div class="pl-relogio" id="pl-relogio" aria-live="off"><b id="pl-relogio-t">t = 0</b><span id="pl-relogio-i">interruptor aberto · I = 0</span></div>
             <div class="pl-nogl" id="pl-nogl" hidden><p><b>Não foi possível iniciar o 3D.</b> Seu navegador ou dispositivo não oferece WebGL 2. Os controles, os cálculos e as explicações continuam disponíveis.</p></div>
           </div>
           <div class="pl-barra" role="toolbar" aria-label="Câmera">
+            <div class="pl-modos" role="group" aria-label="Escala da visualização">
+              <button type="button" class="pl-btn" data-modo="macro" aria-pressed="true">Bancada</button>
+              <button type="button" class="pl-btn" data-modo="micro" aria-pressed="false">Microscópico</button>
+            </div>
             <div class="pl-vistas" role="group" aria-label="Vistas">
               <button type="button" class="pl-btn" data-vista="frente">Frente</button>
               <button type="button" class="pl-btn" data-vista="topo">Topo</button>
@@ -114,7 +139,7 @@
             <button type="button" class="pl-btn pl-ic" id="pl-centro" aria-label="Recentralizar a câmera" title="Recentralizar (duplo clique)"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="2.5"/><path d="M10 2v3M10 15v3M2 10h3M15 10h3"/></svg></button>
             <button type="button" class="pl-btn" id="pl-tela" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 7.5v-4h4M12.5 3.5h4v4M16.5 12.5v4h-4M7.5 16.5h-4v-4"/></svg><span>Tela cheia</span></button>
           </div>
-          <p class="pl-dica-3d">Clique num eletrodo, num béquer, na ponte salina, num fio ou no voltímetro para ver as informações ao lado.</p>
+          <p class="pl-dica-3d" id="pl-dica-3d">Clique num eletrodo, num béquer, na ponte salina, num fio, no voltímetro ou na carga para ver as informações ao lado.</p>
         </div>
 
         <aside class="pl-painel pl-dir" id="pl-dir" aria-labelledby="pl-t-info">
@@ -137,14 +162,24 @@
               <button type="button" class="pl-peca" data-peca="ponte">Ponte</button>
               <button type="button" class="pl-peca" data-peca="fio1">Fios</button>
               <button type="button" class="pl-peca" data-peca="voltimetro">Voltímetro</button>
+              <button type="button" class="pl-peca" data-peca="carga">Carga</button>
             </nav>
+            <section class="pl-simdados" aria-labelledby="pl-t-simdados">
+              <h3 class="pl-h" id="pl-t-simdados">Simulação</h3>
+              <dl class="pl-simlista" id="pl-simdados"></dl>
+              <p class="pl-fim" id="pl-fim" role="status" hidden></p>
+            </section>
             <article class="pl-ficha" id="pl-ficha" aria-live="polite"></article>
             <section class="pl-nernst" aria-labelledby="pl-t-nernst">
-              <h3 class="pl-h" id="pl-t-nernst">Equação de Nernst em gráficos</h3>
+              <h3 class="pl-h" id="pl-t-nernst">Gráficos e análise</h3>
               <div class="pl-graf-tipo" role="group" aria-label="Escolher gráfico">
-                <button type="button" class="pl-peca" data-graf="c1" aria-pressed="false">× [solução 1]</button>
-                <button type="button" class="pl-peca" data-graf="c2" aria-pressed="true">× [solução 2]</button>
-                <button type="button" class="pl-peca" data-graf="T" aria-pressed="false">× temperatura</button>
+                <button type="button" class="pl-peca" data-graf="Et" aria-pressed="false">Tensão × tempo</button>
+                <button type="button" class="pl-peca" data-graf="It" aria-pressed="false">Corrente × tempo</button>
+                <button type="button" class="pl-peca" data-graf="ct" aria-pressed="false">Concentrações × tempo</button>
+                <button type="button" class="pl-peca" data-graf="pares" aria-pressed="false">Pares metálicos</button>
+                <button type="button" class="pl-peca" data-graf="c1" aria-pressed="false">E × [solução 1]</button>
+                <button type="button" class="pl-peca" data-graf="c2" aria-pressed="true">E × [solução 2]</button>
+                <button type="button" class="pl-peca" data-graf="T" aria-pressed="false">E × temperatura</button>
               </div>
               <canvas class="pl-grafico" id="pl-grafico" role="img" aria-label="Gráfico calculado da leitura do voltímetro"></canvas>
               <p class="pl-dica" id="pl-graf-nota"></p>

@@ -82,3 +82,28 @@ test('a concentração do controle é a do cátion (a da equação de Nernst); a
   assert.match(t, /0,5 mol\/L de Al₂\(SO₄\)₃/);
   assert.match(t, /0,4 mol de Al³⁺/);
 });
+
+import { criarSimulacao } from './simulacao.js';
+test('ficha da carga: R, r, I e U = E − I·r com os números da simulação', () => {
+  const p = daniell();
+  const sim = criarSimulacao({ e1: { metal: 'Zn', c: 1 }, e2: { metal: 'Cu', c: 1 }, ponte: 'KNO3', T: 25 }, { R: 100, ligado: true });
+  const t = JSON.stringify(ficha('carga', p, sim.estado()));
+  assert.match(t, /100 Ω/); assert.match(t, /591 Ω/);
+  assert.match(t, /U = E − I·r/);
+  assert.match(t, /1,60 mA/);   // 1,1037 / 690,9 Ω
+  const aberto = JSON.stringify(ficha('carga', p, criarSimulacao({ e1: { metal: 'Zn', c: 1 }, e2: { metal: 'Cu', c: 1 } }, { R: 100, ligado: false }).estado()));
+  assert.match(aberto, /aberto/); assert.match(aberto, /I = 0/);
+});
+
+test('fichas dos processos microscópicos têm a equação e a estequiometria do par', () => {
+  const p = analisarPilha({ e1: { metal: 'Al', c: 1 }, e2: { metal: 'Cu', c: 1 }, ponte: 'KNO3', T: 25 });
+  const ox = JSON.stringify(ficha('processo-oxidacao', p));
+  assert.match(ox, /Al\(s\) → Al³⁺\(aq\) \+ 3 e⁻/); assert.match(ox, /3 elétrons/);
+  const red = JSON.stringify(ficha('processo-reducao', p));
+  assert.match(red, /Cu²⁺\(aq\) \+ 2 e⁻ → Cu\(s\)/);
+  const el = JSON.stringify(ficha('processo-eletrons', p));
+  assert.match(el, /6 elétrons/); assert.match(el, /2 átomos de Al/); assert.match(el, /3 íons Cu²⁺/);
+  const pt = JSON.stringify(ficha('processo-ponte', p));
+  assert.match(pt, /K⁺/); assert.match(pt, /NO₃⁻/); assert.match(pt, /neutr/);
+  for (const k of ['processo-solucao1', 'processo-solucao2']) assert.ok(ficha(k, p).titulo);
+});

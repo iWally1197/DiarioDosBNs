@@ -3,8 +3,8 @@
      { tipo: 'dl', itens: [[rótulo, valor], …] } · { tipo: 'p', texto } · { tipo: 'eq', texto, legenda? }
      { tipo: 'lista', itens } · { tipo: 'passos', itens } · { tipo: 'aviso', nivel, titulo, texto, equacao? }
    A interface só desenha os blocos (textContent). */
-import { METAIS, PONTES, ANIONS, R, F, VOLUME_L } from './dados.js?v=pilhas-20261217-1';
-import { fmt, fmtC, fmtSci } from './pilha.js?v=pilhas-20261217-1';
+import { METAIS, PONTES, ANIONS, R, F, VOLUME_L, R_INTERNA } from './dados.js?v=pilhas-20261217-2';
+import { fmt, fmtC, fmtSci } from './pilha.js?v=pilhas-20261217-2';
 
 const MENOS = '−';
 export const fmtV = (x, casas = 2) => `${x < 0 ? MENOS : x > 0 ? '+' : ''}${fmt(Math.abs(x), casas)} V`;
@@ -156,8 +156,76 @@ function voltimetro(p) {
   return { titulo: 'Voltímetro digital', subtitulo: 'Como a leitura é calculada', blocos };
 }
 
+
+/* ---------- etapa 2: carga e processos microscópicos ---------- */
+const fmtR = (x) => (x >= 1000 ? `${fmt(x / 1000, x >= 10000 ? 0 : 1)} kΩ` : `${fmt(x, x < 10 ? 1 : 0)} Ω`);
+const fmtI = (i) => (i >= 1e-3 ? `${fmt(i * 1e3, 2)} mA` : `${fmt(i * 1e6, 1)} µA`);
+function carga(p, sim) {
+  const blocos = [];
+  const R0 = sim?.R ?? 10, ligado = !!sim?.ligado;
+  blocos.push({ tipo: 'dl', itens: [
+    ['Resistência da carga (R)', fmtR(R0)],
+    ['Resistência interna (r)', `≈ ${fmt(R_INTERNA, 0)} Ω — quase toda da ponte salina`],
+    ['Interruptor', ligado ? 'fechado: a pilha fornece corrente' : 'aberto: só o voltímetro ideal está ligado'],
+    ['Força eletromotriz agora (E)', fmtV(sim?.E ?? p.E, 3)]
+  ] });
+  if (!ligado || !sim?.I) {
+    blocos.push({ tipo: 'p', texto: 'Com o interruptor aberto, I = 0: não há queda de tensão na resistência interna e o voltímetro mede a própria força eletromotriz. Nada é consumido, então nada muda com o tempo.' });
+  } else {
+    const E = sim.E, I = sim.I, U = sim.U;
+    blocos.push({ tipo: 'passos', itens: [
+      `I = E / (R + r) = ${fmt(E, 4)} / (${fmt(R0, R0 < 10 ? 1 : 0)} + ${fmt(R_INTERNA, 0)}) = ${fmtI(I)}`,
+      `U = E − I·r = ${fmt(E, 4)} − ${fmt(I * R_INTERNA, 4)} = ${fmtV(U, 3)} (a leitura do voltímetro; também U = I·R)`,
+      `Potência na carga: P = U·I = ${fmt(U * I * 1e3, 3)} mW`,
+      `A cada segundo passam I/F = ${(I / F).toExponential(2).replace('.', ',')} mol de elétrons pelo fio`
+    ] });
+    blocos.push({ tipo: 'p', texto: 'A resistência interna “gasta” parte da força eletromotriz: quanto maior a corrente, menor a tensão que sobra nos terminais. Por isso uma pilha real mostra uma tensão um pouco menor quando está ligada a algo.' });
+  }
+  return { titulo: 'Carga e interruptor', subtitulo: 'Caixa de resistência em paralelo com o voltímetro', blocos };
+}
+
+const nomeIon = (m) => `${m}${METAIS[m].carga === 1 ? '⁺' : METAIS[m].carga === 2 ? '²⁺' : '³⁺'}`;
+const atomoTxt = (k, m) => `${k} ${k === 1 ? 'átomo' : 'átomos'} de ${m}`;
+const ionTxt = (k, m) => `${k} ${k === 1 ? 'íon' : 'íons'} ${nomeIon(m)}`;
+function processo(tipo, p) {
+  const e = p.entrada;
+  if (!p.anodo) return { titulo: 'Sem reação', blocos: [{ tipo: 'p', texto: 'Sem diferença de potencial não há transferência de elétrons: a superfície dos metais troca íons com a solução nos dois sentidos na mesma velocidade (equilíbrio).' }] };
+  const A = METAIS[e[`e${p.anodo}`].metal], C = METAIS[e[`e${p.catodo}`].metal], kA = p.n / A.carga, kC = p.n / C.carga;
+  const P = PONTES[e.ponte];
+  if (tipo === 'oxidacao') return { titulo: `Oxidação no ânodo (${A.sim})`, subtitulo: 'Interface metal | solução', blocos: [
+    { tipo: 'eq', texto: p.semi.oxidacao, legenda: `Cada átomo de ${A.sim} perde ${A.carga} ${A.carga === 1 ? 'elétron' : 'elétrons'}` },
+    { tipo: 'p', texto: `Na superfície da chapa, átomos da rede metálica de ${A.nome.toLowerCase()} perdem ${A.carga} ${A.carga === 1 ? 'elétron' : 'elétrons'} e saem para a solução como íons ${nomeIon(A.sim)}, logo cercados por moléculas de água (íons hidratados). Os elétrons ficam no metal e seguem pelo fio.` },
+    { tipo: 'p', texto: 'A chapa perde massa e a concentração de íons na solução do ânodo aumenta.' }
+  ] };
+  if (tipo === 'reducao') return { titulo: `Redução no cátodo (${C.sim})`, subtitulo: 'Interface metal | solução', blocos: [
+    { tipo: 'eq', texto: p.semi.reducao, legenda: `Cada íon ${nomeIon(C.sim)} recebe ${C.carga} ${C.carga === 1 ? 'elétron' : 'elétrons'}` },
+    { tipo: 'p', texto: `Íons ${nomeIon(C.sim)} da solução chegam à superfície da chapa, perdem a água que os cercava, recebem os elétrons que vieram pelo fio e passam a fazer parte da rede metálica: o metal se deposita.` },
+    { tipo: 'p', texto: 'A chapa ganha massa e a concentração de íons na solução do cátodo diminui.' }
+  ] };
+  if (tipo === 'eletrons') return { titulo: 'Elétrons pelo circuito externo', subtitulo: 'Estequiometria da troca de elétrons', blocos: [
+    { tipo: 'eq', texto: p.global, legenda: `n = ${p.n} elétrons por reação global` },
+    { tipo: 'p', texto: `Em cada reação global, ${atomoTxt(kA, A.sim)} ${kA === 1 ? 'cede' : 'cedem'} ${p.n} elétrons (${kA} × ${A.carga}) e ${ionTxt(kC, C.sim)} ${kC === 1 ? 'recebe' : 'recebem'} os mesmos ${p.n} elétrons (${kC} × ${C.carga}). Nenhum elétron sobra nem falta: é a conservação da carga.` },
+    { tipo: 'p', texto: 'Na visão microscópica, cada esfera amarela no fio representa um grande número de elétrons; as proporções entre átomos, íons e elétrons seguem exatamente essa estequiometria.' }
+  ] };
+  if (tipo === 'ponte') {
+    const cat = P.ions.filter((i) => i.carga > 0).map((i) => i.formula).join(', '), an = P.ions.filter((i) => i.carga < 0).map((i) => i.formula).join(', ');
+    return { titulo: 'Íons na ponte salina', subtitulo: `${P.formula} — ${P.nome}`, blocos: [
+      { tipo: 'p', texto: `Enquanto a pilha funciona, a solução do ânodo ganha cátions ${nomeIon(A.sim)} e a do cátodo perde cátions ${nomeIon(C.sim)}. Para que as duas continuem neutras, os ânions da ponte (${an}) entram na solução do ânodo e os cátions da ponte (${cat}) entram na solução do cátodo.` },
+      { tipo: 'p', texto: 'Por aqui andam íons, nunca elétrons. A carga total que atravessa a ponte em cada instante é igual à que passa pelo fio.' }
+    ] };
+  }
+  const k = tipo === 'solucao1' ? 1 : 2, M = METAIS[e[`e${k}`].metal], sal = p.sais[k];
+  return { titulo: `Solução ${k}: íons hidratados`, subtitulo: sal.formula, blocos: [
+    { tipo: 'p', texto: `Na solução há íons ${sal.cation.formula} e ${sal.anion.formula}, cada um cercado por moléculas de água. Os íons ${sal.anion.formula} não reagem: só acompanham as cargas (íons espectadores).` },
+    { tipo: 'p', texto: p.anodo === k ? `Este é o lado do ânodo: o número de íons ${nomeIon(M.sim)} aumenta com o tempo.` : `Este é o lado do cátodo: o número de íons ${nomeIon(M.sim)} diminui com o tempo.` },
+    { tipo: 'p', texto: 'Na visão microscópica, o número de esferas de cada íon é proporcional à concentração calculada pela simulação.' }
+  ] };
+}
+
 /** ficha(parte, pilha) para 'eletrodo1|2', 'solucao1|2', 'ponte', 'fio1|2', 'voltimetro' */
-export function ficha(parte, p) {
+export function ficha(parte, p, sim = null) {
+  if (parte === 'carga') return carga(p, sim);
+  if (parte.startsWith('processo-')) return processo(parte.slice(9), p);
   if (parte === 'eletrodo1' || parte === 'eletrodo2') return eletrodo(p, +parte.slice(-1));
   if (parte === 'solucao1' || parte === 'solucao2') return solucao(p, +parte.slice(-1));
   if (parte === 'fio1' || parte === 'fio2') return fio(p, +parte.slice(-1));

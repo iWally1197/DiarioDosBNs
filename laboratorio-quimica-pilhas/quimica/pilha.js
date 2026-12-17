@@ -10,7 +10,7 @@
      Voltímetro ideal: resistência infinita, corrente nula — a leitura é a força eletromotriz em circuito aberto.
    • Ponte salina: precipitado quando o produto iônico na junção (íon do compartimento × íon da ponte a 1 mol/L)
      passa o Ksp. */
-import { METAIS, ANIONS, PONTES, R, F, C_MIN, C_MAX, T_MIN, T_MAX, C_PONTE, cargaTxt, sal } from './dados.js?v=pilhas-20261217-1';
+import { METAIS, ANIONS, PONTES, R, F, C_MIN, C_MAX, T_MIN, T_MAX, C_PONTE, cargaTxt, sal } from './dados.js?v=pilhas-20261217-2';
 
 const limitar = (x, a, b) => Math.min(b, Math.max(a, Number.isFinite(+x) ? +x : a));
 const mdc = (a, b) => (b ? mdc(b, a % b) : a);

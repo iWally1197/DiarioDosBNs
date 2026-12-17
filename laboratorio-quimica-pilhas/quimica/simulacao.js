@@ -10,8 +10,8 @@
    Fim: íon do cátodo esgotado (< 1·10⁻⁷ mol/L), parte mergulhada do ânodo consumida, ou equilíbrio (E < 0,05 mV).
    Não modelados (declarado na interface): sobrepotenciais, polarização por concentração junto às chapas,
    variação da resistência da ponte, reações paralelas (Mg com água, passivação do Al). */
-import { METAIS, F, VOLUME_L, CHAPA_MERGULHADA_CM3, R_INTERNA } from './dados.js?v=pilhas-20261217-1';
-import { analisarPilha } from './pilha.js?v=pilhas-20261217-1';
+import { METAIS, F, VOLUME_L, CHAPA_MERGULHADA_CM3, R_INTERNA } from './dados.js?v=pilhas-20261217-2';
+import { analisarPilha } from './pilha.js?v=pilhas-20261217-2';
 
 const C_ESGOTADO = 1e-7, E_EQUILIBRIO = 5e-5, MAX_AMOSTRAS = 700;
 const FIM = {
@@ -23,6 +23,7 @@ const FIM = {
 export function criarSimulacao(cfg0, { R = 10, ligado = false } = {}) {
   const base = analisarPilha(cfg0).entrada;  // entradas já limitadas às faixas do laboratório
   const metais = { 1: base.e1.metal, 2: base.e2.metal };
+  let invertido = !!cfg0.invertido;   // cabos do voltímetro trocados: só muda o sinal da leitura
   const molChapa = (k) => CHAPA_MERGULHADA_CM3 * METAIS[metais[k]].densidade / METAIS[metais[k]].massa;
   let s;
   const sim = { R, ligado, historico: [] };
@@ -34,7 +35,7 @@ export function criarSimulacao(cfg0, { R = 10, ligado = false } = {}) {
   }
   const config = (c = s.c) => ({
     e1: { ...base.e1, c: Math.max(c[1], 1e-15) }, e2: { ...base.e2, c: Math.max(c[2], 1e-15) },
-    ponte: base.ponte, T: base.T, semLimites: true
+    ponte: base.ponte, T: base.T, invertido, semLimites: true
   });
   function analisar(c) { return analisarPilha(config(c)); }
   function corrente(p) { return sim.ligado && !s.fim && p.anodo ? p.E / (sim.R + R_INTERNA) : 0; }
@@ -62,7 +63,7 @@ export function criarSimulacao(cfg0, { R = 10, ligado = false } = {}) {
 
   sim.config = () => config();
   sim.reiniciar = () => zerar();
-  sim.ajustar = ({ R, ligado } = {}) => { if (R != null) sim.R = R; if (ligado != null) sim.ligado = ligado; amostrar(true); };
+  sim.ajustar = ({ R, ligado, invertido: inv } = {}) => { if (R != null) sim.R = R; if (ligado != null) sim.ligado = ligado; if (inv != null) invertido = !!inv; amostrar(true); };
   sim.estado = () => {
     const p = analisar(s.c), I = corrente(p);
     const U = sim.ligado && !s.fim ? I * sim.R : p.E;

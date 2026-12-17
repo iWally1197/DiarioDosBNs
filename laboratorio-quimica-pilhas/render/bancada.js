@@ -3,7 +3,8 @@
    raio, rótulos HTML presos a pontos 3D, laço que para quando nada muda). Aqui: sem giro automático, alvo no
    centro da montagem, sem passar por baixo da mesa e vistas nomeadas (frente, topo, perspectiva). */
 import { Cena } from '../../laboratorio-quimica-modelos-atomicos/cena.js?v=modelos-20261203-1';
-import { create } from './pilha3d.js?v=pilhas-20261217-1';
+import { create as criarMacro } from './pilha3d.js?v=pilhas-20261217-2';
+import { create as criarMicro } from './micro3d.js?v=pilhas-20261217-2';
 
 export const VISTAS = {
   frente: { yaw: 0, pitch: 0.12, k: 0.95 },
@@ -17,11 +18,14 @@ export class Bancada extends Cena {
     this.autoRotate = false;
     this.playing = true;
   }
-  montar(estado) {
+  /* modo 'macro' (bancada) ou 'micro' (visão microscópica); o estado químico vem de fora e é o mesmo */
+  montar(estado, modo = this.modo || 'macro') {
     if (!this.ok) return;
     this.model?.dispose?.();
-    this.model = create(this, estado);
-    this.id = 'pilha';
+    this.clearLabels();
+    this.modo = modo;
+    this.model = (modo === 'micro' ? criarMicro : criarMacro)(this, estado);
+    this.id = modo;
     this.fit(true);
     this.dirty = true; this.kick();
   }

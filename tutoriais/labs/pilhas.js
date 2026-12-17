@@ -15,6 +15,12 @@ export default {
     { titulo: 'Leia o voltímetro', alvo: '#pl-leitura', texto: 'A leitura é calculada pelo modelo ideal — não é uma medição. O cabo preto (COM) está no eletrodo 1 e o vermelho (V) no eletrodo 2: uma leitura negativa quer dizer que o polo positivo está no cabo preto.' },
     { titulo: 'Veja o cálculo', alvo: '.pl-pecas [data-peca="voltimetro"]', texto: 'Na ficha do voltímetro, o cálculo aparece passo a passo: E°pilha = E°cátodo − E°ânodo, o número de elétrons e a equação de Nernst.',
       acao: { tipo: 'clique', pedido: 'toque em Voltímetro.' }, feito: 'Cada passo traz os números da montagem atual.' },
-    { titulo: 'Elétrons e íons', alvo: '#pl-fluxo', texto: 'Ligue o fluxo para ver o sentido dos elétrons no fio (do ânodo para o cátodo) e o dos íons na ponte salina. Elétrons não passam pela solução.' }
+    { titulo: 'Elétrons e íons', alvo: '#pl-fluxo', texto: 'Ligue o fluxo para ver o sentido dos elétrons no fio (do ânodo para o cátodo) e o dos íons na ponte salina. Elétrons não passam pela solução.' },
+    { titulo: 'Feche o circuito', alvo: '#pl-ligado', texto: 'Com o interruptor fechado, a pilha fornece corrente à carga. Repare que a leitura cai: parte da força eletromotriz fica na resistência interna (U = E − I·r).',
+      acao: { tipo: 'clique', pedido: 'feche o interruptor.' }, feito: 'Agora passa corrente, e a ficha da carga mostra I, U e a potência.' },
+    { titulo: 'Deixe o tempo correr', alvo: '#pl-iniciar', texto: 'A simulação usa a lei de Faraday: a carga que passa pelo fio consome o zinco e o Cu²⁺ e deposita cobre. A tensão cai devagar, conforme a equação de Nernst.',
+      acao: { tipo: 'clique', pedido: 'toque em Iniciar.' }, feito: 'Veja o relógio, as concentrações e as chapas mudando.' },
+    { titulo: 'Olhe por dentro', alvo: '[data-modo="micro"]', texto: 'A visão microscópica mostra os átomos saindo da rede do ânodo, os elétrons no fio, os íons chegando ao cátodo e os íons da ponte, na proporção certa da reação.' },
+    { titulo: 'Analise os dados', alvo: '.pl-graf-tipo', texto: 'Os gráficos de tensão, corrente e concentração usam os dados que a simulação acabou de gerar — não são medições reais.' }
   ]
 };

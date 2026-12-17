@@ -127,3 +127,13 @@ test('resultado não depende do tamanho do passo pedido (integração estável)'
   for (let i = 0; i < 400; i++) b.avancar(86400 * 0.1);
   perto(a.estado().c2, b.estado().c2, 2e-4);
 });
+
+test('inverter os cabos só troca o sinal da leitura (sem reiniciar)', () => {
+  const sim = criarSimulacao(cel('Ag', 'Cu'), { R: 50, ligado: true });
+  sim.avancar(3600);
+  const a = sim.estado();
+  assert.ok(a.leitura < 0, 'Ag no COM lê negativo');
+  sim.ajustar({ invertido: true });
+  const b = sim.estado();
+  perto(b.leitura, -a.leitura, 1e-12); assert.equal(b.t, a.t);
+});

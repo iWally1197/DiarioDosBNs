@@ -46,6 +46,8 @@ const leitura = (p) => p.$eval('#pl-leitura-v', (e) => e.textContent);
 const ficha = (p) => p.$eval('#pl-ficha', (e) => e.textContent);
 /* clica no ponto da tela em que está um ponto 3D da montagem */
 async function clicar3d(p, ponto) {
+  await p.$eval('#pl-palco', (e) => e.scrollIntoView({ block: 'center' }));
+  await p.waitForTimeout(60);
   const xy = await p.evaluate((pt) => { const s = window.__pilhas.bancada.toScreen(pt); return [s.x, s.y]; }, ponto);
   await p.mouse.click(xy[0], xy[1]);
   await p.waitForTimeout(150);
@@ -79,7 +81,8 @@ await caso('clicar em cada peça da cena abre a ficha certa', async () => {
     ['solucao2', [L.cx[2] + 2.6, 3, 3.6], /CuSO₄\(aq\)/],
     ['ponte', [0, 16.5, 0], /Ponte salina/],
     ['voltimetro', [0, 7.6, -7.4], /Voltímetro digital/],
-    ['fio1', L.fio[1][20], /Fios condutores/]
+    ['fio1', L.fio[1][20], /Fios condutores/],
+    ['carga', [23, 2.4, -0.9], /Carga e interruptor/]
   ];
   for (const [parte, pt, re] of alvos) {
     await p.evaluate(() => window.__pilhas.bancada.resetView());
@@ -182,6 +185,91 @@ await caso('celular 390 px: sem rolagem lateral e com a bancada no alto', async 
   certo(r.sw <= r.w, `rolagem lateral: ${r.sw} > ${r.w}`);
   certo(r.palco.top < r.esq.top && r.palco.height > 380, JSON.stringify(r.palco));
   await p.screenshot({ path: path.join(CAP, '7-celular.png'), fullPage: true });
+  await p.close();
+});
+
+
+/* ---------- etapa 2: simulação no tempo e microscópico ---------- */
+const est = (p) => p.evaluate(() => { const s = window.__pilhas.estadoSim(); return { t: s.t, c1: s.c1, c2: s.c2, n1: s.n1, n2: s.n2, I: s.I, U: s.U, E: s.E, leitura: s.leitura, carga: s.carga, fim: s.fim?.motivo || null }; });
+
+await caso('fechar o interruptor: corrente aparece e a leitura cai para U = E − I·r', async () => {
+  const p = await abrir();
+  await p.click('#pl-ligado');
+  const s = await est(p);
+  certo(Math.abs(s.I - 1.1037 / (100 + 590.89)) < 2e-6, `I = ${s.I}`);
+  certo((await leitura(p)) === '+0,160 V', await leitura(p));
+  certo(/Carga e interruptor/.test(await ficha(p)) && /U = E − I·r/.test(await ficha(p)), 'ficha da carga');
+  await p.close();
+});
+
+await caso('rodar a simulação: reagentes se consomem, tensão cai e vale a lei de Faraday', async () => {
+  const p = await abrir('c1=0.1&c2=0.1');
+  await p.click('#pl-ligado');
+  await p.selectOption('#pl-vel', '86400');
+  const a = await est(p);
+  await p.click('#pl-iniciar');
+  await p.waitForTimeout(2500);
+  await p.click('#pl-pausar');
+  const b = await est(p);
+  certo(b.t > 86400, `tempo simulado ${b.t}`);
+  certo(b.c2 < a.c2 && b.c1 > a.c1, `c1 ${a.c1}→${b.c1}, c2 ${a.c2}→${b.c2}`);
+  certo(b.E < a.E, 'E deveria cair');
+  const dn = b.n2 - a.n2, faraday = b.carga / (2 * 96485.33212);
+  certo(Math.abs(dn - faraday) < faraday * 0.005, `Δn(Cu) ${dn} × Q/2F ${faraday}`);
+  const t1 = (await est(p)).t; await p.waitForTimeout(400);
+  certo((await est(p)).t === t1, 'pausado o tempo não anda');
+  await p.click('[data-graf="Et"]');
+  const n = await p.evaluate(() => window.__pilhas.simulacao().historico.length);
+  certo(n >= 3, `amostras: ${n}`);
+  await p.screenshot({ path: path.join(CAP, '8-simulacao.png') });
+  await p.close();
+});
+
+await caso('pilha descarrega até o fim com Cu²⁺ diluído', async () => {
+  const p = await abrir('c1=1&c2=0.01');
+  await p.click('#pl-ligado');
+  await p.selectOption('#pl-vel', '2592000');
+  await p.click('#pl-iniciar');
+  await p.waitForFunction(() => window.__pilhas.estadoSim().fim, null, { timeout: 60000 });
+  const s = await est(p);
+  certo(s.fim === 'cation-catodo' && s.c2 >= 0 && s.c2 < 1e-6, JSON.stringify(s));
+  certo(await p.$eval('#pl-fim', (e) => !e.hidden && /descarregada/.test(e.textContent)), 'aviso de fim');
+  await p.close();
+});
+
+await caso('mudar a montagem com a simulação rodando volta a t = 0', async () => {
+  const p = await abrir();
+  await p.click('#pl-ligado'); await p.click('#pl-iniciar'); await p.waitForTimeout(800);
+  await p.click('#pl-metal2 [data-valor="Ag"]');
+  const s = await est(p);
+  certo(s.t === 0 && Math.abs(s.c2 - 1) < 1e-12, JSON.stringify(s));
+  await p.close();
+});
+
+await caso('visão microscópica: desenha, reage à simulação e mantém a estequiometria dos elétrons (Al/Cu)', async () => {
+  const p = await abrir('e1=Al&e2=Cu&c1=1&c2=1');
+  await p.click('[data-modo="micro"]');
+  await p.waitForTimeout(300);
+  certo((await p.evaluate(() => window.__pilhas.bancada.probe())).lit > 0.03, 'micro vazio');
+  await p.click('#pl-ligado'); await p.click('#pl-iniciar');
+  await p.waitForTimeout(7000);
+  await p.click('#pl-pausar');
+  const m = await p.evaluate(() => window.__pilhas.bancada.model.stats());
+  certo(m.emitidos > 0, `nenhum elétron emitido ${JSON.stringify(m)}`);
+  certo(m.emitidos % 3 === 0 && m.consumidos % 2 === 0, `Al cede 3 e⁻, Cu²⁺ recebe 2: ${JSON.stringify(m)}`);
+  certo(m.emitidos - m.consumidos === m.eletronsNoFio + m.poolC, `balanço de elétrons ${JSON.stringify(m)}`);
+  // número de esferas segue a quantidade simulada
+  const s = await est(p);
+  // reduções que ainda esperam os elétrons chegarem pelo fio contam como pendentes
+  certo(Math.abs(m.ions2 - m.pendentesC - s.c2 * 0.4 / m.u) <= 1.01, `esferas Cu²⁺ ${m.ions2} (pendentes ${m.pendentesC}) × ${s.c2 * 0.4 / m.u}`);
+  await p.$eval('#pl-palco', (e) => e.scrollIntoView({ block: 'center' }));
+  await p.waitForTimeout(200);
+  await p.screenshot({ path: path.join(CAP, '9-micro.png') });
+  // clique num processo
+  await clicar3d(p, [-14.8, 0, 0]);
+  certo(/Oxidação no ânodo \(Al\)/.test(await ficha(p)), 'ficha da oxidação');
+  await clicar3d(p, [0, 12.9, 0]);
+  certo(/6 elétrons/.test(await ficha(p)), 'ficha dos elétrons com a estequiometria');
   await p.close();
 });
 

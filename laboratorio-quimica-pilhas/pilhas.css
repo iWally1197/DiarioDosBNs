@@ -165,4 +165,23 @@ html body .pl-page .pl-btn-largo { width: 100%; margin-top: 6px; }
   .pl-labels .ma-label { font-size: .64rem; padding: 1px 5px; }
   .pl-labels .pl-visor { font-size: .8rem; }
 }
+/* ---------- etapa 2: simulação no tempo ---------- */
+.pl-relogio { position: absolute; left: 12px; top: 12px; z-index: 2; display: grid; gap: 1px; padding: 6px 10px; border-radius: 10px; background: rgba(8, 12, 22, .78); border: 1px solid rgba(160, 180, 220, .2); color: #e6ebf3; font: 500 .76rem var(--font); pointer-events: none; }
+.pl-relogio b { font: 700 .9rem var(--mono); color: #ffe3a3; }
+.pl-relogio.is-ligado span { color: #9be3b4; }
+.pl-modos { display: flex; gap: 6px; padding-right: 6px; margin-right: 2px; border-right: 1px solid var(--line); }
+html body .pl-page .pl-btn-forte { background: var(--gold); color: var(--ink-inverse); border-color: transparent; font-weight: 700; }
+html body .pl-page .pl-btn:disabled { opacity: .45; cursor: not-allowed; }
+.pl-interruptor { padding: 6px 8px; border: 1px solid var(--line-strong); border-radius: 10px; font-weight: 600; }
+.pl-interruptor:has(input:checked) { border-color: var(--pl-ok); }
+.pl-simdados { display: grid; gap: 6px; }
+.pl-simlista { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 12px; font-size: .84rem; }
+.pl-simlista > div { display: grid; }
+.pl-simlista dt { font-size: .7rem; color: var(--muted); }
+.pl-simlista dd { margin: 0; font-family: var(--mono); }
+.pl-fim { margin: 0; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--pl-warn); background: color-mix(in srgb, var(--pl-warn) 10%, transparent); font-size: .84rem; }
+.pl-fim[hidden] { display: none; }
+.pl-labels .pl-l-carga { color: #c3cbd8; }
+.pl-labels .pl-l-carga.is-ligada { color: #9be3b4; border: 1px solid rgba(92, 197, 141, .5); }
+@media (max-width: 760px) { .pl-modos { border-right: 0; } .pl-relogio { font-size: .66rem; } }
 @media (prefers-reduced-motion: reduce) { .pl-labels .ma-label { transition: none; } }
