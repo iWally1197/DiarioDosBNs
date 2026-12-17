@@ -1,8 +1,8 @@
 /* Diário dos BNs — Laboratório de Pilhas: gráficos calculados da equação de Nernst (canvas 2D).
    As curvas são geradas por quimica/pilha.js para a montagem atual, variando uma grandeza de cada vez.
    São curvas do modelo ideal — o gráfico diz isso. */
-import { analisarPilha, fmt, fmtC } from '../quimica/pilha.js?v=pilhas-20261217-3';
-import { C_MIN, C_MAX, T_MIN, T_MAX } from '../quimica/dados.js?v=pilhas-20261217-3';
+import { analisarPilha, fmt, fmtC } from '../quimica/pilha.js?v=pilhas-20261217-4';
+import { C_MIN, C_MAX, T_MIN, T_MAX } from '../quimica/dados.js?v=pilhas-20261217-4';
 
 /** curva(tipo 'c1' | 'c2' | 'T', cfg) → { pontos:[{x, y}], atual:{x, y}, eixoX, log } (y = leitura do voltímetro, V) */
 export function curva(tipo, cfg) {

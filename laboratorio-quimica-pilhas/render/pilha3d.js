@@ -9,9 +9,9 @@
 import { m4 } from '../../cosmos/engine.js';
 import { BillboardSet } from '../../laboratorio-quimica-modelos-atomicos/gl.js?v=modelos-20261203-1';
 import { Malha, Peca, MAT, hex } from '../../laboratorio-quimica-experimentos-atomicos/malha.js?v=atomicos-20261203-1';
-import { Liquido } from './liquido.js?v=pilhas-20261217-3';
-import { METAIS, PONTES, VOLUME_L } from '../quimica/dados.js?v=pilhas-20261217-3';
-import { fmt, fmtC } from '../quimica/pilha.js?v=pilhas-20261217-3';
+import { Liquido } from './liquido.js?v=pilhas-20261217-4';
+import { METAIS, PONTES, VOLUME_L } from '../quimica/dados.js?v=pilhas-20261217-4';
+import { fmt, fmtC } from '../quimica/pilha.js?v=pilhas-20261217-4';
 
 /* ---------- medidas (cm) ---------- */
 const R_INT = 4.3 - 0.16;

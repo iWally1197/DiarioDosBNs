@@ -1,16 +1,16 @@
 /* Diário dos BNs — Laboratório de Pilhas: interface (etapas 1 e 2 — bancada, simulação no tempo, microscópico).
    Química em quimica/ (testada no Node), desenho em render/. Esta página só liga controles, simulação, cena e textos.
    Endereço: ?e1=Zn&e2=Cu&c1=1&c2=1&a1=sulfato&a2=sulfato&ponte=KNO3&T=25&R=10&modo=micro&lab=bancada|comparar|livre */
-import { METAIS, ORDEM_METAIS, ANIONS, PONTES, ORDEM_PONTES, VOLUME_L, anionsPossiveis, sal, C_MIN, C_MAX } from './quimica/dados.js?v=pilhas-20261217-3';
-import { analisarPilha, compatibilidade, fmt, fmtC } from './quimica/pilha.js?v=pilhas-20261217-3';
-import { criarSimulacao } from './quimica/simulacao.js?v=pilhas-20261217-3';
-import { ficha, resumo, fmtV } from './quimica/textos.js?v=pilhas-20261217-3';
-import { compararPilhas, LETRAS } from './quimica/comparacao.js?v=pilhas-20261217-3';
-import { diagnosticar, montagemVazia, montagemDaniell, solucoesDisponiveis } from './quimica/montagem.js?v=pilhas-20261217-3';
-import { Bancada } from './render/bancada.js?v=pilhas-20261217-3';
-import { desenharGrafico, desenharSerie, desenharPares, desenharComparacao } from './render/graficos.js?v=pilhas-20261217-3';
+import { METAIS, ORDEM_METAIS, ANIONS, PONTES, ORDEM_PONTES, VOLUME_L, anionsPossiveis, sal, C_MIN, C_MAX } from './quimica/dados.js?v=pilhas-20261217-4';
+import { analisarPilha, compatibilidade, fmt, fmtC } from './quimica/pilha.js?v=pilhas-20261217-4';
+import { criarSimulacao } from './quimica/simulacao.js?v=pilhas-20261217-4';
+import { ficha, resumo, fmtV } from './quimica/textos.js?v=pilhas-20261217-4';
+import { compararPilhas, LETRAS } from './quimica/comparacao.js?v=pilhas-20261217-4';
+import { diagnosticar, montagemVazia, montagemDaniell, solucoesDisponiveis } from './quimica/montagem.js?v=pilhas-20261217-4';
+import { Bancada } from './render/bancada.js?v=pilhas-20261217-4';
+import { desenharGrafico, desenharSerie, desenharPares, desenharComparacao } from './render/graficos.js?v=pilhas-20261217-4';
 
-export const VERSAO = 'pilhas-20261217-3';
+export const VERSAO = 'pilhas-20261217-4';
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 const cssCor = (c) => `rgb(${c.map((v) => Math.round(v * 255)).join(',')})`;

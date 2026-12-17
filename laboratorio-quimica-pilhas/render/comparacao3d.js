@@ -4,10 +4,10 @@
 import { m4 } from '../../cosmos/engine.js';
 import { BillboardSet } from '../../laboratorio-quimica-modelos-atomicos/gl.js?v=modelos-20261203-1';
 import { Malha } from '../../laboratorio-quimica-experimentos-atomicos/malha.js?v=atomicos-20261203-1';
-import { Liquido } from './liquido.js?v=pilhas-20261217-3';
-import { MED, layout, mesa, bequer, celula, corSolucao, PecaBancada, luzesLargas, pontoNa } from './pilha3d.js?v=pilhas-20261217-3';
-import { METAIS } from '../quimica/dados.js?v=pilhas-20261217-3';
-import { fmt, fmtC } from '../quimica/pilha.js?v=pilhas-20261217-3';
+import { Liquido } from './liquido.js?v=pilhas-20261217-4';
+import { MED, layout, mesa, bequer, celula, corSolucao, PecaBancada, luzesLargas, pontoNa } from './pilha3d.js?v=pilhas-20261217-4';
+import { METAIS } from '../quimica/dados.js?v=pilhas-20261217-4';
+import { fmt, fmtC } from '../quimica/pilha.js?v=pilhas-20261217-4';
 
 const PASSO = 40, FILA = 34;
 /* até 2 montagens: uma fila; 3 ou 4: grade 2 × 2 (A e B na frente, C e D atrás) */

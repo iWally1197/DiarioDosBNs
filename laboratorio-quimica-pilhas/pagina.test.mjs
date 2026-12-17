@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import { CHEM_EXPERIMENTS, CHEM_AREAS } from '../laboratorio-quimica-lista.js';
 
-const VERSION = 'pilhas-20261217-3';
+const VERSION = 'pilhas-20261217-4';
 const ler = (p) => readFile(new URL(p, import.meta.url), 'utf8');
 const lista = async (pasta) => (await readdir(new URL(pasta, import.meta.url))).filter((f) => f.endsWith('.js')).map((f) => pasta + f);
 

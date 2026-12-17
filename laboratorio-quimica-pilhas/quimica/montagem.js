@@ -7,8 +7,8 @@
    que se monta uma pilha (eletrodos → soluções → ponte → voltímetro → fios), com o motivo e a orientação, e a
    leitura SÓ quando ela pode ser prevista (pilha montada certa). Montagens não convencionais são explicadas, mas não
    recebem número: o potencial delas não segue a equação de Nernst do par metal/íon. */
-import { METAIS, ANIONS, PONTES, sal } from './dados.js?v=pilhas-20261217-3';
-import { analisarPilha, compatibilidade } from './pilha.js?v=pilhas-20261217-3';
+import { METAIS, ANIONS, PONTES, sal } from './dados.js?v=pilhas-20261217-4';
+import { analisarPilha, compatibilidade } from './pilha.js?v=pilhas-20261217-4';
 
 const nome = (m) => METAIS[m].nome.toLowerCase();
 const ion = (m) => `${m}${METAIS[m].carga === 1 ? '⁺' : METAIS[m].carga === 2 ? '²⁺' : '³⁺'}`;

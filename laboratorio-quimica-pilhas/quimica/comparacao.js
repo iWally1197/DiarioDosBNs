@@ -1,8 +1,8 @@
 /* Diário dos BNs — Laboratório de Pilhas: modo comparação (puro, sem desenho).
    De 2 a 4 montagens com a mesma ponte salina e a mesma temperatura; cada uma tem o metal e a concentração do
    cátion de cada eletrodo (solução com o ânion padrão do metal). Tudo calculado por analisarPilha. */
-import { METAIS } from './dados.js?v=pilhas-20261217-3';
-import { analisarPilha, fmt } from './pilha.js?v=pilhas-20261217-3';
+import { METAIS } from './dados.js?v=pilhas-20261217-4';
+import { analisarPilha, fmt } from './pilha.js?v=pilhas-20261217-4';
 
 export const LETRAS = ['A', 'B', 'C', 'D'];
 

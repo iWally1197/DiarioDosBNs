@@ -4,10 +4,10 @@
    aparecem marcadas, e cada problema do diagnóstico ganha um alerta preso à peça correspondente. */
 import { m4 } from '../../cosmos/engine.js';
 import { Malha, MAT, hex } from '../../laboratorio-quimica-experimentos-atomicos/malha.js?v=atomicos-20261203-1';
-import { Liquido } from './liquido.js?v=pilhas-20261217-3';
-import { MED, layout, mesa, bequer, chapa, garraJacare, multimetro, celula, corSolucao, PecaBancada, catmull, PRETO, VERMELHO } from './pilha3d.js?v=pilhas-20261217-3';
-import { METAIS, PONTES, sal } from '../quimica/dados.js?v=pilhas-20261217-3';
-import { fmt, fmtC } from '../quimica/pilha.js?v=pilhas-20261217-3';
+import { Liquido } from './liquido.js?v=pilhas-20261217-4';
+import { MED, layout, mesa, bequer, chapa, garraJacare, multimetro, celula, corSolucao, PecaBancada, catmull, PRETO, VERMELHO } from './pilha3d.js?v=pilhas-20261217-4';
+import { METAIS, PONTES, sal } from '../quimica/dados.js?v=pilhas-20261217-4';
+import { fmt, fmtC } from '../quimica/pilha.js?v=pilhas-20261217-4';
 
 const B = MED.bequer, CH = MED.chapa, PT = MED.ponte, V = MED.volt;
 const L = layout(0);

@@ -10,8 +10,8 @@
    Fim: íon do cátodo esgotado (< 1·10⁻⁷ mol/L), parte mergulhada do ânodo consumida, ou equilíbrio (E < 0,05 mV).
    Não modelados (declarado na interface): sobrepotenciais, polarização por concentração junto às chapas,
    variação da resistência da ponte, reações paralelas (Mg com água, passivação do Al). */
-import { METAIS, F, VOLUME_L, CHAPA_MERGULHADA_CM3, R_INTERNA } from './dados.js?v=pilhas-20261217-3';
-import { analisarPilha } from './pilha.js?v=pilhas-20261217-3';
+import { METAIS, F, VOLUME_L, CHAPA_MERGULHADA_CM3, R_INTERNA } from './dados.js?v=pilhas-20261217-4';
+import { analisarPilha } from './pilha.js?v=pilhas-20261217-4';
 
 const C_ESGOTADO = 1e-7, E_EQUILIBRIO = 5e-5, MAX_AMOSTRAS = 700;
 const FIM = {

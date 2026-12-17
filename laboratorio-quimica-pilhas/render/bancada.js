@@ -3,10 +3,10 @@
    raio, rótulos HTML presos a pontos 3D, laço que para quando nada muda). Aqui: sem giro automático, alvo no
    centro da montagem, sem passar por baixo da mesa e vistas nomeadas (frente, topo, perspectiva). */
 import { Cena } from '../../laboratorio-quimica-modelos-atomicos/cena.js?v=modelos-20261203-1';
-import { create as criarMacro } from './pilha3d.js?v=pilhas-20261217-3';
-import { create as criarMicro } from './micro3d.js?v=pilhas-20261217-3';
-import { create as criarComparacao } from './comparacao3d.js?v=pilhas-20261217-3';
-import { create as criarLivre } from './livre3d.js?v=pilhas-20261217-3';
+import { create as criarMacro } from './pilha3d.js?v=pilhas-20261217-4';
+import { create as criarMicro } from './micro3d.js?v=pilhas-20261217-4';
+import { create as criarComparacao } from './comparacao3d.js?v=pilhas-20261217-4';
+import { create as criarLivre } from './livre3d.js?v=pilhas-20261217-4';
 const CRIAR = { macro: criarMacro, micro: criarMicro, comparar: criarComparacao, livre: criarLivre };
 
 export const VISTAS = {
