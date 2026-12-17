@@ -3,8 +3,8 @@
    raio, rótulos HTML presos a pontos 3D, laço que para quando nada muda). Aqui: sem giro automático, alvo no
    centro da montagem, sem passar por baixo da mesa e vistas nomeadas (frente, topo, perspectiva). */
 import { Cena } from '../../laboratorio-quimica-modelos-atomicos/cena.js?v=modelos-20261203-1';
-import { create as criarMacro } from './pilha3d.js?v=pilhas-20261217-2';
-import { create as criarMicro } from './micro3d.js?v=pilhas-20261217-2';
+import { create as criarMacro } from './pilha3d.js?v=pilhas-20261217-3';
+import { create as criarMicro } from './micro3d.js?v=pilhas-20261217-3';
 
 export const VISTAS = {
   frente: { yaw: 0, pitch: 0.12, k: 0.95 },

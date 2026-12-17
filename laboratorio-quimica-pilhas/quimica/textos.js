@@ -3,8 +3,8 @@
      { tipo: 'dl', itens: [[rótulo, valor], …] } · { tipo: 'p', texto } · { tipo: 'eq', texto, legenda? }
      { tipo: 'lista', itens } · { tipo: 'passos', itens } · { tipo: 'aviso', nivel, titulo, texto, equacao? }
    A interface só desenha os blocos (textContent). */
-import { METAIS, PONTES, ANIONS, R, F, VOLUME_L, R_INTERNA } from './dados.js?v=pilhas-20261217-2';
-import { fmt, fmtC, fmtSci } from './pilha.js?v=pilhas-20261217-2';
+import { METAIS, PONTES, ANIONS, R, F, VOLUME_L, R_INTERNA } from './dados.js?v=pilhas-20261217-3';
+import { fmt, fmtC, fmtSci } from './pilha.js?v=pilhas-20261217-3';
 
 const MENOS = '−';
 export const fmtV = (x, casas = 2) => `${x < 0 ? MENOS : x > 0 ? '+' : ''}${fmt(Math.abs(x), casas)} V`;
