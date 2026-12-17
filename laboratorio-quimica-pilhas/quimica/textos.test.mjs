@@ -74,3 +74,11 @@ test('resumo da pilha: polos, semirreações, global, E°, E e espontaneidade', 
   const np = texto(resumo(analisarPilha({ e1: { metal: 'Zn', c: 0.1 }, e2: { metal: 'Cu', c: 1 }, ponte: 'KNO3', T: 40 })));
   assert.match(np, /fora das condições-padrão/);
 });
+
+test('a concentração do controle é a do cátion (a da equação de Nernst); a do sal sai da fórmula', () => {
+  const p = analisarPilha({ e1: { metal: 'Al', anion: 'sulfato', c: 1 }, e2: { metal: 'Cu', anion: 'sulfato', c: 1 }, ponte: 'KNO3', T: 25 });
+  const t = JSON.stringify(ficha('solucao1', p));
+  assert.match(t, /\[Al³⁺\] = 1 mol\/L/);
+  assert.match(t, /0,5 mol\/L de Al₂\(SO₄\)₃/);
+  assert.match(t, /0,4 mol de Al³⁺/);
+});

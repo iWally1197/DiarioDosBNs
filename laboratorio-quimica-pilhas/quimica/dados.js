@@ -6,6 +6,8 @@
    • Nome, número atômico e massa atômica: vêm de laboratorio-quimica-tabela-periodica/elementos.js (fonte única).
    • Constantes: CODATA 2018 (valores exatos no SI desde 2019): R = 8,314462618 J/(mol·K), F = 96485,33212 C/mol.
    • Produtos de solubilidade a 25 °C (CRC Handbook, "Solubility Product Constants"): ver pilha.js.
+   • Densidades dos metais (g/cm³, temperatura ambiente): CRC Handbook, "Physical Constants of Inorganic Compounds".
+   • Concentração usada em todo o laboratório = concentração do CÁTION [Mᶻ⁺] (a que entra na equação de Nernst).
    Simplificações declaradas: atividade = concentração em mol/L (sem coeficientes de atividade); E° tabelado a
    25 °C usado em qualquer temperatura (dE°/dT desprezado); potencial de junção líquida desprezado. */
 import { bySymbol } from '../../laboratorio-quimica-tabela-periodica/elementos.js?v=tabela-20261211-1';
@@ -15,6 +17,13 @@ export const F = 96485.33212;
 export const C_MIN = 0.001, C_MAX = 1, T_MIN = 0, T_MAX = 80;
 /* volume de solução em cada béquer de 600 mL (o desenho usa a mesma altura de líquido) */
 export const VOLUME_L = 0.4;
+/* parte mergulhada de cada chapa (3 cm × 5,8 cm × 0,22 cm) — só ela reage; o desenho usa as mesmas medidas */
+export const CHAPA_MERGULHADA_CM3 = 3 * 5.8 * 0.22;
+/* Resistência interna (etapa 2): quase toda vem da ponte salina. Tubo de ≈ 40 cm com seção de 0,61 cm²
+   (raio interno 0,44 cm) cheio de eletrólito a 1 mol/L; condutividade do KCl 1 mol/L a 25 °C ≈ 0,1113 S/cm
+   (solução-padrão de condutividade). r = L/(κ·A) ≈ 40/(0,1113 × 0,61) ≈ 590 Ω. Aproximação declarada: o mesmo valor
+   para as 5 pontes (condutividades parecidas) e a resistência das soluções (bem menor) desprezada. */
+export const R_INTERNA = 40 / (0.1113 * Math.PI * 0.44 ** 2);
 
 const SUB = { 0: '₀', 1: '₁', 2: '₂', 3: '₃', 4: '₄', 5: '₅', 6: '₆', 7: '₇', 8: '₈', 9: '₉' };
 const SUP = { 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
@@ -29,6 +38,7 @@ const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
 
 const BASE = {
   Zn: {
+    densidade: 7.14,
     E0: -0.7618, carga: 2, cor3d: rgb('#a9b2bb'), brilho: 0.62,
     solucao: { anions: ['sulfato', 'nitrato', 'cloreto'], padrao: 'sulfato' },
     cor: { cation: null },
@@ -40,6 +50,7 @@ const BASE = {
     ]
   },
   Cu: {
+    densidade: 8.96,
     E0: 0.3419, carga: 2, cor3d: rgb('#c9774a'), brilho: 0.78,
     solucao: { anions: ['sulfato', 'nitrato', 'cloreto'], padrao: 'sulfato' },
     cor: { cation: rgb('#2f7fe0'), eps: 0.55, comCloreto: rgb('#2a9d9a') },
@@ -51,6 +62,7 @@ const BASE = {
     ]
   },
   Fe: {
+    densidade: 7.87,
     E0: -0.447, carga: 2, cor3d: rgb('#6f757c'), brilho: 0.55,
     solucao: { anions: ['sulfato', 'nitrato', 'cloreto'], padrao: 'sulfato' },
     cor: { cation: rgb('#a8cf9a'), eps: 0.15 },
@@ -63,6 +75,7 @@ const BASE = {
     observacao: 'Em contato com o ar, o Fe²⁺ da solução vai se oxidando a Fe³⁺ (amarelado), o que muda a solução com o tempo.'
   },
   Mg: {
+    densidade: 1.74,
     E0: -2.372, carga: 2, cor3d: rgb('#d7dade'), brilho: 0.7,
     solucao: { anions: ['sulfato', 'nitrato', 'cloreto'], padrao: 'sulfato' },
     cor: { cation: null },
@@ -74,6 +87,7 @@ const BASE = {
     observacao: 'O magnésio reage lentamente com a água (Mg + 2 H₂O → Mg(OH)₂ + H₂) e se recobre de Mg(OH)₂; por isso a tensão medida numa pilha real fica bem abaixo do valor teórico.'
   },
   Al: {
+    densidade: 2.70,
     E0: -1.662, carga: 3, cor3d: rgb('#c6ccd2'), brilho: 0.66,
     solucao: { anions: ['sulfato', 'nitrato', 'cloreto'], padrao: 'sulfato' },
     cor: { cation: null },
@@ -85,6 +99,7 @@ const BASE = {
     observacao: 'O alumínio é recoberto por uma película fina e aderente de óxido (Al₂O₃) que bloqueia a troca de elétrons (passivação): a tensão de uma pilha real com alumínio fica muito abaixo da prevista pelo E°.'
   },
   Ag: {
+    densidade: 10.50,
     E0: 0.7996, carga: 1, cor3d: rgb('#e4e6e9'), brilho: 0.9,
     solucao: { anions: ['nitrato'], padrao: 'nitrato' },
     cor: { cation: null },
@@ -96,6 +111,7 @@ const BASE = {
     ]
   },
   Pb: {
+    densidade: 11.34,
     E0: -0.1262, carga: 2, cor3d: rgb('#7c838d'), brilho: 0.42,
     solucao: { anions: ['nitrato'], padrao: 'nitrato' },
     cor: { cation: null },
@@ -108,6 +124,7 @@ const BASE = {
     observacao: 'Chumbo e seus sais são tóxicos: num laboratório real, use luvas e descarte em recipiente próprio.'
   },
   Ni: {
+    densidade: 8.91,
     E0: -0.257, carga: 2, cor3d: rgb('#b8b2a6'), brilho: 0.68,
     solucao: { anions: ['sulfato', 'nitrato', 'cloreto'], padrao: 'sulfato' },
     cor: { cation: rgb('#3fae6a'), eps: 0.4 },

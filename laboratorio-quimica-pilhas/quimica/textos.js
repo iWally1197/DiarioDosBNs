@@ -76,8 +76,8 @@ function solucao(p, k) {
       ['Composição', `${s.nome} dissolvido em água`],
       ['Fórmula do soluto', s.formula],
       ['Íons presentes', `${s.cation.formula} (carga ${s.cation.carga > 0 ? '+' : ''}${s.cation.carga}) e ${s.anion.formula} (carga ${MENOS}${Math.abs(s.anion.carga)}), além de H₂O`],
-      ['Concentração', `${fmtC(e.c)} mol/L de ${s.formula} → [${s.cation.formula}] = ${fmtC(e.c * s.cation.coef)} mol/L`],
-      ['Quantidade no béquer', `${fmtC(mol)} mol em ${fmt(VOLUME_L * 1000, 0)} mL`],
+      ['Concentração', `[${s.cation.formula}] = ${fmtC(e.c)} mol/L → ${fmtC(e.c / s.cation.coef)} mol/L de ${s.formula}`],
+      ['Quantidade no béquer', `${fmtC(mol)} mol de ${s.cation.formula} em ${fmt(VOLUME_L * 1000, 0)} mL`],
       ['Cor', cor]
     ] },
     { tipo: 'eq', texto: s.dissociacao, legenda: 'Dissociação do sal em água' },
