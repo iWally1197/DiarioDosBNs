@@ -1,11 +1,12 @@
 /* Diário dos BNs — Construção molecular VR: andar pelo espaço digital com conforto.
-   • Contínuo: o joystick move na direção do olhar (só no plano da grade), com aceleração suave e freada rápida.
-   • Teleporte: olhar para um ponto da grade e pressionar A (também vale sem joystick).
-   • Parado: nada se move (bom para usar sentado).
+   • Contínuo: o joystick (botão 360° do VR Box) move na direção do olhar (só no plano da grade), com aceleração
+     suave e freada rápida.
+   • Teleporte: olhar para um ponto da grade e pressionar A (também vale sem joystick); o joystick continua andando.
+   • Parado: nada se move (bom para usar sentado); @ volta a andar.
    O aluno anda sobre a grade da bancada, sem sair da área onde ela existe (raio em metros, no centro dela). */
 
 export const MODOS = ['continuo', 'teleporte', 'parado'];
-export const NOMES_MODOS = { continuo: 'Andar com o joystick', teleporte: 'Teleporte pelo olhar', parado: 'Parado' };
+export const NOMES_MODOS = { continuo: 'Andar com o joystick', teleporte: 'Joystick e teleporte pelo olhar', parado: 'Parado' };
 export const LIMITE = { centro: [0, 0, -3], raio: 12 };
 
 /** posição permitida mais próxima (dentro do círculo da grade) */
@@ -26,7 +27,7 @@ export class Locomocao {
   /** um quadro de deslocamento; devolve a fração da velocidade máxima (para a vinheta) */
   passo(dt, mover, cabeca) {
     let alvo = [0, 0, 0];
-    if (this.modo === 'continuo' && (mover[0] || mover[1])) {
+    if (this.modo !== 'parado' && (mover[0] || mover[1])) {
       const f = [cabeca.fwd[0], 0, cabeca.fwd[2]], L = Math.hypot(f[0], f[2]);
       if (L > 1e-4) {
         f[0] /= L; f[2] /= L;

@@ -83,7 +83,7 @@ conferir(await page.evaluate(() => __cmvr.sessao.corpo.pos[0]) > 0.2, 'joystick 
 
 /* @ troca o modo de andar */
 await apertar(page, 8);
-conferir(await page.evaluate(() => __cmvr.loc.modo) === 'teleporte' && /Teleporte/.test(await page.evaluate(() => __cmvr.ultimoAviso)), '@ troca para teleporte e avisa');
+conferir(await page.evaluate(() => __cmvr.loc.modo) === 'teleporte' && /teleporte/i.test(await page.evaluate(() => __cmvr.ultimoAviso)), '@ troca para teleporte e avisa');
 await page.waitForTimeout(400);
 await page.screenshot({ path: 'vr2-aviso.png' });
 

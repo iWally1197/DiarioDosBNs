@@ -166,6 +166,33 @@ export class Aviso {
   pintar(olho) { if (this.eixos && this.alfa > 0.02) this.p.pintar(olho, { ...this.eixos, alfa: this.alfa }); }
 }
 
+/** Faixa discreta com os comandos que valem agora. Fica bem abaixo do centro da visão (não cobre as moléculas
+    nem o ponto branco), segue a cabeça com calma e pode ser desligada nas configurações. */
+export class Dicas {
+  constructor(E) { this.p = new PainelTexto(E, { px: [2048, 128], metros: [1.1, 0.069] }); this.alfa = 0; this.pos = null; this.texto = null; }
+  recriar(E) { this.p.recriar(E); this.p.sujo = true; }
+  /** texto = null esconde */
+  atualizar(dt, cab, texto) {
+    if (texto && texto !== this.texto) {
+      this.texto = texto;
+      this.p.desenhar((c, W, H) => {
+        retanguloArredondado(c, 4, 4, W - 8, H - 8, 40);
+        c.fillStyle = 'rgba(14, 18, 30, 0.72)'; c.fill();
+        c.fillStyle = CORES.suave; c.font = `600 54px ${FONTE}`; c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.fillText(texto, W / 2, H / 2 + 2, W - 60);
+      });
+    }
+    this.alfa += ((texto ? 0.9 : 0) - this.alfa) * Math.min(1, dt * 6);
+    const f = cab.fwd, u = cab.up, ang = 0.5; // ≈ 29° abaixo do centro
+    const alvo = [0, 1, 2].map((i) => cab.pos[i] + (f[i] * Math.cos(ang) - u[i] * Math.sin(ang)) * 1.3);
+    if (!this.pos || this.alfa < 0.02) this.pos = alvo;
+    else { const k = 1 - Math.exp(-dt / 0.3); this.pos = this.pos.map((x, i) => x + (alvo[i] - x) * k); }
+    const d = this.pos.map((x, i) => cab.pos[i] - x), L = Math.hypot(...d) || 1;
+    this.eixos = { c: this.pos, ...eixosVoltadosPara(d.map((x) => x / L)) };
+  }
+  pintar(olho) { if (this.eixos && this.alfa > 0.02) this.p.pintar(olho, { ...this.eixos, alfa: this.alfa }); }
+}
+
 /** Onde um raio acerta um painel retangular: u (0 = esquerda → 1) e v (0 = topo → 1), t = distância. */
 export function pontoNoPainel(raio, { c, direita, cima, metros }) {
   const n = [direita[1] * cima[2] - direita[2] * cima[1], direita[2] * cima[0] - direita[0] * cima[2], direita[0] * cima[1] - direita[1] * cima[0]];

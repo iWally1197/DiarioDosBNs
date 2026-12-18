@@ -2,16 +2,47 @@
    Tudo acontece na bancada real do laboratório, pelas funções da `api`:
    • segurar A numa casa da tabela → átomo em transporte (o fantasma do próprio palco) → soltar A = colocarAtomo,
      como arrastar da tabela no computador; soltar sobre outro átomo abre a MESMA janela de ligação do laboratório;
-   • segurar A num átomo da bancada e mover → arraste com a ferramenta escolhida (iniciarArraste/moverArrastePara);
-   • apertar e soltar A num átomo (sem mover) = o mesmo clique do mouse: seleciona; clicar em dois átomos seguidos
-     abre a janela de ligação. Os painéis (ferramentas, propriedades, janela de ligação) ficam em plataforma.js. */
-import { byZ, cor } from '../quimica/dados.js?v=construcao-20261215-8';
-import { raioBola } from '../quimica/geometria.js?v=construcao-20261215-8';
-import { paraQuimica } from './matematica.js?v=construcao-20261215-8';
+   • segurar A num átomo da bancada → o átomo fica PRESO AO PONTO BRANCO: acompanha a direção da cabeça na mesma
+     distância em que foi pego (ou na distância fixa das configurações), com suavização, sem atravessar outros
+     átomos e sem sair da área de construção. Andar com o joystick leva o átomo junto. Soltar A = o átomo fica
+     onde está. B durante o movimento = tudo volta à posição anterior (sem duplicar, sem mexer nas ligações).
+     A ferramenta da barra decide o que vai junto: Ajustar átomo (padrão no VR) = só o átomo; Mover = a estrutura;
+     Girar = gira a estrutura com a cabeça (L1 troca);
+   • apertar e soltar A num átomo sem mexer a cabeça = o mesmo clique do mouse: seleciona; clicar em dois átomos
+     seguidos abre a janela de ligação. Os painéis (ferramentas, propriedades, janela de ligação) ficam em plataforma.js. */
+import { byZ, cor } from '../quimica/dados.js?v=construcao-20261218-1';
+import { raioBola } from '../quimica/geometria.js?v=construcao-20261218-1';
+import { paraQuimica } from './matematica.js?v=construcao-20261218-1';
 
 const lerp = (a, b, k) => a.map((x, i) => x + (b[i] - x) * k);
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+const sc = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
+/* um toque rápido (soltar antes deste tempo sem virar a cabeça) é clique, não arraste */
+export const CLIQUE_MS = 350, CLIQUE_ANGULO = 0.045; // ≈ 2,6°
+export const LIMITE_AREA = 24; // Å: o mesmo raio da área de construção do laboratório
+export const DIST_MIN = 0.35, DIST_MAX = 6; // m entre os olhos e o átomo preso à mira
+
+/** ponto preso à mira: na direção do raio, à distância `dist`, com o mesmo desvio que o átomo tinha ao ser pego */
+export function pontoNaMira(raio, dist, desvio = [0, 0, 0]) { return add(add(raio.origin, sc(raio.dir, dist)), desvio); }
+/** empurra q para fora dos átomos que não são vizinhos (evita atravessar) e para dentro da área de construção */
+export function afastar(q, r, outros, lim = LIMITE_AREA) {
+  let p = [...q];
+  for (let passo = 0; passo < 3; passo++) {
+    let mexeu = false;
+    for (const o of outros) {
+      const d = sub(p, o.p), L = Math.hypot(...d), min = (r + o.r) * 1.05;
+      if (L >= min) continue;
+      const n = L > 1e-6 ? sc(d, 1 / L) : [0, 1, 0];
+      p = add(o.p, sc(n, min)); mexeu = true;
+    }
+    if (!mexeu) break;
+  }
+  const h = Math.hypot(p[0], p[2]);
+  if (h > lim) { p[0] *= lim / h; p[2] *= lim / h; }
+  return p;
+}
 
 export class Interacao {
   /** ctx: { api, tabela, anunciar, banc: () => matriz da bancada } */
@@ -22,9 +53,10 @@ export class Interacao {
     const { S } = this.api;
     const usadas = new Set();
     if (est.desceu.has('B') && this.transporte) { this.cancelarTransporte('O átomo voltou para a tabela'); usadas.add('B'); }
+    if (est.desceu.has('B') && this.arraste) { this.cancelarArraste(); usadas.add('B'); }
     if (est.desceu.has('A') && !this.transporte && !this.arraste) {
       if (mira?.tipo === 'tabela' && mira.z) { this.comecarTransporte(mira.z, mira.t, mira.rapido, mira.fonte); usadas.add('A'); }
-      else if (mira?.tipo === 'atomo') { this.comecarArraste(mira.id); usadas.add('A'); }
+      else if (mira?.tipo === 'atomo') { this.comecarArraste(mira.id, raioQ); usadas.add('A'); }
       else if (mira?.tipo === 'ligacao') { this.api.clicar({ tipo: 'ligacao', id: mira.id }); usadas.add('A'); }
     }
     if (est.desceu.has('R1') && (mira?.tipo === 'atomo' || mira?.tipo === 'ligacao') && !this.transporte) { this.api.clicar({ tipo: mira.tipo, id: mira.id }); usadas.add('R1'); }
@@ -35,7 +67,7 @@ export class Interacao {
     }
     if (this.arraste) {
       if (est.segurando.has('A') && S.drag) this.passoArraste(dt, raioQ);
-      else this.soltarArraste();
+      else this.soltarArraste(raioQ);
     }
     S.hover = mira?.tipo === 'atomo' || mira?.tipo === 'ligacao' ? { tipo: mira.tipo, id: mira.id } : (this.transporte?.alvo ? { tipo: 'atomo', id: this.transporte.alvo } : null);
     return usadas;
@@ -51,11 +83,10 @@ export class Interacao {
     this.tabela.pego = z;
     this.api.cancelarPegar?.();
     const e = byZ(z);
-    this.anunciar(`${e.name} (${e.symbol})`, 'Leve até a bancada e solte A. Sobre outro átomo, abre a escolha da ligação. B cancela.', 3200);
+    this.anunciar(`${e.name} (${e.symbol})`, 'Leve até a bancada e solte A. Sobre outro átomo, abre a escolha da ligação. O joystick anda; B cancela.', 3200);
   }
   passoTransporte(dt, est, raioM, raioQ) {
     const T = this.transporte, { api } = this, { palco, S, Y0 } = api, banc = this.banc();
-    T.dist = Math.min(8, Math.max(0.4, T.dist + (est.mover?.[1] || 0) * 1.2 * dt)); // joystick: aproxima ou afasta
     const h = palco.escolherRaio(raioQ, 0.14);
     let alvo = null, p = null, valido = false;
     if (h?.tipo === 'atomo') { alvo = h.id; p = api.posicaoJunto(h.id, T.z); valido = true; }
@@ -83,38 +114,77 @@ export class Interacao {
   }
   cancelarTransporte(t) { this.transporte = null; this.tabela.pego = null; this.api.S.fantasma = null; if (t) this.anunciar(t); }
 
-  /* ---------- arrastar (ou clicar) um átomo da bancada ---------- */
-  comecarArraste(id) {
-    const { api } = this;
-    api.iniciarArraste(id, api.S.arrasto || 'estrutura');
+  /* ---------- pegar um átomo da bancada: preso à mira enquanto A estiver pressionado ---------- */
+  /** distância (m) em que o átomo fica da cabeça: 0 = onde ele estava ao ser pego */
+  distanciaFixa() { return +(this.ajustes?.distSegurar) || 0; }
+  comecarArraste(id, raioQ) {
+    const { api } = this, b = api.b, a = b.atomo(id);
+    if (!a) return;
+    // guarda tudo o que pode mudar, para o B devolver exatamente como estava
+    const comp = [...b.componenteDe(id)];
+    for (const x of [...api.S.sel]) if (b.atomo(x)) for (const y of b.componenteDe(x)) if (!comp.includes(y)) comp.push(y);
+    const grupos = new Set(comp.map((x) => b.atomo(x).grupo).filter((g) => g != null));
+    const foto = {
+      atomos: comp.map((x) => { const t = b.atomo(x); return { id: x, p: [...t.p], manual: t.manual }; }),
+      grupos: [...grupos].map((g) => { const G = b.grupos.get(g); return { id: g, o: [...G.o], R: G.R.map((l) => (Array.isArray(l) ? [...l] : l)) }; })
+    };
+    api.iniciarArraste(id, api.S.arrasto || 'atomo');
     const d = api.S.drag;
     if (!d) return;
-    this.arraste = { id, q: [...d.ultimo], yaw: null, pitch: null };
+    const escala = this.banc().escala;
+    // distância ao longo da mira e desvio do centro do átomo em relação ao ponto branco (sem salto ao pegar)
+    const ao = sub(a.p, raioQ.origin), distQ = Math.max(DIST_MIN / escala, dot(ao, raioQ.dir));
+    const desvio = sub(a.p, pontoNaMira(raioQ, distQ));
+    this.arraste = { id, q: [...d.ultimo], yaw: null, pitch: null, t0: performance.now(), dir0: [...raioQ.dir], virou: 0, distQ, desvio, foto, modo: d.modo };
+    this.api.S.hover = { tipo: 'atomo', id };
   }
   passoArraste(dt, raioQ) {
     const A = this.arraste, { api } = this, d = api.S.drag, cab = this.cab;
+    A.virou = Math.max(A.virou, Math.acos(Math.max(-1, Math.min(1, dot(raioQ.dir, A.dir0)))));
     if (d.modo === 'girar') {
       const yaw = Math.atan2(-cab.fwd[0], -cab.fwd[2]), pitch = Math.asin(Math.max(-1, Math.min(1, cab.fwd[1])));
       if (A.yaw != null && (Math.abs(yaw - A.yaw) + Math.abs(pitch - A.pitch)) > 1e-4) api.moverArraste(0, 0, -(yaw - A.yaw) / 0.012 * 1.6, -(pitch - A.pitch) / 0.012 * 1.6);
       A.yaw = yaw; A.pitch = pitch;
       return;
     }
-    // plano voltado para a cabeça que passa pelo ponto arrastado (igual ao mouse)
-    const n = api.palco.fwd, den = dot(raioQ.dir, n);
-    if (Math.abs(den) < 1e-4) return;
-    const t = dot(sub(d.ultimo, raioQ.origin), n) / den;
-    if (t <= 0) return;
-    const q = raioQ.origin.map((x, i) => x + raioQ.dir[i] * t);
-    if (Math.hypot(...sub(q, A.q)) < 0.15 && !d.moveu) return; // tremida da cabeça não vira arraste
-    A.q = lerp(A.q, q, 1 - Math.exp(-dt / 0.05));
-    api.moverArrastePara(A.q);
+    const escala = this.banc().escala, fixa = this.distanciaFixa();
+    if (fixa) A.distQ += (fixa / escala - A.distQ) * (1 - Math.exp(-dt / 0.25)); // vai para a distância escolhida com calma
+    A.distQ = Math.min(DIST_MAX / escala, Math.max(DIST_MIN / escala, A.distQ));
+    A.desvio = sc(A.desvio, Math.exp(-dt / 0.6)); // o centro do átomo vai para o ponto branco aos poucos
+    let q = pontoNaMira(raioQ, A.distQ, A.desvio);
+    if (d.modo === 'atomo') { // só o átomo se move: não entra nos outros átomos
+      const b = api.b, at = b.atomo(A.id), viz = new Set(b.vizinhos(A.id).map((x) => x.id));
+      const outros = [];
+      for (const o of b.atomos.values()) if (o.id !== A.id && !viz.has(o.id)) outros.push({ p: o.p, r: raioBola(o.z) });
+      q = afastar(q, raioBola(at.z), outros);
+    } else { const h = Math.hypot(q[0], q[2]); if (h > LIMITE_AREA) { q[0] *= LIMITE_AREA / h; q[2] *= LIMITE_AREA / h; } }
+    A.q = lerp(A.q, q, 1 - Math.exp(-dt / 0.07)); // suave: sem os trancos da cabeça
+    if (Math.hypot(...sub(A.q, d.ultimo)) > 1e-3) api.moverArrastePara(A.q);
   }
+  /** soltar A: o átomo fica onde está; um toque rápido sem virar a cabeça vale como clique (seleciona) */
   soltarArraste() {
     const A = this.arraste, { api } = this;
-    this.arraste = null;
     if (!A) return;
-    const moveu = !!api.S.drag?.moveu;
+    const rapido = performance.now() - A.t0 < CLIQUE_MS && A.virou < CLIQUE_ANGULO;
+    if (rapido || !api.S.drag?.moveu) { this.restaurar(A); this.arraste = null; api.clicar({ tipo: 'atomo', id: A.id }); return; }
+    this.arraste = null;
     api.fimArraste();
-    if (!moveu) api.clicar({ tipo: 'atomo', id: A.id }); // apertar e soltar sem mover = clique do mouse
+    this.anunciar('Átomo posicionado', 'Ele fica onde você soltou.', 1600);
+  }
+  /** B durante o movimento: tudo volta para onde estava, sem passo extra no Desfazer */
+  cancelarArraste() {
+    const A = this.arraste;
+    if (!A) return;
+    this.arraste = null;
+    this.restaurar(A);
+    this.anunciar('Movimento cancelado', 'O átomo voltou para a posição anterior.');
+  }
+  restaurar(A) {
+    const { api } = this, b = api.b;
+    for (const s of A.foto.atomos) { const t = b.atomo(s.id); if (t) { t.p = [...s.p]; t.manual = s.manual; } }
+    for (const g of A.foto.grupos) { const G = b.grupos.get(g.id); if (G) { G.o = [...g.o]; G.R = g.R; } }
+    if (api.S.drag) api.S.drag.moveu = false; // fimArraste sem movimento tira o passo do Desfazer e não mexe em nada
+    api.fimArraste();
+    api.S.geo?.acordar?.(); api.palco.kick();
   }
 }

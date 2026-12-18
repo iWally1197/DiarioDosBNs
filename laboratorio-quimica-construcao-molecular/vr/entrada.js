@@ -11,9 +11,9 @@ export const ACOES = ['A', 'B', 'C', 'D', 'L1', 'R1', '@'];
 export const DIRECOES = ['frente', 'tras', 'esquerda', 'direita'];
 export const NOMES = { A: 'A', B: 'B', C: 'C', D: 'D', L1: 'L1', R1: 'R1', '@': '@', frente: 'joystick para a frente', tras: 'joystick para trás', esquerda: 'joystick para a esquerda', direita: 'joystick para a direita' };
 export const FUNCOES = {
-  A: 'segurar: pegar e levar o que está na mira; soltar: colocar', B: 'cancelar, voltar, fechar painéis', C: 'abrir e fechar a tabela periódica', D: 'abrir e fechar o menu do laboratório',
+  A: 'segurar: pegar o átomo (ou elemento) na mira e levá-lo com a cabeça; soltar: ele fica onde está; toque rápido: selecionar', B: 'cancelar, voltar, fechar painéis', C: 'abrir e fechar a tabela periódica', D: 'abrir e fechar o menu do laboratório',
   L1: 'trocar a ferramenta de manipulação', R1: 'confirmar', '@': 'trocar o modo de andar (contínuo, teleporte, parado)',
-  frente: 'andar para a frente', tras: 'andar para trás', esquerda: 'passo lateral para a esquerda', direita: 'passo lateral para a direita'
+  frente: 'botão 360°: andar para a frente', tras: 'botão 360°: andar para trás', esquerda: 'botão 360°: passo lateral para a esquerda', direita: 'botão 360°: passo lateral para a direita'
 };
 export const MAPA_PADRAO = Object.freeze({
   A: ['gp:b0', 'tk:Enter', 'tk:Space', 'toque', 'xr:select'],
@@ -68,6 +68,29 @@ export class Mapeador {
   }
 }
 
+/* Alguns controles têm eixos que ficam parados longe do zero (gatilhos analógicos em −1, eixos que o Android
+   inventa). Lidos como joystick, eles "seguram" uma direção para sempre: o aluno anda sozinho, ou o empurrão
+   para o lado oposto se anula e o boneco não anda. Um eixo que aparece já perto do fim do curso é ignorado até
+   passar pelo centro uma vez (aí ele é um joystick de verdade que estava empurrado na hora da conexão). */
+export class EixosParados {
+  constructor() { this.fora = new Map(); }
+  /** devolve cópias dos controles com os eixos parados zerados */
+  filtrar(gamepads) {
+    const out = [];
+    for (const g of gamepads || []) {
+      if (!g || g.connected === false || !g.axes) { out.push(g); continue; }
+      const k = `${g.index ?? '?'}|${g.id}`;
+      if (!this.fora.has(k)) this.fora.set(k, new Set([...g.axes].map((a, i) => (Math.abs(a) > 0.9 ? i : -1)).filter((i) => i >= 0)));
+      const f = this.fora.get(k);
+      if (!f.size) { out.push(g); continue; }
+      for (const i of [...f]) if (Math.abs(g.axes[i]) < 0.2) f.delete(i);
+      out.push({ id: g.id, index: g.index, connected: g.connected, mapping: g.mapping, buttons: g.buttons, axes: [...g.axes].map((a, i) => (f.has(i) ? 0 : a)) });
+    }
+    return out;
+  }
+  ignorados(g) { return g ? [...(this.fora.get(`${g.index ?? '?'}|${g.id}`) || [])] : []; }
+}
+
 export class Entrada {
   constructor({ store = globalThis.localStorage, gamepads = () => [...(globalThis.navigator?.getGamepads?.() || [])] } = {}) {
     this.store = store; this.gamepads = gamepads;
@@ -78,6 +101,7 @@ export class Entrada {
     this.m = new Mapeador(this.carregar('*'));
     this.captura = null;
     this.ultimoFisico = new Map();
+    this.eixos = new EixosParados();
     this.idControleAtual();
   }
   get mapa() { return this.m.mapa; }
@@ -130,7 +154,7 @@ export class Entrada {
   /** Lê tudo uma vez por quadro. `extrasGamepads`: controles do WebXR. */
   atualizar(extrasGamepads = []) {
     this.idControleAtual();
-    const fisico = lerFisico([...this.gamepads(), ...extrasGamepads], this.teclas, new Set([...this.extras, ...this.recentes]));
+    const fisico = lerFisico([...this.eixos.filtrar(this.gamepads()), ...extrasGamepads], this.teclas, new Set([...this.extras, ...this.recentes]));
     this.recentes.clear();
     this.ultimoFisico = fisico;
     if (this.captura) this.verificarCaptura(fisico);

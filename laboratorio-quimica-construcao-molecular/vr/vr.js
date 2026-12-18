@@ -4,18 +4,19 @@
    montada em laboratorio.js. O espaço é o do laboratório do computador — o fundo escuro e a grade da bancada,
    em escala gigante — e a interface (barra, doca de painéis, ferramentas, janela de ligação) é a do laboratório,
    espelhada em painéis 3D em volta do aluno (plataforma.js). Controle: BNS VR Controller (entrada.js). */
-import { SessaoVR, AJUSTES_PADRAO } from './sessao.js?v=construcao-20261215-8';
-import { Cabeca } from './cabeca.js?v=construcao-20261215-8';
-import { CenaVR } from './cena.js?v=construcao-20261215-8';
-import { matrizBancada, paraQuimica, raioParaQuimica, intersecaoPlanoY, mul4, q } from './matematica.js?v=construcao-20261215-8';
-import { Entrada } from './entrada.js?v=construcao-20261215-8';
-import { calibrar, resumoMapa } from './calibracao.js?v=construcao-20261215-8';
-import { Locomocao, NOMES_MODOS, MODOS } from './locomocao.js?v=construcao-20261215-8';
-import { Aviso, liberarRecursosVR, definirNitidez } from './painel.js?v=construcao-20261215-8';
-import { Plataforma } from './plataforma.js?v=construcao-20261215-8';
-import { Interacao } from './interacao.js?v=construcao-20261215-8';
-import { RotulosVR } from './rotulos.js?v=construcao-20261215-8';
-import { QualidadeVR } from './conforto.js?v=construcao-20261215-8';
+import { SessaoVR, AJUSTES_PADRAO } from './sessao.js?v=construcao-20261218-1';
+import { Cabeca } from './cabeca.js?v=construcao-20261218-1';
+import { CenaVR } from './cena.js?v=construcao-20261218-1';
+import { matrizBancada, paraQuimica, raioParaQuimica, intersecaoPlanoY, mul4, q } from './matematica.js?v=construcao-20261218-1';
+import { Entrada } from './entrada.js?v=construcao-20261218-1';
+import { calibrar, resumoMapa } from './calibracao.js?v=construcao-20261218-1';
+import { testarControle } from './teste-controle.js?v=construcao-20261218-1';
+import { Locomocao, NOMES_MODOS, MODOS } from './locomocao.js?v=construcao-20261218-1';
+import { Aviso, Dicas, liberarRecursosVR, definirNitidez } from './painel.js?v=construcao-20261218-1';
+import { Plataforma } from './plataforma.js?v=construcao-20261218-1';
+import { Interacao } from './interacao.js?v=construcao-20261218-1';
+import { RotulosVR } from './rotulos.js?v=construcao-20261218-1';
+import { QualidadeVR } from './conforto.js?v=construcao-20261218-1';
 
 const CHAVE_AJUSTES = 'diario-bns-vr-ajustes';
 const TAMANHO_PADRAO = 0.4; // metros por ångström: a água fica com ~60 cm (escala gigante, como no computador)
@@ -39,6 +40,8 @@ export function lerAjustes(store = globalThis.localStorage) {
   a.vinheta = a.vinheta !== false;
   a.luz = lim(a.luz, 0.6, 1.6, 1);
   a.reduzir = !!a.reduzir;
+  a.dicas = a.dicas !== false;
+  a.distSegurar = Number.isFinite(+a.distSegurar) && +a.distSegurar > 0 ? Math.min(3, Math.max(0.5, +a.distSegurar)) : 0; // 0 = onde o átomo estava
   return a;
 }
 function salvarAjustes(a) { try { localStorage.setItem(CHAVE_AJUSTES, JSON.stringify(a)); } catch {} }
@@ -52,8 +55,8 @@ function htmlPreparacao(a, xr) {
     <ul class="cmvr-checagem">
       <li data-item="xr" class="${xr ? 'is-ok' : 'is-aviso'}"><b>Óculos pelo navegador (WebXR)</b><span>${xr ? 'Disponível. O navegador ajusta a imagem às lentes.' : 'Não disponível aqui. O site faz a imagem dos dois olhos com os sensores do celular.'}</span></li>
       <li data-item="sensores" class="${sens ? 'is-ok' : 'is-aviso'}"><b>Sensores de movimento</b><span>${sens ? 'Encontrados. Serão ligados ao entrar.' : 'Não encontrados. Olhe em volta arrastando o dedo ou o mouse.'}</span></li>
-      <li data-item="controle" class="is-aviso"><b>Controle Bluetooth</b><span>Nenhum detectado ainda. Ligue o controle no modo jogo e pressione qualquer botão. Sem controle, o botão do VR Box (toque na tela) faz o papel do A.</span>
-        <div class="cmvr-controle-linha"><button type="button" class="cmvr-bt" data-acao="calibrar">Calibrar o controle</button><small data-resumo></small></div></li>
+      <li data-item="controle" class="is-aviso"><b>Configurar controle VR</b><span>Nenhum detectado ainda. Ligue o controle no modo jogo e pressione qualquer botão. Sem controle, o botão do VR Box (toque na tela) faz o papel do A.</span>
+        <div class="cmvr-controle-linha"><button type="button" class="cmvr-bt" data-acao="testar">Testar o controle</button><button type="button" class="cmvr-bt" data-acao="calibrar">Calibrar os botões</button><small data-resumo></small></div></li>
       <li data-item="tela" class="is-aviso"><b>Tela</b><span>Gire o celular na horizontal antes de encaixar no VR Box.</span></li>
     </ul>
     <details class="cmvr-ajustes">
@@ -67,6 +70,8 @@ function htmlPreparacao(a, xr) {
         <label>Modo de andar<select data-ajuste="andar">${MODOS.map((m) => `<option value="${m}"${a.andar === m ? ' selected' : ''}>${NOMES_MODOS[m]}</option>`).join('')}</select></label>
         <label>Velocidade ao andar <output data-saida="velocidade">${a.velocidade.toFixed(1).replace('.', ',')} m/s</output><input type="range" data-ajuste="velocidade" min="5" max="20" step="1" value="${Math.round(a.velocidade * 10)}"></label>
         <label class="cmvr-linha"><input type="checkbox" data-ajuste="vinheta"${a.vinheta ? ' checked' : ''}> Escurecer as bordas ao andar (conforto)</label>
+        <label>Distância do átomo segurado<select data-ajuste="distSegurar">${[0, 0.75, 1, 1.5, 2, 3].map((d) => `<option value="${d}"${a.distSegurar === d ? ' selected' : ''}>${d ? `${String(d).replace('.', ',')} m` : 'Onde ele estava'}</option>`).join('')}</select></label>
+        <label class="cmvr-linha"><input type="checkbox" data-ajuste="dicas"${a.dicas ? ' checked' : ''}> Mostrar as dicas dos botões no óculos</label>
         <label>Tamanho das moléculas <output data-saida="tamanho">${Math.round(a.tamanho * 100)} cm por Å</output><input type="range" data-ajuste="tamanho" min="15" max="80" step="5" value="${Math.round(a.tamanho * 100)}"></label>
       </div>
       <p class="cmvr-dica">Os ajustes das lentes valem para o estéreo do site; no WebXR o navegador usa os dele. Eles ficam guardados neste aparelho.</p>
@@ -103,8 +108,10 @@ function preparar(ajustes, xr) {
       const li = item('controle');
       resumo.textContent = resumoMapa(new Entrada());
       if (!gp) return;
+      const novo = li.className !== 'is-ok';
       li.className = 'is-ok';
-      li.querySelector('span').textContent = `Detectado: ${gp.id.slice(0, 80)}. Se algum botão não fizer o esperado, calibre.`;
+      li.querySelector('span').textContent = `Controle VR Box conectado: ${gp.id.slice(0, 80)}. Teste os botões antes de entrar; se algum não fizer o esperado, calibre.`;
+      if (novo) li.querySelector('span').setAttribute('role', 'status');
     };
     const vigia = setInterval(controle, 1000); // alguns aparelhos só mostram o controle depois de um botão
     tela(); controle();
@@ -123,6 +130,8 @@ function preparar(ajustes, xr) {
       else if (k === 'andar') ajustes.andar = v;
       else if (k === 'velocidade') ajustes.velocidade = v / 10;
       else if (k === 'vinheta') ajustes.vinheta = v;
+      else if (k === 'dicas') ajustes.dicas = v;
+      else if (k === 'distSegurar') ajustes.distSegurar = +v;
       const out = caixa.querySelector(`[data-saida="${k}"]`);
       if (out) out.textContent = k === 'ipd' ? `${v} mm` : k === 'fov' ? `${v}°` : k === 'tamanho' ? `${v} cm por Å` : k === 'velocidade' ? `${(v / 10).toFixed(1).replace('.', ',')} m/s` : `${v}`;
       salvarAjustes(ajustes);
@@ -130,12 +139,13 @@ function preparar(ajustes, xr) {
     caixa.addEventListener('click', async (e) => {
       const a = e.target.closest('[data-acao]')?.dataset.acao;
       if (!a) return;
-      if (a === 'calibrar') {
+      if (a === 'calibrar' || a === 'testar') {
         caixa.hidden = true;
-        await calibrar(new Entrada());
+        if (a === 'testar') await testarControle(new Entrada());
+        else await calibrar(new Entrada());
         caixa.hidden = false;
         controle();
-        caixa.querySelector('[data-acao="calibrar"]').focus({ preventScroll: true });
+        caixa.querySelector(`[data-acao="${a}"]`).focus({ preventScroll: true });
         return;
       }
       if (a !== 'voltar') Cabeca.pedirPermissao(); // ainda dentro do toque
@@ -228,6 +238,7 @@ export async function iniciarVR(api, { aoSair } = {}) {
   const ajustarLimite = () => { loc.limite = { centro: [banc.centro[0], 0, banc.centro[2]], raio: 24 * banc.escala + 2.5 }; };
   ajustarLimite();
   let aviso3d = new Aviso(palco.E);
+  let dicas = new Dicas(palco.E);
   let rotulos = new RotulosVR(palco.E);
   const reduzido = () => ajustes.reduzir || matchMedia('(prefers-reduced-motion: reduce)').matches;
   definirNitidez(qualidade.params);
@@ -237,6 +248,7 @@ export async function iniciarVR(api, { aoSair } = {}) {
     salvarAjustes(ajustes);
     if (k === 'andar') { loc.modo = ajustes.andar; anunciar(NOMES_MODOS[ajustes.andar]); }
     if (k === 'velocidade') loc.velocidade = ajustes.velocidade;
+    if (k === 'dicas') anunciar(ajustes.dicas ? 'Dicas dos botões ligadas' : 'Dicas dos botões desligadas', 'Menu D → Configurações muda de novo.');
     Object.assign(sessao.ajustes, { sentado: ajustes.sentado, lente: ajustes.lente, k1: ajustes.k1, k2: ajustes.k2, ipd: ajustes.ipd });
   };
   const anunciar = (titulo, texto = '', ms = 2600) => { aviso3d.mostrar(titulo, texto, ms); vr.ultimoAviso = `${titulo} ${texto}`.trim(); };
@@ -261,11 +273,12 @@ export async function iniciarVR(api, { aoSair } = {}) {
   const ctxPlat = { api, anunciar: (...a) => anunciar(...a), sair: () => sair(), recentrar: () => recentrar(), banc: () => banc, camera,
     entrada, ajustes, aplicarAjuste, qualidade, modo: () => vr.modo, alvo: () => vr.alvo, pego: () => inter.transporte?.z || null };
   let plat = new Plataforma(palco.E, ctxPlat);
-  const inter = new Interacao({ api, tabela: plat.tabela, anunciar: (...a) => anunciar(...a), banc: () => banc });
+  const inter = new Interacao({ api, tabela: plat.tabela, anunciar: (...a) => anunciar(...a), banc: () => banc, ajustes });
   const vr = { sessao, cabeca, cena, ajustes, entrada, loc, inter, rotulos, qualidade, nivel: qualidade.nivel, alvo: null, dist: 2, raio: null, tel: null, fade: null, movendo: 0, ultimaAcao: null, esperarSoltar: false };
   Object.defineProperty(vr, 'plat', { get: () => plat });
   Object.defineProperty(vr, 'tabela', { get: () => plat.tabela });
   Object.defineProperty(vr, 'banc', { get: () => banc });
+  Object.defineProperty(vr, 'dicas', { get: () => dicas });
   globalThis.__cmvr = vr; // acesso para testes automatizados
 
   // o laço do laboratório para; o VR desenha a bancada a cada quadro
@@ -285,7 +298,12 @@ export async function iniciarVR(api, { aoSair } = {}) {
   });
   if (toastEl) obsToast.observe(toastEl, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['class'] });
 
-  const FERRAMENTAS = ['estrutura', 'atomo', 'girar'];
+  /* no VR, A pega o PRÓPRIO átomo (ferramenta Ajustar átomo); L1 troca para Mover a estrutura e Girar.
+     A ferramenta do computador volta como estava ao sair. */
+  const FERRAMENTAS = ['atomo', 'estrutura', 'girar'];
+  const ferramentaPadrao = S.arrasto || 'estrutura';
+  const usarFerramenta = (f) => { const bt = document.querySelector(`#cm-ferramentas [data-arrasto="${f}"]`); if (bt) bt.click(); else S.arrasto = f; return bt; };
+  usarFerramenta('atomo');
   /* botões do controle que não são de pegar/mover átomos (esses ficam em interacao.js) */
   const acoes = (est, usadas) => {
     for (const a of est.desceu) vr.ultimaAcao = a;
@@ -293,9 +311,9 @@ export async function iniciarVR(api, { aoSair } = {}) {
     if (livre('A') && vr.alvo?.tipo === 'painel') { plat.clicar(vr.alvo); usadas.add('A'); }
     if (livre('@')) { const m = loc.alternarModo(); ajustes.andar = m; salvarAjustes(ajustes); anunciar(NOMES_MODOS[m], m === 'continuo' ? 'Joystick: frente, trás e passos laterais.' : m === 'teleporte' ? 'Olhe para a grade e pressione A.' : 'Você fica no lugar. Pressione @ para andar de novo.'); }
     if (livre('L1')) { // a mesma barra de ferramentas do laboratório
-      const novo = FERRAMENTAS[(FERRAMENTAS.indexOf(S.arrasto || 'estrutura') + 1) % FERRAMENTAS.length];
-      const bt = document.querySelector(`#cm-ferramentas [data-arrasto="${novo}"]`);
-      if (bt) bt.click(); else S.arrasto = novo;
+      if (inter.arraste) inter.soltarArraste(); // não troca a ferramenta no meio de um movimento
+      const novo = FERRAMENTAS[(FERRAMENTAS.indexOf(S.arrasto || 'atomo') + 1) % FERRAMENTAS.length];
+      const bt = usarFerramenta(novo);
       anunciar(bt?.getAttribute('aria-label') || novo, 'Segure A sobre um átomo da bancada para usar. L1 troca a ferramenta.');
     }
     if (livre('R1') && plat.confirmar()) usadas.add('R1');
@@ -315,7 +333,7 @@ export async function iniciarVR(api, { aoSair } = {}) {
 
   const atualizar = (quadro) => {
     if (cena.E !== palco.E) { // contexto recriado: refaz os recursos no motor novo
-      cena = new CenaVR(palco.E); vr.cena = cena; aviso3d = new Aviso(palco.E); rotulos.recriar(palco.E);
+      cena = new CenaVR(palco.E); vr.cena = cena; aviso3d = new Aviso(palco.E); dicas = new Dicas(palco.E); rotulos.recriar(palco.E);
       const antiga = plat;
       plat = new Plataforma(palco.E, ctxPlat);
       Object.assign(plat, { oculto: antiga.oculto, menu: antiga.menu, menuD: Object.assign(plat.menuD, { aberto: antiga.menuD.aberto, calib: antiga.menuD.calib }) });
@@ -343,7 +361,21 @@ export async function iniciarVR(api, { aoSair } = {}) {
     plat.atualizar(dt, corpo, olhoCorpo);
     // joystick sobre um painel com rolagem rola o painel; levando um átomo, aproxima/afasta o átomo; senão, anda
     const rolando = !inter.transporte && vr.alvo?.tipo === 'painel' && Math.abs(est.mover[1]) > 0.2 && plat.rolar(vr.alvo, -est.mover[1] * 900 * dt);
-    vr.movendo = loc.passo(dt, inter.transporte || rolando || bloqueado ? [0, 0] : est.mover, cab);
+    // o joystick (botão 360°) anda sempre, também levando um átomo: o átomo preso à mira vai junto
+    const mover = rolando || bloqueado ? [0, 0] : est.mover;
+    vr.movendo = loc.passo(dt, mover, cab);
+    if (loc.modo === 'parado' && Math.hypot(...mover) > 0.5 && performance.now() - (vr.avisoParado || 0) > 6000) {
+      vr.avisoParado = performance.now();
+      anunciar('Modo parado', 'Pressione @ para voltar a andar com o joystick.');
+    }
+    // controle conectado ou desconectado durante a experiência (alguns celulares não mandam os eventos)
+    const gp = entrada.idControleAtual(), temControle = gp ? gp.id : null;
+    if (vr.controle === undefined) vr.controle = temControle; // o primeiro quadro só registra (a boas-vindas já diz)
+    else if (temControle !== vr.controle) {
+      if (temControle) anunciar('Controle VR Box conectado', 'A pega e solta, 360° anda, D abre o menu.', 3000);
+      else if (vr.controle) { anunciar('Controle desconectado', 'Ligue de novo e aperte um botão. O botão do VR Box (toque) continua valendo como A.', 5000); if (inter.arraste) inter.cancelarArraste(); }
+      vr.controle = temControle;
+    }
     const st = palco.estado(dt);
     palco.quadroExterno(st, dt, { pos: paraQuimica(banc.Minv, cab.pos), fwd: cab.fwd, up: cab.up, larguraLinha: 0.0016 / banc.escala, lod: qualidade.params.lod });
     // mira: o centro da visão (ou o controle do Quest). Painéis por cima; depois átomos; por fim a grade (teleporte)
@@ -363,6 +395,15 @@ export async function iniciarVR(api, { aoSair } = {}) {
     plat.atualizarTutorial(bloqueado ? [] : est.desceu);
     vr.escuro = passoFade(dt);
     aviso3d.atualizar(dt, cab);
+    dicas.atualizar(dt, cab, ajustes.dicas && !plat.menuD.calibrando ? textoDicas() : null);
+  };
+  /* faixa discreta com os comandos que valem agora (menu D → Configurações → Dicas dos botões) */
+  const textoDicas = () => {
+    if (inter.arraste) return 'Mexa a cabeça para posicionar · solte A para deixar · B cancela · 360° anda';
+    if (inter.transporte) return 'Solte A para colocar · sobre outro átomo: ligação · B cancela · 360° anda';
+    if (vr.alvo?.tipo === 'atomo') return 'Segure A: pegar e mover · toque A: selecionar · R1: opções · L1: ferramenta';
+    if (vr.alvo?.tipo === 'painel' || vr.alvo?.tipo === 'tabela') return 'A escolhe · segure A num elemento para levar · B volta';
+    return 'A pega/solta · B cancela · C tabela · D menu · 360° anda · @ modo de andar';
   };
   /* os rótulos do laboratório (símbolos, cargas, ângulos, δ) sobre a bancada */
   let rotCache = { q: -1, itens: [] };
@@ -390,6 +431,7 @@ export async function iniciarVR(api, { aoSair } = {}) {
     rotulos.pintar(olho, itensRotulos(), cab);
     plat.pintar(olho);
     aviso3d.pintar(olho);
+    dicas.pintar(olho);
     const temAlvo = !!(vr.alvo && !(vr.alvo.tipo === 'painel' && !vr.alvo.regiao) && !(vr.alvo.tipo === 'tabela' && !vr.alvo.z)) || !!vr.tel;
     cena.desenharMira(olho, { cabeca: cab, raio: vr.raio, dist: vr.dist, alvo: temAlvo, segurando: !!(inter.transporte || inter.arraste) });
     cena.desenharVeu(olho, cab, { forca: ajustes.vinheta && !reduzido() ? vr.movendo : 0, cheio: vr.escuro || 0 });
@@ -414,8 +456,10 @@ export async function iniciarVR(api, { aoSair } = {}) {
     marcador.replaceWith(palco.canvas);
     tela.remove();
     html.classList.remove('cm-vr-ativo', 'cm-vr-xr');
+    if (inter.arraste) inter.cancelarArraste();
     S.hover = null; S.fantasma = null;
     if (S.drag) api.fimArraste();
+    usarFerramenta(ferramentaPadrao);
     palco.externo = null;
     palco.q = qLab;
     palco.ajustar();
@@ -459,6 +503,6 @@ export async function iniciarVR(api, { aoSair } = {}) {
     if (fonte === 'arrastar') avisar('Sem sensores de movimento: olhe em volta arrastando o dedo ou o mouse.', 7000);
   }
   const g = entrada.idControleAtual();
-  anunciar('Bem-vindo ao laboratório VR', g ? 'Controle conectado. D abre o menu, com o tutorial e as configurações.' : 'Olhe em volta. O ponto branco mostra o que está na mira.', 4000);
+  anunciar('Bem-vindo ao laboratório VR', g ? 'Controle VR Box conectado. Segure A num átomo para pegá-lo; o 360° anda; D abre o menu.' : 'Olhe em volta. O ponto branco mostra o que está na mira.', 4000);
   return fim;
 }

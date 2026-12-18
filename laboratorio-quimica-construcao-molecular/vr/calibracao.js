@@ -2,7 +2,7 @@
    Cada controle de VR Box manda códigos diferentes. O aluno pressiona, um por vez, o botão que quer usar para
    cada ação; a tela mostra o que foi reconhecido. Dá para pular (a ação fica com o padrão), refazer e voltar.
    No fim, o mapa é salvo para aquele modelo de controle. */
-import { ACOES, DIRECOES, NOMES, FUNCOES, descrever, MAPA_PADRAO } from './entrada.js?v=construcao-20261215-8';
+import { ACOES, DIRECOES, NOMES, FUNCOES, descrever, MAPA_PADRAO } from './entrada.js?v=construcao-20261218-1';
 
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const PASSOS = [...ACOES, ...DIRECOES];
@@ -22,7 +22,7 @@ export function calibrar(entrada) {
 
     // teclas de um controle no modo teclado também valem: durante a espera, nada vai para a página
     const segurarTeclas = (e) => {
-      if (fim || i >= PASSOS.length) { if (e.key === 'Escape') { e.preventDefault(); fechar(false); } return; }
+      if (fim || i >= PASSOS.length) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fechar(false); } return; }
       if (e.key === 'Tab') return;
       e.preventDefault(); e.stopPropagation();
     };

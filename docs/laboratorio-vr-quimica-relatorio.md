@@ -290,3 +290,24 @@ No estéreo do site com correção de lente, o segundo olho desenhado limpava a 
 | **Depois da correção** (3 níveis) | 0% | **0%** |
 
 A correção é `gl.depthMask(true)` antes do `clear` de cada olho (uma linha em `vr/sessao.js`). O WebXR e o estéreo sem lente já limpavam corretamente. Pela ordem do código, o olho afetado era o desenhado em segundo, a metade direita da tela. Vale confirmar no aparelho que a piscada sumiu também no olho em que foi vista.
+
+## 12. Controle VR Box: A pega o átomo, 360° anda, testar o controle (18/12/2026, versão `construcao-20261218-1`)
+
+Pedido do proprietário: compatibilidade completa com o controle Bluetooth do VR Box, com o ponto branco como mira e o A como "pegar e soltar". O proprietário escolheu manter o mapeamento publicado (B cancela, C tabela, D menu, @ modo de andar, L1/R1 = Pular/Shoot), corrigir o A, fazer o 360° andar sempre e mover só o átomo segurado.
+
+| Comportamento | Como ficou |
+|---|---|
+| Segurar A num átomo | Pega na hora (ferramenta Ajustar átomo no VR). O átomo fica preso ao ponto branco, na distância em que foi pego ou na fixa (Configurações), com suavização de 70 ms e sem salto ao pegar |
+| Mexer a cabeça / andar | O átomo acompanha a direção da cabeça; o 360° anda e leva o átomo junto. Não atravessa átomos não ligados; não sai da área de 24 Å; não desce abaixo da grade |
+| Átomo ligado | Só ele se move; com um vizinho, gira em volta dele mantendo o comprimento da ligação |
+| Soltar A | Fica exatamente onde foi solto (verificado 1,5 s depois); as regras de geometria do laboratório continuam valendo |
+| Toque rápido em A | Clique do laboratório (seleciona; dois átomos seguidos abrem a janela de ligação) |
+| B durante o movimento | Tudo volta à posição anterior; nenhum passo no Desfazer; ligações intactas |
+| A sem alvo | Nada acontece |
+| 360° | Anda nos modos Contínuo e Teleporte; Parado avisa "pressione @" |
+| Eixos parados em ±1 | Ignorados até passarem pelo centro (não seguram mais uma direção) |
+| Conexão | "Controle VR Box conectado" / "Controle desconectado" dentro do óculos |
+| Dicas | Faixa discreta abaixo da visão, conforme o que está na mira; desligável |
+| Testar o controle | Desenho do controle com os botões acendendo, modelo, botões e eixos, botões inexistentes, teste do A (pressionado/segurando/soltou, contagem 1:1), calibrar e restaurar |
+
+Verificação: `npm run test:vr` 28/28 e `npm run test:vr-navegador` 287/287, com o novo roteiro `navegador/6-botao-a.mjs` (54 verificações, incluindo o teste principal do pedido com carbono, oxigênio e hidrogênio). Não feito: os "4 modos de interação" (o papel dos botões ficou o publicado). Pendente: teste no celular com o VR Box real — em especial, conferir na tela "Testar o controle" quais eixos o 360° usa e se algum eixo aparece como "parado, ignorado".

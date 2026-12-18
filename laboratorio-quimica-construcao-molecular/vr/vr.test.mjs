@@ -364,3 +364,74 @@ test('tutorial: cada passo avança quando o aluno faz o que ele pede', () => {
   assert.equal(t.ativo, false); assert.equal(t.concluido, true);
   assert.equal(PASSOS_TUTORIAL.length, 9);
 });
+
+/* ---------- controle VR Box (18/12/2026): botão 360° anda, eixos parados, A pega o átomo ---------- */
+import { EixosParados } from './entrada.js';
+import { pontoNaMira, afastar, LIMITE_AREA } from './interacao.js';
+import { TesteBotaoA, PECAS } from './teste-controle.js';
+import { DISTANCIAS } from './conforto.js';
+
+test('botão 360°: o joystick anda também no modo teleporte; só o modo parado fica no lugar', () => {
+  const cab = { fwd: [0, 0, -1] };
+  for (const modo of ['continuo', 'teleporte']) {
+    const c = { pos: [0, 0, 0], rumo: 0 }, L = new Locomocao(c, { velocidade: 1, modo, limite: { centro: [0, 0, 0], raio: 50 } });
+    for (let i = 0; i < 60; i++) L.passo(1 / 60, [0, 1], cab);
+    assert.ok(c.pos[2] < -0.5, `${modo}: andou para a frente (${c.pos[2]})`);
+  }
+  const c = { pos: [0, 0, 0], rumo: 0 }, L = new Locomocao(c, { modo: 'parado' });
+  for (let i = 0; i < 60; i++) L.passo(1 / 60, [0, 1], cab);
+  assert.deepEqual(c.pos, [0, 0, 0]);
+});
+
+test('eixo parado longe do zero (gatilho em −1) não segura uma direção; volta a valer depois de passar pelo centro', () => {
+  const ep = new EixosParados();
+  const g = (axes) => ({ id: 'VR BOX', index: 0, connected: true, buttons: [], axes });
+  assert.deepEqual(ep.filtrar([g([0, 0, -1, -1])])[0].axes, [0, 0, 0, 0], 'eixos 2 e 3 parados em −1 são ignorados');
+  assert.deepEqual(ep.filtrar([g([0.8, -0.9, -1, -1])])[0].axes, [0.8, -0.9, 0, 0], 'o joystick de verdade (0 e 1) passa');
+  assert.deepEqual(ep.ignorados({ id: 'VR BOX', index: 0 }), [2, 3]);
+  ep.filtrar([g([0, 0, 0.05, -1])]); // o eixo 2 passou pelo centro: era um joystick
+  assert.deepEqual(ep.filtrar([g([0, 0, -0.95, -1])])[0].axes, [0, 0, -0.95, 0]);
+  // na Entrada: com o eixo 2 parado em −1, empurrar o joystick para a direita anda para a direita
+  const mem = new Map(), store = { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v) };
+  let axes = [0, 0, -1, -1];
+  const e = new Entrada({ store, gamepads: () => [g(axes)] });
+  assert.deepEqual(e.atualizar().mover, [0, 0], 'parado: não anda sozinho');
+  axes = [1, 0, -1, -1];
+  assert.deepEqual(e.atualizar().mover, [1, 0], 'joystick para a direita anda para a direita');
+});
+
+test('A pega o átomo: o ponto fica na direção da mira, na distância em que foi pego', () => {
+  const raio = { origin: [0, 4, 10], dir: [0, 0, -1] };
+  perto(pontoNaMira(raio, 5), [0, 4, 5]);
+  perto(pontoNaMira({ origin: [0, 4, 10], dir: [Math.SQRT1_2, 0, -Math.SQRT1_2] }, 2), [Math.SQRT2, 4, 10 - Math.SQRT2], 1e-9, 'girou a cabeça 45°: o átomo vai junto');
+  perto(pontoNaMira(raio, 5, [0.1, 0, 0]), [0.1, 4, 5], 1e-9, 'sem salto ao pegar: mantém o desvio do ponto branco');
+});
+
+test('átomo segurado não atravessa outro átomo nem sai da área de construção', () => {
+  const p = afastar([0.1, 1, 0], 0.4, [{ p: [0, 1, 0], r: 0.4 }]);
+  assert.ok(Math.hypot(p[0], p[1] - 1, p[2]) >= 0.8 * 1.05 - 1e-9, 'empurrado para fora do outro átomo');
+  const q = afastar([40, 1, 0], 0.4, []);
+  assert.ok(Math.abs(Math.hypot(q[0], q[2]) - LIMITE_AREA) < 1e-9 && q[1] === 1, 'preso na borda da área (24 Å)');
+  perto(afastar([3, 1, 2], 0.4, [{ p: [0, 1, 0], r: 0.4 }]), [3, 1, 2], 1e-12, 'longe de tudo: não mexe');
+});
+
+test('teste do botão A: pressionado → segurando → soltou, cada pressionamento uma vez', () => {
+  const T = new TesteBotaoA(), S = (d, s, u) => ({ desceu: new Set(d), segurando: new Set(s), subiu: new Set(u) });
+  T.passo(S(['A'], ['A'], []), 0); assert.equal(T.estado, 'pressionado');
+  T.passo(S([], ['A'], []), 16); T.passo(S([], ['A'], []), 600); assert.equal(T.estado, 'segurando'); assert.equal(T.duracao, 600);
+  T.passo(S([], [], ['A']), 800); assert.equal(T.estado, 'soltou');
+  assert.equal(T.pressoes, 1); assert.equal(T.solturas, 1); assert.equal(T.ultimo, 800); assert.ok(T.ok);
+  T.passo(S([], [], []), 2000); assert.equal(T.estado, 'solto');
+  assert.deepEqual(PECAS.find((p) => p.id === 'j360').acoes, ['frente', 'tras', 'esquerda', 'direita']);
+  assert.equal(PECAS.find((p) => p.id === 'onoff').acoes.length, 0, 'ON/OFF não recebe função');
+});
+
+test('configurações no óculos: dicas dos botões e distância do átomo segurado', () => {
+  const a = { tamanho: 0.4, andar: 'continuo', velocidade: 1, luz: 1, dicas: true, distSegurar: 0 };
+  const l = linhasConfig(a, {});
+  assert.equal(l.find((x) => x.k === 'dicas').valor, 'Sim');
+  assert.equal(l.find((x) => x.k === 'distSegurar').valor, 'Onde ele estava');
+  trocarAjuste(a, 'dicas'); assert.equal(a.dicas, false);
+  trocarAjuste(a, 'distSegurar'); assert.equal(a.distSegurar, DISTANCIAS[1]);
+  assert.equal(linhasConfig(a, {}).find((x) => x.k === 'distSegurar').valor, '0,75 m');
+});

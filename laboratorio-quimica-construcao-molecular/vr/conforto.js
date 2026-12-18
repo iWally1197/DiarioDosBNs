@@ -9,7 +9,7 @@
    • As configurações que o aluno muda sem tirar o óculos (menu D → Configurações): tamanho, andar, velocidade,
      bordas, estímulos, posição, brilho, qualidade e, no estéreo do site, as lentes. */
 import { Adaptador, abaixo, acima } from '../../laboratorio-3d/qualidade.js?v=lab3d-20261209-2';
-import { MODOS, NOMES_MODOS } from './locomocao.js?v=construcao-20261215-8';
+import { MODOS, NOMES_MODOS } from './locomocao.js?v=construcao-20261218-1';
 
 /* dpr: densidade máxima do canvas (o celular tem ~2,6–3); escalaXR: fração da resolução do WebXR (nunca abaixo de 1);
    amostras: MSAA no caminho da lente; nitidez: amostras por pixel nos painéis de texto (4 = supersampling 2×2);
@@ -82,11 +82,17 @@ export function passoAjuste(a, k, sinal) {
   return a[k];
 }
 
+/* distância do átomo segurado (m); 0 = a distância em que ele estava quando foi pego */
+export const DISTANCIAS = [0, 0.75, 1, 1.5, 2, 3];
+const nomeDistancia = (d) => (d ? `${num(d, d % 1 ? 2 : 0).replace(/0$/, '')} m` : 'Onde ele estava');
+
 /** liga/desliga ou passa para a próxima opção */
 export function trocarAjuste(a, k, { qualidade } = {}) {
   if (k === 'andar') a.andar = MODOS[(MODOS.indexOf(a.andar) + 1) % MODOS.length];
   else if (k === 'qualidade') qualidade?.escolher(ESCOLHAS[(ESCOLHAS.indexOf(qualidade.escolha) + 1) % ESCOLHAS.length]);
+  else if (k === 'distSegurar') a.distSegurar = DISTANCIAS[(DISTANCIAS.indexOf(+a.distSegurar || 0) + 1) % DISTANCIAS.length];
   else if (['vinheta', 'reduzir', 'lente', 'sentado'].includes(k)) a[k] = !a[k];
+  else if (k === 'dicas') a.dicas = a.dicas === false;
   return a[k];
 }
 
@@ -96,6 +102,8 @@ export function linhasConfig(a, { modo, qualidade } = {}) {
   const linhas = [
     { k: 'tamanho', rotulo: 'Tamanho das moléculas', valor: `${Math.round(a.tamanho * 100)} cm por Å`, tipo: 'passo' },
     { k: 'andar', rotulo: 'Modo de andar', valor: NOMES_MODOS[a.andar] || a.andar, tipo: 'trocar' },
+    { k: 'distSegurar', rotulo: 'Distância do átomo segurado', valor: nomeDistancia(+a.distSegurar || 0), tipo: 'trocar' },
+    { k: 'dicas', rotulo: 'Dicas dos botões', valor: sn(a.dicas !== false), tipo: 'trocar', nota: 'Faixa discreta abaixo da visão.' },
     { k: 'velocidade', rotulo: 'Velocidade ao andar', valor: `${num(a.velocidade, 2).replace(/0$/, '')} m/s`, tipo: 'passo' },
     { k: 'vinheta', rotulo: 'Escurecer as bordas ao andar', valor: sn(a.vinheta), tipo: 'trocar' },
     { k: 'reduzir', rotulo: 'Reduzir estímulos visuais', valor: sn(a.reduzir), tipo: 'trocar', nota: 'Sem transições animadas.' },

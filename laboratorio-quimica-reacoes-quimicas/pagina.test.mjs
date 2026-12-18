@@ -21,7 +21,7 @@ test('todas as importações internas usam a mesma versão', async () => {
     const s = await ler('./' + f);
     for (const m of s.matchAll(/from '(\.{1,2}\/[^']+)'/g)) {
       const caminho = m[1];
-      if (caminho.includes('laboratorio-quimica-construcao-molecular')) assert.match(caminho, /\?v=construcao-20261215-8$/, `${f}: ${caminho}`);
+      if (caminho.includes('laboratorio-quimica-construcao-molecular')) assert.match(caminho, /\?v=construcao-20261218-1$/, `${f}: ${caminho}`);
       else if (caminho.includes('laboratorio-quimica-tabela-periodica')) assert.match(caminho, /\?v=tabela-20261211-1$/, `${f}: ${caminho}`);
       else if (caminho.includes('modelos-atomicos')) assert.match(caminho, /\?v=modelos-20261202-1$/, `${f}: ${caminho}`);
       else if (caminho.includes('cosmos/')) continue;
