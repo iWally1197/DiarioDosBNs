@@ -1,18 +1,21 @@
 /* Diário dos BNs — Construção molecular VR: pegar, levar, soltar e mover átomos com a mira e o botão A.
    Tudo acontece na bancada real do laboratório, pelas funções da `api`:
-   • segurar A numa casa da tabela → átomo em transporte (o fantasma do próprio palco) → soltar A = colocarAtomo,
+   Dois jeitos de usar o A (Configurações → Pegar com o A): "Apertar para pegar e soltar" (padrão desde 18/12/2026:
+   muitos controles do VR Box mandam o A como um toque curto e não avisam que ele está seguro) — apertar pega,
+   apertar de novo solta — ou "Segurar" — segurar pega, soltar coloca. Abaixo, "pegar" e "soltar" valem para os dois.
+   • pegar numa casa da tabela → átomo em transporte (o fantasma do próprio palco) → soltar = colocarAtomo,
      como arrastar da tabela no computador; soltar sobre outro átomo abre a MESMA janela de ligação do laboratório;
-   • segurar A num átomo da bancada → o átomo fica PRESO AO PONTO BRANCO: acompanha a direção da cabeça na mesma
+   • pegar um átomo da bancada → o átomo fica PRESO AO PONTO BRANCO: acompanha a direção da cabeça na mesma
      distância em que foi pego (ou na distância fixa das configurações), com suavização, sem atravessar outros
-     átomos e sem sair da área de construção. Andar com o joystick leva o átomo junto. Soltar A = o átomo fica
+     átomos e sem sair da área de construção. Andar com o joystick leva o átomo junto. Soltar = o átomo fica
      onde está. B durante o movimento = tudo volta à posição anterior (sem duplicar, sem mexer nas ligações).
      A ferramenta da barra decide o que vai junto: Ajustar átomo (padrão no VR) = só o átomo; Mover = a estrutura;
      Girar = gira a estrutura com a cabeça (L1 troca);
-   • apertar e soltar A num átomo sem mexer a cabeça = o mesmo clique do mouse: seleciona; clicar em dois átomos
+   • pegar e soltar um átomo sem mexê-lo (sem virar a cabeça nem andar) = o mesmo clique do mouse: seleciona; clicar em dois átomos
      seguidos abre a janela de ligação. Os painéis (ferramentas, propriedades, janela de ligação) ficam em plataforma.js. */
-import { byZ, cor } from '../quimica/dados.js?v=construcao-20261218-1';
-import { raioBola } from '../quimica/geometria.js?v=construcao-20261218-1';
-import { paraQuimica } from './matematica.js?v=construcao-20261218-1';
+import { byZ, cor } from '../quimica/dados.js?v=construcao-20261218-2';
+import { raioBola } from '../quimica/geometria.js?v=construcao-20261218-2';
+import { paraQuimica } from './matematica.js?v=construcao-20261218-2';
 
 const lerp = (a, b, k) => a.map((x, i) => x + (b[i] - x) * k);
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -47,6 +50,8 @@ export function afastar(q, r, outros, lim = LIMITE_AREA) {
 export class Interacao {
   /** ctx: { api, tabela, anunciar, banc: () => matriz da bancada } */
   constructor(ctx) { Object.assign(this, ctx); this.transporte = null; this.arraste = null; }
+  /** true: apertar A pega e apertar de novo solta; false: segurar A pega e soltar coloca */
+  get alternar() { return (this.ajustes?.pegarA || 'alternar') !== 'segurar'; }
 
   /** est = estado do controle; mira = alvo atual (já resolvido no vr.js); raios no mundo e na bancada */
   atualizar(dt, est, mira, raioM, raioQ) {
@@ -54,19 +59,26 @@ export class Interacao {
     const usadas = new Set();
     if (est.desceu.has('B') && this.transporte) { this.cancelarTransporte('O átomo voltou para a tabela'); usadas.add('B'); }
     if (est.desceu.has('B') && this.arraste) { this.cancelarArraste(); usadas.add('B'); }
-    if (est.desceu.has('A') && !this.transporte && !this.arraste) {
+    // modo "apertar para pegar e soltar": o segundo aperto solta o que está preso à mira
+    let soltou = false;
+    if (this.alternar && est.desceu.has('A') && (this.transporte || this.arraste)) {
+      if (this.transporte) this.soltarTransporte(); else this.soltarArraste();
+      usadas.add('A'); soltou = true;
+    }
+    const preso = this.alternar || est.segurando.has('A'); // continua preso enquanto…
+    if (!soltou && est.desceu.has('A') && !this.transporte && !this.arraste) {
       if (mira?.tipo === 'tabela' && mira.z) { this.comecarTransporte(mira.z, mira.t, mira.rapido, mira.fonte); usadas.add('A'); }
       else if (mira?.tipo === 'atomo') { this.comecarArraste(mira.id, raioQ); usadas.add('A'); }
       else if (mira?.tipo === 'ligacao') { this.api.clicar({ tipo: 'ligacao', id: mira.id }); usadas.add('A'); }
     }
     if (est.desceu.has('R1') && (mira?.tipo === 'atomo' || mira?.tipo === 'ligacao') && !this.transporte) { this.api.clicar({ tipo: mira.tipo, id: mira.id }); usadas.add('R1'); }
     if (this.transporte) {
-      if (est.segurando.has('A')) this.passoTransporte(dt, est, raioM, raioQ);
+      if (preso) this.passoTransporte(dt, est, raioM, raioQ);
       else this.soltarTransporte();
       usadas.add('mover');
     }
     if (this.arraste) {
-      if (est.segurando.has('A') && S.drag) this.passoArraste(dt, raioQ);
+      if (preso && S.drag) this.passoArraste(dt, raioQ);
       else this.soltarArraste(raioQ);
     }
     S.hover = mira?.tipo === 'atomo' || mira?.tipo === 'ligacao' ? { tipo: mira.tipo, id: mira.id } : (this.transporte?.alvo ? { tipo: 'atomo', id: this.transporte.alvo } : null);
@@ -83,7 +95,7 @@ export class Interacao {
     this.tabela.pego = z;
     this.api.cancelarPegar?.();
     const e = byZ(z);
-    this.anunciar(`${e.name} (${e.symbol})`, 'Leve até a bancada e solte A. Sobre outro átomo, abre a escolha da ligação. O joystick anda; B cancela.', 3200);
+    this.anunciar(`${e.name} (${e.symbol})`, this.alternar ? 'Leve até a bancada e aperte A de novo para colocar. Sobre outro átomo, abre a escolha da ligação. B cancela.' : 'Leve até a bancada e solte A. Sobre outro átomo, abre a escolha da ligação. O joystick anda; B cancela.', 3200);
   }
   passoTransporte(dt, est, raioM, raioQ) {
     const T = this.transporte, { api } = this, { palco, S, Y0 } = api, banc = this.banc();
@@ -136,6 +148,7 @@ export class Interacao {
     const ao = sub(a.p, raioQ.origin), distQ = Math.max(DIST_MIN / escala, dot(ao, raioQ.dir));
     const desvio = sub(a.p, pontoNaMira(raioQ, distQ));
     this.arraste = { id, q: [...d.ultimo], yaw: null, pitch: null, t0: performance.now(), dir0: [...raioQ.dir], virou: 0, distQ, desvio, foto, modo: d.modo };
+    if (this.alternar) this.anunciar('Átomo preso à mira', 'Mexa a cabeça ou ande para posicioná-lo. Aperte A de novo para soltar; B cancela.', 2400);
     this.api.S.hover = { tipo: 'atomo', id };
   }
   passoArraste(dt, raioQ) {
@@ -150,7 +163,7 @@ export class Interacao {
     const escala = this.banc().escala, fixa = this.distanciaFixa();
     if (fixa) A.distQ += (fixa / escala - A.distQ) * (1 - Math.exp(-dt / 0.25)); // vai para a distância escolhida com calma
     A.distQ = Math.min(DIST_MAX / escala, Math.max(DIST_MIN / escala, A.distQ));
-    A.desvio = sc(A.desvio, Math.exp(-dt / 0.6)); // o centro do átomo vai para o ponto branco aos poucos
+    if (!this.alternar) A.desvio = sc(A.desvio, Math.exp(-dt / 0.6)); // segurando: o centro vai para o ponto branco aos poucos
     let q = pontoNaMira(raioQ, A.distQ, A.desvio);
     if (d.modo === 'atomo') { // só o átomo se move: não entra nos outros átomos
       const b = api.b, at = b.atomo(A.id), viz = new Set(b.vizinhos(A.id).map((x) => x.id));
@@ -161,11 +174,13 @@ export class Interacao {
     A.q = lerp(A.q, q, 1 - Math.exp(-dt / 0.07)); // suave: sem os trancos da cabeça
     if (Math.hypot(...sub(A.q, d.ultimo)) > 1e-3) api.moverArrastePara(A.q);
   }
-  /** soltar A: o átomo fica onde está; um toque rápido sem virar a cabeça vale como clique (seleciona) */
+  /** soltar: o átomo fica onde está; pegar e soltar sem mexê-lo vale como clique (seleciona) */
   soltarArraste() {
     const A = this.arraste, { api } = this;
     if (!A) return;
-    const rapido = performance.now() - A.t0 < CLIQUE_MS && A.virou < CLIQUE_ANGULO;
+    const s0 = A.foto.atomos.find((x) => x.id === A.id), at = api.b.atomo(A.id);
+    const parado = A.virou < CLIQUE_ANGULO && (!s0 || !at || Math.hypot(...sub(at.p, s0.p)) < 0.3);
+    const rapido = this.alternar ? parado : performance.now() - A.t0 < CLIQUE_MS && A.virou < CLIQUE_ANGULO;
     if (rapido || !api.S.drag?.moveu) { this.restaurar(A); this.arraste = null; api.clicar({ tipo: 'atomo', id: A.id }); return; }
     this.arraste = null;
     api.fimArraste();

@@ -1,6 +1,7 @@
 // Laboratório VR de Química — navegador 6/6: controle VR Box (18/12/2026).
-// Teste principal do pedido: aponte o ponto branco para um carbono, segure A, mexa a cabeça, o carbono acompanha a
-// mira; posicione perto de outro átomo, solte A e o carbono fica exatamente onde foi solto. Repetido com O e H,
+// Teste principal do pedido (modo padrão desde 18/12: apertar A pega, apertar de novo solta): aponte o ponto branco
+// para um carbono, aperte A, mexa a cabeça, o carbono acompanha a mira; posicione perto de outro átomo, aperte A de
+// novo e o carbono fica exatamente onde foi solto. O modo "segurar A" também é conferido no fim. Repetido com O e H,
 // com um átomo ligado (só ele se move), com B cancelando, com o 360° andando enquanto segura, e mais: toque
 // rápido = selecionar, A sem alvo não faz nada, avisos de conexão, faixa de dicas e a tela "Testar o controle".
 import { chromium } from 'playwright';
@@ -108,22 +109,22 @@ const principal = async (id, nome, vizinho) => {
   const p0 = await pos(id), n0 = await ev(() => __cm.b.atomos.size);
   await mirar(`__mundo(${id})`, 450);
   conferir(await ev((id) => __cmvr.alvo?.tipo === 'atomo' && __cmvr.alvo.id === id && __cm.S.hover?.id === id, id), `${nome}: o ponto branco identifica e destaca o átomo`);
-  await segurar(0); await espera(90);
-  conferir(await ev((id) => __cmvr.inter.arraste?.id === id, id), `${nome}: segurar A pega o átomo na hora`);
+  await apertar(0);
+  conferir(await ev((id) => __cmvr.inter.arraste?.id === id, id), `${nome}: apertar A pega o átomo (continua preso depois de soltar o botão)`);
   await virarCabeca(id, 0.6, 0.25);
   await espera(400);
   const fora = await ev((id) => __foraDaMira(id), id);
   const p1 = await pos(id);
   conferir(dist(p0, p1) > 0.5 && fora < 0.12, `${nome}: o átomo acompanha a mira ao mexer a cabeça`, `andou ${dist(p0, p1).toFixed(2)} Å · ${(fora * 100).toFixed(1)} cm fora da mira`);
-  conferir(await ev(() => !!__cmvr.dicas?.texto && /solte A/.test(__cmvr.dicas.texto)), `${nome}: dica mostra como soltar`);
+  conferir(await ev(() => !!__cmvr.dicas?.texto && /A de novo para soltar/.test(__cmvr.dicas.texto)), `${nome}: dica mostra como soltar`);
   // posicionar perto do vizinho e soltar
   await mirar(`(() => { const p = __mundo(${vizinho}); return [p[0] - 0.55, p[1] + 0.15, p[2]]; })()`, 250);
   await mirar(`(() => { const p = __mundo(${vizinho}); return [p[0] - 0.5, p[1] + 0.15, p[2]]; })()`, 700);
-  await soltar(0); await espera(500); // o quadro seguinte ao soltar já não move nada
+  await apertar(0); await espera(400); // o quadro seguinte já não move nada
   const solto = await pos(id);
   await espera(1500);
   const depois = await pos(id), pv = await pos(vizinho);
-  conferir(await ev(() => !__cmvr.inter.arraste && !__cm.S.drag), `${nome}: soltar A libera a mira`);
+  conferir(await ev(() => !__cmvr.inter.arraste && !__cm.S.drag), `${nome}: apertar A de novo solta o átomo`);
   conferir(dist(solto, depois) < 1e-6, `${nome}: fica exatamente onde foi solto`, `${dist(solto, depois).toExponential(1)} Å depois de 1,5 s`);
   conferir(await ev(() => __cm.b.atomos.size) === n0, `${nome}: nenhum átomo duplicado`);
   const rr = await ev(([a, b]) => { return [__cm.b.atomo(a).z, __cm.b.atomo(b).z]; }, [id, vizinho]);
@@ -138,10 +139,9 @@ await principal(H, 'Hidrogênio', C);
 {
   const p0 = await pos(C), pilha = await ev(() => __cm.S.pilha.length), lig = await ev(() => __cm.b.ligacoes.size);
   await mirar(`__mundo(${C})`, 400);
-  await segurar(0); await espera(90);
+  await apertar(0);
   await virarCabeca(C, -0.8, 0.2);
-  await apertar(1);
-  await soltar(0); await espera(400);
+  await apertar(1); await espera(400);
   const p1 = await pos(C);
   conferir(dist(p0, p1) < 1e-9, 'B durante o movimento: o átomo volta à posição anterior', `${dist(p0, p1)} Å`);
   conferir(await ev(() => __cm.S.pilha.length) === pilha && await ev(() => __cm.b.ligacoes.size) === lig, 'cancelar não deixa passo no Desfazer nem mexe nas ligações');
@@ -152,8 +152,8 @@ await principal(H, 'Hidrogênio', C);
 {
   const p0 = await pos(O);
   await mirar(`__mundo(${O})`, 400);
-  await apertar(0);
-  conferir(await ev((o) => __cm.S.sel.has(o), O) && dist(p0, await pos(O)) < 1e-9, 'toque rápido em A = selecionar, sem mover');
+  await apertar(0); await apertar(0);
+  conferir(await ev((o) => __cm.S.sel.has(o), O) && dist(p0, await pos(O)) < 1e-9, 'pegar e soltar sem mexer = selecionar, sem mover');
   await mirar('[0, 6, -3]', 400); // olhando para o alto, longe de tudo
   const n = await ev(() => __cm.b.atomos.size);
   await segurar(0); await espera(300);
@@ -168,9 +168,9 @@ await principal(H, 'Hidrogênio', C);
   await espera(1200);
   const pO = await pos(O), L0 = dist(await pos(O), await pos(H)), pH0 = await pos(H);
   await mirar(`__mundo(${H})`, 450);
-  await segurar(0); await espera(90);
+  await apertar(0);
   await virarCabeca(H, 0.4, 0.4);
-  await soltar(0); await espera(60);
+  await apertar(0); await espera(60);
   const pH = await pos(H), L1 = dist(await pos(O), pH);
   await espera(1500);
   const pH2 = await pos(H);
@@ -189,11 +189,11 @@ await principal(H, 'Hidrogênio', C);
   await ev(() => { __cmvr.loc.modo = 'continuo'; });
   const p0 = await pos(C);
   await mirar(`__mundo(${C})`, 400);
-  await segurar(0); await espera(90);
+  await apertar(0);
   const corpo0 = await ev(() => __cmvr.sessao.corpo.pos.slice());
   await ev(() => { window.__pad.e = [-1, 0, 0, 0]; }); await espera(700); await ev(() => { window.__pad.e = [0, 0, 0, 0]; }); await espera(400);
   const corpo1 = await ev(() => __cmvr.sessao.corpo.pos.slice()), fora = await ev((c) => __foraDaMira(c), C);
-  await soltar(0); await espera(300);
+  await apertar(0); await espera(300);
   conferir(dist(corpo0, corpo1) > 0.3 && dist(p0, await pos(C)) > 0.3 && fora < 0.12, 'segurando A, o 360° anda e o átomo vai junto na mira', `corpo ${dist(corpo0, corpo1).toFixed(2)} m`);
 }
 
@@ -214,6 +214,20 @@ await apertar(2); // C abre o painel Elementos
 const abriu = await ev(() => __cmvr.plat.categoriaAtiva === 'elementos');
 await ev(() => history.back()); await espera(500);
 conferir(abriu && await ev(() => document.documentElement.classList.contains('cm-vr-ativo') && !__cmvr.plat.categoriaAtiva), 'voltar no VR: continua no VR e age como B (fecha o painel)');
+
+/* ---------- 9) modo "segurar A" (Configurações → Pegar com o A) continua funcionando ---------- */
+{
+  await ev(() => { __cmvr.ajustes.pegarA = 'segurar'; __cmvr.ajustes.dicas = true; });
+  await mirar(`__mundo(${C})`, 450);
+  const p0 = await pos(C);
+  await segurar(0); await espera(90);
+  const pegou = await ev((c) => __cmvr.inter.arraste?.id === c, C);
+  await virarCabeca(C, 0.5, 0.2);
+  await soltar(0); await espera(400);
+  const p1 = await pos(C); await espera(800);
+  conferir(pegou && dist(p0, p1) > 0.3 && !(await ev(() => !!__cmvr.inter.arraste)) && dist(p1, await pos(C)) < 1e-6, 'modo segurar: segurar A pega, soltar coloca e o átomo fica');
+  await ev(() => { __cmvr.ajustes.pegarA = 'alternar'; });
+}
 
 /* ---------- sair: a ferramenta do computador volta ---------- */
 await page.keyboard.press('Escape'); await espera(900);

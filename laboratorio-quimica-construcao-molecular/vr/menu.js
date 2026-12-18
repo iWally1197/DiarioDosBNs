@@ -5,14 +5,14 @@
    Nada aqui refaz o laboratório: a tabela e as moléculas são os painéis do próprio laboratório; as ferramentas
    são os botões originais (A clica neles); as propriedades vêm dos mesmos dados da tabela lateral. O que é só do
    VR (configurações, calibração, tutorial) fica aqui. Mirar + A escolhe; B volta; D fecha. */
-import { ELEMENTS, byZ, categoryOf, CATEGORIES, eletronsValencia } from '../quimica/dados.js?v=construcao-20261218-1';
-import { comportamento, massaTexto, MAIS_USADOS } from '../ui/tabela.js?v=construcao-20261218-1';
+import { ELEMENTS, byZ, categoryOf, CATEGORIES, eletronsValencia } from '../quimica/dados.js?v=construcao-20261218-2';
+import { comportamento, massaTexto, MAIS_USADOS } from '../ui/tabela.js?v=construcao-20261218-2';
 import { groundConfig, formatConfig } from '../../laboratorio-quimica-tabela-periodica/eletrosfera.js?v=tabela-20261211-1';
-import { PainelProprio, retanguloArredondado, quebrar, FONTE } from './painel.js?v=construcao-20261218-1';
-import { TEMAS, imagemSvg } from './espelho.js?v=construcao-20261218-1';
-import { linhasConfig, passoAjuste, trocarAjuste } from './conforto.js?v=construcao-20261218-1';
-import { CalibracaoVR } from './calibracao.js?v=construcao-20261218-1';
-import { descrever as descreverId } from './entrada.js?v=construcao-20261218-1';
+import { PainelProprio, retanguloArredondado, quebrar, FONTE } from './painel.js?v=construcao-20261218-2';
+import { TEMAS, imagemSvg } from './espelho.js?v=construcao-20261218-2';
+import { linhasConfig, passoAjuste, trocarAjuste } from './conforto.js?v=construcao-20261218-2';
+import { CalibracaoVR } from './calibracao.js?v=construcao-20261218-2';
+import { descrever as descreverId } from './entrada.js?v=construcao-20261218-2';
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
@@ -51,7 +51,7 @@ export const OPCOES = [
 const TITULOS = { disponiveis: 'Elementos disponíveis', ferramentas: 'Ferramentas químicas', propriedades: 'Propriedades dos elementos', config: 'Configurações', calib: 'Calibração do controle' };
 const DESCRICOES = {
   menu: 'Mire uma opção e aperte A. B volta · D fecha.',
-  disponiveis: 'Segure A numa casa e leve o átomo até a bancada.',
+  disponiveis: 'Aperte A numa casa, leve o átomo até a bancada e aperte A de novo.',
   ferramentas: 'Os mesmos botões do laboratório. A aciona.',
   propriedades: 'Mire um átomo da bancada ou um elemento da tabela.',
   config: 'Ficam guardadas neste aparelho.',
@@ -143,7 +143,7 @@ export class MenuVR {
     if (r === 'fechar') { this.fechar(); return; }
     if (r === 'menu') { this.abrir('menu'); return; }
     if (r === 'ex') { this.fechar(); plat.menu = 'ex'; return; }
-    if (r === 'tabela') { this.fechar(); plat.oculto = false; plat.abrirCategoria('elementos'); ctx.anunciar('Tabela periódica', 'Olhe para um elemento e segure A. C abre e fecha.'); return; }
+    if (r === 'tabela') { this.fechar(); plat.oculto = false; plat.abrirCategoria('elementos'); ctx.anunciar('Tabela periódica', 'Olhe para um elemento e aperte A para pegá-lo. C abre e fecha.'); return; }
     if (r === 'moleculas') {
       this.fechar(); plat.oculto = false; plat.abrirCategoria('molecula');
       ctx.anunciar('Moléculas construídas', ctx.api.b.vazia ? 'A bancada está vazia: monte uma molécula ou escolha um exemplo.' : 'O painel Molécula mostra a análise do que está na bancada.');

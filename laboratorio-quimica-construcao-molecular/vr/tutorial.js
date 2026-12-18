@@ -2,8 +2,8 @@
    Segue a ordem do tutorial do laboratório (tutoriais/labs/construcao-molecular.js) — escolher um elemento,
    colocar na bancada, ligar, girar, exemplos, painel da molécula — com os gestos do óculos. Cada passo avança
    sozinho quando o aluno faz o que ele pede; "Pular" e "Sair" ficam no cartão (mirar + A). */
-import { PainelProprio, retanguloArredondado, quebrar, FONTE } from './painel.js?v=construcao-20261218-1';
-import { TEMAS } from './espelho.js?v=construcao-20261218-1';
+import { PainelProprio, retanguloArredondado, quebrar, FONTE } from './painel.js?v=construcao-20261218-2';
+import { TEMAS } from './espelho.js?v=construcao-20261218-2';
 
 const CL = TEMAS.claro;
 const dist2 = (a, b) => Math.hypot(a[0] - b[0], a[2] - b[2]);
@@ -12,9 +12,9 @@ const dist2 = (a, b) => Math.hypot(a[0] - b[0], a[2] - b[2]);
 export const PASSOS_TUTORIAL = [
   { titulo: 'A mira', texto: 'O ponto branco no centro da visão é a mira. Olhe para um painel, um átomo ou a grade no chão.', feito: 'Tudo o que fica sob o ponto branco pode ser escolhido com A.', cond: (c) => !!c.alvo() },
   { titulo: 'Painel Elementos', texto: 'Aperte C para abrir ou fechar a tabela periódica.', feito: 'C abre e fecha a tabela; ela fica à sua esquerda.', cond: (c) => c.acao('C') },
-  { titulo: 'Escolha um elemento', texto: 'Abra a tabela (C), mire o O, segure A, leve até a grade e solte.', feito: 'O átomo entrou na bancada, o mesmo do laboratório do computador.', cond: (c, i) => c.atomos() > i.atomos },
+  { titulo: 'Escolha um elemento', texto: 'Abra a tabela (C), mire o O, aperte A, leve até a grade e aperte A de novo.', feito: 'O átomo entrou na bancada, o mesmo do laboratório do computador.', cond: (c, i) => c.atomos() > i.atomos },
   { titulo: 'Faça uma ligação', texto: 'Leve um H e solte sobre o átomo da bancada. Na janela de ligação, R1 escolhe a opção mais adequada.', feito: 'Ligação feita. O painel Molécula mostra o nome e a geometria.', cond: (c, i) => c.ligacoes() > i.ligacoes },
-  { titulo: 'Mova e gire', texto: 'Segure A sobre um átomo e vire a cabeça. L1 troca entre Mover, Ajustar átomo e Girar.', feito: 'Os ângulos seguem a repulsão dos pares de elétrons.', cond: (c) => c.acao('L1') || c.arrastou() },
+  { titulo: 'Mova e gire', texto: 'Aperte A sobre um átomo, vire a cabeça e aperte A de novo. L1 troca entre Mover, Ajustar átomo e Girar.', feito: 'Os ângulos seguem a repulsão dos pares de elétrons.', cond: (c) => c.acao('L1') || c.arrastou() },
   { titulo: 'Exemplos prontos', texto: 'Na barra de cima, mire Exemplos e aperte A: água, metano, gás carbônico e outros.', feito: 'Escolher um exemplo coloca a molécula pronta na bancada.', cond: (c) => c.menuEx() },
   { titulo: 'Painel Molécula', texto: 'Na doca à esquerda, mire Molécula e aperte A: fórmula, nome, massa, geometria e polaridade.', feito: 'É o mesmo painel do computador.', cond: (c) => c.categoria() === 'molecula' },
   { titulo: 'Andar', texto: 'Use o joystick para andar em volta das moléculas. @ troca entre contínuo, teleporte e parado.', feito: 'Com o teleporte, olhe para a grade e aperte A.', cond: (c, i) => dist2(c.pos(), i.pos) > 0.6 || c.acao('@') },

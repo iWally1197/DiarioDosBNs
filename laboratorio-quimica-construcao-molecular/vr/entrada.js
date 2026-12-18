@@ -11,7 +11,7 @@ export const ACOES = ['A', 'B', 'C', 'D', 'L1', 'R1', '@'];
 export const DIRECOES = ['frente', 'tras', 'esquerda', 'direita'];
 export const NOMES = { A: 'A', B: 'B', C: 'C', D: 'D', L1: 'L1', R1: 'R1', '@': '@', frente: 'joystick para a frente', tras: 'joystick para trás', esquerda: 'joystick para a esquerda', direita: 'joystick para a direita' };
 export const FUNCOES = {
-  A: 'segurar: pegar o átomo (ou elemento) na mira e levá-lo com a cabeça; soltar: ele fica onde está; toque rápido: selecionar', B: 'cancelar, voltar, fechar painéis', C: 'abrir e fechar a tabela periódica', D: 'abrir e fechar o menu do laboratório',
+  A: 'apertar: pegar o átomo (ou elemento) na mira e levá-lo com a cabeça; apertar de novo: ele fica onde está', B: 'cancelar, voltar, fechar painéis', C: 'abrir e fechar a tabela periódica', D: 'abrir e fechar o menu do laboratório',
   L1: 'trocar a ferramenta de manipulação', R1: 'confirmar', '@': 'trocar o modo de andar (contínuo, teleporte, parado)',
   frente: 'botão 360°: andar para a frente', tras: 'botão 360°: andar para trás', esquerda: 'botão 360°: passo lateral para a esquerda', direita: 'botão 360°: passo lateral para a direita'
 };

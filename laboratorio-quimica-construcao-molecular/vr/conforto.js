@@ -9,7 +9,7 @@
    • As configurações que o aluno muda sem tirar o óculos (menu D → Configurações): tamanho, andar, velocidade,
      bordas, estímulos, posição, brilho, qualidade e, no estéreo do site, as lentes. */
 import { Adaptador, abaixo, acima } from '../../laboratorio-3d/qualidade.js?v=lab3d-20261209-2';
-import { MODOS, NOMES_MODOS } from './locomocao.js?v=construcao-20261218-1';
+import { MODOS, NOMES_MODOS } from './locomocao.js?v=construcao-20261218-2';
 
 /* dpr: densidade máxima do canvas (o celular tem ~2,6–3); escalaXR: fração da resolução do WebXR (nunca abaixo de 1);
    amostras: MSAA no caminho da lente; nitidez: amostras por pixel nos painéis de texto (4 = supersampling 2×2);
@@ -93,6 +93,7 @@ export function trocarAjuste(a, k, { qualidade } = {}) {
   else if (k === 'distSegurar') a.distSegurar = DISTANCIAS[(DISTANCIAS.indexOf(+a.distSegurar || 0) + 1) % DISTANCIAS.length];
   else if (['vinheta', 'reduzir', 'lente', 'sentado'].includes(k)) a[k] = !a[k];
   else if (k === 'dicas') a.dicas = a.dicas === false;
+  else if (k === 'pegarA') a.pegarA = a.pegarA === 'segurar' ? 'alternar' : 'segurar';
   return a[k];
 }
 
@@ -102,6 +103,7 @@ export function linhasConfig(a, { modo, qualidade } = {}) {
   const linhas = [
     { k: 'tamanho', rotulo: 'Tamanho das moléculas', valor: `${Math.round(a.tamanho * 100)} cm por Å`, tipo: 'passo' },
     { k: 'andar', rotulo: 'Modo de andar', valor: NOMES_MODOS[a.andar] || a.andar, tipo: 'trocar' },
+    { k: 'pegarA', rotulo: 'Pegar com o A', valor: a.pegarA === 'segurar' ? 'Segurar e soltar' : 'Apertar e apertar de novo', tipo: 'trocar' },
     { k: 'distSegurar', rotulo: 'Distância do átomo segurado', valor: nomeDistancia(+a.distSegurar || 0), tipo: 'trocar' },
     { k: 'dicas', rotulo: 'Dicas dos botões', valor: sn(a.dicas !== false), tipo: 'trocar', nota: 'Faixa discreta abaixo da visão.' },
     { k: 'velocidade', rotulo: 'Velocidade ao andar', valor: `${num(a.velocidade, 2).replace(/0$/, '')} m/s`, tipo: 'passo' },

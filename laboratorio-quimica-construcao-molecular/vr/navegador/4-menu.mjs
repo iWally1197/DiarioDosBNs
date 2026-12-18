@@ -13,6 +13,7 @@ const ouvir = (page) => {
 
 const ctx = await browser.newContext({ viewport: { width: 1280, height: 640 } });
 await ctx.addInitScript(() => {
+  try { const k = 'diario-bns-vr-ajustes', a = JSON.parse(localStorage.getItem(k) || '{}'); if (!a.pegarA) { a.pegarA = 'segurar'; localStorage.setItem(k, JSON.stringify(a)); } } catch {} // este roteiro usa o modo "segurar A"
   window.__pad = { b: new Set(), e: [0, 0, 0, 0] };
   const pad = () => ({ id: 'VR BOX teste', index: 0, connected: true, mapping: 'standard', timestamp: performance.now(), buttons: Array.from({ length: 17 }, (_, i) => ({ pressed: window.__pad.b.has(i), value: window.__pad.b.has(i) ? 1 : 0 })), axes: [...window.__pad.e] });
   Object.defineProperty(Navigator.prototype, 'getGamepads', { value: () => [pad()], configurable: true });

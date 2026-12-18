@@ -466,3 +466,11 @@ test('trava do voltar: o voltar fica no site, vira B e a entrada extra sai ao te
   const mapaAntigo = new Entrada({ store: { getItem: () => JSON.stringify({ '*': { B: ['gp:b1'] } }), setItem() {} }, gamepads: () => [] });
   assert.ok(mapaAntigo.mapa.B.includes('nav:voltar'), 'mapas salvos antes também ganham o voltar no B');
 });
+
+test('Pegar com o A: padrão "apertar e apertar de novo"; Configurações troca para "segurar"', () => {
+  const a = { tamanho: 0.4, andar: 'continuo', velocidade: 1, luz: 1 };
+  assert.equal(linhasConfig(a, {}).find((x) => x.k === 'pegarA').valor, 'Apertar e apertar de novo');
+  trocarAjuste(a, 'pegarA'); assert.equal(a.pegarA, 'segurar');
+  assert.equal(linhasConfig(a, {}).find((x) => x.k === 'pegarA').valor, 'Segurar e soltar');
+  trocarAjuste(a, 'pegarA'); assert.equal(a.pegarA, 'alternar');
+});

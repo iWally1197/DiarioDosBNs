@@ -4,8 +4,8 @@
    Mostra o modelo reconhecido, os botões e eixos que chegam ao navegador, os que não existem neste controle e
    um teste próprio do botão A: pressionar → segurar → soltar, contados uma vez cada.
    Daqui o aluno abre a calibração (trocar os botões) ou restaura o mapeamento original. */
-import { ACOES, DIRECOES, descrever } from './entrada.js?v=construcao-20261218-1';
-import { calibrar } from './calibracao.js?v=construcao-20261218-1';
+import { ACOES, DIRECOES, descrever } from './entrada.js?v=construcao-20261218-2';
+import { calibrar } from './calibracao.js?v=construcao-20261218-2';
 
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const num = (v, d = 1) => v.toFixed(d).replace('.', ',');
@@ -15,7 +15,7 @@ export const PECAS = [
   { id: 'j360', nome: 'Botão 360°', acoes: DIRECOES, funcao: 'andar' },
   { id: 'onoff', nome: 'ON/OFF', acoes: [], funcao: 'liga o controle (não chega ao navegador)' },
   { id: 'C', nome: 'C', acoes: ['C'], funcao: 'tabela periódica' },
-  { id: 'A', nome: 'A', acoes: ['A'], funcao: 'segurar: pegar · soltar: colocar' },
+  { id: 'A', nome: 'A', acoes: ['A'], funcao: 'apertar: pegar · apertar de novo: soltar' },
   { id: 'D', nome: 'D', acoes: ['D'], funcao: 'menu do laboratório' },
   { id: 'arroba', nome: '@', acoes: ['@'], funcao: 'modo de andar' },
   { id: 'B', nome: 'B', acoes: ['B'], funcao: 'cancelar e voltar' },
@@ -144,7 +144,7 @@ export function testarControle(entrada) {
         ea.dataset.estado = testeA.estado;
         $('[data-contagem]').textContent = `Pressionamentos: ${testeA.pressoes} · Solturas: ${testeA.solturas}${testeA.ultimo ? ` · Último: ${num(testeA.ultimo / 1000)} s segurado` : ''}`;
         $('[data-teste-a-ok]').textContent = testeA.ok
-          ? '✓ O A detecta pressionar, segurar e soltar, e cada pressionamento conta uma vez. No VR, segurar A num átomo pega o átomo; soltar deixa ele no lugar.'
+          ? '✓ O A detecta pressionar e soltar, e cada pressionamento conta uma vez. No VR, aperte A num átomo para pegá-lo e aperte de novo para soltar (ou escolha "Segurar" em Pegar com o A).'
           : testeA.pressoes ? 'Solte o A para completar o teste.' : '';
       }
       raf = requestAnimationFrame(laco);

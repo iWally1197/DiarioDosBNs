@@ -2,7 +2,7 @@
    o véu de conforto e o ponto branco da mira. Tudo em metros, no mesmo contexto WebGL2 do palco. Os átomos e a
    grade continuam sendo desenhados pelo palco (render/palco.js), pela matriz da bancada. */
 import { m4 } from '../../cosmos/engine.js';
-import { programaVR } from './painel.js?v=construcao-20261218-1';
+import { programaVR } from './painel.js?v=construcao-20261218-2';
 
 /* O ambiente do VR é o MESMO espaço do laboratório do computador: o fundo escuro em degradê do palco e a grade
    da bancada (desenhada pelo próprio palco, em pintarPiso). Não há sala, mesa nem móveis. */

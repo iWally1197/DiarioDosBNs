@@ -5,7 +5,7 @@
 
 export const CHAVE = 'diario-bns-construcao-modalidade';
 const VALIDAS = ['padrao', 'vr'];
-const VERSAO = 'construcao-20261218-1';
+const VERSAO = 'construcao-20261218-2';
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /** Modalidade pedida no endereço (?modalidade=vr|padrao) ou null. */
@@ -22,7 +22,7 @@ export function lembrar(m, store = globalThis.sessionStorage) { try { store?.set
 const OPCOES = [
   { id: 'padrao', titulo: 'Laboratório digital padrão', sub: 'Computador e celular', itens: ['Mouse, teclado e toque na tela', 'Tabela periódica ao lado da bancada', 'Todas as ferramentas e análises', 'A experiência que você já conhece'],
     icone: '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="9" width="36" height="24" rx="3"/><path d="M18 39h12M24 33v6"/><circle cx="20" cy="21" r="3.2"/><circle cx="29" cy="18" r="2.4"/><path d="M22.8 20.2 26.8 18.8"/></svg>' },
-  { id: 'vr', titulo: 'Laboratório VR', sub: 'VR Box, celular e controle Bluetooth', itens: ['Imagem em 3D para os dois olhos', 'Mire com o ponto branco e segure A', 'Tabela periódica sobre a mesa', 'Monte moléculas com as mãos no controle'],
+  { id: 'vr', titulo: 'Laboratório VR', sub: 'VR Box, celular e controle Bluetooth', itens: ['Imagem em 3D para os dois olhos', 'Mire com o ponto branco e aperte A', 'Tabela periódica sobre a mesa', 'Monte moléculas com as mãos no controle'],
     icone: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 17a4 4 0 0 1 4-4h26a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4h-7l-3-4h-6l-3 4h-7a4 4 0 0 1-4-4Z"/><circle cx="16.5" cy="23" r="3.6"/><circle cx="31.5" cy="23" r="3.6"/></svg>' }
 ];
 
