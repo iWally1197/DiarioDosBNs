@@ -2,13 +2,17 @@
    Cada controle de VR Box manda códigos diferentes. O aluno pressiona, um por vez, o botão que quer usar para
    cada ação; a tela mostra o que foi reconhecido. Dá para pular (a ação fica com o padrão), refazer e voltar.
    No fim, o mapa é salvo para aquele modelo de controle. */
-import { ACOES, DIRECOES, NOMES, FUNCOES, descrever, MAPA_PADRAO } from './entrada.js?v=construcao-20261218-2';
+import { ACOES, DIRECOES, NOMES, FUNCOES, descrever, MAPA_PADRAO } from './entrada.js?v=construcao-20261218-3';
+import { PASSOS_DOIS, NOMES_DOIS, FUNCOES_DOIS } from './dois-botoes.js?v=construcao-20261218-3';
 
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const PASSOS = [...ACOES, ...DIRECOES];
+const PASSOS_TODOS = [...ACOES, ...DIRECOES];
+const NOME = (a, dois) => (dois ? NOMES_DOIS[a] : NOMES[a]);
+const FUNCAO = (a, dois) => (dois ? FUNCOES_DOIS[a] : FUNCOES[a]);
 
 /** Abre a calibração. Resolve true se o aluno salvou. */
-export function calibrar(entrada) {
+export function calibrar(entrada, { dois = false } = {}) {
+  const PASSOS = dois ? PASSOS_DOIS : PASSOS_TODOS;
   return new Promise((resolve) => {
     const caixa = document.createElement('div');
     caixa.className = 'cmvr-prep cmvr-calib';
@@ -40,8 +44,8 @@ export function calibrar(entrada) {
         const dir = DIRECOES.includes(a);
         const html = `<div class="cmvr-prep-caixa">
           <p class="cmvr-sobre">BNS VR Controller · passo ${i + 1} de ${PASSOS.length}</p>
-          <h2 id="cmvr-calib-t">${dir ? `Empurre o ${esc(NOMES[a])}` : `Pressione o botão que você quer usar para <span class="cmvr-tecla">${esc(NOMES[a])}</span>`}</h2>
-          <p class="cmvr-calib-funcao">${esc(FUNCOES[a])}</p>
+          <h2 id="cmvr-calib-t">${dir ? `Empurre o ${esc(NOME(a, dois))}` : `Pressione o botão que você quer usar para <span class="cmvr-tecla">${esc(NOME(a, dois))}</span>`}</h2>
+          <p class="cmvr-calib-funcao">${esc(FUNCAO(a, dois))}</p>
           <p class="cmvr-calib-estado${rec ? ' is-ok' : ''}" role="status" aria-live="polite">${rec ? `Reconhecido: ${esc(descrever(rec))}` : 'Esperando…'}</p>
           <p class="cmvr-dica">${controle()} Não use o botão Power: ele desliga o controle.</p>
           <div class="cmvr-acoes">
@@ -53,10 +57,10 @@ export function calibrar(entrada) {
         caixa.innerHTML = html; // textos variáveis já passaram por esc(); o resto é constante deste arquivo
         if (!rec) esperar();
       } else {
-        const linhas = PASSOS.map((a) => `<tr><th scope="row">${esc(NOMES[a])}</th><td>${escolhas[a] ? esc(descrever(escolhas[a])) : '<span class="cmvr-padrao">padrão</span>'}</td></tr>`).join('');
+        const linhas = PASSOS.map((a) => `<tr><th scope="row">${esc(NOME(a, dois))}</th><td>${escolhas[a] ? esc(descrever(escolhas[a])) : '<span class="cmvr-padrao">padrão</span>'}</td></tr>`).join('');
         const faltam = [];
-        if (!escolhas.C || !escolhas.D) faltam.push('Sem C ou D: no VR, a tabela abre pela doca à esquerda (Elementos) e o menu pelo botão Menu da barra de cima, mirando e apertando A.');
-        if (DIRECOES.every((d) => !escolhas[d])) faltam.push('Sem joystick: use o teleporte (@ ou menu → Configurações → Modo de andar), olhe para a grade e aperte A.');
+        if (!dois && (!escolhas.C || !escolhas.D)) faltam.push('Sem C ou D: no VR, a tabela abre pela doca à esquerda (Elementos) e o menu pelo botão Menu da barra de cima, mirando e apertando A.');
+        if (!dois && DIRECOES.every((d) => !escolhas[d])) faltam.push('Sem joystick: use o teleporte (@ ou menu → Configurações → Modo de andar), olhe para a grade e aperte A.');
         const html = `<div class="cmvr-prep-caixa">
           <p class="cmvr-sobre">BNS VR Controller · resumo</p>
           <h2 id="cmvr-calib-t">Seu controle ficou assim</h2>
@@ -120,7 +124,7 @@ export function calibrar(entrada) {
 export function resumoMapa(entrada) {
   const m = entrada.mapa;
   const doControle = (a) => m[a].find((x) => x.startsWith('gp:'));
-  const personal = PASSOS.some((a) => doControle(a) !== MAPA_PADRAO[a].find((x) => x.startsWith('gp:')));
+  const personal = PASSOS_TODOS.some((a) => doControle(a) !== MAPA_PADRAO[a].find((x) => x.startsWith('gp:')));
   return personal ? 'Calibração própria deste controle em uso.' : 'Mapa padrão em uso (botões 0 a 5 e joystick). Se algo não responder, calibre.';
 }
 
@@ -128,9 +132,9 @@ export function resumoMapa(entrada) {
     já mapeados: cada passo espera a próxima entrada nova; se nada for pressionado em `espera` ms, a ação fica
     como está e o passo avança. No fim, o mapa é salvo para o controle conectado. */
 export class CalibracaoVR {
-  constructor(entrada, { espera = 7000, avanco = 700, agora = () => performance.now() } = {}) {
-    Object.assign(this, { entrada, espera, avanco, agora });
-    this.passos = PASSOS; this.i = 0; this.escolhas = {}; this.reconhecido = null; this.fim = false; this.cancelada = false;
+  constructor(entrada, { espera = 7000, avanco = 700, agora = () => performance.now(), dois = false } = {}) {
+    Object.assign(this, { entrada, espera, avanco, agora, dois });
+    this.passos = dois ? PASSOS_DOIS : PASSOS_TODOS; this.i = 0; this.escolhas = {}; this.reconhecido = null; this.fim = false; this.cancelada = false;
     this.esperar();
   }
   get acao() { return this.passos[this.i] || null; }
@@ -161,6 +165,6 @@ export class CalibracaoVR {
   cancelar() { if (this.fim) return; this.fim = true; this.cancelada = true; this.entrada.cancelarCaptura(); }
   /** linhas do resumo: ação, o que ficou valendo e se mudou */
   resumo() {
-    return this.passos.map((a) => ({ acao: a, nome: NOMES[a], funcao: FUNCOES[a], novo: !!this.escolhas[a], texto: descrever(this.entrada.mapa[a].find((x) => x.startsWith('gp:')) || this.entrada.mapa[a][0]) }));
+    return this.passos.map((a) => ({ acao: a, nome: NOME(a, this.dois), funcao: FUNCAO(a, this.dois), novo: !!this.escolhas[a], texto: descrever(this.entrada.mapa[a].find((x) => x.startsWith('gp:')) || this.entrada.mapa[a][0]) }));
   }
 }

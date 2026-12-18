@@ -20,6 +20,7 @@ const PAD = () => {
 const apertar = async (page, b, ms = 120) => { await page.evaluate((b) => window.__pad.b.add(b), b); await page.waitForTimeout(ms); await page.evaluate((b) => window.__pad.b.delete(b), b); await page.waitForTimeout(80); };
 
 const ctx = await browser.newContext({ viewport: { width: 1100, height: 560 } });
+await ctx.addInitScript(() => { try { const k = 'diario-bns-vr-ajustes', a = JSON.parse(localStorage.getItem(k) || '{}'); if (a.doisBotoes === undefined) { a.doisBotoes = false; localStorage.setItem(k, JSON.stringify(a)); } } catch {} /* estes roteiros testam o controle completo */ });
 await ctx.addInitScript(PAD);
 const page = await ctx.newPage(); ouvir(page);
 await page.goto(BASE + '?modalidade=vr&exemplo=h2o');
@@ -135,6 +136,7 @@ await ctx.close();
 /* toque na tela vale A quando a cabeça é pelos sensores (botão do VR Box) */
 {
   const c2 = await browser.newContext({ viewport: { width: 915, height: 412 }, hasTouch: true, isMobile: true });
+  await c2.addInitScript(() => { try { const k = 'diario-bns-vr-ajustes', a = JSON.parse(localStorage.getItem(k) || '{}'); if (a.doisBotoes === undefined) { a.doisBotoes = false; localStorage.setItem(k, JSON.stringify(a)); } } catch {} /* estes roteiros testam o controle completo */ });
   await c2.addInitScript(() => {
     Object.defineProperty(ScreenOrientation.prototype, 'angle', { get: () => 90 });
     setInterval(() => window.dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: 0, beta: 0, gamma: -60 })), 16);

@@ -7,7 +7,7 @@
    covalente, como na Construção molecular). Desenha só quando algo muda — nada gira sozinho. */
 import { Engine, Camera, m4, v3, raySphere } from '../../cosmos/engine.js';
 import { programs, SphereSet, LIGHT } from '../../laboratorio-quimica-modelos-atomicos/gl.js?v=modelos-20261202-1';
-import { cor } from '../../laboratorio-quimica-construcao-molecular/quimica/dados.js?v=construcao-20261218-2';
+import { cor } from '../../laboratorio-quimica-construcao-molecular/quimica/dados.js?v=construcao-20261218-3';
 
 const BG = [0.11, 0.118, 0.135];
 const MAX_COPIAS = 6;

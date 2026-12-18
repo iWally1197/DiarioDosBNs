@@ -12,6 +12,7 @@ const ouvir = (page) => {
 };
 
 const ctx = await browser.newContext({ viewport: { width: 1280, height: 640 } });
+await ctx.addInitScript(() => { try { const k = 'diario-bns-vr-ajustes', a = JSON.parse(localStorage.getItem(k) || '{}'); if (a.doisBotoes === undefined) { a.doisBotoes = false; localStorage.setItem(k, JSON.stringify(a)); } } catch {} /* estes roteiros testam o controle completo */ });
 await ctx.addInitScript(() => {
   try { const k = 'diario-bns-vr-ajustes', a = JSON.parse(localStorage.getItem(k) || '{}'); if (!a.pegarA) { a.pegarA = 'segurar'; localStorage.setItem(k, JSON.stringify(a)); } } catch {} // este roteiro usa o modo "segurar A"
   window.__pad = { b: new Set(), e: [0, 0, 0, 0] };

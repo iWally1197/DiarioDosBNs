@@ -13,9 +13,9 @@
      Girar = gira a estrutura com a cabeça (L1 troca);
    • pegar e soltar um átomo sem mexê-lo (sem virar a cabeça nem andar) = o mesmo clique do mouse: seleciona; clicar em dois átomos
      seguidos abre a janela de ligação. Os painéis (ferramentas, propriedades, janela de ligação) ficam em plataforma.js. */
-import { byZ, cor } from '../quimica/dados.js?v=construcao-20261218-2';
-import { raioBola } from '../quimica/geometria.js?v=construcao-20261218-2';
-import { paraQuimica } from './matematica.js?v=construcao-20261218-2';
+import { byZ, cor } from '../quimica/dados.js?v=construcao-20261218-3';
+import { raioBola } from '../quimica/geometria.js?v=construcao-20261218-3';
+import { paraQuimica } from './matematica.js?v=construcao-20261218-3';
 
 const lerp = (a, b, k) => a.map((x, i) => x + (b[i] - x) * k);
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -51,7 +51,10 @@ export class Interacao {
   /** ctx: { api, tabela, anunciar, banc: () => matriz da bancada } */
   constructor(ctx) { Object.assign(this, ctx); this.transporte = null; this.arraste = null; }
   /** true: apertar A pega e apertar de novo solta; false: segurar A pega e soltar coloca */
-  get alternar() { return (this.ajustes?.pegarA || 'alternar') !== 'segurar'; }
+  get alternar() { return !!this.ajustes?.doisBotoes || (this.ajustes?.pegarA || 'alternar') !== 'segurar'; }
+  /** no esquema de dois botões, quem pega e solta é o Pular e o cancelamento é um botão virtual */
+  get botao() { return this.ajustes?.doisBotoes ? 'Pular' : 'A'; }
+  get cancelar() { return this.ajustes?.doisBotoes ? 'o botão Cancelar' : 'B'; }
 
   /** est = estado do controle; mira = alvo atual (já resolvido no vr.js); raios no mundo e na bancada */
   atualizar(dt, est, mira, raioM, raioQ) {
@@ -95,7 +98,7 @@ export class Interacao {
     this.tabela.pego = z;
     this.api.cancelarPegar?.();
     const e = byZ(z);
-    this.anunciar(`${e.name} (${e.symbol})`, this.alternar ? 'Leve até a bancada e aperte A de novo para colocar. Sobre outro átomo, abre a escolha da ligação. B cancela.' : 'Leve até a bancada e solte A. Sobre outro átomo, abre a escolha da ligação. O joystick anda; B cancela.', 3200);
+    this.anunciar(`${e.name} (${e.symbol})`, this.alternar ? `Leve até a bancada e use ${this.botao} de novo para colocar. Sobre outro átomo, abre a escolha da ligação. ${this.ajustes?.doisBotoes ? 'Cancelar desfaz' : 'B cancela'}.` : 'Leve até a bancada e solte A. Sobre outro átomo, abre a escolha da ligação. O joystick anda; B cancela.', 3200);
   }
   passoTransporte(dt, est, raioM, raioQ) {
     const T = this.transporte, { api } = this, { palco, S, Y0 } = api, banc = this.banc();
@@ -148,7 +151,7 @@ export class Interacao {
     const ao = sub(a.p, raioQ.origin), distQ = Math.max(DIST_MIN / escala, dot(ao, raioQ.dir));
     const desvio = sub(a.p, pontoNaMira(raioQ, distQ));
     this.arraste = { id, q: [...d.ultimo], yaw: null, pitch: null, t0: performance.now(), dir0: [...raioQ.dir], virou: 0, distQ, desvio, foto, modo: d.modo };
-    if (this.alternar) this.anunciar('Átomo preso à mira', 'Mexa a cabeça ou ande para posicioná-lo. Aperte A de novo para soltar; B cancela.', 2400);
+    if (this.alternar) this.anunciar('Átomo preso à mira', `Mexa a cabeça para posicioná-lo. Use ${this.botao} de novo para soltar; ${this.cancelar} cancela.`, 2400);
     this.api.S.hover = { tipo: 'atomo', id };
   }
   passoArraste(dt, raioQ) {

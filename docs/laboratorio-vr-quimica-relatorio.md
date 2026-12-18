@@ -313,3 +313,15 @@ Pedido do proprietário: compatibilidade completa com o controle Bluetooth do VR
 Verificação: `npm run test:vr` 28/28 e `npm run test:vr-navegador` 287/287, com o novo roteiro `navegador/6-botao-a.mjs` (54 verificações, incluindo o teste principal do pedido com carbono, oxigênio e hidrogênio). Não feito: os "4 modos de interação" (o papel dos botões ficou o publicado). Pendente: teste no celular com o VR Box real — em especial, conferir na tela "Testar o controle" quais eixos o 360° usa e se algum eixo aparece como "parado, ignorado".
 
 **Atualização (18/12/2026): trava do "voltar".** No celular, o B do controle em modo jogo chegava como "voltar página" e o aluno saía do site. Da preparação até sair do VR, o voltar fica no site e vale como B (`vr/trava-voltar.js`); fechar a aba pede confirmação. A página não consegue bloquear volume, liga/desliga nem a troca de modo do controle. A calibração passou a reconhecer na hora um botão apertado logo que a tela abre.
+
+## 13. Esquema de dois botões (18/12/2026, versão `construcao-20261218-3`)
+
+Para controles em que só dois botões chegam ao navegador (A e Pular), o laboratório VR passou a usar por padrão um esquema de **dois botões** mais uma **barra de comandos virtual**, tudo acionado com a mira (o ponto branco do centro da visão). O "Controle completo" continua disponível em Configurações → Botões do controle.
+
+| Entrada | Função |
+|---|---|
+| A | Abre e fecha menus: nenhum menu → abre o principal; submenu → volta ao principal; principal → fecha. Nunca pega, solta nem cancela átomos. |
+| Pular (ou toque do VR Box / select do WebXR) | Clique universal: botão de painel na mira; senão pega/solta (alternando) o átomo ou o elemento da tabela; senão, o chão (teleporte). |
+| Barra de comandos | Aproximar, Afastar, Girar ◀▶, Centralizar, Reiniciar vista; Adicionar/Remover elemento, Criar/Remover ligação, Tipo da ligação, Desfazer, Refazer, Cancelar; Tabela, Ferramentas, Informações, Geometria, Polaridade, Menu, Esconder barra. |
+
+Um aperto vale uma ação (detecção de borda com intervalo mínimo de 180 ms). Levando um átomo, apontar para um botão da barra e usar Pular aciona o botão sem soltar o átomo (assim o Cancelar funciona). Verificação: `test:vr` 36/36 e `test:vr-navegador` 338/338, com o roteiro `navegador/7-dois-botoes.mjs` cobrindo os 18 cenários do pedido (inclusive construir uma ligação C–H só com A e Pular).

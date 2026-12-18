@@ -2,8 +2,8 @@
    Segue a ordem do tutorial do laboratório (tutoriais/labs/construcao-molecular.js) — escolher um elemento,
    colocar na bancada, ligar, girar, exemplos, painel da molécula — com os gestos do óculos. Cada passo avança
    sozinho quando o aluno faz o que ele pede; "Pular" e "Sair" ficam no cartão (mirar + A). */
-import { PainelProprio, retanguloArredondado, quebrar, FONTE } from './painel.js?v=construcao-20261218-2';
-import { TEMAS } from './espelho.js?v=construcao-20261218-2';
+import { PainelProprio, retanguloArredondado, quebrar, FONTE } from './painel.js?v=construcao-20261218-3';
+import { TEMAS } from './espelho.js?v=construcao-20261218-3';
 
 const CL = TEMAS.claro;
 const dist2 = (a, b) => Math.hypot(a[0] - b[0], a[2] - b[2]);
@@ -19,6 +19,19 @@ export const PASSOS_TUTORIAL = [
   { titulo: 'Painel Molécula', texto: 'Na doca à esquerda, mire Molécula e aperte A: fórmula, nome, massa, geometria e polaridade.', feito: 'É o mesmo painel do computador.', cond: (c) => c.categoria() === 'molecula' },
   { titulo: 'Andar', texto: 'Use o joystick para andar em volta das moléculas. @ troca entre contínuo, teleporte e parado.', feito: 'Com o teleporte, olhe para a grade e aperte A.', cond: (c, i) => dist2(c.pos(), i.pos) > 0.6 || c.acao('@') },
   { titulo: 'Menu D', texto: 'Aperte D: o menu tem configurações, calibração do controle, ferramentas e este tutorial.', feito: 'Tutorial concluído. Bom trabalho!', cond: (c) => c.acao('D') || c.menuD() }
+];
+
+/* esquema de dois botões: A abre e fecha menus; Pular é o clique na mira; o resto está na barra de comandos */
+export const PASSOS_TUTORIAL_DOIS = [
+  { titulo: 'A mira', texto: 'O ponto branco no centro da visão é a mira. Olhe para um painel, um átomo ou a grade no chão.', feito: 'Tudo o que fica sob o ponto branco pode ser acionado com Pular.', cond: (c) => !!c.alvo() },
+  { titulo: 'Botão A: menus', texto: 'Aperte A para abrir o menu do laboratório.', feito: 'A abre e fecha os menus. Aperte A de novo para fechar.', cond: (c) => c.menuD() },
+  { titulo: 'Escolha um elemento', texto: 'Mire o O na tabela, use Pular, leve até a grade e use Pular de novo para colocar.', feito: 'O átomo entrou na bancada, o mesmo do laboratório do computador.', cond: (c, i) => c.atomos() > i.atomos },
+  { titulo: 'Faça uma ligação', texto: 'Leve um H e solte sobre o átomo da bancada. Na janela de ligação, mire a opção e use Pular.', feito: 'Ligação feita. O painel Molécula mostra o nome e a geometria.', cond: (c, i) => c.ligacoes() > i.ligacoes },
+  { titulo: 'Mova um átomo', texto: 'Use Pular num átomo, vire a cabeça e use Pular de novo. O botão Cancelar da barra de comandos desfaz o movimento.', feito: 'Os ângulos seguem a repulsão dos pares de elétrons.', cond: (c) => c.arrastou() },
+  { titulo: 'Barra de comandos', texto: 'À sua direita: mire Aproximar ou Girar e use Pular. Ela traz também Desfazer, Cancelar e as ligações.', feito: 'Todos os comandos que não cabem nos dois botões estão ali.', cond: (c) => c.acao('A') && c.alvo()?.tipo === 'painel' },
+  { titulo: 'Exemplos prontos', texto: 'Na barra de cima, mire Exemplos e use Pular: água, metano, gás carbônico e outros.', feito: 'Escolher um exemplo coloca a molécula pronta na bancada.', cond: (c) => c.menuEx() },
+  { titulo: 'Painel Molécula', texto: 'Na doca à esquerda, mire Molécula e use Pular: fórmula, nome, massa, geometria e polaridade.', feito: 'É o mesmo painel do computador.', cond: (c) => c.categoria() === 'molecula' },
+  { titulo: 'Andar', texto: 'Olhe para a grade no chão e use Pular: você se teletransporta até lá.', feito: 'Tutorial concluído. Bom trabalho!', cond: (c, i) => dist2(c.pos(), i.pos) > 0.6 }
 ];
 
 export class TutorialVR {

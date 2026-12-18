@@ -474,3 +474,76 @@ test('Pegar com o A: padrão "apertar e apertar de novo"; Configurações troca 
   assert.equal(linhasConfig(a, {}).find((x) => x.k === 'pegarA').valor, 'Segurar e soltar');
   trocarAjuste(a, 'pegarA'); assert.equal(a.pegarA, 'alternar');
 });
+
+/* ---------- esquema de dois botões (A = menus, Pular = clique) ---------- */
+import { DoisBotoes, idsDosBotoes, alternarMenuA, estParaInteracao, PASSOS_DOIS, INTERVALO_MIN } from './dois-botoes.js';
+import { layout, GRUPOS } from './comandos.js';
+import { lerAjustes } from './vr.js';
+
+test('dois botões: A e Pular vêm do mapa; o toque da tela e o select do WebXR são o Pular, nunca o A', () => {
+  const mapa = new Entrada({ store: null, gamepads: () => [] }).mapa;
+  const { A, L1 } = idsDosBotoes(mapa);
+  assert.ok(A.includes('gp:b0') && !A.includes('toque') && !A.includes('xr:select'));
+  assert.ok(L1.includes('gp:b4') && L1.includes('toque') && L1.includes('xr:select'));
+  assert.deepEqual(PASSOS_DOIS, ['A', 'L1']);
+});
+
+test('dois botões: um aperto = um clique; segurar não repete; trepidação é ignorada', () => {
+  const mapa = new Entrada({ store: null, gamepads: () => [] }).mapa, db = new DoisBotoes();
+  const f = (...ids) => new Map(ids.map((i) => [i, 1]));
+  let r = db.ler(f(), mapa, 0); assert.deepEqual([r.menu, r.clique], [false, false]);
+  r = db.ler(f('gp:b0'), mapa, 1000); assert.equal(r.menu, true, 'A desceu');
+  for (let t = 1016; t < 3000; t += 16) assert.equal(db.ler(f('gp:b0'), mapa, t).menu, false, 'segurando não repete');
+  db.ler(f(), mapa, 3100);
+  r = db.ler(f('gp:b4'), mapa, 3200); assert.deepEqual([r.menu, r.clique, r.segurando], [false, true, true], 'Pular é clique, não menu');
+  db.ler(f(), mapa, 3216);
+  r = db.ler(f('gp:b4'), mapa, 3216 + INTERVALO_MIN / 2); assert.equal(r.clique, false, 'dois apertos coladas valem um');
+  db.ler(f(), mapa, 3600);
+  r = db.ler(f('toque'), mapa, 3700); assert.equal(r.clique, true, 'o toque do VR Box é o clique');
+  db.ler(f(), mapa, 3900);
+  r = db.ler(f('gp:b1', 'gp:b2', 'gp:b3', 'gp:b5', 'gp:b8', 'gp:e1-'), mapa, 4000);
+  assert.deepEqual([r.menu, r.clique], [false, false], 'B, C, D, R1, @ e o joystick não fazem nada');
+});
+
+test('dois botões: A fecha do mais interno ao mais externo e nunca mexe na bancada', () => {
+  const menuD = { aberto: null, abrir(v) { this.aberto = v; }, fechar() { this.aberto = null; } };
+  const plat = { menuD, menu: null, oculto: true };
+  assert.equal(alternarMenuA(plat), 'abriu'); assert.equal(menuD.aberto, 'menu'); assert.equal(plat.oculto, false);
+  assert.equal(alternarMenuA(plat), 'fechou'); assert.equal(menuD.aberto, null);
+  menuD.aberto = 'config';
+  assert.equal(alternarMenuA(plat), 'voltou'); assert.equal(menuD.aberto, 'menu');
+  assert.equal(alternarMenuA(plat), 'fechou');
+  plat.menu = 'ex'; // Exemplos aberto
+  assert.equal(alternarMenuA(plat), 'fechou'); assert.equal(plat.menu, null); assert.equal(menuD.aberto, null);
+});
+
+test('dois botões: o Pular vira o "A" da interação de átomos; o cancelamento vem do botão virtual', () => {
+  const e = estParaInteracao({ clique: true, segurando: true });
+  assert.ok(e.desceu.has('A') && !e.desceu.has('B') && e.segurando.has('A'));
+  assert.ok(estParaInteracao({}, { cancelar: true }).desceu.has('B'));
+  assert.deepEqual(estParaInteracao({ clique: false, segurando: false }).mover, [0, 0]);
+});
+
+test('barra de comandos: todos os botões cabem, sem sobreposição, com tamanho para mirar', () => {
+  const L = layout(), todos = L.grupos.flatMap((g) => g.itens);
+  assert.equal(todos.length, GRUPOS.flatMap((g) => g.itens).length);
+  assert.ok(L.altura < 1600, `altura ${L.altura}`);
+  for (const a of todos) {
+    assert.ok(a.w >= 200 && a.h >= 100, `${a.id} pequeno`);
+    for (const b of todos) if (a !== b) assert.ok(a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y, `${a.id} sobrepõe ${b.id}`);
+  }
+  const ids = todos.map((x) => x.id);
+  for (const id of ['aproximar', 'afastar', 'girar-e', 'girar-d', 'centralizar', 'reiniciar', 'adicionar', 'remover', 'criar-lig', 'remover-lig', 'tipo-lig', 'desfazer', 'cancelar', 'tabela', 'ferramentas', 'informacoes', 'menu', 'esconder']) assert.ok(ids.includes(id), id);
+  assert.equal(new Set(ids).size, ids.length, 'ids únicos');
+});
+
+test('dois botões: é o padrão e aparece nas Configurações', () => {
+  const mem = new Map(), store = { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v) };
+  assert.equal(lerAjustes(store).doisBotoes, true);
+  mem.set('diario-bns-vr-ajustes', JSON.stringify({ doisBotoes: false }));
+  assert.equal(lerAjustes(store).doisBotoes, false);
+  const a = { tamanho: 0.4, andar: 'continuo', velocidade: 1, luz: 1 };
+  assert.equal(linhasConfig(a, {}).find((x) => x.k === 'doisBotoes').valor, 'Dois botões (A e Pular)');
+  trocarAjuste(a, 'doisBotoes'); assert.equal(a.doisBotoes, false);
+  assert.match(linhasConfig(a, {}).find((x) => x.k === 'doisBotoes').valor, /Completo/);
+});

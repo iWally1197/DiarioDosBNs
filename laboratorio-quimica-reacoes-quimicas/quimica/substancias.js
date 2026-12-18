@@ -8,7 +8,7 @@
      ou moléculas maiores, como S₈ e P₄ — a nota diz isso).
    A chave de cada substância é a fórmula no sistema de Hill (textoContagem): isômeros têm a mesma chave,
    por isso a base guarda um só por fórmula (C₂H₆O = etanol; o éter dimetílico fica só na Construção). */
-import { MOLECULAS, lerSpec } from '../../laboratorio-quimica-construcao-molecular/quimica/biblioteca.js?v=construcao-20261218-2';
+import { MOLECULAS, lerSpec } from '../../laboratorio-quimica-construcao-molecular/quimica/biblioteca.js?v=construcao-20261218-3';
 import { lerFormula, textoContagem, formatar } from './formula.js?v=reacoes-20261216-1';
 import { CATIONS, ANIONS, existeSal, poliatomico } from './ions.js?v=reacoes-20261216-1';
 

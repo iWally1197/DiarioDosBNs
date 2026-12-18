@@ -16,6 +16,7 @@ const semTutorial = () => { try { for (const k of ['diario-tutorial-visto-constr
 /* 1) escolha ao abrir: aparece, escolhe padrão, vale para a visita */
 {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  await ctx.addInitScript(() => { try { const k = 'diario-bns-vr-ajustes', a = JSON.parse(localStorage.getItem(k) || '{}'); if (a.doisBotoes === undefined) { a.doisBotoes = false; localStorage.setItem(k, JSON.stringify(a)); } } catch {} /* estes roteiros testam o controle completo */ });
   const page = await ctx.newPage(); ouvir(page);
   await page.goto(BASE);
   await page.waitForSelector('.cmvr-escolha', { timeout: 8000 });
@@ -34,6 +35,7 @@ const semTutorial = () => { try { for (const k of ['diario-tutorial-visto-constr
 
 /* 2) VR no "celular" (paisagem, toque) com orientação simulada */
 const ctx = await browser.newContext({ viewport: { width: 915, height: 412 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
+await ctx.addInitScript(() => { try { const k = 'diario-bns-vr-ajustes', a = JSON.parse(localStorage.getItem(k) || '{}'); if (a.doisBotoes === undefined) { a.doisBotoes = false; localStorage.setItem(k, JSON.stringify(a)); } } catch {} /* estes roteiros testam o controle completo */ });
 await ctx.addInitScript(() => {
   // celular em paisagem: o Chrome sem tela diz ângulo 0; o aparelho real diz 90
   Object.defineProperty(ScreenOrientation.prototype, 'angle', { get: () => 90 });
@@ -143,6 +145,7 @@ await ctx.close();
 /* 3) sem sensores: olhar arrastando */
 {
   const c3 = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+  await c3.addInitScript(() => { try { const k = 'diario-bns-vr-ajustes', a = JSON.parse(localStorage.getItem(k) || '{}'); if (a.doisBotoes === undefined) { a.doisBotoes = false; localStorage.setItem(k, JSON.stringify(a)); } } catch {} /* estes roteiros testam o controle completo */ });
   await c3.addInitScript(semTutorial);
   const p3 = await c3.newPage(); ouvir(p3);
   await p3.goto(BASE + '?modalidade=vr&exemplo=c6h6');
@@ -166,6 +169,7 @@ await ctx.close();
 /* 4) WebXR com uma sessão simulada (o caminho do Chrome com VR Box/Cardboard e do Quest) */
 {
   const c4 = await browser.newContext({ viewport: { width: 900, height: 450 } });
+  await c4.addInitScript(() => { try { const k = 'diario-bns-vr-ajustes', a = JSON.parse(localStorage.getItem(k) || '{}'); if (a.doisBotoes === undefined) { a.doisBotoes = false; localStorage.setItem(k, JSON.stringify(a)); } } catch {} /* estes roteiros testam o controle completo */ });
   await c4.addInitScript(semTutorial);
   await c4.addInitScript(() => {
     const persp = (f, a, n, fa) => { const t = 1 / Math.tan(f / 2), nf = 1 / (n - fa); return new Float32Array([t / a, 0, 0, 0, 0, t, 0, 0, 0, 0, (fa + n) * nf, -1, 0, 0, 2 * fa * n * nf, 0]); };

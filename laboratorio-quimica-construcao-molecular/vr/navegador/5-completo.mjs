@@ -12,7 +12,9 @@ const ouvir = (page) => {
   page.on('pageerror', (e) => erros.push(String(e)));
   page.on('console', (m) => { if (m.type() === 'error' && !/esm\.sh|supabase|Failed to load resource|net::/i.test(m.text())) erros.push(m.text()); });
 };
-const semTutorial = () => { try { for (const k of ['diario-tutorial-visto-construcao-molecular', 'tut-visto-construcao-molecular']) localStorage.setItem(k, '1'); } catch {} };
+const semTutorial = () => { try { for (const k of ['diario-tutorial-visto-construcao-molecular', 'tut-visto-construcao-molecular']) localStorage.setItem(k, '1'); } catch {}
+  try { const k = 'diario-bns-vr-ajustes', a = JSON.parse(localStorage.getItem(k) || '{}'); if (a.doisBotoes === undefined) { a.doisBotoes = false; localStorage.setItem(k, JSON.stringify(a)); } } catch {} // estes roteiros testam o controle completo
+};
 /* conta o que vai para a GPU em texturas (bytes por textura, o último envio vale) */
 const contarTexturas = () => {
   window.__tex = { envios: 0, bytes: new Map() };
@@ -84,6 +86,7 @@ const p95 = (l) => { const o = [...l].sort((a, b) => a - b); return o.length ? o
 
 /* 2) Só teclado (controle no modo teclado ou computador sem controle) */
 const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+await ctx.addInitScript(() => { try { const k = 'diario-bns-vr-ajustes', a = JSON.parse(localStorage.getItem(k) || '{}'); if (a.doisBotoes === undefined) { a.doisBotoes = false; localStorage.setItem(k, JSON.stringify(a)); } } catch {} /* estes roteiros testam o controle completo */ });
 await ctx.addInitScript(semTutorial);
 await ctx.addInitScript(contarTexturas);
 await ctx.addInitScript(() => {
@@ -188,6 +191,7 @@ await ctx.close();
    (o clear ignora a profundidade se a escrita estiver desligada pelo olho anterior) */
 {
   const c3 = await browser.newContext({ viewport: { width: 900, height: 420 } });
+  await c3.addInitScript(() => { try { const k = 'diario-bns-vr-ajustes', a = JSON.parse(localStorage.getItem(k) || '{}'); if (a.doisBotoes === undefined) { a.doisBotoes = false; localStorage.setItem(k, JSON.stringify(a)); } } catch {} /* estes roteiros testam o controle completo */ });
   await c3.addInitScript(semTutorial);
   await c3.addInitScript(() => { window.DeviceOrientationEvent = undefined; window.RelativeOrientationSensor = undefined; });
   const p3 = await c3.newPage(); ouvir(p3);
@@ -212,6 +216,7 @@ await ctx.close();
 /* 5) WebXR simulado: menu D e troca de resolução durante a sessão */
 {
   const c4 = await browser.newContext({ viewport: { width: 900, height: 450 } });
+  await c4.addInitScript(() => { try { const k = 'diario-bns-vr-ajustes', a = JSON.parse(localStorage.getItem(k) || '{}'); if (a.doisBotoes === undefined) { a.doisBotoes = false; localStorage.setItem(k, JSON.stringify(a)); } } catch {} /* estes roteiros testam o controle completo */ });
   await c4.addInitScript(semTutorial);
   await c4.addInitScript(() => {
     window.__pad = { b: new Set(), e: [0, 0, 0, 0] };
@@ -276,6 +281,7 @@ await ctx.close();
 /* 6) Acessibilidade das telas de escolha e preparação (teclado e leitor de tela) */
 {
   const c5 = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  await c5.addInitScript(() => { try { const k = 'diario-bns-vr-ajustes', a = JSON.parse(localStorage.getItem(k) || '{}'); if (a.doisBotoes === undefined) { a.doisBotoes = false; localStorage.setItem(k, JSON.stringify(a)); } } catch {} /* estes roteiros testam o controle completo */ });
   await c5.addInitScript(semTutorial);
   const p5 = await c5.newPage(); ouvir(p5);
   await p5.goto(BASE);
