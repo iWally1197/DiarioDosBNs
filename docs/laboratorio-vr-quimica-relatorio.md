@@ -311,3 +311,5 @@ Pedido do proprietário: compatibilidade completa com o controle Bluetooth do VR
 | Testar o controle | Desenho do controle com os botões acendendo, modelo, botões e eixos, botões inexistentes, teste do A (pressionado/segurando/soltou, contagem 1:1), calibrar e restaurar |
 
 Verificação: `npm run test:vr` 28/28 e `npm run test:vr-navegador` 287/287, com o novo roteiro `navegador/6-botao-a.mjs` (54 verificações, incluindo o teste principal do pedido com carbono, oxigênio e hidrogênio). Não feito: os "4 modos de interação" (o papel dos botões ficou o publicado). Pendente: teste no celular com o VR Box real — em especial, conferir na tela "Testar o controle" quais eixos o 360° usa e se algum eixo aparece como "parado, ignorado".
+
+**Atualização (18/12/2026): trava do "voltar".** No celular, o B do controle em modo jogo chegava como "voltar página" e o aluno saía do site. Da preparação até sair do VR, o voltar fica no site e vale como B (`vr/trava-voltar.js`); fechar a aba pede confirmação. A página não consegue bloquear volume, liga/desliga nem a troca de modo do controle. A calibração passou a reconhecer na hora um botão apertado logo que a tela abre.

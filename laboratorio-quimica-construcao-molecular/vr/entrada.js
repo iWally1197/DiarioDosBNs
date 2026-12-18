@@ -17,7 +17,7 @@ export const FUNCOES = {
 };
 export const MAPA_PADRAO = Object.freeze({
   A: ['gp:b0', 'tk:Enter', 'tk:Space', 'toque', 'xr:select'],
-  B: ['gp:b1', 'tk:Backspace', 'tk:KeyB', 'xr:squeeze'],
+  B: ['gp:b1', 'tk:Backspace', 'tk:KeyB', 'xr:squeeze', 'nav:voltar'],
   C: ['gp:b2', 'tk:KeyC', 'tk:KeyT'],
   D: ['gp:b3', 'tk:KeyM'],
   L1: ['gp:b4', 'tk:KeyQ'],
@@ -40,6 +40,7 @@ export function descrever(id) {
   if (t === 'tk') return `tecla ${r.replace(/^Key/, '').replace(/^Arrow/, 'seta ')}`;
   if (t === 'toque') return 'toque na tela (botão do VR Box)';
   if (t === 'xr') return r === 'select' ? 'gatilho/toque do WebXR' : 'aperto lateral do WebXR';
+  if (t === 'nav') return 'voltar do aparelho (B do controle no Android)';
   return id;
 }
 
@@ -58,7 +59,12 @@ export function lerFisico(gamepads, teclas, extras, zona = 0.25) {
 }
 
 export class Mapeador {
-  constructor(mapa = MAPA_PADRAO) { this.mapa = {}; for (const k of [...ACOES, ...DIRECOES]) this.mapa[k] = [...(mapa[k] || MAPA_PADRAO[k])]; }
+  constructor(mapa = MAPA_PADRAO) {
+    this.mapa = {};
+    for (const k of [...ACOES, ...DIRECOES]) this.mapa[k] = [...(mapa[k] || MAPA_PADRAO[k])];
+    // mapas salvos antes da trava do "voltar": o voltar do aparelho vale como B se nenhuma ação o usa
+    if (!Object.values(this.mapa).some((l) => l.includes('nav:voltar'))) this.mapa.B.push('nav:voltar');
+  }
   valor(acao, fisico) { let m = 0; for (const id of this.mapa[acao] || []) m = Math.max(m, fisico.get(id) || 0); return m; }
   /** troca as entradas do mesmo tipo (controle ou teclado) da ação pelas novas e tira essas entradas das outras ações */
   aplicar(acao, ids) {
@@ -131,6 +137,9 @@ export class Entrada {
     this.aoPerderFoco = () => { this.teclas.clear(); this.extras.delete('toque'); };
     this.aoTocar = (e) => { if (e.pointerType === 'touch' && toqueVale()) { this.extras.add('toque'); this.recentes.add('toque'); } };
     this.aoSoltarToque = (e) => { if (e.pointerType === 'touch') this.extras.delete('toque'); };
+    /* o "voltar" do navegador, segurado pela trava (trava-voltar.js), vira um toque curto de B */
+    this.aoVoltar = () => { this.pressionarExtra('nav:voltar'); clearTimeout(this.tmVoltar); this.tmVoltar = setTimeout(() => this.soltarExtra('nav:voltar'), 150); };
+    addEventListener('cmvr-voltar', this.aoVoltar);
     addEventListener('keydown', this.aoTecla, true);
     addEventListener('keyup', this.aoTecla, true);
     addEventListener('blur', this.aoPerderFoco);
@@ -146,6 +155,8 @@ export class Entrada {
     this.alvoToque?.removeEventListener('pointerdown', this.aoTocar, true);
     removeEventListener('pointerup', this.aoSoltarToque, true);
     removeEventListener('pointercancel', this.aoSoltarToque, true);
+    removeEventListener('cmvr-voltar', this.aoVoltar);
+    clearTimeout(this.tmVoltar);
     this.teclas.clear(); this.extras.clear();
   }
   pressionarExtra(id) { this.extras.add(id); this.recentes.add(id); }
@@ -156,7 +167,7 @@ export class Entrada {
     this.idControleAtual();
     const fisico = lerFisico([...this.eixos.filtrar(this.gamepads()), ...extrasGamepads], this.teclas, new Set([...this.extras, ...this.recentes]));
     this.recentes.clear();
-    this.ultimoFisico = fisico;
+    this.ultimoFisico = fisico; this.lido = true;
     if (this.captura) this.verificarCaptura(fisico);
     const segurando = new Set(), desceu = new Set(), subiu = new Set();
     for (const a of ACOES) if (this.m.valor(a, fisico) >= 0.5) segurando.add(a);
@@ -173,7 +184,9 @@ export class Entrada {
   /** Espera a próxima entrada nova (para a calibração). Ignora o que já estava pressionado no começo. */
   capturar() {
     if (this.captura) this.captura.resolve(null);
-    return new Promise((resolve) => { this.captura = { resolve, base: null }; });
+    // o que já está pressionado AGORA não conta (lido no último quadro); sem leitura ainda, espera o próximo quadro.
+    // Assim um botão apertado logo que a tela abre é reconhecido na hora, sem precisar soltar e apertar de novo.
+    return new Promise((resolve) => { this.captura = { resolve, base: this.lido ? new Set(this.ultimoFisico.keys()) : null }; });
   }
   cancelarCaptura() { if (this.captura) { this.captura.resolve(null); this.captura = null; } }
   verificarCaptura(fisico) {

@@ -11,6 +11,7 @@ import { matrizBancada, paraQuimica, raioParaQuimica, intersecaoPlanoY, mul4, q 
 import { Entrada } from './entrada.js?v=construcao-20261218-1';
 import { calibrar, resumoMapa } from './calibracao.js?v=construcao-20261218-1';
 import { testarControle } from './teste-controle.js?v=construcao-20261218-1';
+import { travarVoltar } from './trava-voltar.js?v=construcao-20261218-1';
 import { Locomocao, NOMES_MODOS, MODOS } from './locomocao.js?v=construcao-20261218-1';
 import { Aviso, Dicas, liberarRecursosVR, definirNitidez } from './painel.js?v=construcao-20261218-1';
 import { Plataforma } from './plataforma.js?v=construcao-20261218-1';
@@ -200,9 +201,11 @@ async function soltarTelaCheia() {
 export async function iniciarVR(api, { aoSair } = {}) {
   const { palco, S } = api;
   const ajustes = lerAjustes();
-  const xr = await SessaoVR.suportaWebXR();
-  const modoPedido = await preparar(ajustes, xr);
-  if (!modoPedido) { aoSair?.(); return; }
+  /* da preparação até sair do VR, o "voltar" (o B de muitos controles no Android) não tira o aluno do site */
+  const soltarVoltar = travarVoltar();
+  let modoPedido;
+  try { modoPedido = await preparar(ajustes, await SessaoVR.suportaWebXR()); } catch (e) { await soltarVoltar(); throw e; }
+  if (!modoPedido) { await soltarVoltar(); aoSair?.(); return; }
 
   api.cancelarPegar?.(); api.fecharPopover?.();
   const html = document.documentElement;
@@ -466,6 +469,7 @@ export async function iniciarVR(api, { aoSair } = {}) {
     palco.kick();
     setTimeout(() => palco.kick(), 150);
     delete globalThis.__cmvr;
+    await soltarVoltar();
     aoSair?.();
     resolverFim();
   };

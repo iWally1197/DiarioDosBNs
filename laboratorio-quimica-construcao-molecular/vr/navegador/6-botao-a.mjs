@@ -50,6 +50,9 @@ const virarCabeca = async (id, dx, dy, passos = 4) => {
 /* ---------- 0) a tela "Testar o controle" da preparação ---------- */
 await page.goto(BASE + '?modalidade=vr');
 await page.waitForSelector('.cmvr-prep');
+// o "voltar" (B do controle no Android) não tira o aluno do site
+await ev(() => history.back()); await espera(500);
+conferir(await ev(() => !!document.querySelector('.cmvr-prep') && /construcao-molecular/.test(location.pathname)), 'voltar na preparação: continua no site');
 conferir(await ev(() => /Configurar controle VR/.test(document.querySelector('[data-item="controle"]').textContent) && /conectado/.test(document.querySelector('[data-item="controle"] span').textContent)), 'preparação: "Configurar controle VR" mostra o controle conectado');
 await page.click('[data-acao="testar"]');
 await page.waitForSelector('.cmvr-teste');
@@ -71,6 +74,8 @@ await ev(() => { window.__pad.e = [0, -1, 0, 0]; }); await espera(250); await ev
 const t2 = await ev(() => ({ c: document.querySelector('[data-peca="C"]').classList.contains('is-visto'), linhaC: [...document.querySelectorAll('[data-linhas] tr')].find((r) => r.querySelector('th').textContent === 'C')?.textContent, j: [...document.querySelectorAll('[data-linhas] tr')].find((r) => /360/.test(r.querySelector('th').textContent))?.textContent }));
 conferir(t2.c && /funcionou/.test(t2.linhaC), 'teste: C marcado como funcionando', t2.linhaC);
 conferir(/1 de 4 direções/.test(t2.j), 'teste: 360° mostra as direções já testadas', t2.j);
+await ev(() => history.back()); await espera(400);
+conferir(await ev(() => !!document.querySelector('.cmvr-teste') && /funcionou/.test([...document.querySelectorAll('[data-linhas] tr')].find((r) => r.querySelector('th').textContent === 'B')?.textContent || '')), 'voltar no teste: continua no site e é reconhecido como B');
 await page.screenshot({ path: 'vr7-teste-controle.png', fullPage: true });
 // um botão que o controle não tem aparece como não reconhecido
 await ev(() => { const t = JSON.parse(localStorage.getItem('diario-bns-vr-controle') || '{}'); t['VR BOX teste'] = { '@': ['gp:b20'] }; localStorage.setItem('diario-bns-vr-controle', JSON.stringify(t)); });
@@ -204,8 +209,15 @@ conferir(await ev(() => /360° anda/.test(__cmvr.dicas.texto) && __cmvr.dicas.al
 await ev(() => { __cmvr.ajustes.dicas = false; }); await espera(600);
 conferir(await ev(() => __cmvr.dicas.alfa < 0.1), 'dicas ocultáveis (Configurações)');
 
+/* ---------- 8) voltar dentro do VR = B (fecha o painel), sem sair ---------- */
+await apertar(2); // C abre o painel Elementos
+const abriu = await ev(() => __cmvr.plat.categoriaAtiva === 'elementos');
+await ev(() => history.back()); await espera(500);
+conferir(abriu && await ev(() => document.documentElement.classList.contains('cm-vr-ativo') && !__cmvr.plat.categoriaAtiva), 'voltar no VR: continua no VR e age como B (fecha o painel)');
+
 /* ---------- sair: a ferramenta do computador volta ---------- */
-await page.keyboard.press('Escape'); await espera(700);
+await page.keyboard.press('Escape'); await espera(900);
+conferir(await ev(() => !history.state?.cmvrTrava && !/modalidade=/.test(location.search)), 'ao sair, a entrada extra do histórico some e o endereço fica limpo', await ev(() => location.search));
 conferir(await ev(() => !document.documentElement.classList.contains('cm-vr-ativo') && __cm.S.arrasto === 'estrutura'), 'ao sair, a ferramenta do computador volta a Mover');
 conferir(erros.length === 0, 'nenhum erro no console', erros.slice(0, 3).join(' | '));
 writeFileSync('verificar-vr7.json', JSON.stringify({ ok, falhas }, null, 1));

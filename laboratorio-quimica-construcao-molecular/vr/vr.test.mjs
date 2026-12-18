@@ -435,3 +435,34 @@ test('configurações no óculos: dicas dos botões e distância do átomo segur
   trocarAjuste(a, 'distSegurar'); assert.equal(a.distSegurar, DISTANCIAS[1]);
   assert.equal(linhasConfig(a, {}).find((x) => x.k === 'distSegurar').valor, '0,75 m');
 });
+
+/* ---------- trava do "voltar" (B do controle no Android) ---------- */
+import { travarVoltar, EVENTO } from './trava-voltar.js';
+test('trava do voltar: o voltar fica no site, vira B e a entrada extra sai ao terminar', async () => {
+  const w = new EventTarget();
+  w.CustomEvent = CustomEvent;
+  const pilha = [{ inicial: true }];
+  w.history = {
+    get state() { return pilha.at(-1); },
+    pushState(s) { pilha.push(s); },
+    back() { pilha.pop(); queueMicrotask(() => w.dispatchEvent(new Event('popstate'))); }
+  };
+  let avisos = 0;
+  w.addEventListener(EVENTO, () => avisos++);
+  const soltar = travarVoltar({ janela: w });
+  assert.equal(pilha.length, 2);
+  w.history.back(); await new Promise((r) => setTimeout(r, 0));
+  assert.equal(pilha.length, 2, 'o voltar foi recolocado: continua no site');
+  assert.equal(avisos, 1, 'o laboratório recebeu o voltar (vale como B)');
+  const k = new Event('keydown'); k.key = 'GoBack'; w.dispatchEvent(k);
+  assert.equal(avisos, 2, 'tecla GoBack também');
+  await soltar();
+  assert.equal(pilha.length, 1, 'ao sair do VR a entrada extra some');
+  w.history.back(); await new Promise((r) => setTimeout(r, 0));
+  assert.equal(avisos, 2, 'depois de solta, o voltar volta a ser do navegador');
+  // a Entrada trata o aviso como B
+  const e = new Entrada({ store: null, gamepads: () => [] });
+  assert.ok(e.mapa.B.includes('nav:voltar'));
+  const mapaAntigo = new Entrada({ store: { getItem: () => JSON.stringify({ '*': { B: ['gp:b1'] } }), setItem() {} }, gamepads: () => [] });
+  assert.ok(mapaAntigo.mapa.B.includes('nav:voltar'), 'mapas salvos antes também ganham o voltar no B');
+});

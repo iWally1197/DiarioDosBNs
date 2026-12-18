@@ -28,6 +28,7 @@ export function calibrar(entrada) {
     };
     addEventListener('keydown', segurarTeclas, true);
     entrada.ligar(null);
+    entrada.atualizar(); // lê o controle já: um botão apertado logo depois conta no primeiro passo
 
     const controle = () => {
       const g = entrada.gamepads().find((x) => x && x.connected !== false);
