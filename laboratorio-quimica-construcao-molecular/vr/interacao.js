@@ -13,9 +13,9 @@
      Girar = gira a estrutura com a cabeça (L1 troca);
    • pegar e soltar um átomo sem mexê-lo (sem virar a cabeça nem andar) = o mesmo clique do mouse: seleciona; clicar em dois átomos
      seguidos abre a janela de ligação. Os painéis (ferramentas, propriedades, janela de ligação) ficam em plataforma.js. */
-import { byZ, cor } from '../quimica/dados.js?v=construcao-20261218-3';
-import { raioBola } from '../quimica/geometria.js?v=construcao-20261218-3';
-import { paraQuimica } from './matematica.js?v=construcao-20261218-3';
+import { byZ, cor } from '../quimica/dados.js?v=construcao-20261221-1';
+import { raioBola } from '../quimica/geometria.js?v=construcao-20261221-1';
+import { paraQuimica } from './matematica.js?v=construcao-20261221-1';
 
 const lerp = (a, b, k) => a.map((x, i) => x + (b[i] - x) * k);
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];

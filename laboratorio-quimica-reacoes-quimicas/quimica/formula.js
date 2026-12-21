@@ -4,7 +4,7 @@
    "Co" é cobalto e "CO" é carbono + oxigênio, então uma fórmula escrita toda em minúsculas nunca é
    interpretada em silêncio — o leitor recusa e sugere a escrita mais provável.
    Massas atômicas: valores-padrão da IUPAC/CIAAW da Tabela Periódica 3D do site (uma só fonte). */
-import { bySymbol, massa } from '../../laboratorio-quimica-construcao-molecular/quimica/dados.js?v=construcao-20261218-3';
+import { bySymbol, massa } from '../../laboratorio-quimica-construcao-molecular/quimica/dados.js?v=construcao-20261221-1';
 
 const SUBS = '₀₁₂₃₄₅₆₇₈₉';
 const HIDRATO = /[·•*.]/;

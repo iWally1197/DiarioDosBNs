@@ -2,10 +2,10 @@
    Mesma organização do painel do computador: cabeçalho ELEMENTOS, "Mais usados" (a mesma lista de ui/tabela.js)
    e "Tabela periódica completa" (os 118 elementos de elementos.js, na disposição tradicional, com as cores claras
    por família). Mirar uma casa destaca o elemento e mostra a ficha; segurar A leva o átomo à bancada. */
-import { ELEMENTS, CATEGORIES, byZ, categoryOf } from '../quimica/dados.js?v=construcao-20261218-3';
-import { comportamento, massaTexto, MAIS_USADOS } from '../ui/tabela.js?v=construcao-20261218-3';
-import { PainelTexto, FONTE, pontoNoPainel, retanguloArredondado, quebrar, programaVR } from './painel.js?v=construcao-20261218-3';
-import { TEMAS } from './espelho.js?v=construcao-20261218-3';
+import { ELEMENTS, CATEGORIES, byZ, categoryOf } from '../quimica/dados.js?v=construcao-20261221-1';
+import { comportamento, massaTexto, MAIS_USADOS } from '../ui/tabela.js?v=construcao-20261221-1';
+import { PainelTexto, FONTE, pontoNoPainel, retanguloArredondado, quebrar, programaVR } from './painel.js?v=construcao-20261221-1';
+import { TEMAS } from './espelho.js?v=construcao-20261221-1';
 
 const MARGEM = 0.3, CABECALHO = 1.1, VAO_F = 0.45, CASA = 0.9;
 

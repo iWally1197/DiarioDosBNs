@@ -5,14 +5,14 @@
    Nada aqui refaz o laboratório: a tabela e as moléculas são os painéis do próprio laboratório; as ferramentas
    são os botões originais (A clica neles); as propriedades vêm dos mesmos dados da tabela lateral. O que é só do
    VR (configurações, calibração, tutorial) fica aqui. Mirar + A escolhe; B volta; D fecha. */
-import { ELEMENTS, byZ, categoryOf, CATEGORIES, eletronsValencia } from '../quimica/dados.js?v=construcao-20261218-3';
-import { comportamento, massaTexto, MAIS_USADOS } from '../ui/tabela.js?v=construcao-20261218-3';
+import { ELEMENTS, byZ, categoryOf, CATEGORIES, eletronsValencia } from '../quimica/dados.js?v=construcao-20261221-1';
+import { comportamento, massaTexto, MAIS_USADOS } from '../ui/tabela.js?v=construcao-20261221-1';
 import { groundConfig, formatConfig } from '../../laboratorio-quimica-tabela-periodica/eletrosfera.js?v=tabela-20261211-1';
-import { PainelProprio, retanguloArredondado, quebrar, FONTE } from './painel.js?v=construcao-20261218-3';
-import { TEMAS, imagemSvg } from './espelho.js?v=construcao-20261218-3';
-import { linhasConfig, passoAjuste, trocarAjuste } from './conforto.js?v=construcao-20261218-3';
-import { CalibracaoVR } from './calibracao.js?v=construcao-20261218-3';
-import { descrever as descreverId } from './entrada.js?v=construcao-20261218-3';
+import { PainelProprio, retanguloArredondado, quebrar, FONTE } from './painel.js?v=construcao-20261221-1';
+import { TEMAS, imagemSvg } from './espelho.js?v=construcao-20261221-1';
+import { linhasConfig, passoAjuste, trocarAjuste } from './conforto.js?v=construcao-20261221-1';
+import { CalibracaoVR } from './calibracao.js?v=construcao-20261221-1';
+import { descrever as descreverId } from './entrada.js?v=construcao-20261221-1';
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
@@ -155,7 +155,7 @@ export class MenuVR {
     if (r === 'fechar') { this.fechar(); return; }
     if (r === 'menu') { this.abrir('menu'); return; }
     if (r === 'ex') { this.fechar(); plat.menu = 'ex'; return; }
-    if (r === 'tabela') { this.fechar(); plat.oculto = false; plat.abrirCategoria('elementos'); ctx.anunciar('Tabela periódica', 'Olhe para um elemento e aperte A para pegá-lo. C abre e fecha.'); return; }
+    if (r === 'tabela') { this.fechar(); plat.oculto = false; plat.abrirCategoria('elementos'); ctx.anunciar('Tabela periódica', ctx.ajustes.doisBotoes ? 'Olhe para um elemento e use Pular para pegá-lo.' : 'Olhe para um elemento e aperte A para pegá-lo. C abre e fecha.'); return; }
     if (r === 'moleculas') {
       this.fechar(); plat.oculto = false; plat.abrirCategoria('molecula');
       ctx.anunciar('Moléculas construídas', ctx.api.b.vazia ? 'A bancada está vazia: monte uma molécula ou escolha um exemplo.' : 'O painel Molécula mostra a análise do que está na bancada.');
@@ -229,7 +229,7 @@ export class MenuVR {
       regs.push({ x, y, w: cw, h: ch, id: o.id });
     });
     c.fillStyle = CL.suave; c.font = `500 26px ${FONTE}`; c.textAlign = 'center';
-    c.fillText('A escolhe · B volta · D abre e fecha o menu', W / 2, H - 34);
+    c.fillText(this.ctx.ajustes.doisBotoes ? 'Pular escolhe · A abre e fecha o menu' : 'A escolhe · B volta · D abre e fecha o menu', W / 2, H - 34);
   }
   desenharDisponiveis(c, W, H, y0, regs, mira) {
     const cols = 6, gap = 18, s = (W - 96 - (cols - 1) * gap) / cols, pego = this.ctx.pego?.();

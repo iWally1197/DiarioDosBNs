@@ -3,7 +3,7 @@
    laboratório (painel de propriedades, exibição, câmera, conceitos, menus, janela de ligação, avisos, vista 2D)
    e os desenha num painel 3D com a mesma organização e o mesmo estilo. Mirar um botão e apertar A clica
    no botão original: toda a lógica continua sendo a do laboratório padrão. Redesenha quando o HTML muda. */
-import { PainelTexto, pontoNoPainel, retanguloArredondado, quebrar, FONTE } from './painel.js?v=construcao-20261218-3';
+import { PainelTexto, pontoNoPainel, retanguloArredondado, quebrar, FONTE } from './painel.js?v=construcao-20261221-1';
 
 export const TEMAS = {
   claro: { fundo: '#fbf8f2', borda: 'rgba(21, 25, 42, 0.16)', texto: '#15192a', suave: '#545b6d', latao: '#8f5a0a', chip: '#ffffff', chipBorda: 'rgba(21, 25, 42, 0.2)', ativo: '#15192a', ativoTexto: '#fbf8f2', mira: '#e3b65e', ok: '#1f7a4a' },

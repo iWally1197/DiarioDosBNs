@@ -51,7 +51,7 @@ const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 
 await page.goto(BASE + '?modalidade=vr');
 await page.waitForSelector('.cmvr-prep');
-conferir(await ev(() => /Dois botões/.test(document.querySelector('[data-ajuste="doisBotoes"]').selectedOptions[0].textContent)), 'preparação: o esquema de dois botões é o padrão');
+conferir(await ev(() => !document.querySelector('[data-ajuste="doisBotoes"]')), 'preparação: não há escolha de mapeamento, só os dois botões');
 await page.click('[data-acao="entrar"]');
 await page.waitForFunction(() => window.__cmvr?.fonte && window.__cmvr.cab, null, { timeout: 8000 });
 await espera(600);
@@ -190,12 +190,28 @@ conferir(tel && Math.hypot(c1[0] - 2.5, c1[2] + 2) < 0.6, 'Pular no chão telepo
 await mirar('[0, 5, -3]', 300);
 await apertar(A);
 await ev(() => __cmvr.plat.menuD.abrir('config')); await espera(300);
-conferir(await ev(() => __cmvr.plat.menuD.painel.regioes.some((r) => r.id === 'cfg:doisBotoes:t')), 'Configurações tem a escolha "Botões do controle"');
+conferir(await ev(() => !__cmvr.plat.menuD.painel.regioes.some((r) => r.id === 'cfg:doisBotoes:t')), 'Configurações não oferece o controle completo');
 await ev(() => __cmvr.plat.menuD.abrir('calib')); await espera(300);
 conferir(await ev(() => __cmvr.plat.menuD.calib.passos.join() === 'A,L1'), 'a calibração no óculos pede só A e Pular', await ev(() => __cmvr.plat.menuD.calib.passos.join()));
 await ev(() => __cmvr.plat.menuD.fechar());
-await ev(() => { __cmvr.ajustes.doisBotoes = false; }); await espera(300);
-conferir(await ev(() => !__cmvr.plat.comandos.barra.visivel), 'controle completo: a barra virtual não aparece');
+
+/* ---------- dois cliques rápidos no Pular: a aba Ligações Químicas ---------- */
+const duplo = async () => { await segurar(PULAR); await espera(100); await soltar(PULAR); await espera(70); await segurar(PULAR); await espera(100); await soltar(PULAR); await espera(600); };
+const aberta = () => ev(() => __cmvr.plat.ligacoes.aberta);
+const retrato = () => ev(() => JSON.stringify([[...__cm.api.S.sel], __cm.b.instantaneo().atomos.map((a) => a.p)]));
+await mirar(`__mundo(${C})`, 450);
+const antesDuplo = await retrato();
+await duplo();
+conferir(await aberta(), 'dois cliques rápidos abrem a aba Ligações Químicas');
+conferir(await retrato() === antesDuplo && await ev(() => !__cmvr.inter.arraste && !__cmvr.inter.transporte), 'o duplo clique não seleciona, não pega e não move nada');
+conferir(await ev(() => __cmvr.plat.ligacoes.dados.selecionados.some((x) => x.simbolo === 'C') && __cmvr.plat.ligacoes.dados.linhas.length > 0), 'a aba mostra o elemento e as possibilidades');
+await mirar('__regiao(__cmvr.plat.ligacoes.painel, "lig:fechar")', 500); await apertar(PULAR); await espera(300);
+conferir(!(await aberta()), 'o botão Voltar à construção fecha a aba');
+await mirar('[0, 0.1, -1]', 300); await duplo(); await apertar(A);
+conferir(!(await aberta()) && !(await menu()), 'A fecha a aba sem abrir o menu');
+await mirar(`__mundo(${C})`, 450); await apertar(PULAR); await espera(300);
+conferir(await ev(() => !!__cmvr.inter.arraste) && !(await aberta()), 'um clique continua pegando o átomo');
+await apertar(PULAR); await espera(300);
 
 conferir(erros.length === 0, 'sem erros no console', erros.slice(0, 3).join(' | '));
 await page.screenshot({ path: 'vr8-dois-botoes.png' });

@@ -687,3 +687,9 @@
 - Causa: desde 20/12 o módulo dos laboratórios de Química é carregado por `laboratorio-quimica-acesso.js` (import dinâmico) e passou a rodar **depois** de `paineis/paineis.js`, que já tinha movido a tabela periódica. `laboratorio.js` quebrava em `ui/tabela.js` antes de chegar a `ligarModalidade`.
 - Correção: `acesso.js` cria `window.__labPronto` e os painéis esperam por ela. Versões `quimica-pub-20261221-1` e `pnl-20261221-1`.
 - Atenção: nada que mova o DOM de um laboratório de Química pode rodar antes de `window.__labPronto`.
+
+## 21/12/2026 — Construção molecular VR: só dois botões e aba "Ligações Químicas"
+- O VR da Construção molecular oferece apenas o esquema de dois botões (A: menus; Pular: clique). A escolha do mapeamento completo saiu da preparação e das Configurações; um "completo" salvo antes é ignorado. O código do completo ficou só para os testes (`globalThis.__cmvrCompleto`).
+- Dois cliques rápidos no Pular (até 320 ms entre apertos) abrem a aba Ligações Químicas (`vr/ligacoes.js`): só informa, usando `quimica/regras.js` numa cópia da bancada. O duplo não seleciona, não pega e não move.
+- Consequência: o clique simples no cenário age cerca de 1/3 de segundo depois; botões de painéis respondem na hora. Pegar e soltar para selecionar pede uma pequena pausa entre os dois apertos.
+- Versão `construcao-20261221-1` (Construção e os módulos de Reações que a importam).

@@ -476,9 +476,12 @@ test('Pegar com o A: padrão "apertar e apertar de novo"; Configurações troca 
 });
 
 /* ---------- esquema de dois botões (A = menus, Pular = clique) ---------- */
-import { DoisBotoes, idsDosBotoes, alternarMenuA, estParaInteracao, PASSOS_DOIS, INTERVALO_MIN } from './dois-botoes.js';
+import { DoisBotoes, idsDosBotoes, alternarMenuA, estParaInteracao, PASSOS_DOIS, INTERVALO_CLIQUE, CliqueDuplo } from './dois-botoes.js';
 import { layout, GRUPOS } from './comandos.js';
 import { lerAjustes } from './vr.js';
+import { analisarSelecao } from './ligacoes.js';
+import { Bancada } from '../quimica/bancada.js';
+import { sym as porSimbolo } from '../quimica/dados.js';
 
 test('dois botões: A e Pular vêm do mapa; o toque da tela e o select do WebXR são o Pular, nunca o A', () => {
   const mapa = new Entrada({ store: null, gamepads: () => [] }).mapa;
@@ -497,7 +500,7 @@ test('dois botões: um aperto = um clique; segurar não repete; trepidação é 
   db.ler(f(), mapa, 3100);
   r = db.ler(f('gp:b4'), mapa, 3200); assert.deepEqual([r.menu, r.clique, r.segurando], [false, true, true], 'Pular é clique, não menu');
   db.ler(f(), mapa, 3216);
-  r = db.ler(f('gp:b4'), mapa, 3216 + INTERVALO_MIN / 2); assert.equal(r.clique, false, 'dois apertos coladas valem um');
+  r = db.ler(f('gp:b4'), mapa, 3216 + INTERVALO_CLIQUE / 2); assert.equal(r.clique, false, 'dois apertos coladas valem um');
   db.ler(f(), mapa, 3600);
   r = db.ler(f('toque'), mapa, 3700); assert.equal(r.clique, true, 'o toque do VR Box é o clique');
   db.ler(f(), mapa, 3900);
@@ -537,13 +540,62 @@ test('barra de comandos: todos os botões cabem, sem sobreposição, com tamanho
   assert.equal(new Set(ids).size, ids.length, 'ids únicos');
 });
 
-test('dois botões: é o padrão e aparece nas Configurações', () => {
+test('dois botões: é o único esquema oferecido (um "completo" salvo antes é ignorado)', () => {
   const mem = new Map(), store = { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v) };
   assert.equal(lerAjustes(store).doisBotoes, true);
   mem.set('diario-bns-vr-ajustes', JSON.stringify({ doisBotoes: false }));
-  assert.equal(lerAjustes(store).doisBotoes, false);
+  assert.equal(lerAjustes(store).doisBotoes, true);
   const a = { tamanho: 0.4, andar: 'continuo', velocidade: 1, luz: 1 };
-  assert.equal(linhasConfig(a, {}).find((x) => x.k === 'doisBotoes').valor, 'Dois botões (A e Pular)');
-  trocarAjuste(a, 'doisBotoes'); assert.equal(a.doisBotoes, false);
-  assert.match(linhasConfig(a, {}).find((x) => x.k === 'doisBotoes').valor, /Completo/);
+  assert.equal(linhasConfig(a, {}).find((x) => x.k === 'doisBotoes'), undefined);
+});
+
+test('clique simples só depois da janela; duplo não vira simples; terceiro aperto colado é ignorado', () => {
+  const d = new CliqueDuplo({ janela: 320 });
+  assert.deepEqual(d.apertar(1000, 'a'), {});
+  assert.equal(d.vencido(1300), null);
+  assert.equal(d.vencido(1321), 'a');
+  assert.equal(d.vencido(1400), null, 'entregue uma vez só');
+  d.apertar(2000, 'b');
+  assert.deepEqual(d.apertar(2250, 'c'), { duplo: 'b' });
+  assert.equal(d.vencido(3000), null, 'o duplo não deixa simples');
+  d.apertar(4000, 'e'); d.apertar(4200, 'f');
+  assert.deepEqual(d.apertar(4300, 'g'), {});
+  assert.equal(d.vencido(5000), null);
+  d.apertar(6000, 'h');
+  assert.deepEqual(d.apertar(6400, 'i'), { simples: 'h' }, 'segundo aperto tarde demais: são dois simples');
+  assert.equal(d.descarregar(), 'i');
+});
+
+test('o filtro de trepidação do Pular deixa passar um duplo clique rápido; o do A continua 180 ms', () => {
+  const db = new DoisBotoes(), mapa = { A: ['gp:b0'], L1: ['gp:b4'] };
+  const f = (...ids) => new Map(ids.map((i) => [i, 1]));
+  assert.equal(db.ler(f('gp:b4', 'gp:b0'), mapa, 1000).clique, true);
+  db.ler(f(), mapa, 1060);
+  const r = db.ler(f('gp:b4', 'gp:b0'), mapa, 1120);
+  assert.deepEqual([r.clique, r.menu], [true, false]);
+});
+
+test('aba de ligações: segue as regras de valência e não muda a bancada', () => {
+  const nova = (...s) => { const b = new Bancada(); const ids = s.map((x, i) => b.adicionarAtomo(porSimbolo(x).z, [i * 2, 0, 0]).id); return { b, ids }; };
+  const tipos = (r) => r.linhas.filter((l) => l.pode).map((l) => `${l.tipo}${l.ordem || ''}`).sort();
+  const par = (x, y) => { const { b, ids } = nova(x, y); return tipos(analisarSelecao(b, ids)); };
+  assert.deepEqual(par('H', 'H'), ['covalente1']);
+  assert.deepEqual(par('O', 'O'), ['covalente1', 'covalente2']);
+  assert.deepEqual(par('N', 'N'), ['covalente1', 'covalente2', 'covalente3']);
+  assert.deepEqual(par('Na', 'Cl'), ['ionica']);
+  assert.deepEqual(par('Na', 'Mg'), ['metalica']);
+  assert.deepEqual(par('He', 'H'), []);
+  // carbono do metano já está completo: nada mais se liga a ele
+  const { b, ids } = nova('C', 'H', 'H', 'H', 'H');
+  for (const h of ids.slice(1)) b.adicionarLigacao(ids[0], h, 'covalente', 1);
+  const antes = JSON.stringify(b.instantaneo());
+  const r = analisarSelecao(b, [ids[0]]);
+  assert.equal(r.linhas.filter((l) => l.pode && !l.atual && l.tipo === 'covalente').length, 0);
+  assert.ok(r.linhas.every((l) => l.texto && l.titulo));
+  assert.equal(JSON.stringify(b.instantaneo()), antes);
+  // elemento da tabela junto de um átomo selecionado
+  const o = nova('O');
+  assert.ok(tipos(analisarSelecao(o.b, o.ids, 1)).includes('covalente1'));
+  assert.equal(o.b.atomos.size, 1);
+  assert.equal(analisarSelecao(new Bancada(), []).linhas.length, 0);
 });
