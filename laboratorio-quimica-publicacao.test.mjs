@@ -117,5 +117,5 @@ test('Gerenciar laboratórios: Física e Química na mesma página, em abas, sem
   assert.match(q, /CHAVE_GERAL_QUIMICA\.slug, reativar/, 'o controle geral grava só a própria linha');
   assert.match(q, /\.insert\(sementes\)/);
   assert.doesNotMatch(q, /\.delete\(/);
-  for (const p of ['./admin-laboratorios.html', './admin-laboratorios/index.html']) assert.match(await ler(p), /src-app\.js\?v=quimica-pub-20261220-1/);
+  for (const p of ['./admin-laboratorios.html', './admin-laboratorios/index.html']) assert.match(await ler(p), /src-app\.js\?v=quimica-pub-20261220-2/);
 });

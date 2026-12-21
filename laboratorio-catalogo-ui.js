@@ -23,10 +23,10 @@ const AREA_KEYS = { "Cinemática": "kin", "Dinâmica": "dyn", "Trabalho e energi
 export const areaKey = (category) => AREA_KEYS[category] || "gen";
 const escapeHtml = (text) => String(text ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
-/* cartão comum às duas disciplinas (laboratorio-catalogo-comum.js); no catálogo de Física só entram os laboratórios no ar */
-export function labCardHtml(item, svg) {
+/* cartão comum às duas disciplinas (laboratorio-catalogo-comum.js); desligado no painel = "Temporariamente indisponível" (cartão visível, sem link) */
+export function labCardHtml(item, svg, situacao = "disponivel") {
   const meta = [item.mode, item.level].filter(Boolean).map(escapeHtml).join(" · ");
-  return cartaoHtml({ href: labUrl(item), area: areaKey(item.category), categoria: item.category, titulo: item.title, descricao: item.description, meta, arte: svg });
+  return cartaoHtml({ href: labUrl(item), area: areaKey(item.category), categoria: item.category, titulo: item.title, descricao: item.description, meta, arte: svg, situacao });
 }
 
 function initializeCatalog() {
@@ -43,6 +43,7 @@ function initializeCatalog() {
 
   const svgFor = labDiagramSvg;
   let visibleExperiments = [];
+  let offIds = new Set(); // desligados no painel: continuam no catálogo, sem abrir
   let isSyncing = true;
   let activeArea = new URLSearchParams(location.search).get("area") || "";
 
@@ -63,7 +64,7 @@ function initializeCatalog() {
     populateOptions(mode, modes, "Todas");
     // mesma regra nas duas disciplinas: nível e visualização aparecem quando algum deles tem mais de uma opção
     if (moreFilters) moreFilters.hidden = levels.length < 2 && modes.length < 2;
-    if (stats && !isSyncing) stats.textContent = textoResumo(visibleExperiments.length, areas.length);
+    if (stats && !isSyncing) stats.textContent = textoResumo(visibleExperiments.length, areas.length, visibleExperiments.length - offIds.size);
   }
 
   function drawCards() {
@@ -84,7 +85,7 @@ function initializeCatalog() {
     const areas = [...new Set(visibleExperiments.map((item) => item.category))];
     chips.innerHTML = chipsHtml(areas.map((a) => ({ valor: a, chave: areaKey(a), nome: a, n: base.filter((item) => item.category === a).length })), activeArea, base.length);
     // com poucos laboratórios a grade única fica melhor; com muitos, os cartões se agrupam por área
-    desenharGrade(catalog, filtered, { areaDe: (item) => item.category, nomeArea: (a) => a, chaveArea: areaKey, cartao: (item) => labCardHtml(item, svgFor(item.id)), agrupavel: !query && !activeArea });
+    desenharGrade(catalog, filtered, { areaDe: (item) => item.category, nomeArea: (a) => a, chaveArea: areaKey, cartao: (item) => labCardHtml(item, svgFor(item.id), offIds.has(item.id) ? "indisponivel" : "disponivel"), agrupavel: !query && !activeArea });
     count.textContent = textoContagem(filtered.length, visibleExperiments.length, activeArea);
     empty.hidden = filtered.length !== 0;
   }
@@ -115,10 +116,12 @@ function initializeCatalog() {
       );
       if (error) throw error;
       const published = new Set((data || []).map((row) => row.slug));
-      visibleExperiments = allowedExperiments.filter((item) => isPublishedCatalogExperiment(item, published));
+      visibleExperiments = [...allowedExperiments];
+      offIds = new Set(visibleExperiments.filter((item) => !isPublishedCatalogExperiment(item, published)).map((item) => item.id));
       status.textContent = "";
     } catch {
       visibleExperiments = [...allowedExperiments];
+      offIds = new Set();
       status.textContent = "A lista pode estar desatualizada. Atualize a página para conferir.";
     }
     isSyncing = false;

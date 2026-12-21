@@ -730,7 +730,7 @@ async function loadAdminLaboratoryRecords(root) {
       <td><input type="checkbox" data-admin-lab-select="${safeText(item.slug)}" aria-label="Selecionar ${safeText(item.title)}" ${selected.has(item.slug)?'checked':''} ${locked?'disabled':''}></td>
       <td><b>${safeText(item.title||'Sem título')}</b><small class="admin-user-detail">${safeText(item.slug||'')}</small></td>
       <td>${safeText(item.topic||'Sem categoria')}</td>
-      <td><span class="admin-lab-state ${item.is_published?'is-published':'is-unpublished'}"><span class="admin-lab-state__icon" aria-hidden="true">${item.is_published?'✓':'○'}</span>${item.is_published?'Visível para todos':'Oculto do catálogo'}</span></td>
+      <td><span class="admin-lab-state ${item.is_published?'is-published':'is-unpublished'}"><span class="admin-lab-state__icon" aria-hidden="true">${item.is_published?'✓':'○'}</span>${item.is_published?'Visível para todos':'Temporariamente indisponível'}</span></td>
       <td><button class="button button-outline" type="button" data-admin-lab-action="${safeText(item.slug)}" ${locked?'disabled':''}>${item.is_published?'Ocultar do catálogo':'Publicar para todos'}</button></td>
     </tr>`).join('');
     root.innerHTML=`<div class="dashboard-cards admin-lab-stats">
@@ -746,7 +746,7 @@ async function loadAdminLaboratoryRecords(root) {
       <p>Use “Validar laboratórios” para conferir o acesso de administrador, os registros no banco e se cada página de simulação está acessível.</p>
       <div class="admin-lab-visibility-guide" role="group" aria-label="Legenda da visibilidade dos laboratórios">
         <span><span class="admin-lab-state is-published"><span class="admin-lab-state__icon" aria-hidden="true">✓</span>Visível para todos</span><small>Aparece no catálogo público.</small></span>
-        <span><span class="admin-lab-state is-unpublished"><span class="admin-lab-state__icon" aria-hidden="true">○</span>Oculto do catálogo</span><small>Não aparece na lista pública; o status não bloqueia acesso por endereço direto.</small></span>
+        <span><span class="admin-lab-state is-unpublished"><span class="admin-lab-state__icon" aria-hidden="true">○</span>Temporariamente indisponível</span><small>Continua na lista pública, mas sem abrir; o status não bloqueia acesso por endereço direto.</small></span>
       </div>
       <div class="admin-lab-toolbar">
         <label for="admin-lab-search">Buscar por nome ou tópico<input id="admin-lab-search" type="search" value="${safeText(search)}" placeholder="Ex.: MRU, óptica, ondas" autocomplete="off" ${locked?'disabled':''}></label>
@@ -754,7 +754,7 @@ async function loadAdminLaboratoryRecords(root) {
         <label for="admin-lab-publication">Situação<select id="admin-lab-publication" ${locked?'disabled':''}>
           <option value="all" ${publication==='all'?'selected':''}>Todas</option>
           <option value="published" ${publication==='published'?'selected':''}>Visível para todos</option>
-          <option value="unpublished" ${publication==='unpublished'?'selected':''}>Oculto do catálogo</option>
+          <option value="unpublished" ${publication==='unpublished'?'selected':''}>Temporariamente indisponível</option>
         </select></label>
       </div>
       <div class="admin-lab-actions">
