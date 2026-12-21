@@ -681,3 +681,9 @@
 - **Disponibilidade:** Química usa o painel (desligado → cartão visível, sem link, "Temporariamente indisponível"; a página do laboratório mostra o mesmo rótulo). Física continua escondendo do catálogo o que o painel marca como "Oculto do catálogo" (semântica do painel de Física preservada).
 - Testes: `npm run test:labs-catalogo` (paridade das duas páginas e módulo comum) 14/14; demais suítes sem regressão (suíte geral com as 6 falhas antigas). Navegador (fora do repositório): 38/38 funcionais (Voltar em 6 cenários, posições iguais, mesma estrutura, busca, filtros, disponibilidade, abertura e rotas), visitante 19/19, painel 19/19; capturas em 1366, 820 e 390 px, claro e escuro, sem rolagem lateral.
 
+
+## 21/12/2026 — Laboratório VR e Construção molecular de volta ao ar
+- Sintoma: o botão "Laboratório VR" e a escolha de modalidade sumiram; a bancada ficava vazia.
+- Causa: desde 20/12 o módulo dos laboratórios de Química é carregado por `laboratorio-quimica-acesso.js` (import dinâmico) e passou a rodar **depois** de `paineis/paineis.js`, que já tinha movido a tabela periódica. `laboratorio.js` quebrava em `ui/tabela.js` antes de chegar a `ligarModalidade`.
+- Correção: `acesso.js` cria `window.__labPronto` e os painéis esperam por ela. Versões `quimica-pub-20261221-1` e `pnl-20261221-1`.
+- Atenção: nada que mova o DOM de um laboratório de Química pode rodar antes de `window.__labPronto`.

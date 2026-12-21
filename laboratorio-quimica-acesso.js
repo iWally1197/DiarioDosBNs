@@ -15,17 +15,24 @@ const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
 const registro = registroPorCaminho(location.pathname);
 const carregar = () => import(`./${modulo}`);
 
-if (valido) {
-  if (local || !registro) carregar();
+/* Os painéis (paineis/paineis.js) movem controles da página e só podem fazer isso depois que o laboratório
+   pegou as suas referências. Como o módulo agora é carregado por aqui, eles esperam por esta promessa,
+   criada antes de qualquer "await" (este script vem antes deles na página). */
+let pronto;
+window.__labPronto = new Promise((resolve) => { pronto = resolve; });
+
+if (valido) try {
+  if (local || !registro) await carregar();
   else {
     // baixa o módulo enquanto a consulta responde (não executa nada)
     const pre = document.createElement('link'); pre.rel = 'modulepreload'; pre.href = new URL(`./${modulo}`, import.meta.url).href; document.head.appendChild(pre);
     const estado = await lerEstadoQuimica();
-    if (estado.visivel(registro.id)) carregar();
-    else if (await administrador()) { carregar(); faixaAdministrador(estado.suspensa); }
+    if (estado.visivel(registro.id)) await carregar();
+    else if (await administrador()) { await carregar(); faixaAdministrador(estado.suspensa); }
     else mostrarAviso(estado.suspensa);
   }
-}
+} finally { pronto(); }
+else pronto();
 
 /* só procura uma conta se já houver sessão guardada neste navegador (visitantes não baixam nada a mais) */
 async function administrador() {

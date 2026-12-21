@@ -74,7 +74,7 @@ test('as 12 páginas de Química passam pela entrada, que carrega o módulo orig
   for (const r of QUIMICA_PUBLICACAO) {
     for (const p of [`.${r.pagina}index.html`, `.${r.pagina.replace(/\/$/, '')}.html`]) {
       const html = await ler(p);
-      const m = html.match(/<script type="module" src="laboratorio-quimica-acesso\.js\?v=quimica-pub-20261220-1" data-modulo="(laboratorio-quimica-[a-z0-9-]+\/[a-z0-9-]+\.js\?v=[a-z0-9-]+)"><\/script>/);
+      const m = html.match(/<script type="module" src="laboratorio-quimica-acesso\.js\?v=quimica-pub-20261221-1" data-modulo="(laboratorio-quimica-[a-z0-9-]+\/[a-z0-9-]+\.js\?v=[a-z0-9-]+)"><\/script>/);
       assert.ok(m, p);
       assert.ok(m[1].startsWith(r.pagina.slice(1)), p);
       await access(new URL(`./${m[1].replace(/\?.*$/, '')}`, import.meta.url));

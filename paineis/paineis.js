@@ -8,7 +8,7 @@
 
    Os controles existentes são MOVIDOS (não copiados) para as seções: mantêm id, eventos, valores e estado; não há
    controle duplicado e a simulação não é tocada. A reorganização roda no DOMContentLoaded, depois que o código do
-   laboratório já pegou as suas referências. Ao abrir um painel ou seção, dispara "resize" para gráficos e cenas
+   laboratório já pegou as suas referências (window.__labPronto, quando o laboratório é carregado por outro script). Ao abrir um painel ou seção, dispara "resize" para gráficos e cenas
    que se medem ao aparecer.
 
    Entrada nas páginas: o gerador (ferramentas/navegacao.mjs) grava a folha de estilo e
@@ -16,7 +16,7 @@
    Integração com o tutorial: window.__paineisBNs.revelar(elemento) abre a categoria e a seção de um controle;
    instantaneo()/restaurar() devolvem os painéis ao estado anterior quando o tutorial termina. */
 
-export const VERSAO = 'pnl-20261211-4';
+export const VERSAO = 'pnl-20261221-1';
 export const ICONES = Object.freeze({
   experimento: 'M7 4v16l13-8z',
   objetos: 'M12 2 3 7v10l9 5 9-5V7l-9-5zm0 2.3 6.6 3.7L12 11.7 5.4 8 12 4.3zM5 9.7l6 3.4v6.6l-6-3.3V9.7zm8 10V13l6-3.4v6.7l-6 3.3z',
@@ -70,7 +70,8 @@ if (typeof document !== 'undefined' && !window.__paineisBNs) {
     window.__paineisBNs = { carregando: true };
     const config = import(`./labs/${lab}.js?v=${VERSAO}`);
     const quandoPronto = (f) => (document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', f, { once: true }) : f());
-    quandoPronto(() => config.then((m) => montar(m.default)).catch((erro) => { console.warn('[painéis] configuração indisponível:', erro); delete window.__paineisBNs; }));
+    // nos laboratórios de Química o módulo é carregado depois (laboratorio-quimica-acesso.js): espera por ele
+    quandoPronto(() => Promise.all([config, window.__labPronto]).then(([m]) => montar(m.default)).catch((erro) => { console.warn('[painéis] configuração indisponível:', erro); delete window.__paineisBNs; }));
   }
 }
 
