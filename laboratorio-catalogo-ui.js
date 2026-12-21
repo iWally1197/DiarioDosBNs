@@ -2,6 +2,7 @@ import { experiments } from "./laboratorio-catalogo.js?v=rg-20261211-1";
 import { laboratoryPublicationByExperimentId, laboratoryPublicationSlugs } from "./laboratorio-publicacao.js?v=laboratory-publication-sync-20261211-1";
 import { supabasePromise } from "./src-supabase.js?v=single-client-20261130-1";
 import { allowedExperiments, isPublishedCatalogExperiment, experimentPageUrl, labUrl, labDiagramSvg } from "./laboratorio-lista.js?v=central-20261211-1";
+import { cartaoHtml, desenharGrade, textoResumo, textoContagem, iniciarTopo, corresponde, chipsHtml } from "./laboratorio-catalogo-comum.js?v=labs-20261220-1";
 
 export { experimentPageUrl };
 
@@ -22,10 +23,10 @@ const AREA_KEYS = { "Cinemática": "kin", "Dinâmica": "dyn", "Trabalho e energi
 export const areaKey = (category) => AREA_KEYS[category] || "gen";
 const escapeHtml = (text) => String(text ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
+/* cartão comum às duas disciplinas (laboratorio-catalogo-comum.js); no catálogo de Física só entram os laboratórios no ar */
 export function labCardHtml(item, svg) {
-  const href = labUrl(item);
   const meta = [item.mode, item.level].filter(Boolean).map(escapeHtml).join(" · ");
-  return `<a class="lab-card" href="${href}" data-area="${areaKey(item.category)}" aria-label="Abrir laboratório: ${escapeHtml(item.title)}"><span class="lab-card-art">${svg}</span><span class="lab-card-body"><span class="lab-card-area">${escapeHtml(item.category)}</span><span class="lab-card-title">${escapeHtml(item.title)}</span><span class="lab-card-desc">${escapeHtml(item.description)}</span><span class="lab-card-meta">${meta}</span></span><span class="lab-card-cta">Abrir laboratório <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4"/></svg></span></a>`;
+  return cartaoHtml({ href: labUrl(item), area: areaKey(item.category), categoria: item.category, titulo: item.title, descricao: item.description, meta, arte: svg });
 }
 
 function initializeCatalog() {
@@ -56,15 +57,13 @@ function initializeCatalog() {
   function populateFilters() {
     const areas = [...new Set(visibleExperiments.map((item) => item.category))];
     if (activeArea && !areas.includes(activeArea)) activeArea = "";
-    chips.innerHTML = [["", "Todas", visibleExperiments.length], ...areas.map((area) => [area, area, visibleExperiments.filter((item) => item.category === area).length])]
-      .map(([value, text, n]) => `<button type="button" class="lab-chip" data-area-key="${value ? areaKey(value) : "all"}" data-area="${escapeHtml(value)}" aria-pressed="${value === activeArea}">${escapeHtml(text)}<small>${n}</small></button>`).join("");
     const levels = [...new Set(visibleExperiments.map((item) => item.level))];
     const modes = [...new Set(visibleExperiments.map((item) => item.mode))];
     populateOptions(level, levels, "Todos os níveis");
     populateOptions(mode, modes, "Todas");
-    // nível e visualização só aparecem quando há mais de um nível; a visualização também entra na busca
-    if (moreFilters) moreFilters.hidden = levels.length < 2;
-    if (stats && !isSyncing) stats.textContent = `${visibleExperiments.length} ${visibleExperiments.length === 1 ? "laboratório" : "laboratórios"} · ${areas.length} ${areas.length === 1 ? "área" : "áreas"} da Física`;
+    // mesma regra nas duas disciplinas: nível e visualização aparecem quando algum deles tem mais de uma opção
+    if (moreFilters) moreFilters.hidden = levels.length < 2 && modes.length < 2;
+    if (stats && !isSyncing) stats.textContent = textoResumo(visibleExperiments.length, areas.length);
   }
 
   function drawCards() {
@@ -73,29 +72,20 @@ function initializeCatalog() {
       catalog.classList.remove("is-grouped");
       catalog.setAttribute("aria-busy", "true");
       catalog.innerHTML = Array.from({ length: 4 }, () => '<span class="lab-card lab-card-skeleton" aria-hidden="true"></span>').join("");
-      count.textContent = "Sincronizando a publicação dos laboratórios…";
+      count.textContent = "Carregando os laboratórios…";
       empty.hidden = true;
       return;
     }
     catalog.removeAttribute("aria-busy");
-    const query = search.value.trim().toLocaleLowerCase("pt-BR");
-    const filtered = visibleExperiments.filter((item) => {
-      const haystack = `${item.title} ${item.category} ${item.level} ${item.mode} ${item.description} ${item.objective || ""}`.toLocaleLowerCase("pt-BR");
-      return haystack.includes(query) && (!activeArea || item.category === activeArea) && (!level?.value || item.level === level.value) && (!mode?.value || item.mode === mode.value);
-    });
+    const query = search.value.trim();
+    const base = visibleExperiments.filter((item) => corresponde(`${item.title} ${item.category} ${item.level} ${item.mode} ${item.description} ${item.objective || ""}`, query)
+      && (!level?.value || item.level === level.value) && (!mode?.value || item.mode === mode.value));
+    const filtered = base.filter((item) => !activeArea || item.category === activeArea);
+    const areas = [...new Set(visibleExperiments.map((item) => item.category))];
+    chips.innerHTML = chipsHtml(areas.map((a) => ({ valor: a, chave: areaKey(a), nome: a, n: base.filter((item) => item.category === a).length })), activeArea, base.length);
     // com poucos laboratórios a grade única fica melhor; com muitos, os cartões se agrupam por área
-    const grouped = !query && !activeArea && filtered.length >= 12 && new Set(filtered.map((item) => item.category)).size > 1;
-    catalog.classList.toggle("is-grouped", grouped);
-    if (grouped) {
-      const areas = [...new Set(filtered.map((item) => item.category))];
-      catalog.innerHTML = areas.map((area) => {
-        const items = filtered.filter((item) => item.category === area);
-        return `<section class="lab-group" data-area="${areaKey(area)}" aria-label="${escapeHtml(area)}"><h3>${escapeHtml(area)} <small>${items.length}</small></h3><div class="lab-group-cards">${items.map((item) => labCardHtml(item, svgFor(item.id))).join("")}</div></section>`;
-      }).join("");
-    } else {
-      catalog.innerHTML = filtered.map((item) => labCardHtml(item, svgFor(item.id))).join("");
-    }
-    count.textContent = `${filtered.length} ${filtered.length === 1 ? "laboratório disponível" : "laboratórios disponíveis"}${activeArea ? ` em ${activeArea}` : ""}.`;
+    desenharGrade(catalog, filtered, { areaDe: (item) => item.category, nomeArea: (a) => a, chaveArea: areaKey, cartao: (item) => labCardHtml(item, svgFor(item.id)), agrupavel: !query && !activeArea });
+    count.textContent = textoContagem(filtered.length, visibleExperiments.length, activeArea);
     empty.hidden = filtered.length !== 0;
   }
 
@@ -103,11 +93,11 @@ function initializeCatalog() {
     const chip = event.target.closest(".lab-chip");
     if (!chip) return;
     activeArea = chip.dataset.area;
-    chips.querySelectorAll(".lab-chip").forEach((button) => button.setAttribute("aria-pressed", String(button === chip)));
     const url = new URL(location.href);
     if (activeArea) url.searchParams.set("area", activeArea); else url.searchParams.delete("area");
     history.replaceState(null, "", url);
     drawCards();
+    chips.querySelector(`.lab-chip[data-area="${CSS.escape(activeArea)}"]`)?.focus();
   });
   clear?.addEventListener("click", () => {
     search.value = ""; activeArea = ""; if (level) level.value = ""; if (mode) mode.value = "";
@@ -126,12 +116,10 @@ function initializeCatalog() {
       if (error) throw error;
       const published = new Set((data || []).map((row) => row.slug));
       visibleExperiments = allowedExperiments.filter((item) => isPublishedCatalogExperiment(item, published));
-      status.textContent = visibleExperiments.length
-        ? "A lista acompanha os laboratórios no ar no painel administrativo; o laboratório de vetores fica sempre disponível."
-        : "O laboratório de vetores está disponível. Ative outros experimentos no painel administrativo.";
+      status.textContent = "";
     } catch {
       visibleExperiments = [...allowedExperiments];
-      status.textContent = "Não foi possível consultar a publicação agora. A lista permitida continua disponível; tente atualizar a página.";
+      status.textContent = "A lista pode estar desatualizada. Atualize a página para conferir.";
     }
     isSyncing = false;
     populateFilters();
@@ -139,7 +127,7 @@ function initializeCatalog() {
   }
 
   populateFilters();
-  count.textContent = "Sincronizando a publicação dos laboratórios…";
+  count.textContent = "Carregando os laboratórios…";
   drawCards();
   search.addEventListener("input", drawCards);
   [level, mode].forEach((element) => element?.addEventListener("change", drawCards));
@@ -147,4 +135,4 @@ function initializeCatalog() {
 }
 
 /* inicia depois de todas as constantes do módulo estarem definidas */
-if (catalog) initializeCatalog();
+if (catalog) { initializeCatalog(); iniciarTopo(); }

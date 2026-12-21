@@ -27,11 +27,22 @@ test("cartões sem bancada não viram links quebrados; com bancada pronta, abrem
   assert.match(chemCardHtml({ ...CHEM_EXPERIMENTS[0], available: true }), /<a class="lab-card" href="\/laboratorio-quimica-modelos-atomicos\/"/);
 });
 
+test("cada cartão mostra a disponibilidade; desligado no painel fica visível, sem link, como Temporariamente indisponível", () => {
+  const tabela = CHEM_EXPERIMENTS.find((e) => e.id === "tabela-periodica"), pilhas = CHEM_EXPERIMENTS.find((e) => e.id === "pilhas");
+  const fora = chemCardHtml(tabela, { foraDoAr: true });
+  assert.doesNotMatch(fora, /<a /); assert.match(fora, /data-situacao="indisponivel">Temporariamente indisponível</);
+  assert.doesNotMatch(fora, /Abrir laboratório/);
+  const aberto = chemCardHtml(pilhas);
+  assert.match(aberto, /<a class="lab-card" href="\/laboratorio-quimica-pilhas\/"/);
+  assert.match(aberto, /data-situacao="disponivel">Disponível</); assert.match(aberto, /Abrir laboratório/);
+  assert.match(chemCardHtml(CHEM_EXPERIMENTS.find((e) => !e.available)), /data-situacao="preparacao">Em preparação</);
+});
+
 test("as duas cópias da página carregam a biblioteca e os filtros", async () => {
   for (const p of ["./laboratorio-quimica/index.html", "./laboratorio-quimica.html"]) {
     const html = await read(p);
-    assert.match(html, /laboratorio-quimica-catalogo\.js\?v=quimica-20261217-1/);
-    assert.match(html, /laboratorio-quimica\.css\?v=quimica-20261217-1/);
+    assert.match(html, /laboratorio-quimica-catalogo\.js\?v=labs-20261220-1/);
+    assert.match(html, /laboratorio-quimica\.css\?v=labs-20261220-1/);
     for (const id of ["lab-area-chips", "lab-search", "lab-level", "lab-mode", "lab-cards", "lab-empty", "lab-clear", "lab-stats", "lab-result-count"]) assert.match(html, new RegExp(`id="${id}"`), id);
     assert.match(html, /href="\/laboratorio\/"/);
   }

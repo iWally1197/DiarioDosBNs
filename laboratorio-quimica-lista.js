@@ -1,7 +1,10 @@
 /* Diário dos BNs — lista única dos Laboratórios de Química (/laboratorio-quimica/).
    Cada experimento terá a própria bancada. Enquanto "available" for false, o cartão aparece
    como "Em preparação" e não leva a lugar nenhum (nada de links quebrados). Quando a bancada
-   ficar pronta, basta criar a página em "destination" e mudar "available" para true. */
+   ficar pronta, basta criar a página em "destination" e mudar "available" para true.
+   "available" diz só que a bancada existe. Se ela está no ar quem decide é o painel administrativo
+   (Gerenciar laboratórios → Química; registros em laboratorio-quimica-publicacao.js). Fora do ar, o cartão
+   fica sem link e mostra "Fora do ar" ("Em otimização" quando o item tem otimizacao: true). */
 
 export const CHEM_AREAS = [
   { key: "mat", name: "Estrutura da matéria" },
@@ -42,17 +45,17 @@ export const CHEM_EXPERIMENTS = [
     description: "Misture ácidos, bases e água, acompanhe o pH e veja a cor de indicadores como fenolftaleína, tornassol e repolho roxo.",
     keywords: "ph ácido base neutro indicador fenolftaleína tornassol repolho roxo h+ oh-" },
   /* laboratório de reações (16/12/2026): equação, produtos por regras, modelos 3D e balanceamento */
-  { id: "reacoes-quimicas", area: "rea", title: "Reações químicas 3D", level: "Ensino médio", mode: "Modelo 3D", available: true,
+  { id: "reacoes-quimicas", area: "rea", title: "Reações químicas 3D", level: "Ensino médio", mode: "Modelo 3D", available: true, otimizacao: true,
     description: "Digite os reagentes, escolha entre 20 tipos de reação e veja os produtos determinados por regras químicas, com cada molécula em 3D. Compare os átomos dos dois lados e balanceie a equação sozinho ou automaticamente.",
     keywords: "reação reagente produto equação química síntese decomposição simples troca deslocamento dupla troca neutralização precipitação gás combustão oxirredução redox nox eletrólise fotólise balanceamento coeficiente lavoisier conservação massa molécula 3d" },
-  { id: "balanceamento", area: "rea", title: "Balanceamento de equações", level: "Ensino médio", mode: "Modelo 3D", available: true, destination: "/laboratorio-quimica-reacoes-quimicas/?aba=balanceamento",
+  { id: "balanceamento", area: "rea", title: "Balanceamento de equações", level: "Ensino médio", mode: "Modelo 3D", available: true, otimizacao: true, destination: "/laboratorio-quimica-reacoes-quimicas/?aba=balanceamento",
     description: "Ajuste os coeficientes e confira a conservação dos átomos de cada elemento, como na lei de Lavoisier — com dicas ao verificar e o balanceamento automático explicado passo a passo.",
     keywords: "balanceamento coeficiente equação lavoisier conservação massa átomos" },
   { id: "estequiometria", area: "rea", title: "Estequiometria", level: "Ensino médio", mode: "Gráficos em tempo real",
     description: "Relacione massas, mols e volumes de reagentes e produtos, encontre o reagente limitante e calcule o rendimento.",
     keywords: "estequiometria mol massa molar reagente limitante excesso rendimento proporção" },
   /* laboratório de pilhas (17/12/2026): bancada 3D com a pilha de Daniell, 8 metais, pontes salinas e Nernst */
-  { id: "pilhas", area: "ele", title: "Pilhas e eletroquímica 3D", level: "Ensino médio", mode: "Modelo 3D", available: true,
+  { id: "pilhas", area: "ele", title: "Pilhas e eletroquímica 3D", level: "Ensino médio", mode: "Modelo 3D", available: true, otimizacao: true,
     description: "Monte a pilha de Daniell sobre a bancada, troque eletrodos, soluções, concentrações e a ponte salina e veja ânodo, cátodo, semirreações e a tensão calculada pela equação de Nernst.",
     keywords: "pilha pilhas bateria eletroquímica célula galvânica daniell ânodo cátodo oxidação redução semirreação potencial padrão de redução ddp força eletromotriz voltímetro ponte salina eletrodo zinco cobre nernst" },
   { id: "cinetica-quimica", area: "cin", title: "Cinética química", level: "Ensino médio", mode: "Gráficos em tempo real",

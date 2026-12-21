@@ -6,9 +6,9 @@
    · lista de laboratórios de Física publicada (a mesma consulta do catálogo /laboratorio/);
    · busca geral (janela com sugestões, caixa da página inicial e a página /busca/);
    · visitas recentes (“Continue de onde parou”, guardadas só neste navegador). */
-import { PAGINAS, ICONES, AREAS, ATALHOS, paginaDoCaminho } from './mapa-do-site.js?v=nav-20261211-1';
+import { PAGINAS, ICONES, AREAS, ATALHOS, paginaDoCaminho } from './mapa-do-site.js?v=nav-20261220-1';
 
-const VERSAO = 'nav-20261211-1';
+const VERSAO = 'nav-20261220-1';
 const root = document.documentElement;
 const header = document.querySelector('header.site-header[data-nav="2"]');
 const celular = matchMedia('(max-width: 1080px)');
@@ -380,6 +380,26 @@ async function preencherFisica() {
   document.querySelectorAll('[data-conta-fisica]').forEach((el) => { el.textContent = `${labs.length} laboratório${labs.length === 1 ? '' : 's'} no ar →`; });
   // busca: entram só os publicados
   buscaModulo().then((B) => B.acrescentar(labs.map((x) => ({ t: x.tituloLongo, u: x.url, c: 'laboratorio', d: x.descricao, k: `física laboratório simulação experimento ${x.categoria} ${x.titulo}`, i: x.icone, a: 'fisica' })))).catch(() => {});
+}
+/* laboratórios de Química fora do ar no painel (Gerenciar laboratórios → Química): saem do menu, do rodapé,
+   das novidades, dos cartões “Continue explorando” e da busca. O mapa do site lista todos; o filtro é aqui. */
+async function ocultarQuimicaForaDoAr() {
+  if (/^\/admin/.test(location.pathname)) return;
+  let P, estado;
+  try {
+    P = await import('/laboratorio-quimica-publicacao.js?v=quimica-pub-20261220-1');
+    estado = await P.lerEstadoQuimica();
+  } catch { return; }
+  const fora = P.QUIMICA_PUBLICACAO.filter((r) => !estado.visivel(r.id)).map((r) => r.pagina);
+  if (!fora.length) return;
+  const caminhoDe = (href) => { try { return new URL(href, location.href).pathname.replace(/\/index\.html$/, '/').replace(/\.html$/, '/'); } catch { return ''; } };
+  const zonas = '#primary-nav, .site-footer, .nav2-novidades, .nav2-hub-secao, .nav2-inicio-secao, .nav2-rel';
+  document.querySelectorAll(`:is(${zonas}) a[href]`).forEach((a) => {
+    if (!fora.includes(caminhoDe(a.getAttribute('href')))) return;
+    if (a.closest('.breadcrumbs, .nav2-migalhas')) return;
+    (a.matches('.nav2-cartao') ? a : a.closest('li') || a).remove();
+  });
+  buscaModulo().then((B) => B.ocultar(fora)).catch(() => {});
 }
 /* laboratórios cadastrados pelo painel (tabela lab_catalog): entram no hub /laboratorios/ e na busca */
 const AREA_LAB = { fisica: 'fisica', quimica: 'quimica' };
@@ -760,6 +780,7 @@ function iniciar() {
   void iniciarPaginaBusca();
   registrarVisita();
   mostrarRecentes();
+  void ocultarQuimicaForaDoAr();
   if (document.querySelector('[data-labs-fisica],[data-conta-fisica]')) void preencherFisica();
   if (document.querySelector('[data-labs-fisica]')) void preencherCadastrados();
 }

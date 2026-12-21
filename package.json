@@ -19,7 +19,9 @@
     "test:vr-navegador": "node laboratorio-quimica-construcao-molecular/vr/navegador/rodar.mjs",
     "test:reacoes": "node --test laboratorio-quimica-reacoes-quimicas/quimica/quimica.test.mjs laboratorio-quimica-reacoes-quimicas/pagina.test.mjs",
     "test:reacoes-navegador": "node laboratorio-quimica-reacoes-quimicas/navegador.mjs",
-    "test:pilhas": "node --test laboratorio-quimica-pilhas/quimica/quimica.test.mjs laboratorio-quimica-pilhas/quimica/textos.test.mjs laboratorio-quimica-pilhas/quimica/simulacao.test.mjs laboratorio-quimica-pilhas/quimica/montagem.test.mjs laboratorio-quimica-pilhas/quimica/historia.test.mjs laboratorio-quimica-pilhas/quimica/aprender.test.mjs laboratorio-quimica-pilhas/pagina.test.mjs"
+    "test:pilhas": "node --test laboratorio-quimica-pilhas/quimica/quimica.test.mjs laboratorio-quimica-pilhas/quimica/textos.test.mjs laboratorio-quimica-pilhas/quimica/simulacao.test.mjs laboratorio-quimica-pilhas/quimica/montagem.test.mjs laboratorio-quimica-pilhas/quimica/historia.test.mjs laboratorio-quimica-pilhas/quimica/aprender.test.mjs laboratorio-quimica-pilhas/pagina.test.mjs",
+    "test:quimica-publicacao": "node --test laboratorio-quimica-publicacao.test.mjs laboratorio-quimica.test.js",
+    "test:labs-catalogo": "node --test laboratorio-catalogo-comum.test.mjs laboratorio-quimica.test.js laboratorio-pages.test.js"
   },
   "engines": {
     "node": ">=20"

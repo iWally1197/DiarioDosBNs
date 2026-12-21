@@ -36,9 +36,9 @@ function preparar(x) {
   const ft = dobrar(x.t), fk = dobrar(x.k), fd = dobrar(x.d);
   return { ...x, ft, fk, fd, pt: palavras(ft), pk: palavras(fk), rt: palavras(ft).map(raiz) };
 }
-export function carregarIndice(url = '/navegacao/indice-busca.json?v=nav-20261211-1') {
+export function carregarIndice(url = '/navegacao/indice-busca.json?v=nav-20261220-1') {
   if (base) return Promise.resolve(base);
-  if (!carregando) carregando = fetch(url).then((r) => { if (!r.ok) throw new Error('índice indisponível'); return r.json(); }).then((lista) => { base = lista.map(preparar).concat(extras.map(preparar)); return base; });
+  if (!carregando) carregando = fetch(url).then((r) => { if (!r.ok) throw new Error('índice indisponível'); return r.json(); }).then((lista) => { base = lista.filter((x) => !ocultos.has(caminho(x.u))).map(preparar).concat(extras.map(preparar)); return base; });
   return carregando;
 }
 /* acrescenta entradas calculadas no navegador (ex.: laboratórios de Física publicados) */
@@ -48,6 +48,15 @@ export function acrescentar(lista) {
   if (base) base.push(...novas.map(preparar));
 }
 export const indiceCarregado = () => !!base;
+/* tira do índice endereços que não devem aparecer (ex.: laboratórios de Química fora do ar no painel) */
+const ocultos = new Set();
+const caminho = (u) => String(u || '').replace(/[?#].*$/, '');
+export function ocultar(urls) {
+  for (const u of urls) ocultos.add(caminho(u));
+  const fica = (x) => !ocultos.has(caminho(x.u));
+  extras.splice(0, extras.length, ...extras.filter(fica));
+  if (base) base.splice(0, base.length, ...base.filter(fica));
+}
 
 function pontuar(x, tokens, qf, aproximado) {
   let s = 0;

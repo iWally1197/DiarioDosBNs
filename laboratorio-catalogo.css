@@ -1,4 +1,6 @@
-/* Diário dos BNs — página de entrada dos laboratórios (/laboratorio/). Carregada depois de laboratorio-suite.css. */
+/* Diário dos BNs — páginas dos laboratórios por disciplina (/laboratorio/ e /laboratorio-quimica/), com a mesma
+   marcação e os mesmos componentes (laboratorio-catalogo-comum.js). Carregada depois de laboratorio-suite.css;
+   as cores das áreas de Química ficam em laboratorio-quimica.css. */
 
 .lab-hub { --area: var(--gold); }
 .lab-hub [data-area="kin"], .lab-hub .lab-chip[data-area-key="kin"] { --area: #4f7cf0; }
@@ -10,6 +12,25 @@
 .lab-hub [data-area="thm"], .lab-hub .lab-chip[data-area-key="thm"] { --area: #e0703a; }
 .lab-hub [data-area="flu"], .lab-hub .lab-chip[data-area-key="flu"] { --area: #3a9bd0; }
 .lab-hub [data-area="mod"], .lab-hub .lab-chip[data-area-key="mod"] { --area: #b05cc8; }
+
+/* ——— topo: Voltar e Física | Química (mesma posição nas duas disciplinas) ——— */
+.lab-hub .lab-hub-topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 10px 0 0; }
+.lab-hub .lab-hub-topo .lab-voltar { margin-left: -11px; } /* a seta fica na margem do conteúdo */
+.lab-hub .lab-voltar {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 14px 8px 10px;
+  border: 1px solid transparent; border-radius: 999px; color: var(--muted); font-size: .9rem; font-weight: 500; text-decoration: none;
+  transition: color var(--t-fast), border-color var(--t-fast), background var(--t-fast);
+}
+.lab-hub .lab-voltar svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform var(--t-fast); }
+.lab-hub .lab-voltar:hover { color: var(--text); border-color: var(--line); background: var(--surface); }
+.lab-hub .lab-voltar:hover svg { transform: translateX(-2px); }
+.lab-hub .lab-voltar:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.lab-hub .lab-subject-switch { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
+.lab-hub .lab-subject-switch a { display: inline-flex; align-items: center; min-height: 32px; padding: 0 16px; border-radius: 999px; color: var(--muted); font-size: .9rem; font-weight: 500; text-decoration: none; transition: color var(--t-fast), background var(--t-fast); }
+.lab-hub .lab-subject-switch a:hover { color: var(--text); background: var(--bg-soft); }
+.lab-hub .lab-subject-switch a[aria-current="page"] { background: var(--text); color: var(--bg); }
+.lab-hub .lab-subject-switch a:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .lab-hub .lab-voltar svg { transition: none; } }
 
 /* ——— abertura ——— */
 html body .lab-hub .lab-hub-hero {
@@ -51,7 +72,7 @@ html body .lab-hub .lab-catalog { margin-top: 30px; }
 .lab-hub .lab-more-filters { display: flex; flex-wrap: wrap; gap: 12px; margin: 4px 0 6px; }
 .lab-hub .lab-more-filters[hidden] { display: none; }
 .lab-hub .lab-more-filters label { display: grid; gap: 4px; font-size: .78rem; color: var(--muted); }
-.lab-hub .lab-more-filters select { min-height: 38px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit; }
+.lab-hub .lab-more-filters select { min-width: 200px; min-height: 38px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit; }
 html body .lab-hub .lab-result-count { margin: 4px 0 14px; font-size: .84rem; color: var(--subtle); }
 
 /* ——— grupos e cartões ——— */
@@ -85,13 +106,25 @@ html body .lab-hub .lab-card-body { display: grid; align-content: start; gap: 6p
 html body .lab-hub .lab-card-title { display: block; font: 600 1.12rem/1.25 var(--display); color: var(--text); }
 .lab-hub .lab-card-desc { color: var(--muted); font-size: .9rem; line-height: 1.5; }
 html body .lab-hub .lab-card-meta { color: var(--subtle); }
+/* rodapé do cartão: disponibilidade à esquerda, acesso à direita */
+.lab-hub .lab-card-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; min-height: 62px; padding: 6px 16px 16px; box-sizing: border-box; }
+.lab-hub .lab-card-status { display: inline-flex; align-items: center; gap: 7px; font-size: .8rem; color: var(--muted); }
+.lab-hub .lab-card-status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #3fa35f; }
+.lab-hub .lab-card-status[data-situacao="indisponivel"]::before { background: #c9952c; }
+.lab-hub .lab-card-status[data-situacao="preparacao"]::before { background: transparent; box-shadow: inset 0 0 0 1.5px var(--subtle); }
 html body .lab-hub .lab-card-cta {
-  display: inline-flex; align-items: center; gap: 6px; margin: 6px 16px 16px !important; padding: 9px 14px !important; justify-self: start;
+  display: inline-flex; align-items: center; gap: 6px; margin: 0 !important; padding: 9px 14px !important; justify-self: start;
   border-radius: 999px; background: var(--text); color: var(--bg) !important; font-size: .88rem; font-weight: 600;
   transition: gap var(--t-fast), background var(--t-fast);
 }
 html body .lab-hub .lab-card:hover .lab-card-cta { gap: 10px; background: var(--area); color: #fff !important; }
 .lab-hub .lab-card-cta svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* cartão sem acesso (desligado no painel ou em preparação): sem link e sem efeito de clique */
+html body .lab-hub .lab-card.is-indisponivel { cursor: default; }
+html body .lab-hub .lab-card.is-indisponivel:hover { transform: none; box-shadow: none; border-color: var(--line); }
+html body .lab-hub .lab-card.is-indisponivel .lab-card-art { filter: saturate(.55); opacity: .75; }
+html body .lab-hub .lab-card.is-indisponivel .lab-card-title { color: var(--muted); }
 
 .lab-hub .lab-card-skeleton { min-height: 300px; background: linear-gradient(100deg, var(--surface) 30%, var(--surface-2) 50%, var(--surface) 70%) 0 0 / 300% 100%; animation: lab-shimmer 1.4s linear infinite; }
 @keyframes lab-shimmer { to { background-position: -150% 0; } }
@@ -110,6 +143,14 @@ html body .lab-hub .lab-hub-note { margin: 22px 0 10px; font-size: .78rem; color
 }
 @media (max-width: 560px) {
   .lab-hub .lab-hub-steps { display: none; }
+  .lab-hub .lab-voltar { min-height: 44px; }
+  .lab-hub .lab-more-filters label { min-width: 0; }
+  .lab-hub .lab-more-filters select { min-width: 0; }
+  .lab-hub .lab-subject-switch a { min-height: 36px; padding: 0 14px; }
+  .lab-hub .lab-more-filters { display: grid; grid-template-columns: 1fr 1fr; }
+  .lab-hub .lab-more-filters[hidden] { display: none; }
+  .lab-hub .lab-more-filters select { width: 100%; }
+  .lab-hub .lab-hub-search input { min-height: 44px; }
   .lab-hub .lab-area-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -4px; padding: 2px 4px; }
   .lab-hub .lab-area-chips::-webkit-scrollbar { display: none; }
   .lab-hub .lab-chip { flex: none; }

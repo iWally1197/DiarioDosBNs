@@ -511,7 +511,7 @@ async function renderStudent(user) {
 
 async function loadLearningWorkspace(root,user,role) {
   const favoritesPromise=supabase.from('favorites').select('animation_id,animations(id,title,topic,slug)').eq('user_id',user.id);
-  const animationsPromise=supabase.from('animations').select('id,title,topic,slug,summary,level,duration_seconds,video_url').eq('is_published',true).order('topic').order('title');
+  const animationsPromise=supabase.from('animations').select('id,title,topic,slug,summary,level,duration_seconds,video_url').eq('is_published',true).not('slug','in','(lab-quimica-todos,lab-quimica-registros)').order('topic').order('title');
   const downloadsPromise=supabase.from('downloads').select('id,title,description,file_name,storage_bucket,storage_path,visibility,category_id,cover_path,file_size,download_categories(name,position)').eq('is_published',true).order('title');
   const progressPromise=supabase.from('lesson_progress').select('lesson_id,completed_at,lessons(id,title,courses(title))').eq('user_id',user.id);
   const activitiesPromise=role==='aluno'?supabase.from('classroom_activities').select('classroom_id,activity_id,activities(id,title,description,subject),classrooms(name)').order('created_at',{ascending:false}):Promise.resolve({data:[],error:null});
@@ -623,9 +623,15 @@ function explainAdminLaboratoryError(error) {
 }
 
 async function renderAdminLaboratories(user) {
-  replaceMain('Gerenciar laboratórios',`${profileHeader(user,{role:'admin'},'Gerenciar laboratórios','Gerencie quais laboratórios da aba pública ficam disponíveis e sincronize seus cartões com o Supabase.')}
+  replaceMain('Gerenciar laboratórios',`${profileHeader(user,{role:'admin'},'Gerenciar laboratórios','Gerencie quais laboratórios de Física e de Química da aba pública ficam disponíveis e sincronize seus cartões com o Supabase.')}
     <div class="account-shortcuts"><a href="/admin/">Voltar ao painel</a><a href="/biblioteca-fisica/">Ver o mapa dos 480 tópicos</a><a href="/">Ver site</a></div>
-    <div id="admin-laboratory-tools" class="staff-workspace"><p role="status">Carregando laboratórios cadastrados…</p></div>`);wireLogout();
+    <div class="classroom-tabs" role="tablist" aria-label="Categoria dos laboratórios">
+      <button type="button" role="tab" id="admin-labs-tab-fisica" data-admin-labs-tab="fisica" aria-controls="admin-laboratory-tools" aria-selected="true">Física</button>
+      <button type="button" role="tab" id="admin-labs-tab-quimica" data-admin-labs-tab="quimica" aria-controls="admin-laboratory-chemistry" aria-selected="false" tabindex="-1">Química</button>
+    </div>
+    <div id="admin-laboratory-tools" class="staff-workspace" role="tabpanel" aria-labelledby="admin-labs-tab-fisica"><p role="status">Carregando laboratórios cadastrados…</p></div>
+    <div id="admin-laboratory-chemistry" class="staff-workspace" role="tabpanel" aria-labelledby="admin-labs-tab-quimica" hidden><p role="status">Carregando laboratórios de Química…</p></div>`);wireLogout();
+  // categoria Física: exatamente o painel de antes, dentro do primeiro painel
   const root=document.querySelector('#admin-laboratory-tools');
   const load=async()=>{
     try { await loadAdminLaboratoryRecords(root); }
@@ -634,7 +640,38 @@ async function renderAdminLaboratories(user) {
       root.querySelector('[data-retry-admin-labs]')?.addEventListener('click',load,{once:true});
     }
   };
-  await load();
+  // categoria Química: mesmos componentes, carregada na primeira vez que a aba é aberta
+  const chemistryRoot=document.querySelector('#admin-laboratory-chemistry');
+  const loadChemistry=async()=>{
+    try {
+      const {montarQuimicaAdmin}=await import('./admin/laboratorios-quimica.js?v=quimica-pub-20261220-1');
+      await montarQuimicaAdmin(chemistryRoot,{supabase,safeText,withDeadline,explicarErro:explainAdminLaboratoryError});
+    } catch(error) {
+      chemistryRoot.innerHTML=`<aside class="auth-notice" role="alert"><strong>Não foi possível carregar os laboratórios de Química</strong><p>${safeText(explainAdminLaboratoryError(error))}</p><button class="button button-outline" type="button" data-retry-admin-chemistry>Tentar novamente</button></aside>`;
+      chemistryRoot.querySelector('[data-retry-admin-chemistry]')?.addEventListener('click',loadChemistry,{once:true});
+    }
+  };
+  const loaded={fisica:false,quimica:false};
+  const tabs=[...document.querySelectorAll('[data-admin-labs-tab]')];
+  const showArea=(area,{focus=false,remember=true}={})=>{
+    for(const tab of tabs){
+      const on=tab.dataset.adminLabsTab===area;
+      tab.setAttribute('aria-selected',String(on));tab.tabIndex=on?0:-1;
+      document.getElementById(tab.getAttribute('aria-controls')).hidden=!on;
+      if(on&&focus)tab.focus();
+    }
+    if(remember){const url=new URL(location.href);area==='quimica'?url.searchParams.set('area','quimica'):url.searchParams.delete('area');history.replaceState(history.state,'',url);}
+    if(!loaded[area]){loaded[area]=true;void(area==='quimica'?loadChemistry():load());}
+  };
+  tabs.forEach((tab,index)=>{
+    tab.addEventListener('click',()=>showArea(tab.dataset.adminLabsTab));
+    tab.addEventListener('keydown',(event)=>{
+      const step={ArrowRight:1,ArrowLeft:-1}[event.key];
+      if(step){event.preventDefault();showArea(tabs[(index+step+tabs.length)%tabs.length].dataset.adminLabsTab,{focus:true});}
+      else if(event.key==='Home'||event.key==='End'){event.preventDefault();showArea(tabs[event.key==='Home'?0:tabs.length-1].dataset.adminLabsTab,{focus:true});}
+    });
+  });
+  showArea(new URLSearchParams(location.search).get('area')==='quimica'?'quimica':'fisica',{remember:false});
 }
 
 async function loadAdminLaboratoryRecords(root) {

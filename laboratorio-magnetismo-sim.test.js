@@ -5,7 +5,7 @@ import { readFile } from "node:fs/promises";
 const read = (p) => readFile(new URL(p, import.meta.url), "utf8");
 const [page, pageRoot, sim, advanced, advancedRoot, catalogUi] = await Promise.all([
   read("./laboratorio-magnetismo/index.html"), read("./laboratorio-magnetismo.html"), read("./laboratorio-magnetismo-sim.js"),
-  read("./laboratorio-magnetismo-completo/index.html"), read("./laboratorio-magnetismo-completo.html"), read("./laboratorio-catalogo-ui.js")
+  read("./laboratorio-magnetismo-completo/index.html"), read("./laboratorio-magnetismo-completo.html"), read("./laboratorio-catalogo-ui.js").then(async (ui) => `${ui}\n${await read("./laboratorio-catalogo-comum.js")}`)
 ]);
 
 test("a página de ímãs carrega o simulador novo nas duas cópias", () => {

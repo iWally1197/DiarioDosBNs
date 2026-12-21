@@ -360,7 +360,7 @@ async function teacherActivityForm(root) {
   const select = form.querySelector('[name="classroom"]');
   const lessonSelect = form.querySelector('[name="related_lesson"]');
   const animationSelect = form.querySelector('[name="animation"]');
-  const { data: animations } = await supabase.from('animations').select('id,title').eq('is_published', true).order('title');
+  const { data: animations } = await supabase.from('animations').select('id,title').eq('is_published', true).not('slug','in','(lab-quimica-todos,lab-quimica-registros)').order('title');
   animationSelect.innerHTML = '<option value="">Nenhuma</option>' + (animations || []).map((a) => '<option value="' + esc(a.id) + '">' + esc(a.title) + '</option>').join('');
   const { data: links } = await supabase.from('teacher_classrooms').select('classroom_id,classrooms(id,name,status)');
   const ids = (links || []).map((item) => item.classroom_id);
@@ -404,7 +404,7 @@ async function adminWorkspace(root) {
     supabase.rpc('admin_teacher_verifications'),
     supabase.from('activities').select('id,title,subject,description,animation_id,created_by,review_note,created_at,approval_status,is_published,points,requires_response,activity_questions(id,prompt,position),activity_resources(id,title,resource_url,storage_bucket,storage_path),classroom_activities(classroom_id,due_at,related_lesson_id,classrooms(name))').order('created_at', { ascending: false }).limit(100),
     supabase.from('teacher_classrooms').select('classroom_id,user_id'),
-    supabase.from('animations').select('id,title').eq('is_published', true).order('title')
+    supabase.from('animations').select('id,title').eq('is_published', true).not('slug','in','(lab-quimica-todos,lab-quimica-registros)').order('title')
   ]);
   const [{ data: classes }, { data: roles }, { data: pixRow }, { data: verification }, { data: allActivities }, { data: teacherLinks }, { data: animations }] = results;
   delete root.dataset.adminExtraLoading;

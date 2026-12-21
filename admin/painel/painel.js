@@ -406,7 +406,7 @@ export function montarPainel({ supabase, user, main, h }) {
   async function contarLaboratorios() {
     if (catalogoLabs) return catalogoLabs;
     try {
-      const [nav, mapa] = await Promise.all([import('/navegacao/navegacao.js?v=nav-20261211-1'), import('/navegacao/mapa-do-site.js?v=nav-20261211-1')]);
+      const [nav, mapa] = await Promise.all([import('/navegacao/navegacao.js?v=nav-20261220-1'), import('/navegacao/mapa-do-site.js?v=nav-20261220-1')]);
       const fisica = await nav.laboratoriosDeFisica();
       const quimica = Object.values(mapa.PAGINAS).filter((p) => p.pai === 'lab-quimica').length;
       catalogoLabs = { fisica: fisica.length, quimica, nomes: mapa.PAGINAS };
