@@ -5,14 +5,14 @@
    Nada aqui refaz o laboratório: a tabela e as moléculas são os painéis do próprio laboratório; as ferramentas
    são os botões originais (A clica neles); as propriedades vêm dos mesmos dados da tabela lateral. O que é só do
    VR (configurações, calibração, tutorial) fica aqui. Mirar + A escolhe; B volta; D fecha. */
-import { ELEMENTS, byZ, categoryOf, CATEGORIES, eletronsValencia } from '../quimica/dados.js?v=construcao-20261221-1';
-import { comportamento, massaTexto, MAIS_USADOS } from '../ui/tabela.js?v=construcao-20261221-1';
+import { ELEMENTS, byZ, categoryOf, CATEGORIES, eletronsValencia } from '../quimica/dados.js?v=construcao-20261221-2';
+import { comportamento, massaTexto, MAIS_USADOS } from '../ui/tabela.js?v=construcao-20261221-2';
 import { groundConfig, formatConfig } from '../../laboratorio-quimica-tabela-periodica/eletrosfera.js?v=tabela-20261211-1';
-import { PainelProprio, retanguloArredondado, quebrar, FONTE } from './painel.js?v=construcao-20261221-1';
-import { TEMAS, imagemSvg } from './espelho.js?v=construcao-20261221-1';
-import { linhasConfig, passoAjuste, trocarAjuste } from './conforto.js?v=construcao-20261221-1';
-import { CalibracaoVR } from './calibracao.js?v=construcao-20261221-1';
-import { descrever as descreverId } from './entrada.js?v=construcao-20261221-1';
+import { PainelProprio, retanguloArredondado, quebrar, FONTE } from './painel.js?v=construcao-20261221-2';
+import { TEMAS, imagemSvg } from './espelho.js?v=construcao-20261221-2';
+import { linhasConfig, passoAjuste, trocarAjuste } from './conforto.js?v=construcao-20261221-2';
+import { CalibracaoVR } from './calibracao.js?v=construcao-20261221-2';
+import { descrever as descreverId } from './entrada.js?v=construcao-20261221-2';
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];

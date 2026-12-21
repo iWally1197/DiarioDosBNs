@@ -1,7 +1,7 @@
 /* Diário dos BNs — Construção molecular VR: rastreamento da cabeça quando não há WebXR.
    Fontes, na ordem: sensor de orientação relativa (Generic Sensor API, mais estável) → evento deviceorientation
    → arrastar com o dedo ou o mouse (computador, ou celular sem sensores). Recentrar zera o rumo. */
-import { q, orientacaoAparelho } from './matematica.js?v=construcao-20261221-1';
+import { q, orientacaoAparelho } from './matematica.js?v=construcao-20261221-2';
 
 const X_MENOS_90 = [-Math.SQRT1_2, 0, 0, Math.SQRT1_2];
 const anguloTela = () => (screen.orientation?.angle ?? globalThis.orientation ?? 0) || 0;

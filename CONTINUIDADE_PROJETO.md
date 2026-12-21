@@ -692,4 +692,4 @@
 - O VR da Construção molecular oferece apenas o esquema de dois botões (A: menus; Pular: clique). A escolha do mapeamento completo saiu da preparação e das Configurações; um "completo" salvo antes é ignorado. O código do completo ficou só para os testes (`globalThis.__cmvrCompleto`).
 - Dois cliques rápidos no Pular (até 320 ms entre apertos) abrem a aba Ligações Químicas (`vr/ligacoes.js`): só informa, usando `quimica/regras.js` numa cópia da bancada. O duplo não seleciona, não pega e não move.
 - Consequência: o clique simples no cenário age cerca de 1/3 de segundo depois; botões de painéis respondem na hora. Pegar e soltar para selecionar pede uma pequena pausa entre os dois apertos.
-- Versão `construcao-20261221-1` (Construção e os módulos de Reações que a importam).
+- Versão `construcao-20261221-2` (Construção e os módulos de Reações que a importam).

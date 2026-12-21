@@ -2,8 +2,8 @@
    Uma barra pequena e discreta à direita do aluno, com os comandos que antes ficavam nos botões físicos que não
    funcionam neste controle: visualização, construção e interface. Cada botão faz uma ação real; mirar com o ponto
    branco e apertar Pular aciona. Dá para esconder a barra: sobra um botão pequeno para reabri-la. */
-import { PainelProprio, retanguloArredondado, FONTE } from './painel.js?v=construcao-20261221-1';
-import { TEMAS } from './espelho.js?v=construcao-20261221-1';
+import { PainelProprio, retanguloArredondado, FONTE } from './painel.js?v=construcao-20261221-2';
+import { TEMAS } from './espelho.js?v=construcao-20261221-2';
 
 const ES = TEMAS.escuro;
 

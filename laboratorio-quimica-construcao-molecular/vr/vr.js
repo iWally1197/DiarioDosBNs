@@ -4,21 +4,21 @@
    montada em laboratorio.js. O espaço é o do laboratório do computador — o fundo escuro e a grade da bancada,
    em escala gigante — e a interface (barra, doca de painéis, ferramentas, janela de ligação) é a do laboratório,
    espelhada em painéis 3D em volta do aluno (plataforma.js). Controle: BNS VR Controller (entrada.js). */
-import { SessaoVR, AJUSTES_PADRAO } from './sessao.js?v=construcao-20261221-1';
-import { Cabeca } from './cabeca.js?v=construcao-20261221-1';
-import { CenaVR } from './cena.js?v=construcao-20261221-1';
-import { matrizBancada, paraQuimica, raioParaQuimica, intersecaoPlanoY, mul4, q } from './matematica.js?v=construcao-20261221-1';
-import { Entrada } from './entrada.js?v=construcao-20261221-1';
-import { calibrar, resumoMapa } from './calibracao.js?v=construcao-20261221-1';
-import { testarControle } from './teste-controle.js?v=construcao-20261221-1';
-import { travarVoltar } from './trava-voltar.js?v=construcao-20261221-1';
-import { Locomocao, NOMES_MODOS, MODOS } from './locomocao.js?v=construcao-20261221-1';
-import { Aviso, Dicas, liberarRecursosVR, definirNitidez } from './painel.js?v=construcao-20261221-1';
-import { Plataforma } from './plataforma.js?v=construcao-20261221-1';
-import { Interacao } from './interacao.js?v=construcao-20261221-1';
-import { RotulosVR } from './rotulos.js?v=construcao-20261221-1';
-import { DoisBotoes, CliqueDuplo, alternarMenuA, estParaInteracao } from './dois-botoes.js?v=construcao-20261221-1';
-import { QualidadeVR } from './conforto.js?v=construcao-20261221-1';
+import { SessaoVR, AJUSTES_PADRAO } from './sessao.js?v=construcao-20261221-2';
+import { Cabeca } from './cabeca.js?v=construcao-20261221-2';
+import { CenaVR } from './cena.js?v=construcao-20261221-2';
+import { matrizBancada, paraQuimica, raioParaQuimica, intersecaoPlanoY, mul4, q } from './matematica.js?v=construcao-20261221-2';
+import { Entrada } from './entrada.js?v=construcao-20261221-2';
+import { calibrar, resumoMapa } from './calibracao.js?v=construcao-20261221-2';
+import { testarControle } from './teste-controle.js?v=construcao-20261221-2';
+import { travarVoltar } from './trava-voltar.js?v=construcao-20261221-2';
+import { Locomocao, NOMES_MODOS, MODOS } from './locomocao.js?v=construcao-20261221-2';
+import { Aviso, Dicas, liberarRecursosVR, definirNitidez } from './painel.js?v=construcao-20261221-2';
+import { Plataforma } from './plataforma.js?v=construcao-20261221-2';
+import { Interacao } from './interacao.js?v=construcao-20261221-2';
+import { RotulosVR } from './rotulos.js?v=construcao-20261221-2';
+import { DoisBotoes, CliqueDuplo, alternarMenuA, estParaInteracao } from './dois-botoes.js?v=construcao-20261221-2';
+import { QualidadeVR } from './conforto.js?v=construcao-20261221-2';
 
 const CHAVE_AJUSTES = 'diario-bns-vr-ajustes';
 const TAMANHO_PADRAO = 0.4; // metros por ångström: a água fica com ~60 cm (escala gigante, como no computador)
@@ -77,7 +77,7 @@ function htmlPreparacao(a, xr) {
         <label>Modo de andar<select data-ajuste="andar">${MODOS.map((m) => `<option value="${m}"${a.andar === m ? ' selected' : ''}>${NOMES_MODOS[m]}</option>`).join('')}</select></label>
         <label>Velocidade ao andar <output data-saida="velocidade">${a.velocidade.toFixed(1).replace('.', ',')} m/s</output><input type="range" data-ajuste="velocidade" min="5" max="20" step="1" value="${Math.round(a.velocidade * 10)}"></label>
         <label class="cmvr-linha"><input type="checkbox" data-ajuste="vinheta"${a.vinheta ? ' checked' : ''}> Escurecer as bordas ao andar (conforto)</label>
-        <label>Pegar com o A<select data-ajuste="pegarA"><option value="alternar"${a.pegarA !== 'segurar' ? ' selected' : ''}>Apertar para pegar, apertar de novo para soltar</option><option value="segurar"${a.pegarA === 'segurar' ? ' selected' : ''}>Segurar para pegar, soltar para colocar</option></select></label>
+        ${a.doisBotoes ? '' : `<label>Pegar com o A<select data-ajuste="pegarA"><option value="alternar"${a.pegarA !== 'segurar' ? ' selected' : ''}>Apertar para pegar, apertar de novo para soltar</option><option value="segurar"${a.pegarA === 'segurar' ? ' selected' : ''}>Segurar para pegar, soltar para colocar</option></select></label>`}
         <label>Distância do átomo segurado<select data-ajuste="distSegurar">${[0, 0.75, 1, 1.5, 2, 3].map((d) => `<option value="${d}"${a.distSegurar === d ? ' selected' : ''}>${d ? `${String(d).replace('.', ',')} m` : 'Onde ele estava'}</option>`).join('')}</select></label>
         <label class="cmvr-linha"><input type="checkbox" data-ajuste="dicas"${a.dicas ? ' checked' : ''}> Mostrar as dicas dos botões no óculos</label>
         <label>Tamanho das moléculas <output data-saida="tamanho">${Math.round(a.tamanho * 100)} cm por Å</output><input type="range" data-ajuste="tamanho" min="15" max="80" step="5" value="${Math.round(a.tamanho * 100)}"></label>

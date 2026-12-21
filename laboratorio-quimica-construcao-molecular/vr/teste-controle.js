@@ -4,8 +4,8 @@
    Mostra o modelo reconhecido, os botões e eixos que chegam ao navegador, os que não existem neste controle e
    um teste próprio do botão A: pressionar → segurar → soltar, contados uma vez cada.
    Daqui o aluno abre a calibração (trocar os botões) ou restaura o mapeamento original. */
-import { ACOES, DIRECOES, descrever } from './entrada.js?v=construcao-20261221-1';
-import { calibrar } from './calibracao.js?v=construcao-20261221-1';
+import { ACOES, DIRECOES, descrever } from './entrada.js?v=construcao-20261221-2';
+import { calibrar } from './calibracao.js?v=construcao-20261221-2';
 
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const num = (v, d = 1) => v.toFixed(d).replace('.', ',');
