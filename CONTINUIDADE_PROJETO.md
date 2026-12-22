@@ -2,7 +2,7 @@
 
 > **Leia este arquivo primeiro em toda nova sessão.** Depois analise o código atual e continue de onde parou. Não recomece do zero e preserve todas as funcionalidades existentes.
 
-Última atualização: 20/12/2026 · Etapa mais recente: **Páginas de laboratórios de Física e Química padronizadas (mesma interface)** · antes: **Gerenciar laboratórios com Física e Química na mesma página**, **Construção molecular VR com dois botões**, **Laboratório de Pilhas, Etapa 4 de 4 (concluído)**
+Última atualização: 22/12/2026 · Etapa mais recente: **Laboratório de circuitos elétricos 2D (publicado só para administradores)** · antes: **Páginas de laboratórios de Física e Química padronizadas (mesma interface)** · antes: **Gerenciar laboratórios com Física e Química na mesma página**, **Construção molecular VR com dois botões**, **Laboratório de Pilhas, Etapa 4 de 4 (concluído)**
 
 ---
 
@@ -705,3 +705,10 @@
 - **Visão limpa** é o padrão: nenhum painel fixo; o A abre e fecha os menus na direção do olhar (`plat.limpo`, `ajustes.paineis`).
 - Regras para o futuro: destaque de mira nunca redesenha painel (`pintarRealce`); dados da cena só são enviados no primeiro olho (`pintarOlho(..., enviar)`); arquivo novo em `vr/` entra em `MODULOS_VR` (escolha.js, há teste); painel que muda de botões com o mesmo texto precisa redesenhar (espelho.js confere `isConnected`).
 - Versão `construcao-20261221-4`. Falta medir FPS, temperatura e conforto no VR Box real.
+
+## 22/12/2026 — Laboratório de circuitos elétricos 2D (pedido: "LABORATÓRIO INTERATIVO DE CONSTRUÇÃO DE CIRCUITOS ELÉTRICOS 2D"; "publique no site, mas não deixe acessível ao público")
+- **Endereço:** `/laboratorio-circuitos-eletricos/` (cópia `laboratorio-circuitos-eletricos.html`), versão `circuitos-20261222-1`. **Restrito:** `acesso.js` só carrega a bancada para conta de administrador ativa; visitante, aluno ou falha na consulta veem "Laboratório em preparação". `noindex`; fora de menu, busca, rodapé, catálogo, registros de publicação e sitemap (há teste). A trava é no navegador: o repositório é público, então o código-fonte pode ser lido por quem o procurar.
+- **Para abrir ao público:** `PUBLICO = true` em `acesso.js`, tirar o `noindex`, registrar em `laboratorio-catalogo.js`, `laboratorio-publicacao.js`, `laboratorio-lista.js`, `navegacao.js` (ícone e nome) e sitemap, trocar as versões e atualizar `pagina.test.mjs`.
+- **Arquitetura:** JS puro e SVG, sem React nem Math.js (o site não tem build e a CSP só libera scripts próprios). `circuito.js` = física sem DOM (análise nodal, LED por Newton–Raphson, capacitor e motor por Euler implícito a 1/240 s, topologia série/paralelo, posição dos medidores, ohmímetro); `componentes.js` = catálogo, desenhos e exemplos; `bancada.js` = SVG e interação; `desafios.js` = 8 desafios conferidos pelo circuito; `graficos.js`, `formato.js`, `app.js`.
+- **Regras:** nada na tela inventa valores, tudo sai de `resolver()`. Identificadores de componentes nunca se repetem na sessão. Ao mudar qualquer arquivo da pasta, troque `circuitos-…` em todos (o teste confere).
+- **Testes:** `npm run test:circuitos` 31/31; `npm run test:circuitos-navegador` 31/31 (inclui a trava com conta simulada); segurança 14/14; suíte com as 7 falhas antigas. Falta testar num tablet real.

@@ -10,6 +10,8 @@
     "test:seguranca": "node --test seguranca/seguranca.test.mjs",
     "seguranca": "node ferramentas/seguranca/segredos.mjs --historico && node ferramentas/seguranca/auditar.mjs && node ferramentas/seguranca/sbom.mjs --verificar && node --test seguranca/seguranca.test.mjs",
     "test:design": "node --test design/design.test.mjs",
+    "test:circuitos": "node --test laboratorio-circuitos-eletricos/circuito.test.mjs laboratorio-circuitos-eletricos/pagina.test.mjs",
+    "test:circuitos-navegador": "node laboratorio-circuitos-eletricos/navegador.mjs",
     "test:lab3d": "node --test laboratorio-3d/qualidade.test.mjs",
     "test:movimento": "node --test laboratorio-movimento-retilineo/modelo.test.mjs laboratorio-movimento-retilineo/pagina.test.mjs laboratorio-movimento-retilineo/instrumentos.test.mjs laboratorio-movimento-retilineo/aprendizagem.test.mjs laboratorio-movimento-retilineo/modelo.validacao.test.mjs",
     "test:paineis": "node --test paineis/paineis.test.mjs",
