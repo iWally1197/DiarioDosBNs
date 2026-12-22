@@ -9,8 +9,9 @@ void main(){ vUv = vec2(aPos.x * 0.5 + 0.5, 0.5 - aPos.y * 0.5); gl_Position = u
    certo, sem serrilhar quando a cabeça se move. */
 export const AMOSTRA_NITIDA = `
 vec4 amostraNitida(sampler2D t, vec2 uv, float n){
-  if (n < 1.5) return texture(t, uv);
+  if (n < 1.5) return texture(t, uv, -0.5); // meio nível mais fino: letra mais nítida pelo mesmo preço
   vec2 dx = dFdx(uv), dy = dFdy(uv), hx = dx * 0.5, hy = dy * 0.5;
+  if (n < 2.5) return 0.5 * (textureGrad(t, uv + 0.25 * dx + 0.25 * dy, hx * 1.1, hy * 1.1) + textureGrad(t, uv - 0.25 * dx - 0.25 * dy, hx * 1.1, hy * 1.1)); // Equilibrado: metade das leituras
   return 0.25 * (textureGrad(t, uv + 0.125 * dx + 0.375 * dy, hx, hy) + textureGrad(t, uv - 0.375 * dx + 0.125 * dy, hx, hy)
                + textureGrad(t, uv + 0.375 * dx - 0.125 * dy, hx, hy) + textureGrad(t, uv - 0.125 * dx - 0.375 * dy, hx, hy));
 }`;
@@ -21,11 +22,14 @@ void main(){ o = amostraNitida(uTex, vUv, uAmostras) * uAlfa; if (o.a < 0.004) d
 /* nitidez dos painéis (definida pelo nível de qualidade): amostras por pixel e filtragem anisotrópica */
 export const NITIDEZ = { amostras: 4, aniso: 4 };
 export function definirNitidez({ nitidez, aniso }) { NITIDEZ.amostras = nitidez; NITIDEZ.aniso = aniso; }
-/** envia um canvas 2D como textura pré-multiplicada, com mipmaps e anisotropia */
+/** envia um canvas 2D como textura pré-multiplicada, com mipmaps e anisotropia. A memória é reservada uma vez
+    (texStorage2D); os envios seguintes só trocam os pixels */
+const reservadas = new WeakSet();
 export function enviarTextura(gl, tex, canvas) {
   gl.bindTexture(gl.TEXTURE_2D, tex);
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvas);
+  if (!reservadas.has(tex)) { gl.texStorage2D(gl.TEXTURE_2D, Math.floor(Math.log2(Math.max(canvas.width, canvas.height))) + 1, gl.RGBA8, canvas.width, canvas.height); reservadas.add(tex); }
+  gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, canvas);
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
   gl.generateMipmap(gl.TEXTURE_2D);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
@@ -56,6 +60,40 @@ export function programaVR(E, vs, fs) {
   return m.get(k);
 }
 export function texturaVR(E) { const tex = E.gl.createTexture(); recursos.add({ E, tex }); return tex; }
+export function soltarTexturaVR(tex) { for (const r of recursos) if (r.tex === tex) { try { r.E.gl.deleteTexture(tex); } catch {} recursos.delete(r); return; } }
+export function geometriaVR(E, dados) { const g = E.geometry(dados); recursos.add({ E, prog: g }); return g; }
+/* Envio de texturas: no máximo uma por quadro, e só enquanto se desenha o primeiro olho (os dois olhos veem sempre
+   a mesma textura). Vários painéis mudando juntos deixam de travar um quadro inteiro. */
+const envio = { resta: 1 };
+export function comecarQuadroPaineis() { envio.resta = 1; }
+export function fecharEnvios() { envio.resta = 0; }
+
+/* realce do botão na mira: um retângulo por cima do painel. Antes, olhar para outro botão redesenhava o painel
+   inteiro e reenviava a textura (até 5 MB): era o tranco ao passar o olhar pelos menus */
+const REALCE_VS = `in vec2 aPos; uniform mat4 uViewProj; uniform vec3 uC; uniform vec3 uR; uniform vec3 uU; out vec2 vP;
+void main(){ vP = aPos; gl_Position = uViewProj * vec4(uC + uR * aPos.x + uU * aPos.y, 1.0); }`;
+const REALCE_FS = `in vec2 vP; uniform vec2 uTam; uniform float uAlfa; out vec4 o;
+void main(){
+  vec2 q = abs(vP) * uTam - (uTam - 34.0); float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - 34.0;
+  float aa = max(fwidth(d), 0.6), fora = clamp(0.5 - d / aa, 0.0, 1.0);
+  float ouro = clamp(0.5 - (d + 5.0) / aa, 0.0, 1.0), dentro = clamp(0.5 - (d + 17.0) / aa, 0.0, 1.0);
+  vec4 c = mix(vec4(0.06, 0.07, 0.11, 1.0), vec4(0.95, 0.72, 0.28, 1.0), ouro);
+  c = mix(c, vec4(0.95, 0.72, 0.28, 0.26), dentro);
+  float a = c.a * fora * uAlfa; if (a < 0.01) discard; o = vec4(c.rgb * a, a);
+}`;
+/** algum canto do retângulo dentro do campo de visão? (folga de 20%: vale para os dois olhos) */
+export function noCampo(vp, c, r, u) {
+  let e = 0, d = 0, b = 0, t = 0, f = 0;
+  for (let k = 0; k < 4; k++) {
+    const sx = k & 1 ? 1 : -1, sy = k & 2 ? 1 : -1;
+    const x = c[0] + r[0] * sx + u[0] * sy, y = c[1] + r[1] * sx + u[1] * sy, z = c[2] + r[2] * sx + u[2] * sy;
+    const w = vp[3] * x + vp[7] * y + vp[11] * z + vp[15], W = Math.abs(w) * 1.2;
+    const X = vp[0] * x + vp[4] * y + vp[8] * z + vp[12], Y = vp[1] * x + vp[5] * y + vp[9] * z + vp[13];
+    if (w <= 0) f++;
+    if (X < -W) e++; if (X > W) d++; if (Y < -W) b++; if (Y > W) t++;
+  }
+  return !(f === 4 || (f === 0 && (e === 4 || d === 4 || b === 4 || t === 4)));
+}
 /** apaga tudo o que o VR criou na GPU (chamado ao sair do VR) */
 export function liberarRecursosVR() {
   for (const r of recursos) {
@@ -76,33 +114,55 @@ export const CORES = { fundo: 'rgba(14, 18, 30, 0.9)', borda: '#e3b65e', texto: 
 export class PainelTexto {
   /** px: tamanho da textura (potências de 2); metros: largura × altura no mundo */
   constructor(E, { px = [1024, 256], metros = [0.8, 0.2] } = {}) {
-    this.px = px; this.metros = metros;
-    this.canvas = document.createElement('canvas');
-    this.canvas.width = px[0]; this.canvas.height = px[1];
-    this.ctx = this.canvas.getContext('2d');
+    this.px = px; this.metros = metros; this._r = new Float32Array(3); this._u = new Float32Array(3);
     this.criar(E);
   }
   criar(E) {
     this.E = E;
-    const gl = E.gl;
-    this.prog = programaVR(E, VS, FS);
-    this.tex = texturaVR(E);
-    this.sujo = true;
+    this.prog = programaVR(E, VS, FS); this.pRealce = programaVR(E, REALCE_VS, REALCE_FS);
+    this.tex = null; this.sujo = true;
   }
   recriar(E) { this.criar(E); }
+  /* canvas e textura só existem depois que o painel é usado; um painel fechado há tempo devolve os dois */
+  abrirCanvas() {
+    if (this.canvas) return;
+    this.canvas = document.createElement('canvas');
+    this.canvas.width = this.px[0]; this.canvas.height = this.px[1];
+    this.ctx = this.canvas.getContext('2d');
+  }
+  get ocupado() { return !!(this.canvas || this.tex); }
+  liberar() {
+    if (this.tex) { soltarTexturaVR(this.tex); this.tex = null; }
+    if (this.canvas) { this.canvas.width = this.canvas.height = 0; this.canvas = this.ctx = null; }
+    this.sujo = true;
+  }
   /** fn(ctx, largura, altura) desenha o conteúdo; a textura é enviada no próximo quadro */
-  desenhar(fn) { const c = this.ctx; c.clearRect(0, 0, this.px[0], this.px[1]); fn(c, this.px[0], this.px[1]); this.sujo = true; }
+  desenhar(fn) { this.abrirCanvas(); const c = this.ctx; c.clearRect(0, 0, this.px[0], this.px[1]); fn(c, this.px[0], this.px[1]); this.sujo = true; }
+  /** devolve false enquanto não há imagem para mostrar */
   enviar() {
     const gl = this.E.gl;
-    if (this.sujo) { this.aniso = enviarTextura(gl, this.tex, this.canvas); this.sujo = false; }
-    else if (this.aniso !== NITIDEZ.aniso) this.aniso = anisotropia(gl, this.tex, this.aniso);
+    if (this.sujo && this.canvas && envio.resta > 0) {
+      envio.resta--;
+      if (!this.tex) this.tex = texturaVR(this.E);
+      enviarTextura(gl, this.tex, this.canvas); this.aniso = NITIDEZ.aniso; this.sujo = false;
+    } else if (this.tex && this.aniso !== NITIDEZ.aniso) { anisotropia(gl, this.tex); this.aniso = NITIDEZ.aniso; }
+    return !!this.tex;
   }
   /** centro c e eixos do painel no mundo (direita e cima, unitários) */
   pintar(olho, { c, direita, cima, alfa = 1, profundidade = false }) {
     if (alfa <= 0.01) return;
-    this.enviar();
-    const w = this.metros[0] / 2, h = this.metros[1] / 2;
-    this.E.draw(this.E.quad, this.prog, { uViewProj: olho.viewProj, uTex: this.tex, uC: c, uR: direita.map((x) => x * w), uU: cima.map((x) => x * h), uAlfa: alfa, uAmostras: NITIDEZ.amostras }, { blend: 'premul', depthTest: profundidade, depthWrite: false, cull: 'none' });
+    const w = this.metros[0] / 2, h = this.metros[1] / 2, R = this._r, U = this._u;
+    for (let i = 0; i < 3; i++) { R[i] = direita[i] * w; U[i] = cima[i] * h; }
+    if (!noCampo(olho.viewProj, c, R, U) || !this.enviar()) return; // fora da visão: nem textura, nem desenho
+    this.E.draw(this.E.quad, this.prog, { uViewProj: olho.viewProj, uTex: this.tex, uC: c, uR: R, uU: U, uAlfa: alfa, uAmostras: NITIDEZ.amostras }, { blend: 'premul', depthTest: profundidade, depthWrite: false, cull: 'none' });
+  }
+  /** destaca uma região (em pixels do painel) sem redesenhar nada */
+  realcar(olho, { c, direita, cima, alfa = 1 }, g) {
+    if (!g || !this.tex) return;
+    const [W, H] = this.px, [mw, mh] = this.metros, folga = 7, w = g.w / 2 + folga, h = g.h / 2 + folga;
+    const u = ((g.x + g.w / 2) / W - 0.5) * mw, v = (0.5 - (g.y + g.h / 2) / H) * mh, sx = w / W * mw, sy = h / H * mh, C = [0, 0, 0], R = this._r, U = this._u;
+    for (let i = 0; i < 3; i++) { C[i] = c[i] + direita[i] * u + cima[i] * v; R[i] = direita[i] * sx; U[i] = cima[i] * sy; }
+    this.E.draw(this.E.quad, this.pRealce, { uViewProj: olho.viewProj, uC: C, uR: R, uU: U, uTam: [w, h], uAlfa: alfa }, { blend: 'premul', depthTest: false, depthWrite: false, cull: 'none' });
   }
 }
 
@@ -168,20 +228,25 @@ export class Aviso {
 
 /** Faixa discreta com os comandos que valem agora. Fica bem abaixo do centro da visão (não cobre as moléculas
     nem o ponto branco), segue a cabeça com calma e pode ser desligada nas configurações. */
+export const DICA_MS = 6000; // a mesma dica some depois deste tempo e volta quando o que está na mira muda
 export class Dicas {
-  constructor(E) { this.p = new PainelTexto(E, { px: [1024, 128], metros: [0.72, 0.09] }); this.alfa = 0; this.pos = null; this.texto = null; }
-  recriar(E) { this.p.recriar(E); this.p.sujo = true; }
-  /** texto = null esconde */
-  atualizar(dt, cab, texto) {
+  constructor(E) { this.E = E; this.paineis = new Map(); this.p = null; this.alfa = 0; this.pos = null; this.texto = null; this.desde = 0; }
+  /** texto = null esconde; fixo = não some sozinha (levando um átomo) */
+  atualizar(dt, cab, texto, fixo = false) {
+    const agora = performance.now();
     if (texto && texto !== this.texto) {
-      this.texto = texto;
+      this.texto = texto; this.desde = agora;
+      // são poucas frases: cada uma é desenhada uma vez e guardada
+      this.p = this.paineis.get(texto);
+      if (!this.p) { if (this.paineis.size > 16) { for (const x of this.paineis.values()) x.liberar(); this.paineis.clear(); } this.paineis.set(texto, this.p = new PainelTexto(this.E, { px: [1024, 128], metros: [0.72, 0.09] }));
       this.p.desenhar((c, W, H) => {
         retanguloArredondado(c, 4, 4, W - 8, H - 8, 40);
         c.fillStyle = 'rgba(14, 18, 30, 0.72)'; c.fill();
         c.fillStyle = '#ffffff'; c.font = `800 82px ${FONTE}`; c.textAlign = 'center'; c.textBaseline = 'middle';
         c.fillText(texto, W / 2, H / 2 + 2, W - 60);
-      });
+      }); }
     }
+    if (texto && !fixo && agora - this.desde > DICA_MS) texto = null;
     this.alfa += ((texto ? 0.9 : 0) - this.alfa) * Math.min(1, dt * 6);
     const f = cab.fwd, u = cab.up, ang = 0.5; // ≈ 29° abaixo do centro
     const alvo = [0, 1, 2].map((i) => cab.pos[i] + (f[i] * Math.cos(ang) - u[i] * Math.sin(ang)) * 1.3);
@@ -233,8 +298,12 @@ export class PainelInterativo {
   pintar(olho) { if (this.aberto) this.p.pintar(olho, { c: this.c, direita: this.direita, cima: this.cima }); }
 }
 
-const ids = new WeakMap(); let seq = 0;
-const chave = (m) => (m == null ? '' : typeof m === 'string' ? m : (ids.get(m) ?? (ids.set(m, ++seq), seq)));
+/** realce do botão na mira, para qualquer painel com regioes */
+export function pintarRealce(painel, olho) {
+  if (painel.mira == null) return;
+  const g = painel.regioes.find((r) => (r.el || r.id) === painel.mira && !r.desligado);
+  if (g) painel.p.realcar(olho, painel, g);
+}
 
 /** Painel desenhado pelo VR (barra, doca, ferramentas, menu) com regiões clicáveis.
     desenhar(ctx, W, H, mira) devolve [{ x, y, w, h, el | id, desligado? }]; redesenha quando a assinatura ou a mira mudam. */
@@ -242,11 +311,12 @@ export class PainelProprio {
   constructor(E, { px, metros, desenhar }) { this.p = new PainelTexto(E, { px, metros }); this.fn = desenhar; this.regioes = []; this.mira = null; this.assinatura = ''; this.visivel = true; this.c = [0, 0, 0]; this.direita = [1, 0, 0]; this.cima = [0, 1, 0]; }
   get metros() { return this.p.metros; }
   recriar(E) { this.p.recriar(E); this.assinatura = ''; }
-  atualizar(assinatura) {
-    const a = `${assinatura}|${chave(this.mira)}`;
+  liberar() { this.p.liberar(); this.assinatura = ''; }
+  atualizar(assinatura) { // a mira não entra: o realce é desenhado por cima
+    const a = String(assinatura);
     if (a === this.assinatura && !this.sujo) return;
     this.assinatura = a; this.sujo = false;
-    this.p.desenhar((c, W, H) => { this.regioes = this.fn(c, W, H, this.mira) || []; });
+    this.p.desenhar((c, W, H) => { this.regioes = this.fn(c, W, H, null) || []; });
   }
   acertar(raio) {
     if (!this.visivel) return null;
@@ -256,8 +326,8 @@ export class PainelProprio {
     const g = this.regioes.find((r) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h && !r.desligado);
     return { t: a.t, painel: this, regiao: g ? (g.el || g.id) : null, info: g };
   }
-  marcarMira(m) { if (m !== this.mira) this.mira = m; }
-  pintar(olho) { if (this.visivel) this.p.pintar(olho, { c: this.c, direita: this.direita, cima: this.cima }); }
+  marcarMira(m) { this.mira = m; }
+  pintar(olho) { if (this.visivel) { this.p.pintar(olho, this); pintarRealce(this, olho); } }
 }
 
 /** botão desenhado num painel (estilo do site: latão no destaque) */

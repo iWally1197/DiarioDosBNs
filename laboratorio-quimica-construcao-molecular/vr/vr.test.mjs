@@ -214,7 +214,8 @@ test('toque rápido (apertou e soltou antes do quadro) não se perde', () => {
 
 /* ---------- tabela periódica sobre a mesa ---------- */
 import { LayoutTabela } from './tabela.js';
-import { pontoNoPainel } from './painel.js';
+import { pontoNoPainel, noCampo } from './painel.js';
+import { perspectiva, mul4 } from './matematica.js';
 
 test('tabela na mesa: os 118 elementos em casas próprias, na disposição tradicional', () => {
   const L = new LayoutTabela();
@@ -252,7 +253,7 @@ import { TutorialVR, PASSOS_TUTORIAL } from './tutorial.js';
 const labQualidade = (escolha = 'auto', nivel = 'medio') => ({ escolha, nivel, escolhas: [], escolher(v) { this.escolha = v; this.escolhas.push(v); if (v !== 'auto') this.nivel = v; } });
 
 test('qualidade do VR: baixa com quadros lentos e sobe só com folga', () => {
-  const q = new QualidadeVR(labQualidade('auto', 'alto'));
+  const q = new QualidadeVR(labQualidade('auto', 'alto'), { store: null });
   assert.equal(q.nivel, 'alto');
   let t = 0;
   for (let i = 0; i < 200; i++) { t += 33; q.desenhou(t); } // ~30 quadros por segundo
@@ -262,10 +263,11 @@ test('qualidade do VR: baixa com quadros lentos e sobe só com folga', () => {
   assert.equal(q.params.amostras, 0, 'no Econômico o MSAA da lente sai primeiro');
   assert.ok(q.params.dpr >= 1.6 && q.params.escalaXR >= 1, 'mas a resolução continua perto da real (nada de imagem 1× ampliada)');
   for (let i = 0; i < 300; i++) { t += 40; q.desenhou(t); } // ainda lento no Econômico: último recurso
-  assert.ok(q.alivio && q.params.dpr === 1.6 && q.nivel === 'baixo', 'alívio: densidade 1,6, nunca a imagem 1× ampliada');
-  for (let i = 0; i < 2000; i++) { t += 11; q.desenhou(t); } // folga: 90 quadros por segundo por ~22 s
-  assert.equal(q.alivio, false, 'com folga, o alívio sai primeiro');
-  assert.notEqual(q.nivel, 'baixo', 'com folga, volta a subir');
+  assert.ok(q.alivio && q.nivel === 'baixo' && q.params.dpr * q.params.escalaOlho >= 1.5, 'alívio gradual: só a imagem dos olhos encolhe, nunca até 1×');
+  // o defeito antigo: numa tela de 60 Hz (16,7 ms por quadro) a qualidade nunca subia, por mais folga que houvesse
+  for (let i = 0; i < 6000; i++) { t += 16.7; q.desenhou(t); }
+  assert.equal(q.alivio, false, 'mantendo 60 quadros, o alívio sai primeiro');
+  assert.notEqual(q.nivel, 'baixo', 'mantendo 60 quadros, volta a subir');
   assert.equal(q.esperar(t), false, 'no VR o quadro nunca é pulado');
 });
 
@@ -279,10 +281,49 @@ test('qualidade do VR: escolha fixa do aluno não muda sozinha e fica no laborat
   let t = 0;
   for (let i = 0; i < 300; i++) { t += 50; q.desenhou(t); }
   assert.equal(q.nivel, 'alto', 'escolha fixa: sem adaptação');
-  assert.match(q.descricao, /Alto/);
+  assert.match(q.descricao, /Qualidade/);
   for (const n of ['alto', 'medio', 'baixo']) assert.ok(NIVEIS_VR[n].escalaXR >= 1 && NIVEIS_VR[n].dpr >= 2, `${n}: resolução preservada`);
   assert.ok(NIVEIS_VR.baixo.amostras < NIVEIS_VR.medio.amostras && NIVEIS_VR.medio.amostras < NIVEIS_VR.alto.amostras, 'os níveis mudam efeitos');
   assert.match(new QualidadeVR(labQualidade('baixo', 'baixo')).descricao, /Econômico/);
+});
+
+test('qualidade do VR: subir é tentativa — se piorar, volta e espera o dobro; troca de aba não conta', () => {
+  const mem = new Map(), store = { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v) };
+  const q = new QualidadeVR(labQualidade('auto', 'baixo'), { store });
+  let t = 0; const trocas = [];
+  q.aoMudar = (n) => trocas.push([n, Math.round(t / 1000)]);
+  // aparelho que sustenta o Econômico, mas não o Equilibrado
+  for (let i = 0; i < 9000; i++) { t += q.nivel === 'baixo' ? 16.7 : 30; q.desenhou(t); }
+  const subidas = trocas.filter(([n]) => n === 'medio').map(([, s]) => s);
+  assert.ok(subidas.length >= 2 && subidas.length <= 5, `tentativas espaçadas: ${JSON.stringify(trocas)}`);
+  assert.ok(subidas[2] === undefined || subidas[2] - subidas[1] > subidas[1] - subidas[0], 'cada tentativa espera mais');
+  assert.equal(mem.get('diario-bns-vr-nivel'), 'baixo', 'guarda o nível que o aparelho sustentou');
+  assert.equal(new QualidadeVR(labQualidade('auto', 'alto'), { store }).nivel, 'baixo', 'e começa por ele na próxima vez');
+  // com o tempo da placa de vídeo conhecido e sem folga, nem tenta
+  const g = new QualidadeVR(labQualidade('auto', 'baixo'), { store: null });
+  for (let i = 0, u = 0; i < 3000; i++) { u += 16.7; g.gpu(12); g.desenhou(u); }
+  assert.equal(g.nivel, 'baixo');
+  // voltar de outra aba (um intervalo enorme) não derruba a qualidade
+  const h = new QualidadeVR(labQualidade('auto', 'medio'), { store: null }); let u = 0;
+  for (let i = 0; i < 400; i++) { u += i % 80 === 79 ? 5000 : 16.7; h.desenhou(u); }
+  assert.notEqual(h.nivel, 'baixo');
+});
+
+test('visão limpa: o A fecha o que estiver aberto antes de abrir o menu', () => {
+  let paineis = true; const m = { aberto: null, abrir(v) { this.aberto = v; }, fechar() { this.aberto = null; } };
+  const plat = { limpo: true, menuD: m, fecharPaineis: () => { const x = paineis; paineis = false; return x; } };
+  assert.equal(alternarMenuA(plat), 'fechou'); assert.equal(m.aberto, null);
+  assert.equal(alternarMenuA(plat), 'abriu'); assert.equal(m.aberto, 'menu');
+  assert.equal(alternarMenuA(plat), 'fechou'); assert.equal(m.aberto, null);
+});
+
+test('painel fora do campo de visão não é desenhado', () => {
+  const vp = mul4(perspectiva(Math.PI / 2, 1, 0.03, 60), [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+  assert.ok(noCampo(vp, [0, 0, -2], [0.5, 0, 0], [0, 0.5, 0]), 'na frente');
+  assert.ok(noCampo(vp, [2.2, 0, -2], [0.5, 0, 0], [0, 0.5, 0]), 'na borda: continua');
+  assert.ok(!noCampo(vp, [6, 0, -2], [0.5, 0, 0], [0, 0.5, 0]), 'bem ao lado');
+  assert.ok(!noCampo(vp, [0, 0, 2], [0.5, 0, 0], [0, 0.5, 0]), 'atrás');
+  assert.ok(noCampo(vp, [0, 0, -0.1], [3, 0, 0], [0, 3, 0]), 'maior que a visão');
 });
 
 test('configurações: passos dentro dos limites e trocas', () => {

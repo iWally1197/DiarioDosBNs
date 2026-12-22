@@ -63,7 +63,7 @@ const p95 = (l) => { const o = [...l].sort((a, b) => a - b); return o.length ? o
   const cel = await page.evaluate(() => ({ fonte: __cmvr.fonte, modo: __cmvr.modo, nivel: __cmvr.qualidade.nivel, w: __cm.palco.canvas.width, h: __cm.palco.canvas.height, painel: __cmvr.plat.categoriaAtiva }));
   conferir(cel.modo === 'estereo' && cel.fonte === 'orientacao', 'celular: estéreo do site com a cabeça pelos sensores', JSON.stringify(cel));
   conferir(cel.nivel === 'baixo' && cel.w >= 915 * 1.6 * 0.99, 'celular: começa no Econômico com resolução perto da real (2 px por px CSS; 1,6 no alívio; nunca 1)', `${cel.w}×${cel.h}`);
-  conferir(await page.evaluate(() => __cmvr.sessao.alvo && __cmvr.sessao.alvo.w > __cm.palco.canvas.width / 2), 'celular: com a lente, a imagem do olho é maior que a área da tela (centro 1:1, sem ampliar)', JSON.stringify(await page.evaluate(() => __cmvr.sessao.alvo && [__cmvr.sessao.alvo.w, __cmvr.sessao.alvo.h])));
+  conferir(await page.evaluate(() => __cmvr.sessao.alvo && __cmvr.sessao.alvo.w / __cmvr.qualidade.params.escalaOlho > __cm.palco.canvas.width / 2), 'celular: com a lente, a imagem do olho é maior que a área da tela (centro 1:1, sem ampliar)', JSON.stringify(await page.evaluate(() => __cmvr.sessao.alvo && [__cmvr.sessao.alvo.w, __cmvr.sessao.alvo.h])));
   medidas.celular = cel;
   // o botão do VR Box (toque na tela) vale A: com a mira na grade, teleporta
   await page.evaluate(() => { __cmvr.loc.modo = 'teleporte'; });

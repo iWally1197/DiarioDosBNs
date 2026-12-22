@@ -8,7 +8,7 @@ import { EXPERIMENTOS } from './ui/experimentos.js';
 import { MOLECULAS } from './quimica/biblioteca.js';
 
 const read = (p) => readFile(new URL(p, import.meta.url), 'utf8');
-const VERSION = 'construcao-20261221-3';
+const VERSION = 'construcao-20261221-4';
 
 test('as duas cópias da página são iguais e carregam o laboratório com a mesma versão', async () => {
   const a = await read('./index.html'), b = await read('../laboratorio-quimica-construcao-molecular.html');
@@ -129,4 +129,11 @@ test('modalidade: botão no topo, estilos do VR e módulo VR carregado só sob d
   assert.match(escolha, /sessionStorage/);
   assert.doesNotMatch(escolha, /localStorage/, 'a escolha vale só para a visita');
   assert.match(escolha, /nav2-migalhas/);
+});
+
+test('modo VR: todos os módulos são pedidos de uma vez, sem faltar nenhum', async () => {
+  const { MODULOS_VR } = await import('./vr/escolha.js');
+  const usados = new Set(['vr']), fila = ['vr'];
+  while (fila.length) for (const m of (await read(`./vr/${fila.pop()}.js`)).matchAll(/from '\.\/([\w-]+)\.js/g)) if (!usados.has(m[1])) { usados.add(m[1]); fila.push(m[1]); }
+  assert.deepEqual([...MODULOS_VR].sort(), [...usados].sort());
 });

@@ -6,22 +6,22 @@
      • no centro: a bancada 3D com a grade — o próprio palco do laboratório.
    Todos os painéis ESPELHAM os elementos do laboratório (botões, textos, estados) e mirar + A clica nos botões
    originais. Os painéis acompanham o corpo do aluno (não a cabeça): ao andar, a interface vai junto. */
-import { curto, maiusculas, PASSOS_CURTOS } from './simples.js?v=construcao-20261221-3';
-import { PainelTexto, PainelProprio, retanguloArredondado, eixosVoltadosPara, FONTE } from './painel.js?v=construcao-20261221-3';
-import { PainelEspelho, TEMAS, imagemSvg } from './espelho.js?v=construcao-20261221-3';
-import { TabelaVR } from './tabela.js?v=construcao-20261221-3';
-import { paraQuimica } from './matematica.js?v=construcao-20261221-3';
-import { MenuVR } from './menu.js?v=construcao-20261221-3';
-import { TutorialVR, PASSOS_TUTORIAL, PASSOS_TUTORIAL_DOIS } from './tutorial.js?v=construcao-20261221-3';
-import { ComandosVR } from './comandos.js?v=construcao-20261221-3';
-import { alternarMenuA } from './dois-botoes.js?v=construcao-20261221-3';
-import { PainelLigacoes, analisarSelecao } from './ligacoes.js?v=construcao-20261221-3';
+import { curto, maiusculas, PASSOS_CURTOS } from './simples.js?v=construcao-20261221-4';
+import { PainelTexto, PainelProprio, retanguloArredondado, eixosVoltadosPara, FONTE } from './painel.js?v=construcao-20261221-4';
+import { PainelEspelho, TEMAS, imagemSvg } from './espelho.js?v=construcao-20261221-4';
+import { TabelaVR } from './tabela.js?v=construcao-20261221-4';
+import { paraQuimica } from './matematica.js?v=construcao-20261221-4';
+import { MenuVR } from './menu.js?v=construcao-20261221-4';
+import { TutorialVR, PASSOS_TUTORIAL, PASSOS_TUTORIAL_DOIS } from './tutorial.js?v=construcao-20261221-4';
+import { ComandosVR } from './comandos.js?v=construcao-20261221-4';
+import { alternarMenuA } from './dois-botoes.js?v=construcao-20261221-4';
+import { PainelLigacoes, analisarSelecao } from './ligacoes.js?v=construcao-20261221-4';
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
 const txt = (el) => (el?.textContent || '').replace(/\s+/g, ' ').trim();
 const CL = TEMAS.claro, ES = TEMAS.escuro;
-const RAD = Math.PI / 180;
+const RAD = Math.PI / 180, RES_LUGAR = { ang: 0, y: 1.2, R: 1.9 };
 /* lugares em volta do corpo: ângulo (graus, positivo = esquerda), altura e distância (m) */
 export const LUGARES = {
   barra: { ang: 0, y: 2.7, R: 2.6 },
@@ -32,6 +32,8 @@ export const LUGARES = {
   comandos: { ang: -60, y: 1.5, R: 2.0 }, // a barra de comandos virtual (esquema de dois botões)
   comandosChip: { ang: -56, y: 0.95, R: 2.0 },
   menu: { ang: -14, y: 1.7, R: 2.2 },
+  /* visão limpa: os painéis abrem onde o aluno está olhando (o ângulo vem do olhar), na altura dos olhos */
+  menuLimpo: { ang: 0, y: 1.58, R: 2.15 }, cancelar: { ang: -26, y: 1.95, R: 1.7 },
   centro: { ang: 0, y: 1.62, R: 1.9 },
   tutorial: { ang: -24, y: 1.98, R: 2.25 },
   aviso: { ang: 0, y: 2.05, R: 2.3 }
@@ -41,9 +43,14 @@ export class Plataforma {
   /** ctx: { api, anunciar, sair, recentrar, banc: () => matriz, camera, entrada, ajustes, aplicarAjuste(k), qualidade, modo(), alvo(), pego() } */
   constructor(E, ctx) {
     Object.assign(this, ctx);
-    this.menu = null; this.oculto = false;
+    this.menu = null; this.oculto = false; this.anc = {}; this.comandosAbertos = false; this.ferrAberta = false;
+    /* o estado do laboratório é lido da página só quando ela muda (antes: ~15 buscas no documento por quadro) */
+    this.domMudou = true;
+    this.obsDom = new MutationObserver(() => { this.domMudou = true; });
+    this.obsDom.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden', 'class', 'disabled', 'aria-selected', 'aria-pressed', 'data-modo'] });
     this.criar(E);
-    this.abrirCategoria('elementos'); // como o aluno começa no computador: a tabela à mão
+    if (this.limpo) { this.catInicial = this.categoriaAtiva; this.fecharCategoria(); } // começa só com o experimento: os menus vêm com o A
+    else this.abrirCategoria('elementos'); // como o aluno começa no computador: a tabela à mão
   }
   criar(E) {
     this.E = E;
@@ -76,8 +83,42 @@ export class Plataforma {
     if (tut) Object.assign(this.tutorial, { ativo: tut.ativo, i: tut.i, feitoAte: tut.feitoAte, acoes: tut.acoes, inicio: tut.inicio });
   }
   recriar(E) { this.criar(E); }
+  /** visão limpa (padrão nos dois botões): nenhum painel fixo; o A traz o menu e cada painel some quando não serve mais */
+  get limpo() { return !!(this.ajustes.doisBotoes && !this.ajustes.paineis); }
+  get ferrAVista() { return this.limpo ? this.ferrAberta : !this.ferrOculta; }
+  /** guarda para onde o aluno olha agora: o painel `chave` abre ali (graus em relação ao corpo; positivo = esquerda) */
+  ancorar(chave, desvio = 0) { const f = this.olhar?.(); if (f) this.anc[chave] = Math.atan2(-f[0], -f[2]) / RAD - (this.rumoCorpo || 0) / RAD + desvio; }
+  lugar(normal, chave, limpo = normal) { return this.limpo && this.anc[chave] != null ? { ...LUGARES[limpo], ang: this.anc[chave] } : LUGARES[normal]; }
+  fecharCategoria() { if (this.categoriaAtiva) $('.pnl-painel .pnl-x')?.click(); }
+  /** A na visão limpa: fecha a janela ou o painel aberto */
+  fecharPaineis() {
+    if (this.pop.visivel) { $('#cm-pop .cm-pop-x')?.click(); return true; }
+    if (this.dois.visivel) { $('#cm-2d-fechar')?.click(); return true; }
+    if (this.categoriaAtiva) { this.fecharCategoria(); return true; }
+    return false;
+  }
+  /** ao sair do VR: para de observar a página e devolve o painel que estava aberto no computador */
+  desligar() { this.obsDom.disconnect(); for (const e of this.espelhos) e.obs.disconnect(); if (this.catInicial && !this.categoriaAtiva) this.abrirCategoria(this.catInicial); }
+  lerDom() {
+    this.domMudou = false;
+    const vis = (sel) => { const e = $(sel); return !!e && !e.hidden; };
+    this.dom = { cat: this.categoriaAtiva, pop: vis('#cm-pop'), aviso: vis('#cm-aviso'), dois: vis('#cm-2d'), res: vis('#cm-res'),
+      modos: $$('.cm-modos [data-modo]').map((b) => b.getAttribute('aria-selected')).join(),
+      doca: $$('.pnl-trilho .pnl-categoria').map((b) => `${b.dataset.categoria}${b.classList.contains('is-ativa')}`).join(),
+      ferr: $$('#cm-ferramentas button').map((b) => `${b.getAttribute('aria-pressed')}${b.disabled}`).join() };
+  }
+  /** painel fechado há mais de 20 s devolve a imagem e a textura (até ~20 MB cada); ao reabrir, é redesenhado */
+  liberarFechados(agora) {
+    if (agora < (this.proximaLimpeza || 0)) return;
+    this.proximaLimpeza = agora + 2000;
+    for (const p of [this.barra, this.doca, this.ferr, this.comandos.barra, this.menuD.painel, this.ligacoes.painel, this.tutorial.painel, this.tabela, ...this.espelhos]) {
+      if (p.visivel) { p.usado = agora; continue; }
+      const t = p.p || p.painel;
+      if (t.ocupado && agora - (p.usado ??= agora) > 20000) p.liberar();
+    }
+  }
   get categoriaAtiva() { const p = $('.pnl-painel'); return p && !p.hidden ? $('.pnl-trilho .pnl-categoria.is-ativa')?.dataset.categoria || null : null; }
-  abrirCategoria(id) { if (this.categoriaAtiva !== id) $(`.pnl-trilho .pnl-categoria[data-categoria="${id}"]`)?.click(); }
+  abrirCategoria(id) { if (this.limpo) this.ancorar('cat', 34); if (this.categoriaAtiva !== id) $(`.pnl-trilho .pnl-categoria[data-categoria="${id}"]`)?.click(); }
   alternarElementos() { if (this.categoriaAtiva === 'elementos') $('.pnl-painel .pnl-x')?.click(); else { this.oculto = false; this.abrirCategoria('elementos'); } return this.categoriaAtiva === 'elementos'; }
   alternarPaineis() { this.oculto = !this.oculto; if (this.oculto) { this.menu = null; this.menuD.fechar(); } return !this.oculto; }
   /** D: com os painéis ocultos, mostra-os de novo; senão abre/fecha o menu do laboratório */
@@ -117,7 +158,7 @@ export class Plataforma {
     const pts = ids.map((id) => paraQuimica(banc.M, palco.vis.get(id)?.p || b.atomo(id).p));
     const m = pts.reduce((s, q) => s.map((x, i) => x + q[i] / pts.length), [0, 0, 0]);
     const d0 = [m[0] - olho[0], m[1] - olho[1], m[2] - olho[2]], D = Math.hypot(...d0) || 1;
-    const dist = Math.min(1.6, Math.max(0.6, D - 0.5));
+    const dist = Math.min(1.6, Math.max(0.9, D - 0.5));
     const c = [olho[0] + d0[0] / D * dist, olho[1] + d0[1] / D * dist + this.pop.metros[1] / 2 + 0.12, olho[2] + d0[2] / D * dist];
     const d = [olho[0] - c[0], olho[1] - c[1], olho[2] - c[2]], L = Math.hypot(...d) || 1;
     Object.assign(this.pop, { c, ...eixosVoltadosPara(d.map((x) => x / L)) });
@@ -125,42 +166,46 @@ export class Plataforma {
 
   /* ---------- quadro a quadro ---------- */
   atualizar(dt, corpo, olho) {
-    const cat = this.categoriaAtiva;
+    if (this.domMudou) this.lerDom();
+    const D = this.dom, cat = D.cat, limpo = this.limpo, levando = limpo && !!this.segurando?.(); // levando um átomo: os painéis saem da frente
+    if (levando && !this.levava) this.ancorar('cancelar', LUGARES.cancelar.ang);
+    this.levava = levando;
     if (cat !== this.ultimaCat) { this.ultimaCat = cat; this.categoria.rolagem = 0; this.categoria.sujo = true; } // outra categoria começa do topo
-    const vis = (sel) => { const e = $(sel); return !!e && !e.hidden; };
-    this.tabela.visivel = !this.oculto && cat === 'elementos';
-    this.categoria.visivel = !this.oculto && !!cat && cat !== 'elementos';
-    this.doca.visivel = !this.oculto; this.ferr.visivel = !this.oculto && !this.ferrOculta; this.barra.visivel = true;
-    this.comandos.mostrar(!!this.ajustes.doisBotoes);
+    this.tabela.visivel = !this.oculto && !levando && cat === 'elementos';
+    this.categoria.visivel = !this.oculto && !levando && !!cat && cat !== 'elementos';
+    this.doca.visivel = !this.oculto && !limpo; this.ferr.visivel = !this.oculto && this.ferrAVista; this.barra.visivel = !limpo;
+    if (limpo) this.comandos.mostrarLimpo(this.comandosAbertos, levando); else this.comandos.mostrar(!!this.ajustes.doisBotoes);
     this.menuEx.visivel = this.menu === 'ex'; this.menuExp.visivel = this.menu === 'exp';
-    this.pop.visivel = vis('#cm-pop'); this.avisoGeo.visivel = vis('#cm-aviso'); this.dois.visivel = vis('#cm-2d'); this.res.visivel = vis('#cm-res');
-    this.colocar(this.barra, LUGARES.barra, olho, corpo);
-    this.colocar(this.doca, LUGARES.doca, olho, corpo);
-    this.colocar(this.tabela, LUGARES.painel, olho, corpo);
-    this.colocar(this.categoria, LUGARES.categoria, olho, corpo);
-    this.colocar(this.ferr, LUGARES.ferramentas, olho, corpo);
-    this.colocar(this.comandos.barra, LUGARES.comandos, olho, corpo);
-    this.colocar(this.comandos.chip, LUGARES.comandosChip, olho, corpo);
-    for (const m of [this.menuEx, this.menuExp]) this.colocar(m, LUGARES.menu, olho, corpo);
-    this.colocar(this.avisoGeo, LUGARES.aviso, olho, corpo);
-    this.colocar(this.dois, LUGARES.centro, olho, corpo);
-    this.colocar(this.res, { ...LUGARES.centro, y: 1.2 }, olho, corpo);
-    this.colocarPop(corpo, olho);
-    this.corpoPos = corpo.pos;
-    this.menuD.atualizar((p) => this.colocar(p, LUGARES.menu, olho, corpo));
-    this.rumoCorpo = corpo.rumo;
-    this.colocar(this.ligacoes.painel, { ang: this.ligacoes.angulo / RAD - corpo.rumo / RAD, y: 1.55, R: 2.0 }, olho, corpo);
+    this.pop.visivel = D.pop; this.avisoGeo.visivel = D.aviso; this.dois.visivel = D.dois; this.res.visivel = D.res;
+    this.corpoPos = corpo.pos; this.rumoCorpo = corpo.rumo;
+    // só o que está à vista é posicionado
+    const por = (p, lugar) => { if (p.visivel) this.colocar(p, lugar, olho, corpo); };
+    por(this.barra, LUGARES.barra);
+    por(this.doca, LUGARES.doca);
+    por(this.tabela, this.lugar('painel', 'cat'));
+    por(this.categoria, this.lugar('categoria', 'cat'));
+    por(this.ferr, this.lugar('ferramentas', 'ferr'));
+    por(this.comandos.barra, this.lugar('comandos', 'cmd'));
+    por(this.comandos.chip, levando ? this.lugar('comandosChip', 'cancelar', 'cancelar') : LUGARES.comandosChip);
+    por(this.menuEx, this.lugar('menu', 'menu', 'menuLimpo')); por(this.menuExp, this.lugar('menu', 'menu', 'menuLimpo'));
+    por(this.avisoGeo, LUGARES.aviso);
+    por(this.dois, this.lugar('centro', 'menu'));
+    por(this.res, RES_LUGAR);
+    if (this.pop.visivel) this.colocarPop(corpo, olho);
+    this.menuD.atualizar((p) => this.colocar(p, this.lugar('menu', 'menu', 'menuLimpo'), olho, corpo));
+    if (this.ligacoes.aberta) this.colocar(this.ligacoes.painel, { ang: this.ligacoes.angulo / RAD - corpo.rumo / RAD, y: 1.55, R: 2.0 }, olho, corpo);
     this.ligacoes.atualizar();
     this.tutorial.painel.visivel = this.tutorial.ativo && !this.menuD.visivel;
     if (this.tutorial.painel.visivel) { this.colocar(this.tutorial.painel, LUGARES.tutorial, olho, corpo); this.tutorial.painel.atualizar(this.tutorial.assinatura()); }
     this.tabela.atualizar(dt);
     // os painéis próprios são redesenhados só quando o estado do laboratório muda
     const S = this.api.S;
-    this.barra.atualizar(`${$$('.cm-modos [data-modo]').map((b) => b.getAttribute('aria-selected')).join()}|${this.menu}|${S.exp ? 'exp' : ''}|${this.menuD.visivel}`);
-    this.doca.atualizar(`${$$('.pnl-trilho .pnl-categoria').map((b) => `${b.dataset.categoria}${b.classList.contains('is-ativa')}`).join()}|${this.oculto}`);
-    this.ferr.atualizar($$('#cm-ferramentas button').map((b) => `${b.getAttribute('aria-pressed')}${b.disabled}`).join());
+    if (this.barra.visivel) this.barra.atualizar(`${D.modos}|${this.menu}|${S.exp ? 'exp' : ''}|${this.menuD.visivel}`);
+    if (this.doca.visivel) this.doca.atualizar(`${D.doca}|${this.oculto}`);
+    if (this.ferr.visivel) this.ferr.atualizar(D.ferr);
     this.comandos.atualizar();
     for (const e of this.espelhos) e.atualizar();
+    this.liberarFechados(performance.now());
   }
 
   /** o que está na mira: painéis primeiro (ficam por cima de tudo) */
@@ -231,7 +276,7 @@ export class Plataforma {
       case 'girar-d': camera?.orbitar(1); break;
       case 'centralizar': camera?.centralizar(); break;
       case 'reiniciar': camera?.reiniciar(); break;
-      case 'adicionar': this.oculto = false; this.menuD.abrir('disponiveis'); dica('Adicionar elemento', 'Aponte um elemento e use Pular para pegar. Aperte A para fechar o menu, leve até a bancada e use Pular de novo.'); break;
+      case 'adicionar': this.oculto = false; this.menuD.abrir('disponiveis'); dica('Adicionar elemento', 'Aponte um elemento e use Pular para pegar. Leve até a bancada e use Pular de novo.'); break;
       case 'remover': if (S.sel.size || S.selLig != null) { api.excluir(); } else dica('Nada selecionado', 'Mire um átomo, use Pular, espere um instante e use Pular de novo para selecioná-lo.'); break;
       case 'criar-lig': {
         const ids = [...S.sel].filter((x) => b.atomo(x));
@@ -250,7 +295,7 @@ export class Plataforma {
       case 'refazer': lab('#cm-refazer'); break;
       case 'cancelar': this.cancelar?.(); break;
       case 'tabela': this.oculto = false; this.menuD.fechar(); this.alternarElementos(); break;
-      case 'ferramentas': this.ferrOculta = !this.ferrOculta; this.oculto = false; dica(this.ferrOculta ? 'Ferramentas escondidas' : 'Ferramentas à vista', 'Pelo botão Ferramentas da barra de comandos.'); break;
+      case 'ferramentas': if (this.limpo) { this.ferrAberta = !this.ferrAberta; this.anc.ferr = (this.anc.cmd ?? LUGARES.comandos.ang) + 21; } else this.ferrOculta = !this.ferrOculta; this.oculto = false; dica(!this.ferrAVista ? 'Ferramentas escondidas' : 'Ferramentas à vista', 'Pelo botão Ferramentas da barra de comandos.'); break;
       case 'informacoes': if (this.menuD.aberto === 'propriedades') this.menuD.fechar(); else { this.oculto = false; this.menuD.abrir('propriedades'); } break;
       case 'geometria': lab('.cm-modos [data-modo="construir"]'); break;
       case 'polaridade': lab('.cm-modos [data-modo="polaridade"]'); break;
@@ -288,7 +333,7 @@ export class Plataforma {
     if (this.menuD.voltar()) return true;
     if (this.menu) { this.menu = null; return true; }
     if (this.dois.visivel) { $('#cm-2d-fechar')?.click(); return true; }
-    if (this.categoriaAtiva) { $('.pnl-painel .pnl-x')?.click(); return true; }
+    if (this.categoriaAtiva) { this.fecharCategoria(); return true; }
     return false;
   }
   /** joystick sobre um painel com rolagem */

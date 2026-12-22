@@ -35,7 +35,8 @@ await ctx.addInitScript(() => {
     return [0, 1, 2].map((i) => painel.c[i] + painel.direita[i] * u * painel.metros[0] + painel.cima[i] * v * painel.metros[1]);
   };
 });
-await ctx.addInitScript(() => { try { localStorage.removeItem('diario-bns-vr-ajustes'); } catch {} });
+/* este roteiro cobre os painéis fixos (Ajustes → Painéis: Sim); a visão limpa, que é o padrão, está no 8 */
+await ctx.addInitScript(() => { try { localStorage.setItem('diario-bns-vr-ajustes', JSON.stringify({ paineis: true })); } catch {} });
 const page = await ctx.newPage(); ouvir(page);
 const espera = (ms) => page.waitForTimeout(ms);
 const ev = (f, a) => page.evaluate(f, a);
@@ -154,14 +155,12 @@ conferir(await n() === n0 + 2, 'sem cliques duplicados: C e H, mais nada', `${aw
   conferir(await menu() === 'menu', 'menu aberto com átomos na bancada');
   await apertar(A); // fecha
   conferir(!(await menu()) && await n() === tot && dist(p0, await pos(C)) < 1e-6, 'abrir e fechar o menu não mexe em átomos nem em ligações');
-  // pegar um átomo, abrir o menu com A (não solta), fechar e soltar
+  // pegar um átomo e apertar A: nada acontece com ele nem com os menus
   await mirar(`__mundo(${C})`, 450);
   await apertar(PULAR);
   conferir(await ev(() => !!__cmvr.inter.arraste), 'Pular pega um átomo da bancada');
   await apertar(A);
-  conferir(await menu() === 'menu' && await ev(() => !!__cmvr.inter.arraste), 'A abre o menu sem soltar o átomo que está preso à mira');
-  await apertar(A);
-  conferir(!(await menu()) && await ev(() => !!__cmvr.inter.arraste), 'A fecha o menu e o átomo continua preso');
+  conferir(!(await menu()) && await ev(() => !!__cmvr.inter.arraste), 'levando um átomo, o A não abre o menu nem solta o átomo');
   /* levando o átomo, mirar o botão Cancelar e usar Pular desfaz o movimento (não solta) */
   await mirar('[0.9, 0.9, -3]', 450);
   const pMov = await pos(C);

@@ -40,6 +40,8 @@ const segurar = (b) => ev((b) => window.__pad.b.add(b), b);
 const soltar = (b) => ev((b) => window.__pad.b.delete(b), b);
 const apertar = async (b) => { await segurar(b); await espera(130); await soltar(b); await espera(250); };
 const clicarPainel = async (painelExpr, filtro, nome) => {
+  // Ajustes tem mais de uma página: passa para a que tem o botão
+  if (await ev(() => __cmvr.plat.menuD.aberto === 'config')) for (let k = 0; k < 3; k++) { if (await ev(`!!__regiao(${painelExpr}, ${filtro})`)) break; await ev((k) => { const m = __cmvr.plat.menuD; m.pagina = (k + (m.pagina || 0) + 1) % 2; m.painel.sujo = true; }, 0); await espera(200); }
   const p = await ev(`(() => { const r = __regiao(${painelExpr}, ${filtro}); return r; })()`);
   if (!p) { conferir(false, `botão no painel: ${nome}`, 'não encontrado'); return false; }
   await mirar(JSON.stringify(p));
@@ -61,12 +63,12 @@ const abrirMenu = async () => { if (!(await ev(() => __cmvr.plat.menuD.aberto ==
 const opcao = async (id) => { await abrirMenu(); return clicarPainel(menu, `(r) => r === "${id}"`, `menu: ${id}`); };
 const plano = '(() => { const M = __cmvr.banc.M; return [M[12], __cm.api.Y0 * M[5], M[14]]; })()';
 
-/* 1) D abre o menu com as 9 opções */
+/* 1) D abre o menu com as 12 opções */
 await apertar(3);
 const ids = await ev(() => __cmvr.plat.menuD.painel.regioes.map((r) => r.id));
-const esperadas = ['tabela', 'disponiveis', 'moleculas', 'ferramentas', 'propriedades', 'config', 'calib', 'tutorial', 'sair'];
+const esperadas = ['tabela', 'disponiveis', 'moleculas', 'exibir', 'ex', 'exp', 'ferramentas', 'comandos', 'propriedades', 'config', 'tutorial', 'sair'];
 conferir(await ev(() => __cmvr.plat.menuD.visivel), 'D abre o menu');
-conferir(esperadas.every((x) => ids.includes(x)), 'o menu tem as 9 opções', ids.join(','));
+conferir(esperadas.every((x) => ids.includes(x)), 'o menu tem as 12 opções', ids.join(','));
 await mirar(`${menu}.c`, 500);
 await page.screenshot({ path: 'vr5-menu.png' });
 await apertar(1);
@@ -149,7 +151,7 @@ for (const r of ['cfg:tamanho:-', 'cfg:andar:t', 'cfg:andar:t', 'cfg:luz:-', 'cf
 conferir(await ev(() => __cmvr.loc.modo === 'continuo' && __cmvr.ajustes.tamanho === 0.4 && !__cmvr.ajustes.sentado), 'configurações de volta ao padrão');
 
 /* 7) Calibração dentro do óculos */
-await opcao('calib');
+await opcao('config'); await clicarPainel(menu, '(r) => r === "calib"', 'Ajustes: calibrar o controle');
 conferir(await ev(() => __cmvr.plat.menuD.calibrando && __cmvr.plat.menuD.calib.acao === 'A'), 'Calibração começa pelo A');
 await espera(400);
 await page.screenshot({ path: 'vr5-calib.png' });
@@ -191,7 +193,7 @@ await clicarPainel('__cmvr.plat.tutorial.painel', '(r) => r === "tut:sair"', 'Sa
 conferir(await ev(() => !__cmvr.plat.tutorial.ativo), 'Sair do tutorial');
 
 /* 9) qualidade automática: quadros lentos baixam o nível */
-await ev(() => { const q = __cmvr.qualidade; q.escolher('auto'); q.trocar('alto'); let t = performance.now(); for (let i = 0; i < 400; i++) { t += 40; q.desenhou(t); } });
+await ev(() => { const q = __cmvr.qualidade; q.escolher('auto'); q.irPara(0); let t = performance.now(); for (let i = 0; i < 400; i++) { t += 40; q.desenhou(t); } });
 conferir(await ev(() => __cmvr.qualidade.nivel !== 'alto' && __cmvr.nivel === __cmvr.qualidade.nivel), 'quadros lentos baixam a qualidade sozinhos', await ev(() => __cmvr.qualidade.nivel));
 
 /* 10) Sair do VR pelo menu */

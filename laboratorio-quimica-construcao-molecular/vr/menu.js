@@ -5,13 +5,13 @@
    Nada aqui refaz o laboratório: a tabela e as moléculas são os painéis do próprio laboratório; as ferramentas
    são os botões originais (A clica neles); as propriedades vêm dos mesmos dados da tabela lateral. O que é só do
    VR (configurações, calibração, tutorial) fica aqui. Mirar + A escolhe; B volta; D fecha. */
-import { curto, maiusculas } from './simples.js?v=construcao-20261221-3';
-import { ELEMENTS, byZ, CATEGORIES, eletronsValencia } from '../quimica/dados.js?v=construcao-20261221-3';
-import { massaTexto, MAIS_USADOS } from '../ui/tabela.js?v=construcao-20261221-3';
-import { PainelProprio, retanguloArredondado, FONTE } from './painel.js?v=construcao-20261221-3';
-import { TEMAS, imagemSvg } from './espelho.js?v=construcao-20261221-3';
-import { linhasConfig, passoAjuste, trocarAjuste } from './conforto.js?v=construcao-20261221-3';
-import { CalibracaoVR } from './calibracao.js?v=construcao-20261221-3';
+import { curto, maiusculas } from './simples.js?v=construcao-20261221-4';
+import { ELEMENTS, byZ, CATEGORIES, eletronsValencia } from '../quimica/dados.js?v=construcao-20261221-4';
+import { massaTexto, MAIS_USADOS } from '../ui/tabela.js?v=construcao-20261221-4';
+import { PainelProprio, retanguloArredondado, FONTE } from './painel.js?v=construcao-20261221-4';
+import { TEMAS, imagemSvg } from './espelho.js?v=construcao-20261221-4';
+import { linhasConfig, passoAjuste, trocarAjuste } from './conforto.js?v=construcao-20261221-4';
+import { CalibracaoVR } from './calibracao.js?v=construcao-20261221-4';
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
@@ -38,16 +38,20 @@ export const OPCOES = [
   { id: 'tabela', titulo: 'TABELA', icone: () => svgCategoria('elementos') },
   { id: 'disponiveis', titulo: 'ÁTOMOS', icone: () => svgDe('disponiveis') },
   { id: 'moleculas', titulo: 'MOLÉCULAS', icone: () => svgCategoria('molecula') },
+  { id: 'exibir', titulo: 'EXIBIR', icone: () => svgCategoria('exibir') },
+  { id: 'ex', titulo: 'EXEMPLOS', icone: () => $('#cm-bt-ex svg') },
+  { id: 'exp', titulo: 'TESTES', icone: () => $('#cm-bt-exp svg') || svgDe('disponiveis') },
   { id: 'ferramentas', titulo: 'FERRAMENTAS', icone: () => svgDe('ferramentas') },
+  { id: 'comandos', titulo: 'BOTÕES', icone: () => svgDe('calib') },
   { id: 'propriedades', titulo: 'DADOS', icone: () => svgDe('propriedades') },
   { id: 'config', titulo: 'AJUSTES', icone: () => svgDe('config') },
-  { id: 'calib', titulo: 'CONTROLE', icone: () => svgDe('calib') },
   { id: 'tutorial', titulo: 'TUTORIAL', icone: () => svgCategoria('aprender') },
   { id: 'sair', titulo: 'SAIR', icone: () => svgDe('sair') }
 ];
 const TITULOS = { disponiveis: 'ÁTOMOS', ferramentas: 'FERRAMENTAS', propriedades: 'DADOS', config: 'AJUSTES', calib: 'CONTROLE' };
 /* rótulos das configurações (conforto.js) em uma ou duas palavras */
-const AJUSTES = { tamanho: 'TAMANHO', andar: 'ANDAR', pegarA: 'PEGAR', distSegurar: 'DISTÂNCIA', dicas: 'DICAS', velocidade: 'VELOCIDADE', vinheta: 'BORDAS', reduzir: 'CALMO', sentado: 'POSIÇÃO', luz: 'BRILHO', qualidade: 'QUALIDADE', lente: 'LENTE', k1: 'CURVATURA', ipd: 'OLHOS' };
+const AJUSTES = { tamanho: 'TAMANHO', andar: 'ANDAR', pegarA: 'PEGAR', distSegurar: 'DISTÂNCIA', dicas: 'DICAS', velocidade: 'VELOCIDADE', vinheta: 'BORDAS', reduzir: 'CALMO', sentado: 'POSIÇÃO', luz: 'BRILHO', qualidade: 'QUALIDADE', lente: 'LENTE', k1: 'CURVATURA', ipd: 'OLHOS', paineis: 'PAINÉIS' };
+const POR_PAGINA = 8; // ajustes por página: quatro linhas de duas colunas, letras grandes
 
 /* cor clara da família (a mesma mistura do painel Elementos) */
 function clara(hex, f = 0.24) {
@@ -70,7 +74,9 @@ export class MenuVR {
   get visivel() { return !!this.aberto; }
   get calibrando() { return !!(this.calib && !this.calib.fim); }
   abrir(v = 'menu') {
+    if (!this.aberto) this.ctx.plat?.()?.ancorar?.('menu'); // abre onde o aluno está olhando
     if (this.calibrando && v !== 'calib') this.calib.cancelar();
+    if (v === 'config' && this.aberto !== 'config') this.pagina = 0;
     if (v === 'calib' && !this.calibrando) this.calib = new CalibracaoVR(this.ctx.entrada, { dois: !!this.ctx.ajustes.doisBotoes });
     this.aberto = v; this.painel.sujo = true;
   }
@@ -100,7 +106,7 @@ export class MenuVR {
   assinatura() {
     const v = this.aberto;
     if (v === 'propriedades') return `p|${this.zFicha}`;
-    if (v === 'config') return `c|${linhasConfig(this.ctx.ajustes, { modo: this.ctx.modo(), qualidade: this.ctx.qualidade }).map((l) => l.valor + (l.nota || '')).join('|')}`;
+    if (v === 'config') return `c|${this.pagina || 0}|${linhasConfig(this.ctx.ajustes, { modo: this.ctx.modo(), qualidade: this.ctx.qualidade }).map((l) => l.valor + (l.nota || '')).join('|')}`;
     if (v === 'calib') { const c = this.calib; return `k|${c.i}|${c.reconhecido}|${c.fim}|${Math.ceil(c.restante / 1000)}`; }
     if (v === 'ferramentas') return `f|${$$('#cm-ferramentas button, .cm-modos [data-modo], #cm-vista, #cm-estilo').map((b) => `${b.getAttribute('aria-pressed')}${b.getAttribute('aria-selected')}${b.disabled}`).join()}`;
     if (v === 'disponiveis') return `d|${this.ctx.pego?.() || ''}`;
@@ -133,7 +139,10 @@ export class MenuVR {
     }
     if (r === 'fechar') { this.fechar(); return; }
     if (r === 'menu') { this.abrir('menu'); return; }
-    if (r === 'ex') { this.fechar(); plat.menu = 'ex'; return; }
+    if (r === 'ex' || r === 'exp') { this.fechar(); plat.menu = r; return; }
+    if (r === 'comandos') { this.fechar(); if (plat.limpo) { plat.comandosAbertos = !plat.comandosAbertos; plat.ancorar('cmd', -36); } else plat.comandos.esconder(!plat.comandos.escondida); return; }
+    if (r === 'exibir') { this.fechar(); plat.oculto = false; plat.abrirCategoria('exibir'); return; }
+    if (r === 'pag:1' || r === 'pag:-1') { this.pagina = (this.pagina || 0) + Number(r.slice(4)); return; }
     if (r === 'tabela') { this.fechar(); plat.oculto = false; plat.abrirCategoria('elementos'); ctx.anunciar('Tabela periódica', ctx.ajustes.doisBotoes ? 'Olhe para um elemento e use Pular para pegá-lo.' : 'Olhe para um elemento e aperte A para pegá-lo. C abre e fecha.'); return; }
     if (r === 'moleculas') {
       this.fechar(); plat.oculto = false; plat.abrirCategoria('molecula');
@@ -189,7 +198,7 @@ export class MenuVR {
     return 180;
   }
   desenharMenu(c, W, H, y0, regs, mira) {
-    const gap = 24, cw = (W - 80 - 2 * gap) / 3, ch = (H - y0 - 30 - 2 * gap) / 3;
+    const L = Math.ceil(OPCOES.length / 3), gap = 20, cw = (W - 80 - 2 * gap) / 3, ch = (H - y0 - 30 - (L - 1) * gap) / L;
     OPCOES.forEach((o, i) => {
       const x = 40 + (i % 3) * (cw + gap), y = y0 + Math.floor(i / 3) * (ch + gap);
       const naMira = mira === o.id;
@@ -197,9 +206,9 @@ export class MenuVR {
       c.fillStyle = naMira ? CL.mira : CL.chip; c.fill();
       c.lineWidth = naMira ? 8 : 4; c.strokeStyle = naMira ? CL.texto : CL.chipBorda; c.stroke();
       const ic = o.icone();
-      if (ic) { const im = imagemSvg(ic, naMira ? '#15192a' : CL.latao, () => { this.painel.sujo = true; }); if (im.pronta) c.drawImage(im, x + cw / 2 - 66, y + 30, 132, 132); }
+      if (ic) { const im = imagemSvg(ic, naMira ? '#15192a' : CL.latao, () => { this.painel.sujo = true; }); if (im.pronta) c.drawImage(im, x + cw / 2 - 54, y + 16, 108, 108); }
       c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = CL.texto; c.font = `800 56px ${FONTE}`;
-      c.fillText(o.titulo, x + cw / 2, y + ch - 56, cw - 28);
+      c.fillText(o.titulo, x + cw / 2, y + ch - 42, cw - 28);
       regs.push({ x, y, w: cw, h: ch, id: o.id });
     });
   }
@@ -251,22 +260,30 @@ export class MenuVR {
   }
   desenharConfig(c, W, H, y0, regs, mira) {
     const linhas = linhasConfig(this.ctx.ajustes, { modo: this.ctx.modo(), qualidade: this.ctx.qualidade });
-    // duas colunas: nome grande em cima, botão grande embaixo
-    const nRows = Math.ceil(linhas.length / 2), gap = 14, cw = (W - 60 - gap) / 2;
-    const ch = Math.floor((H - y0 - 20) / nRows), h = Math.min(84, ch - 52);
-    linhas.forEach((L, i) => {
-      const x = 30 + (i % 2) * (cw + gap), y = y0 + Math.floor(i / 2) * ch;
-      const valor = maiusculas(String(L.valor).split(/\s*[(·—]/)[0])
-        .replace('ANDAR COM O JOYSTICK', 'JOYSTICK').replace('ONDE ELE ESTAVA', 'MANTER').replace('AUTOMÁTICA', 'AUTO').replace(' POR Å', '');
+    // duas colunas: nome grande em cima, botão grande embaixo; o que não cabe vai para a outra página
+    const itens = [...linhas, { k: 'calib', tipo: 'abrir' }], paginas = Math.ceil(itens.length / POR_PAGINA);
+    const pg = this.pagina = Math.min(paginas - 1, Math.max(0, this.pagina || 0));
+    const gap = 28, cw = (W - 80 - gap) / 2, ch = (H - y0 - 130) / (POR_PAGINA / 2), h = 104;
+    itens.slice(pg * POR_PAGINA, (pg + 1) * POR_PAGINA).forEach((L, i) => {
+      const x = 40 + (i % 2) * (cw + gap), y = y0 + Math.floor(i / 2) * ch, by = y + 68;
+      const nome = L.tipo === 'abrir' ? 'CONTROLE' : AJUSTES[L.k] || maiusculas(L.rotulo);
       c.textAlign = 'center'; c.textBaseline = 'middle';
-      c.fillStyle = CL.texto; c.font = `800 46px ${FONTE}`; c.fillText(AJUSTES[L.k] || maiusculas(L.rotulo), x + cw / 2, y + 24, cw - 12);
+      c.fillStyle = CL.texto; c.font = `800 54px ${FONTE}`; c.fillText(nome, x + cw / 2, y + 34, cw - 12);
+      if (L.tipo === 'abrir') { this.chip(c, regs, mira, { x, y: by, w: cw, h, texto: 'CALIBRAR', id: 'calib', tam: 62 }); return; }
+      const auto = L.k === 'qualidade' && String(L.valor).match(/agora (\S+)/);
+      const valor = auto ? `AUTO: ${maiusculas(auto[1])}` : maiusculas(String(L.valor).split(/\s*[(·—]/)[0])
+        .replace('ANDAR COM O JOYSTICK', 'JOYSTICK').replace('ONDE ELE ESTAVA', 'MANTER').replace('AUTOMÁTICA', 'AUTO').replace(' POR Å', '');
       if (L.tipo === 'passo') {
-        this.chip(c, regs, mira, { x, y: y + 50, w: 130, h, texto: '−', id: `cfg:${L.k}:-`, tam: 64 });
-        this.chip(c, regs, mira, { x: x + cw - 130, y: y + 50, w: 130, h, texto: '+', id: `cfg:${L.k}:+`, tam: 64 });
-        c.fillStyle = CL.texto; c.font = `800 54px ${FONTE}`; c.textAlign = 'center'; c.textBaseline = 'middle';
-        c.fillText(valor, x + cw / 2, y + 50 + h / 2, cw - 290);
-      } else this.chip(c, regs, mira, { x, y: y + 50, w: cw, h, texto: valor, id: `cfg:${L.k}:t`, tam: 52 });
+        this.chip(c, regs, mira, { x, y: by, w: 150, h, texto: '−', id: `cfg:${L.k}:-`, tam: 80 });
+        this.chip(c, regs, mira, { x: x + cw - 150, y: by, w: 150, h, texto: '+', id: `cfg:${L.k}:+`, tam: 80 });
+        c.fillStyle = CL.texto; c.font = `800 64px ${FONTE}`; c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.fillText(valor, x + cw / 2, by + h / 2, cw - 320);
+      } else this.chip(c, regs, mira, { x, y: by, w: cw, h, texto: valor, id: `cfg:${L.k}:t`, tam: 62 });
     });
+    const y = H - 122;
+    if (pg > 0) this.chip(c, regs, mira, { x: 40, y, w: 260, h: 92, texto: '◀', id: 'pag:-1', tam: 60 });
+    if (pg < paginas - 1) this.chip(c, regs, mira, { x: W - 300, y, w: 260, h: 92, texto: '▶', id: 'pag:1', tam: 60 });
+    c.fillStyle = CL.texto; c.font = `800 54px ${FONTE}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(`${pg + 1}/${paginas}`, W / 2, y + 46);
   }
   desenharCalib(c, W, H, y0, regs, mira) {
     const k = this.calib;

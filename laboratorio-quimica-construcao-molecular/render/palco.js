@@ -6,7 +6,8 @@ import { Engine, Camera, m4, v3 } from '../../cosmos/engine.js';
 import { programs, SphereSet, BillboardSet, Ribbon, drawMedium, LIGHT } from '../../laboratorio-quimica-modelos-atomicos/gl.js?v=modelos-20261202-1';
 
 const BG = [0.085, 0.09, 0.1];
-const reduzido = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+const mqReduzido = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)'); // consultado muitas vezes por quadro: uma lista só
+const reduzido = () => !!mqReduzido?.matches;
 const lerp = (a, b, t) => a + (b - a) * t;
 const vlerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
@@ -69,6 +70,7 @@ function cilindroDados(seg = 18) {
   }
   return { pos: new Float32Array(pos), kind: new Float32Array(kind), idx };
 }
+const IDENTIDADE = m4.identity(), SEM_CORTE = [0, 0, 0, 0], CORTE_COR = [0.8, 0.7, 0.5];
 function upload(E, geo, name, data) { const gl = E.gl; gl.bindBuffer(gl.ARRAY_BUFFER, geo.buffers[name].buf); gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW); }
 
 class CilindroSet {
@@ -91,26 +93,27 @@ class CilindroSet {
     this.A.set(a, i * 3); this.B.set(b, i * 3); this.R[i * 2] = ra; this.R[i * 2 + 1] = rb;
     this.CA.set(ca, i * 3); this.CB.set(cb, i * 3); this.FX[i * 2] = emit; this.FX[i * 2 + 1] = hi;
   }
-  draw(r, gloss = 0.55) {
+  draw(r, gloss = 0.55, enviar = true) {
     if (!this.n) return;
     const nomes = { A: 'iA', B: 'iB', R: 'iR', CA: 'iCA', CB: 'iCB', FX: 'iFx' };
-    for (const k in nomes) upload(this.E, this.geo, nomes[k], this[k].subarray(0, this.n * (k === 'R' || k === 'FX' ? 2 : 3)));
+    if (enviar) for (const k in nomes) upload(this.E, this.geo, nomes[k], this[k].subarray(0, this.n * (k === 'R' || k === 'FX' ? 2 : 3)));
     r.E.draw(this.geo, this.P, { ...r.common, uGloss: gloss }, { instances: this.n });
   }
 }
 class SombraSet {
   constructor(E, P, max) { this.E = E; this.P = P; this.cap = max; this.S = new Float32Array(max * 4); this.n = 0; this.geo = E.geometry({ attributes: { aCorner: { data: new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), size: 2 }, iS: { data: this.S, size: 4, divisor: 1 } }, mode: E.gl.TRIANGLE_STRIP, count: 4, instanceCount: 0 }); }
   clear() { this.n = 0; }
-  add(x, z, r, a) { if (this.n >= this.cap) return; this.S.set([x, z, r, a], this.n++ * 4); }
-  draw(r) { if (!this.n) return; upload(this.E, this.geo, 'iS', this.S.subarray(0, this.n * 4)); r.E.draw(this.geo, this.P, { uViewProj: r.common.uViewProj }, { blend: 'alpha', depthWrite: false, cull: 'none', instances: this.n }); }
+  add(x, z, r, a) { if (this.n >= Math.min(this.cap, this.limite || Infinity)) return; this.S.set([x, z, r, a], this.n++ * 4); }
+  draw(r, enviar = true) { if (!this.n) return; if (enviar) upload(this.E, this.geo, 'iS', this.S.subarray(0, this.n * 4)); r.E.draw(this.geo, this.P, { uViewProj: r.common.uViewProj }, { blend: 'alpha', depthWrite: false, cull: 'none', instances: this.n }); }
 }
 /* esferas: aumenta a capacidade quando preciso */
 class Esferas {
   constructor(E, detail) { this.E = E; this.detail = detail; this.s = new SphereSet(E, 256, detail); }
   clear() { this.s.clear(); }
   get n() { return this.s.n; }
+  crescer() { const o = this.s; const n = new SphereSet(this.E, o.max * 2, this.detail); n.pos.set(o.pos); n.rad.set(o.rad); n.col.set(o.col); n.fx.set(o.fx); n.n = o.n; o.release(); this.s = n; }
   add(p, r, c, emit = 0, hi = 0) {
-    if (this.s.n >= this.s.max) { const o = this.s; const n = new SphereSet(this.E, o.max * 2, this.detail); n.pos.set(o.pos); n.rad.set(o.rad); n.col.set(o.col); n.fx.set(o.fx); n.n = o.n; o.release(); this.s = n; }
+    if (this.s.n >= this.s.max) this.crescer();
     return this.s.add(p, r, c, emit, hi);
   }
   draw(r, model, opts) { this.s.draw(r, model, opts); }
@@ -349,15 +352,20 @@ export class Palco {
       lod > 1 troca de detalhe mais cedo (níveis de qualidade mais leves). Só no VR: no computador nada muda. */
   lodVR(cam, lod = 1) {
     const S = this.esfAtual.s, n = S.n;
-    if (n < 24) return; // poucas esferas: todas com o detalhe máximo
+    if (n < 24) { this.esfLista = null; return; } // poucas esferas: todas com o detalhe máximo
     if (!this.lod) this.lod = [new Esferas(this.E, 'hi'), new Esferas(this.E, 'mid'), new Esferas(this.E, 'lo')];
     for (const e of this.lod) e.clear();
-    const lim1 = 0.035 * lod, lim2 = 0.012 * lod; // raio angular (rad): ~2° e ~0,7°
+    const f = this.fwd, lim1 = 0.035 * lod, lim2 = 0.012 * lod; // raio angular (rad): ~2° e ~0,7°
     for (let i = 0; i < n; i++) {
-      const p = [S.pos[i * 3], S.pos[i * 3 + 1], S.pos[i * 3 + 2]];
-      const a = S.rad[i] / Math.max(1e-3, Math.hypot(p[0] - cam[0], p[1] - cam[1], p[2] - cam[2]));
-      const k = a > lim1 ? 0 : a > lim2 ? 1 : 2;
-      this.lod[k].add(p, S.rad[i], [S.col[i * 3], S.col[i * 3 + 1], S.col[i * 3 + 2]], S.fx[i * 2], S.fx[i * 2 + 1]);
+      const j = i * 3, dx = S.pos[j] - cam[0], dy = S.pos[j + 1] - cam[1], dz = S.pos[j + 2] - cam[2], R = S.rad[i];
+      const d = Math.max(1e-3, Math.sqrt(dx * dx + dy * dy + dz * dz));
+      // fora do campo de visão dos dois olhos (cone folgado de ±65°): não vai para a placa de vídeo
+      if (d > R * 4 && (dx * f[0] + dy * f[1] + dz * f[2]) / d < 0.42 - R / d) continue;
+      const a = R / d, D = this.lod[a > lim1 ? 0 : a > lim2 ? 1 : 2];
+      if (D.s.n >= D.s.max) D.crescer();
+      const T = D.s, m = T.n++, q = m * 3;
+      T.pos[q] = S.pos[j]; T.pos[q + 1] = S.pos[j + 1]; T.pos[q + 2] = S.pos[j + 2]; T.rad[m] = R;
+      T.col[q] = S.col[j]; T.col[q + 1] = S.col[j + 1]; T.col[q + 2] = S.col[j + 2]; T.fx[m * 2] = S.fx[i * 2]; T.fx[m * 2 + 1] = S.fx[i * 2 + 1];
     }
     this.esfLista = this.lod;
   }
@@ -366,9 +374,30 @@ export class Palco {
     if (!this.ok || this.perdido) return;
     this.E.draw(this.pisoGeo, this.Pp.piso, { uViewProj: viewProjBancada, uCam: olhoBancada, uBg: BG, uS: 60 }, { cull: 'none', depthWrite: true });
   }
-  pintarOlho(viewProjBancada, olhoBancada) {
+  /** enviar: só no primeiro olho — o segundo usa os mesmos dados que já estão na placa de vídeo */
+  pintarOlho(viewProjBancada, olhoBancada, enviar = true) {
     if (!this.ok || this.perdido || !this.ultimo || !this.r) return;
-    this.pintar(this.contexto(viewProjBancada, olhoBancada), this.ultimo);
+    this.pintarVR(this.contexto(viewProjBancada, olhoBancada), this.ultimo, enviar);
+  }
+  /* o mesmo que `pintar`, na mesma ordem, mandando só as instâncias em uso e uma vez por quadro */
+  pintarVR(r, st, enviar) {
+    const E = this.E;
+    this.sombras.draw(r, enviar);
+    for (const e of this.esfLista || [this.esfAtual]) {
+      const s = e.s, n = s.n;
+      if (!n) continue;
+      if (enviar) { upload(E, s.geo, 'iPos', s.pos.subarray(0, n * 3)); upload(E, s.geo, 'iRad', s.rad.subarray(0, n)); upload(E, s.geo, 'iCol', s.col.subarray(0, n * 3)); upload(E, s.geo, 'iFx', s.fx.subarray(0, n * 2)); }
+      E.draw(s.geo, this.P.sphere, { ...r.common, uModel: IDENTIDADE, uGloss: 0.62, uClip: SEM_CORTE, uCap: CORTE_COR, uGrain: 0 }, { cull: 'back', instances: n });
+    }
+    this.cil.draw(r, 0.5, enviar);
+    if (st.modo === 'polaridade' && st.nuvens) this.nuvens(st, r);
+    this.fita.draw(r, { additive: false, enviar });
+    for (const [conj, blend] of [[this.brilho, 'add'], [this.pontos, 'add'], [this.sinais, 'alpha']]) {
+      const s = conj.b, n = s.n;
+      if (!n) continue;
+      if (enviar) { upload(E, s.geo, 'iPos', s.pos.subarray(0, n * 3)); upload(E, s.geo, 'iSize', s.size.subarray(0, n)); upload(E, s.geo, 'iCol', s.col.subarray(0, n * 4)); upload(E, s.geo, 'iShape', s.shape.subarray(0, n)); }
+      E.draw(s.geo, this.P.bb, { ...r.common, uModel: IDENTIDADE, uRight: r.right, uUp: r.up }, { blend, depthWrite: false, depthTest: true, cull: 'none', instances: n });
+    }
   }
   contexto(viewProj, camPos) {
     return { E: this.E, P: this.P, camPos, right: this.right, up: this.up, common: { uViewProj: viewProj, uCam: camPos, uL1: this.L1, uL2: this.L2, uFade: 1, uBg: BG } };
@@ -594,6 +623,7 @@ export class Palco {
     const d = v3.sub(b, a), L = v3.len(d);
     if (L < 1e-3) return;
     const n = Math.max(1, Math.floor(L / passo));
+    if (this.fita.traco) { this.fita.traco(a, b, cor, w, n, fase % 1); return; } // no VR a placa de vídeo recorta os traços
     for (let i = 0; i < n; i++) {
       const s0 = (i + fase % 1) / n, s1 = Math.min(1, s0 + 0.55 / n);
       if (s0 >= 1) continue;

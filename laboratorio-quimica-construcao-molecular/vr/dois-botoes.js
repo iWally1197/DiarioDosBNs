@@ -72,6 +72,7 @@ export function alternarMenuA(plat) {
     if (m.aberto !== 'menu') { m.abrir('menu'); return 'voltou'; } // submenu → menu principal
     m.fechar(); return 'fechou';
   }
+  if (plat.limpo && plat.fecharPaineis?.()) return 'fechou'; // visão limpa: a tabela ou a janela aberta também são menus
   plat.oculto = false;
   m.abrir('menu');
   return 'abriu';

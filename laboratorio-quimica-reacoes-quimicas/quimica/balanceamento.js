@@ -4,7 +4,7 @@
    espaço nulo dá os coeficientes. Só há balanceamento único quando o espaço nulo tem dimensão 1 e todos
    os coeficientes têm o mesmo sinal; então eles são reduzidos aos menores inteiros positivos.
    Os índices das fórmulas nunca mudam: só os coeficientes. */
-import { bySymbol } from '../../laboratorio-quimica-construcao-molecular/quimica/dados.js?v=construcao-20261221-3';
+import { bySymbol } from '../../laboratorio-quimica-construcao-molecular/quimica/dados.js?v=construcao-20261221-4';
 
 const nomeEl = (s) => (bySymbol.get(s.toLowerCase())?.name || s).toLowerCase();
 const LETRAS = 'abcdefghijklmnopqrstuvwxyz';

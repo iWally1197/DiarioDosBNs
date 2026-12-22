@@ -2,12 +2,12 @@
    Só informa: não muda a bancada. Quem decide o que é possível são as MESMAS regras do laboratório
    (quimica/regras.js: natureza dos elementos, eletronegatividade, valências e elétrons disponíveis). Para
    "e se eu juntar um H?", a pergunta é feita numa cópia da bancada. */
-import { maiusculas } from './simples.js?v=construcao-20261221-3';
-import { PainelProprio, retanguloArredondado, FONTE } from './painel.js?v=construcao-20261221-3';
-import { TEMAS } from './espelho.js?v=construcao-20261221-3';
-import { Bancada } from '../quimica/bancada.js?v=construcao-20261221-3';
-import { opcoesLigacao, polaridadeLigacao, explicarLigacao, deltaEN } from '../quimica/regras.js?v=construcao-20261221-3';
-import { byZ, sym as porSimbolo, corHex } from '../quimica/dados.js?v=construcao-20261221-3';
+import { maiusculas } from './simples.js?v=construcao-20261221-4';
+import { PainelProprio, retanguloArredondado, FONTE } from './painel.js?v=construcao-20261221-4';
+import { TEMAS } from './espelho.js?v=construcao-20261221-4';
+import { Bancada } from '../quimica/bancada.js?v=construcao-20261221-4';
+import { opcoesLigacao, polaridadeLigacao, explicarLigacao, deltaEN } from '../quimica/regras.js?v=construcao-20261221-4';
+import { byZ, sym as porSimbolo, corHex } from '../quimica/dados.js?v=construcao-20261221-4';
 
 const CL = TEMAS.claro;
 /* parceiros mostrados quando há um só elemento selecionado */

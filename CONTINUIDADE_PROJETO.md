@@ -699,3 +699,9 @@
 - Regra para o futuro: texto novo do laboratório que deva aparecer no óculos precisa de forma curta em `vr/simples.js`; frases longas são omitidas.
 - A tela de preparação (antes de pôr o óculos) não mudou.
 - Versão `construcao-20261221-3`. Testes: VR 40/40, navegador 343/343, laboratórios 59/59, segurança 14/14. Falta conferir a nitidez num VR Box real.
+
+## 21/12/2026 — Construção molecular VR: otimização de desempenho e visão limpa
+- Relatório completo na seção 13 de `docs/laboratorio-vr-quimica-relatorio.md`. É o único laboratório com VR.
+- **Visão limpa** é o padrão: nenhum painel fixo; o A abre e fecha os menus na direção do olhar (`plat.limpo`, `ajustes.paineis`).
+- Regras para o futuro: destaque de mira nunca redesenha painel (`pintarRealce`); dados da cena só são enviados no primeiro olho (`pintarOlho(..., enviar)`); arquivo novo em `vr/` entra em `MODULOS_VR` (escolha.js, há teste); painel que muda de botões com o mesmo texto precisa redesenhar (espelho.js confere `isConnected`).
+- Versão `construcao-20261221-4`. Falta medir FPS, temperatura e conforto no VR Box real.

@@ -3,8 +3,8 @@
    laboratório (painel de propriedades, exibição, câmera, conceitos, menus, janela de ligação, avisos, vista 2D)
    e os desenha num painel 3D com a mesma organização e o mesmo estilo. Mirar um botão e apertar A clica
    no botão original: toda a lógica continua sendo a do laboratório padrão. Redesenha quando o HTML muda. */
-import { curto, eCurto, maiusculas, TESTES_CURTOS } from './simples.js?v=construcao-20261221-3';
-import { PainelTexto, pontoNoPainel, retanguloArredondado, quebrar, FONTE } from './painel.js?v=construcao-20261221-3';
+import { curto, eCurto, maiusculas, TESTES_CURTOS } from './simples.js?v=construcao-20261221-4';
+import { PainelTexto, pintarRealce, pontoNoPainel, retanguloArredondado, quebrar, FONTE } from './painel.js?v=construcao-20261221-4';
 
 export const TEMAS = {
   claro: { fundo: '#fbf8f2', borda: 'rgba(21, 25, 42, 0.16)', texto: '#15192a', suave: '#545b6d', latao: '#8f5a0a', chip: '#ffffff', chipBorda: 'rgba(21, 25, 42, 0.2)', ativo: '#15192a', ativoTexto: '#fbf8f2', mira: '#e3b65e', ok: '#1f7a4a' },
@@ -249,7 +249,7 @@ export class PainelEspelho {
     this.p = new PainelTexto(E, { px, metros });
     this.regioes = []; this.mira = null; this.rolagem = 0; this.alturaConteudo = 0; this.sujo = true; this.visivel = false;
     this.c = [0, 0, 0]; this.direita = [1, 0, 0]; this.cima = [0, 1, 0];
-    this.obs = new MutationObserver(() => { this.sujo = true; });
+    this.obs = new MutationObserver(() => { this.mudou = true; });
     this.raizObservada = null;
   }
   recriar(E) { this.p.recriar(E); this.sujo = true; }
@@ -264,7 +264,14 @@ export class PainelEspelho {
   }
   atualizar() {
     const r = this.observar();
-    if (!this.visivel || !this.sujo) return;
+    if (!this.visivel) return;
+    if (this.mudou) { // o laboratório reescreve partes do painel de tempos em tempos: só redesenha se o conteúdo mudou mesmo
+      this.mudou = false;
+      const h = r ? `${r.hidden}${r.className}${r.innerHTML}` : '';
+      // mesmo texto com botões novos (outra janela de ligação igual): as regiões precisam apontar para os botões atuais
+      if (h !== this.html || this.regioes.some((g) => g.el && !g.el.isConnected)) { this.html = h; this.sujo = true; }
+    }
+    if (!this.sujo) return;
     this.sujo = false;
     const T = this.tema, [W, H] = this.p.px;
     this.p.desenhar((c) => {
@@ -278,7 +285,7 @@ export class PainelEspelho {
         topo = 116;
         if (this.botaoFechar) {
           const g = { x: W - 108, y: 14, w: 88, h: 88, id: 'fechar' };
-          retanguloArredondado(c, g.x, g.y, g.w, g.h, 44); c.fillStyle = this.mira === 'fechar' ? T.mira : 'transparent'; c.fill();
+          retanguloArredondado(c, g.x, g.y, g.w, g.h, 44); c.fillStyle = 'transparent'; c.fill();
           c.fillStyle = T.texto; c.font = `700 68px ${FONTE}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('×', g.x + 44, g.y + 42);
           this.regioes.push(g);
         }
@@ -286,7 +293,7 @@ export class PainelEspelho {
       }
       this.topo = topo;
       c.save(); c.beginPath(); c.rect(0, topo, W, H - topo - 10); c.clip();
-      const { regs, altura } = desenharDom(c, r, { x: 34, y: topo + 14 - this.rolagem, w: W - 68, tema: T, mira: this.mira, modo: this.modo(), escala: ESCALA_VR, passos: this.passos(), aoCarregar: () => { this.sujo = true; } });
+      const { regs, altura } = desenharDom(c, r, { x: 34, y: topo + 14 - this.rolagem, w: W - 68, tema: T, mira: null, modo: this.modo(), escala: ESCALA_VR, passos: this.passos(), aoCarregar: () => { this.sujo = true; } });
       c.restore();
       this.alturaConteudo = altura + 28;
       for (const g of regs) if (g.y + g.h > topo && g.y < H - 10) this.regioes.push(g);
@@ -296,8 +303,8 @@ export class PainelEspelho {
         for (const [id, sinal, gy] of [['rolar:cima', '▲', H - 232], ['rolar:baixo', '▼', H - 120]]) {
           const g = { x: W - 126, y: gy, w: 108, h: 100, id };
           this.regioes = this.regioes.filter((r) => r.y + r.h <= g.y || r.x + r.w <= g.x || r.y >= g.y + g.h);
-          retanguloArredondado(c, g.x, g.y, g.w, g.h, 26); c.fillStyle = this.mira === id ? T.mira : T.ativo; c.fill();
-          c.fillStyle = this.mira === id ? '#15192a' : T.ativoTexto; c.font = `800 52px ${FONTE}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(sinal, g.x + 54, g.y + 52);
+          retanguloArredondado(c, g.x, g.y, g.w, g.h, 26); c.fillStyle = T.ativo; c.fill();
+          c.fillStyle = T.ativoTexto; c.font = `800 52px ${FONTE}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(sinal, g.x + 54, g.y + 52);
           this.regioes.unshift(g);
         }
       }
@@ -318,6 +325,7 @@ export class PainelEspelho {
     const g = this.regioes.find((r) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h && !r.desligado);
     return { t: a.t, painel: this, regiao: g ? (g.el || g.id) : null };
   }
-  marcarMira(m) { if (m !== this.mira) { this.mira = m; this.sujo = true; } }
-  pintar(olho) { if (this.visivel) this.p.pintar(olho, { c: this.c, direita: this.direita, cima: this.cima }); }
+  marcarMira(m) { this.mira = m; }
+  liberar() { this.p.liberar(); this.sujo = true; this.html = null; }
+  pintar(olho) { if (this.visivel) { this.p.pintar(olho, this); pintarRealce(this, olho); } }
 }

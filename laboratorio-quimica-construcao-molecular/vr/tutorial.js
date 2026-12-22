@@ -2,8 +2,8 @@
    Segue a ordem do tutorial do laboratório (tutoriais/labs/construcao-molecular.js) — escolher um elemento,
    colocar na bancada, ligar, girar, exemplos, painel da molécula — com os gestos do óculos. Cada passo avança
    sozinho quando o aluno faz o que ele pede; "Pular" e "Sair" ficam no cartão (mirar + A). */
-import { PainelProprio, retanguloArredondado, FONTE } from './painel.js?v=construcao-20261221-3';
-import { TEMAS } from './espelho.js?v=construcao-20261221-3';
+import { PainelProprio, retanguloArredondado, FONTE } from './painel.js?v=construcao-20261221-4';
+import { TEMAS } from './espelho.js?v=construcao-20261221-4';
 
 const CL = TEMAS.claro;
 const dist2 = (a, b) => Math.hypot(a[0] - b[0], a[2] - b[2]);
@@ -25,12 +25,12 @@ export const PASSOS_TUTORIAL = [
 export const PASSOS_TUTORIAL_DOIS = [
   { titulo: 'MIRE', texto: '◎ PONTO', feito: '✓ FEITO', cond: (c) => !!c.alvo() },
   { titulo: 'MENU', texto: 'APERTE  A', feito: '✓ FEITO', cond: (c) => c.menuD() },
-  { titulo: 'ÁTOMO', texto: 'O → PULAR → GRADE', feito: '✓ FEITO', cond: (c, i) => c.atomos() > i.atomos },
+  { titulo: 'ÁTOMO', texto: 'A → ÁTOMOS → O', feito: '✓ FEITO', cond: (c, i) => c.atomos() > i.atomos },
   { titulo: 'LIGAÇÃO', texto: 'H SOBRE O', feito: '✓ FEITO', cond: (c, i) => c.ligacoes() > i.ligacoes },
   { titulo: 'MOVER', texto: 'PULAR → PULAR', feito: '✓ FEITO', cond: (c) => c.arrastou() },
-  { titulo: 'BOTÕES', texto: 'À DIREITA →', feito: '✓ FEITO', cond: (c) => c.acao('A') && c.alvo()?.tipo === 'painel' },
-  { titulo: 'EXEMPLOS', texto: 'BARRA DE CIMA', feito: '✓ FEITO', cond: (c) => c.menuEx() },
-  { titulo: 'MOLÉCULA', texto: '← ESQUERDA', feito: '✓ FEITO', cond: (c) => c.categoria() === 'molecula' },
+  { titulo: 'BOTÕES', texto: 'A → BOTÕES', feito: '✓ FEITO', cond: (c) => c.acao('A') && c.alvo()?.tipo === 'painel' },
+  { titulo: 'EXEMPLOS', texto: 'A → EXEMPLOS', feito: '✓ FEITO', cond: (c) => c.menuEx() },
+  { titulo: 'MOLÉCULA', texto: 'A → MOLÉCULAS', feito: '✓ FEITO', cond: (c) => c.categoria() === 'molecula' },
   { titulo: 'ANDAR', texto: 'CHÃO + PULAR', feito: '✓ FEITO', cond: (c, i) => dist2(c.pos(), i.pos) > 0.6 }
 ];
 

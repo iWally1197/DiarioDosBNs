@@ -5,7 +5,7 @@
 
 export const CHAVE = 'diario-bns-construcao-modalidade';
 const VALIDAS = ['padrao', 'vr'];
-const VERSAO = 'construcao-20261221-3';
+const VERSAO = 'construcao-20261221-4';
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /** Modalidade pedida no endereço (?modalidade=vr|padrao) ou null. */
@@ -90,10 +90,20 @@ function limparEndereco() {
   history.replaceState(history.state, '', u);
 }
 
+/* os módulos do VR são pedidos todos de uma vez: sem isto o navegador descobre um arquivo por vez (4 idas à rede em
+   fila) antes de mostrar a preparação. Conferido em pagina.test.mjs */
+export const MODULOS_VR = ['vr', 'simples', 'sessao', 'cabeca', 'cena', 'matematica', 'entrada', 'calibracao', 'teste-controle', 'trava-voltar', 'locomocao', 'painel', 'plataforma', 'interacao', 'rotulos', 'dois-botoes', 'conforto', 'tracos', 'espelho', 'tabela', 'menu', 'tutorial', 'comandos', 'ligacoes'];
+function adiantarModulos() {
+  if (adiantarModulos.feito) return;
+  adiantarModulos.feito = true;
+  for (const m of MODULOS_VR) { const l = document.createElement('link'); l.rel = 'modulepreload'; l.href = new URL(`./${m}.js?v=${VERSAO}`, import.meta.url).href; document.head.append(l); }
+}
+
 let vrAtivo = false;
 async function entrarVR(api) {
   if (vrAtivo) return;
   vrAtivo = true;
+  adiantarModulos();
   try {
     const { iniciarVR } = await import(`./vr.js?v=${VERSAO}`);
     await iniciarVR(api, { aoSair: () => { vrAtivo = false; lembrar('padrao'); limparEndereco(); } });

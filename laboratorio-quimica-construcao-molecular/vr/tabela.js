@@ -2,11 +2,11 @@
    Mesma organização do painel do computador: cabeçalho ELEMENTOS, "Mais usados" (a mesma lista de ui/tabela.js)
    e "Tabela periódica completa" (os 118 elementos de elementos.js, na disposição tradicional, com as cores claras
    por família). Mirar uma casa destaca o elemento e mostra a ficha; segurar A leva o átomo à bancada. */
-import { maiusculas } from './simples.js?v=construcao-20261221-3';
-import { ELEMENTS, CATEGORIES, byZ } from '../quimica/dados.js?v=construcao-20261221-3';
-import { MAIS_USADOS } from '../ui/tabela.js?v=construcao-20261221-3';
-import { PainelTexto, FONTE, pontoNoPainel, retanguloArredondado, quebrar, programaVR } from './painel.js?v=construcao-20261221-3';
-import { TEMAS } from './espelho.js?v=construcao-20261221-3';
+import { maiusculas } from './simples.js?v=construcao-20261221-4';
+import { ELEMENTS, CATEGORIES, byZ } from '../quimica/dados.js?v=construcao-20261221-4';
+import { MAIS_USADOS } from '../ui/tabela.js?v=construcao-20261221-4';
+import { PainelTexto, FONTE, pontoNoPainel, retanguloArredondado, quebrar, programaVR } from './painel.js?v=construcao-20261221-4';
+import { TEMAS } from './espelho.js?v=construcao-20261221-4';
 
 const MARGEM = 0.3, CABECALHO = 1.1, VAO_F = 0.45, CASA = 0.9;
 
@@ -74,8 +74,7 @@ export class TabelaVR {
   }
   criar(E) {
     this.E = E;
-    this.painel = new PainelTexto(E, { px: this.px, metros: this.metros });
-    this.redesenhar();
+    this.painel = new PainelTexto(E, { px: this.px, metros: this.metros }); // desenhada quando a tabela abre
     this.ficha = new PainelTexto(E, { px: [1024, 384], metros: [0.9, 0.3375] });
     this.fichaZ = null;
     this.pHl = programaVR(E, HL_VS, HL_FS);
@@ -117,7 +116,7 @@ export class TabelaVR {
     c.fillStyle = T.fundo; c.fill(); c.lineWidth = 4; c.strokeStyle = T.borda; c.stroke();
     c.textAlign = 'left'; c.textBaseline = 'top';
     c.fillStyle = T.latao; c.font = `800 80px ${FONTE}`; c.fillText('ELEMENTOS', PAD, 36);
-    retanguloArredondado(c, W - 106, 28, 76, 76, 38); c.fillStyle = this.miraFechar ? T.mira : 'rgba(0,0,0,0)'; c.fill();
+    retanguloArredondado(c, W - 106, 28, 76, 76, 38); c.fillStyle = 'rgba(0,0,0,0)'; c.fill();
     c.fillStyle = T.texto; c.font = `500 64px ${FONTE}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('×', W - 68, 62);
     c.strokeStyle = T.borda; c.lineWidth = 3; c.beginPath(); c.moveTo(30, CAB - 6); c.lineTo(W - 30, CAB - 6); c.stroke();
     this.rapidos.forEach((z, i) => { const r = this.rapidoPx(i); this.casa(c, byZ(z), r.x, r.y, r.w, r.h, true); });
@@ -152,15 +151,20 @@ export class TabelaVR {
     });
   }
 
-  atualizar(dt) { this.alfa += ((this.visivel ? 1 : 0) - this.alfa) * Math.min(1, dt * 8); }
+  liberar() { this.painel.liberar(); this.ficha.liberar(); this.fichaZ = null; }
+  atualizar(dt) {
+    if (this.visivel && !this.painel.canvas) this.redesenhar();
+    this.alfa += ((this.visivel ? 1 : 0) - this.alfa) * Math.min(1, dt * 8);
+  }
   marcar(mira) {
     const f = !!mira?.fechar;
-    if (f !== this.miraFechar) { this.miraFechar = f; this.redesenhar(); }
+    this.miraFechar = f;
     this.mira = mira?.z ?? null;
   }
   pintar(olho) {
     if (this.alfa < 0.02) return;
     this.painel.pintar(olho, { c: this.c, direita: this.direita, cima: this.cima, alfa: this.alfa });
+    if (this.miraFechar) this.painel.realcar(olho, this, { x: PX_W - 106, y: 28, w: 76, h: 76 });
     const z = this.pego ?? this.mira;
     if (!z) return;
     const pego = this.pego != null;

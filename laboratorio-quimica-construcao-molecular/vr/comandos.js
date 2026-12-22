@@ -2,8 +2,8 @@
    Uma barra pequena e discreta à direita do aluno, com os comandos que antes ficavam nos botões físicos que não
    funcionam neste controle: visualização, construção e interface. Cada botão faz uma ação real; mirar com o ponto
    branco e apertar Pular aciona. Dá para esconder a barra: sobra um botão pequeno para reabri-la. */
-import { PainelProprio, retanguloArredondado, FONTE } from './painel.js?v=construcao-20261221-3';
-import { TEMAS } from './espelho.js?v=construcao-20261221-3';
+import { PainelProprio, retanguloArredondado, FONTE } from './painel.js?v=construcao-20261221-4';
+import { TEMAS } from './espelho.js?v=construcao-20261221-4';
 
 const ES = TEMAS.escuro;
 
@@ -25,7 +25,7 @@ export const GRUPOS = [
     { id: 'informacoes', texto: 'DADOS', ativo: (p) => p.menuD.aberto === 'propriedades' || p.categoriaAtiva === 'molecula' },
     { id: 'geometria', texto: 'FORMA', ativo: (p) => p.modoAtual() === 'construir' },
     { id: 'polaridade', texto: 'POLAR', ativo: (p) => p.modoAtual() === 'polaridade' },
-    { id: 'ferramentas', texto: 'BARRA', ativo: (p) => !p.ferrOculta },
+    { id: 'ferramentas', texto: 'BARRA', ativo: (p) => p.ferrAVista },
     { id: 'menu', texto: 'MENU', ativo: (p) => p.menuD.visivel },
     { id: 'esconder', texto: 'OCULTAR' }
   ] }
@@ -53,19 +53,21 @@ export class ComandosVR {
   constructor(E, plat, exec) {
     this.plat = plat; this.exec = exec; this.escondida = false; this.aba = 'ver';
     this.barra = new PainelProprio(E, { px: PX, metros: METROS, desenhar: (c, W, H, m) => this.desenharBarra(c, W, H, m) });
-    this.chip = new PainelProprio(E, { px: [256, 112], metros: [0.2, 0.0875], desenhar: (c, W, H, m) => this.desenharChip(c, W, H, m) });
+    this.chip = new PainelProprio(E, { px: [384, 144], metros: [0.36, 0.135], desenhar: (c, W, H, m) => this.desenharChip(c, W, H, m) });
     this.barra.visivel = false; this.chip.visivel = false;
   }
   recriar(E) { this.barra.recriar(E); this.chip.recriar(E); }
   get paineis() { return [this.barra, this.chip]; }
   /** a barra aparece no esquema de dois botões; escondida, só o botão pequeno */
   mostrar(sim) { this.barra.visivel = sim && !this.escondida; this.chip.visivel = sim && this.escondida; }
-  esconder(v) { this.escondida = v; this.barra.sujo = true; this.chip.sujo = true; }
+  /** visão limpa: a barra só aparece quando pedida no menu; levando um átomo sem ela, o botão pequeno é o CANCELAR */
+  mostrarLimpo(aberta, levando) { this.barra.visivel = aberta; this.chip.visivel = levando && !aberta; this.cancelando = levando; }
+  esconder(v) { if (this.plat.limpo) { this.plat.comandosAbertos = !v; return; } this.escondida = v; this.barra.sujo = true; this.chip.sujo = true; }
   assinatura() {
     const p = this.plat;
     return this.aba + GRUPOS.flatMap((g) => g.itens.map((i) => (i.ativo?.(p) ? 1 : 0))).join('');
   }
-  atualizar() { this.barra.atualizar(this.assinatura()); this.chip.atualizar('c'); }
+  atualizar() { if (this.barra.visivel) this.barra.atualizar(this.assinatura()); if (this.chip.visivel) this.chip.atualizar(this.plat.limpo ? 'x' : 'c'); }
   acertar(raio) {
     const a = this.barra.acertar(raio) || this.chip.acertar(raio);
     return a ? { tipo: 'painel', ...a } : null;
@@ -97,11 +99,11 @@ export class ComandosVR {
     return regs;
   }
   desenharChip(c, W, H, mira) {
-    const naMira = mira === 'abrir';
     retanguloArredondado(c, 4, 4, W - 8, H - 8, 40);
-    c.fillStyle = naMira ? ES.mira : '#121620'; c.fill(); c.lineWidth = 4; c.strokeStyle = naMira ? '#ffe7b0' : ES.mira; c.stroke();
-    c.fillStyle = naMira ? '#15192a' : '#ffffff'; c.font = `800 52px ${FONTE}`; c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.fillText('BOTÕES', W / 2, H / 2 + 2, W - 24);
-    return [{ x: 0, y: 0, w: W, h: H, id: 'abrir' }];
+    const canc = this.plat.limpo;
+    c.fillStyle = canc ? '#5c2224' : '#121620'; c.fill(); c.lineWidth = 5; c.strokeStyle = canc ? '#ff8a8a' : ES.mira; c.stroke();
+    c.fillStyle = '#ffffff'; c.font = `800 62px ${FONTE}`; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText(canc ? 'CANCELAR' : 'BOTÕES', W / 2, H / 2 + 2, W - 24);
+    return [{ x: 8, y: 8, w: W - 16, h: H - 16, id: canc ? 'cancelar' : 'abrir' }];
   }
 }

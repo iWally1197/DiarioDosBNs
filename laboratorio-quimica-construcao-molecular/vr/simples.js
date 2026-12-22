@@ -40,6 +40,7 @@ export const PASSOS_CURTOS = {
 
 /* avisos (do laboratório e do VR): a primeira regra que casar vira o aviso grande */
 const AVISOS = [
+  [/^átomo preso/i, 'Preso'], [/^átomo posicionado/i, 'Solto ✓'], [/^solte o átomo antes/i, 'Solte antes'], [/^o átomo voltou/i, 'Voltou'],
   [/passo concluído \((\d+) de (\d+)/i, (m) => `Passo ${m[1]}/${m[2]} ✓`], [/experimento concluído/i, 'Concluído ✓'],
   [/controle .*desconectado|desconectado/i, 'Sem controle'], [/controle .*conectado/i, 'Controle ✓'], [/^bem-vindo/i, 'Bem-vindo'],
   [/visão recentrada/i, 'Centrado'], [/^menu/i, 'Menu'], [/você pegou um átomo de ([\p{L}]+)/iu, (m) => m[1]],

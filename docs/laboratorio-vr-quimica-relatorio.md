@@ -325,3 +325,48 @@ Para controles em que só dois botões chegam ao navegador (A e Pular), o labora
 | Barra de comandos | Aproximar, Afastar, Girar ◀▶, Centralizar, Reiniciar vista; Adicionar/Remover elemento, Criar/Remover ligação, Tipo da ligação, Desfazer, Refazer, Cancelar; Tabela, Ferramentas, Informações, Geometria, Polaridade, Menu, Esconder barra. |
 
 Um aperto vale uma ação (detecção de borda com intervalo mínimo de 180 ms). Levando um átomo, apontar para um botão da barra e usar Pular aciona o botão sem soltar o átomo (assim o Cancelar funciona). Verificação: `test:vr` 36/36 e `test:vr-navegador` 338/338, com o roteiro `navegador/7-dois-botoes.mjs` cobrindo os 18 cenários do pedido (inclusive construir uma ligação C–H só com A e Pular).
+
+## 13. Otimização do modo VR Box (21/12/2026, versão `construcao-20261221-4`)
+
+**Escopo.** Só a Construção molecular tem modo VR no site; nenhum outro laboratório tem. O site não usa React nem Three.js, então os itens do pedido sobre eles não se aplicam.
+
+**Como foi medido.** Chrome sem tela, celular simulado (915 × 412, densidade 2,625, CPU 4× mais lenta), nível Econômico, mesmas cenas nas duas versões. O tempo de imagem vem de GPU emulada por software: serve só para comparar versões, não é o de um celular.
+
+### Problemas encontrados e correções
+
+| Problema | Causa | Correção |
+|---|---|---|
+| A qualidade automática nunca subia em telas de 60 Hz | Exigia quadros abaixo de 14 ms; a 60 Hz eles duram 16,7 ms | `Ritmo` (conforto.js): folga = manter o ritmo da tela. Subir é tentativa; se piorar, volta e espera o dobro. Usa o tempo da GPU quando o navegador informa |
+| Tranco ao passar o olhar pelos menus | Cada botão mirado redesenhava o painel e reenviava a textura (até 5 MB) | Realce desenhado por cima, na GPU; no máximo uma textura enviada por quadro |
+| Cristais e forças pesados | Cada traço das linhas tracejadas era montado na CPU a cada quadro | `vr/tracos.js`: uma instância por linha; a GPU recorta os traços |
+| Um desenho por rótulo e por olho | Rótulos sem instanciamento | Todos os rótulos em até 2 desenhos por olho; rótulo novo envia 0,1 MB em vez do atlas de 16 MB |
+| Geometria enviada duas vezes por quadro e com a capacidade inteira | O segundo olho repetia o envio | Um envio por quadro, só das instâncias em uso |
+| Trocas de imagem entre os olhos | A tela era reaberta entre um olho e outro | Duas imagens e uma única passada na tela; profundidade descartada (`invalidateFramebuffer`) |
+| ~15 buscas na página por quadro | Estado dos botões lido do documento | Observador: lê só quando a página muda |
+| Tela apagava depois de trocar de app | A trava da tela não era pedida de novo | Pedida de novo ao voltar |
+| MSAA inválido depois de perder a placa de vídeo | Recurso antigo reaproveitado | Recriado; se a placa não voltar em 8 s, sai com aviso e a bancada intacta |
+| Saltos de perspectiva e de escala | Girar, centralizar e mudar o tamanho eram instantâneos | Escurecimento curto e tamanho em ~¼ s (instantâneos em "Calmo") |
+
+### Interface e controle
+- **Visão limpa** (padrão): começa só com o experimento. O A abre o menu onde o aluno olha e fecha o que estiver aberto; levando um átomo, o A não faz nada, os painéis saem da frente e aparece só o CANCELAR. Ajustes → Painéis: Sim traz os painéis fixos.
+- Menu com 12 opções; Ajustes em duas páginas com botões maiores. Calibrar o controle foi para dentro de Ajustes.
+- **Níveis:** Econômico, Equilibrado e Qualidade, automáticos ou escolhidos na preparação e em Ajustes. O nível que o aparelho sustentou fica guardado. No Econômico, o alívio gradual reduz só a imagem dos olhos (100%, 88%, 76%).
+
+### Resultado
+
+| Medida (Econômico) | Antes | Depois |
+|---|---|---|
+| Cristal de NaCl, JavaScript por quadro (mediana / p95) | 12,2 / 17,0 ms | 4,1 / 6,3 ms |
+| Olhar varrendo os painéis, JavaScript p95 | 28,5 ms | 10,1 ms |
+| Cristal, dados enviados à GPU por quadro | 834 KB | 21 KB |
+| Benzeno na abertura padrão, chamadas à GPU por quadro | 1246 | 430 |
+| Abertura padrão, tempo de imagem (GPU emulada) | 79–92 ms | 57–68 ms |
+| Nitidez da tabela no Econômico (energia do gradiente) | 306 | 381 (+25%) |
+| Texturas ao entrar / em uso | 34 / 73 MB | 13 / 50 MB |
+| Abrir a preparação em 4G lento | 1,99 s | 1,84 s |
+
+- **Uso prolongado** (18 mil quadros, 5 min a 60 por segundo): memória 6,5 → 6,6 MB, tempo por quadro igual no começo e no fim. Seis entradas e saídas: 0 MB de textura restante.
+- **Ganho pequeno:** o carregamento, limitado pelo tamanho dos arquivos. O tempo de imagem com todos os painéis à vista ficou parecido com o de antes.
+- **Química:** nenhum cálculo mudou. A geometria já parava de calcular ao chegar ao equilíbrio.
+- **Não medido:** FPS, temperatura, bateria e conforto num celular com VR Box.
+- Verificação: `test:vr` 43/43; `test:vr-navegador` com o novo roteiro `8-visao-limpa.mjs`; laboratórios 60/60; segurança 14/14.
