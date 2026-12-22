@@ -9,7 +9,7 @@
    • As configurações que o aluno muda sem tirar o óculos (menu D → Configurações): tamanho, andar, velocidade,
      bordas, estímulos, posição, brilho, qualidade e, no estéreo do site, as lentes. */
 import { Adaptador, abaixo, acima } from '../../laboratorio-3d/qualidade.js?v=lab3d-20261209-2';
-import { MODOS, NOMES_MODOS } from './locomocao.js?v=construcao-20261221-2';
+import { MODOS, NOMES_MODOS } from './locomocao.js?v=construcao-20261221-3';
 
 /* dpr: densidade máxima do canvas (o celular tem ~2,6–3); escalaXR: fração da resolução do WebXR (nunca abaixo de 1);
    amostras: MSAA no caminho da lente; nitidez: amostras por pixel nos painéis de texto (4 = supersampling 2×2);

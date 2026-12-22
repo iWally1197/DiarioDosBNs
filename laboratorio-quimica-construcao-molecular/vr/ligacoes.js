@@ -2,16 +2,17 @@
    Só informa: não muda a bancada. Quem decide o que é possível são as MESMAS regras do laboratório
    (quimica/regras.js: natureza dos elementos, eletronegatividade, valências e elétrons disponíveis). Para
    "e se eu juntar um H?", a pergunta é feita numa cópia da bancada. */
-import { PainelProprio, retanguloArredondado, quebrar, FONTE } from './painel.js?v=construcao-20261221-2';
-import { TEMAS } from './espelho.js?v=construcao-20261221-2';
-import { Bancada } from '../quimica/bancada.js?v=construcao-20261221-2';
-import { opcoesLigacao, polaridadeLigacao, explicarLigacao, deltaEN } from '../quimica/regras.js?v=construcao-20261221-2';
-import { byZ, sym as porSimbolo, corHex } from '../quimica/dados.js?v=construcao-20261221-2';
+import { maiusculas } from './simples.js?v=construcao-20261221-3';
+import { PainelProprio, retanguloArredondado, FONTE } from './painel.js?v=construcao-20261221-3';
+import { TEMAS } from './espelho.js?v=construcao-20261221-3';
+import { Bancada } from '../quimica/bancada.js?v=construcao-20261221-3';
+import { opcoesLigacao, polaridadeLigacao, explicarLigacao, deltaEN } from '../quimica/regras.js?v=construcao-20261221-3';
+import { byZ, sym as porSimbolo, corHex } from '../quimica/dados.js?v=construcao-20261221-3';
 
 const CL = TEMAS.claro;
 /* parceiros mostrados quando há um só elemento selecionado */
 export const PARCEIROS = ['H', 'O', 'C', 'N', 'F', 'Cl', 'S', 'Na', 'Mg', 'Ca'];
-export const POR_PAGINA = 4;
+export const POR_PAGINA = 3;
 const MAX_ATOMOS = 6;
 const TIPO = { covalente: ['', 'Covalente simples', 'Covalente dupla', 'Covalente tripla'], ionica: 'Iônica', metalica: 'Metálica' };
 const SOBRE = {
@@ -86,11 +87,11 @@ export function analisarSelecao(bancada, ids = [], zExtra = null) {
 export class PainelLigacoes {
   constructor(E) {
     this.dados = null; this.pagina = 0; this.angulo = 0; this.versao = 0;
-    this.painel = new PainelProprio(E, { px: [1280, 1200], metros: [1.12, 1.05], desenhar: (c, W, H, m) => this.desenhar(c, W, H, m) });
+    this.painel = new PainelProprio(E, { px: [1280, 1200], metros: [1.45, 1.36], desenhar: (c, W, H, m) => this.desenhar(c, W, H, m) });
     this.painel.visivel = false;
   }
   get aberta() { return !!this.dados; }
-  get paginas() { return Math.max(1, Math.ceil((this.dados?.linhas.length || 0) / POR_PAGINA)); }
+  get paginas() { return Math.max(1, Math.ceil(this.visiveis.length / POR_PAGINA)); }
   abrir(dados) { this.dados = dados; this.pagina = 0; this.versao++; this.painel.visivel = true; this.painel.sujo = true; }
   fechar() { this.dados = null; this.painel.visivel = false; }
   atualizar() { this.painel.visivel = this.aberta; if (this.aberta) this.painel.atualizar(`${this.versao}|${this.pagina}`); }
@@ -104,67 +105,67 @@ export class PainelLigacoes {
   }
   pintar(olho) { this.painel.pintar(olho); }
 
+  /* no óculos: só o que é possível, com nome curto e o desenho da ligação */
+  get visiveis() { return this.dados?.linhas.filter((l) => l.pode) || []; }
   desenhar(c, W, H, mira) {
     const regs = [], D = this.dados;
     retanguloArredondado(c, 3, 3, W - 6, H - 6, 40); c.fillStyle = CL.fundo; c.fill(); c.lineWidth = 3; c.strokeStyle = CL.borda; c.stroke();
     if (!D) return regs;
     const botao = (x, y, w, h, texto, id, desligado = false) => {
       const na = !desligado && mira === id;
-      retanguloArredondado(c, x, y, w, h, h / 2); c.fillStyle = na ? CL.mira : CL.chip; c.fill(); c.lineWidth = 3; c.strokeStyle = na ? CL.texto : CL.chipBorda; c.stroke();
-      c.globalAlpha = desligado ? 0.35 : 1; c.fillStyle = na ? '#15192a' : CL.texto; c.font = `700 32px ${FONTE}`; c.textAlign = 'center'; c.textBaseline = 'middle';
-      c.fillText(texto, x + w / 2, y + h / 2 + 2, w - 30); c.globalAlpha = 1;
+      retanguloArredondado(c, x, y, w, h, 36); c.fillStyle = na ? CL.mira : CL.ativo; c.globalAlpha = desligado ? 0.25 : 1; c.fill();
+      c.fillStyle = na ? '#15192a' : CL.ativoTexto; c.font = `800 60px ${FONTE}`; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText(texto, x + w / 2, y + h / 2 + 3, w - 30); c.globalAlpha = 1;
       regs.push({ x, y, w, h, id, desligado });
     };
-    const texto = (t, x, y, largura, max, alt) => { quebrar(c, t, largura).slice(0, max).forEach((l, i, a) => c.fillText(i === max - 1 && quebrar(c, t, largura).length > max ? `${l}…` : l, x, y + i * alt, largura + 24)); };
-    const bola = (x, y, z, r = 36) => {
-      c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fillStyle = `#${corHex(z)}`; c.fill(); c.lineWidth = 3; c.strokeStyle = 'rgba(21,25,42,0.55)'; c.stroke();
+    const bola = (x, y, z, r) => {
+      c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fillStyle = `#${corHex(z)}`; c.fill(); c.lineWidth = 4; c.strokeStyle = 'rgba(21,25,42,0.6)'; c.stroke();
       const n = parseInt(corHex(z), 16), claro = ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 > 140;
-      c.fillStyle = claro ? '#15192a' : '#ffffff'; c.font = `700 ${r > 30 ? 34 : 24}px ${FONTE}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(sym(z), x, y + 2);
+      c.fillStyle = claro ? '#15192a' : '#ffffff'; c.font = `800 ${Math.round(r * 1.05)}px ${FONTE}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(sym(z), x, y + 3);
     };
-    const desenho = (L, x, y) => { // representação da ligação: traços (covalente), íons (iônica), nuvem (metálica)
-      const a = x + 40, bx = x + 210;
-      if (L.pode && L.tipo === 'metalica') {
-        c.fillStyle = 'rgba(74,120,190,0.18)'; retanguloArredondado(c, x, y - 52, 250, 104, 52); c.fill();
-        for (let i = 0; i < 9; i++) { c.beginPath(); c.arc(x + 100 + (i % 3) * 25, y - 24 + Math.floor(i / 3) * 24, 5, 0, Math.PI * 2); c.fillStyle = '#3b6fb5'; c.fill(); }
-      } else if (L.pode && L.tipo === 'covalente') {
-        c.strokeStyle = CL.texto; c.lineWidth = 7;
-        const n = L.ordem || 1;
-        for (let i = 0; i < n; i++) { const dy = (i - (n - 1) / 2) * 18; c.beginPath(); c.moveTo(a + 36, y + dy); c.lineTo(bx - 36, y + dy); c.stroke(); }
-      } else {
-        c.setLineDash([8, 10]); c.strokeStyle = L.pode ? CL.texto : CL.suave; c.lineWidth = 5; c.beginPath(); c.moveTo(a + 36, y); c.lineTo(bx - 36, y); c.stroke(); c.setLineDash([]);
-      }
-      bola(a, y, L.za); bola(bx, y, L.zb);
-      c.font = `800 40px ${FONTE}`; c.textAlign = 'center'; c.textBaseline = 'middle';
-      if (L.pode && L.tipo === 'ionica') { c.fillStyle = CL.texto; c.fillText('e⁻ →', x + 125, y - 30); }
-      if (!L.pode) { c.fillStyle = '#c0392b'; c.fillText('✕', x + 125, y - 2); }
+    const desenho = (L, x, y) => { // traços (covalente), elétron que passa (iônica), nuvem (metálica)
+      const a = x + 70, b = x + 370;
+      if (L.tipo === 'metalica') {
+        c.fillStyle = 'rgba(74,120,190,0.2)'; retanguloArredondado(c, x, y - 90, 440, 180, 90); c.fill();
+        for (let i = 0; i < 9; i++) { c.beginPath(); c.arc(x + 180 + (i % 3) * 40, y - 40 + Math.floor(i / 3) * 40, 10, 0, Math.PI * 2); c.fillStyle = '#3b6fb5'; c.fill(); }
+      } else if (L.tipo === 'covalente') {
+        c.strokeStyle = CL.texto; c.lineWidth = 14; const n = L.ordem || 1;
+        for (let i = 0; i < n; i++) { const dy = (i - (n - 1) / 2) * 34; c.beginPath(); c.moveTo(a + 60, y + dy); c.lineTo(b - 60, y + dy); c.stroke(); }
+      } else { c.fillStyle = CL.texto; c.font = `800 76px ${FONTE}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('e⁻ →', x + 220, y); }
+      bola(a, y, L.za, 70); bola(b, y, L.zb, 70);
     };
 
-    c.textAlign = 'left'; c.textBaseline = 'alphabetic';
-    c.fillStyle = CL.latao; c.font = `700 46px Fraunces, Georgia, serif`; c.fillText('Ligações Químicas', 48, 76);
-    c.fillStyle = CL.suave; c.font = `600 28px ${FONTE}`; c.fillText('Selecionados:', 48, 138);
-    let x = 250;
-    for (const s of D.selecionados) { bola(x, 128, s.z, 28); x += 66; }
-    c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.fillStyle = CL.texto; c.font = `600 30px ${FONTE}`;
-    c.fillText(D.selecionados.length ? D.selecionados.map((s) => s.nome).join(' + ') : 'nada', x, 138, W - x - 48);
-    c.fillStyle = CL.suave; c.font = `500 27px ${FONTE}`; texto(D.explicacao, 48, 192, W - 96, 3, 36);
-    c.strokeStyle = CL.borda; c.lineWidth = 2; c.beginPath(); c.moveTo(48, 290); c.lineTo(W - 48, 290); c.stroke();
+    c.textAlign = 'left'; c.textBaseline = 'middle';
+    c.fillStyle = CL.latao; c.font = `800 92px ${FONTE}`; c.fillText('LIGAÇÕES', 48, 90);
+    c.fillStyle = CL.texto; c.font = `800 72px ${FONTE}`; c.textAlign = 'right';
+    c.fillText(D.selecionados.map((s) => s.simbolo).join(' + '), W - 48, 90, W - 640);
+    c.fillStyle = CL.suave; c.font = `800 48px ${FONTE}`; c.textAlign = 'center';
+    const nomes = D.selecionados.length === 1 ? maiusculas(D.selecionados[0].nome) : D.selecionados.map((s) => maiusculas(s.nome)).join(' + ');
+    c.fillText(nomes, W / 2, 196, W - 96);
 
-    D.linhas.slice(this.pagina * POR_PAGINA, (this.pagina + 1) * POR_PAGINA).forEach((L, i) => {
-      const y = 306 + i * 190;
-      retanguloArredondado(c, 40, y, W - 80, 178, 26); c.fillStyle = L.pode ? (L.atual ? '#f6ecd6' : CL.chip) : 'rgba(0,0,0,0.04)'; c.fill(); c.lineWidth = 3; c.strokeStyle = L.atual ? CL.latao : CL.chipBorda; c.stroke();
-      desenho(L, 68, y + 89);
-      c.textAlign = 'left'; c.textBaseline = 'alphabetic';
-      c.fillStyle = L.pode ? CL.texto : CL.suave; c.font = `700 30px ${FONTE}`; c.fillText(L.titulo, 350, y + 46, W - 400);
-      c.fillStyle = CL.suave; c.font = `500 24px ${FONTE}`; texto(L.texto, 350, y + 84, W - 410, 3, 31);
+    const linhas = this.visiveis;
+    if (!linhas.length) {
+      c.fillStyle = CL.texto; c.font = `800 100px ${FONTE}`; c.textAlign = 'center';
+      c.fillText(D.selecionados.length ? '✕ SEM LIGAÇÃO' : 'SELECIONE', W / 2, H / 2, W - 96);
+    }
+    linhas.slice(this.pagina * POR_PAGINA, (this.pagina + 1) * POR_PAGINA).forEach((L, i) => {
+      const y = 260 + i * 260;
+      retanguloArredondado(c, 40, y, W - 80, 240, 32); c.fillStyle = L.atual ? '#f6ecd6' : CL.chip; c.fill();
+      c.lineWidth = L.atual || L.recomendada ? 8 : 4; c.strokeStyle = L.atual || L.recomendada ? CL.latao : CL.chipBorda; c.stroke();
+      desenho(L, 80, y + 120);
+      const tipo = L.tipo === 'covalente' ? ['', 'SIMPLES', 'DUPLA', 'TRIPLA'][L.ordem || 1] : L.tipo === 'ionica' ? 'IÔNICA' : 'METÁLICA';
+      c.textAlign = 'left'; c.textBaseline = 'middle';
+      c.fillStyle = CL.texto; c.font = `800 92px ${FONTE}`; c.fillText(tipo, 570, y + (L.atual || L.recomendada ? 92 : 122), W - 640);
+      if (L.atual || L.recomendada) { c.fillStyle = CL.latao; c.font = `800 52px ${FONTE}`; c.fillText(L.atual ? 'ATUAL' : '★ MELHOR', 570, y + 184); }
     });
 
-    const yb = H - 108;
+    const yb = H - 150;
     if (this.paginas > 1) {
-      botao(48, yb, 190, 76, '← Anterior', 'lig:ant', this.pagina === 0);
-      c.fillStyle = CL.suave; c.font = `600 28px ${FONTE}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(`${this.pagina + 1} / ${this.paginas}`, 315, yb + 38);
-      botao(392, yb, 190, 76, 'Próxima →', 'lig:prox', this.pagina === this.paginas - 1);
+      botao(40, yb, 180, 124, '◀', 'lig:ant', this.pagina === 0);
+      c.fillStyle = CL.texto; c.font = `800 56px ${FONTE}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(`${this.pagina + 1}/${this.paginas}`, 305, yb + 62);
+      botao(390, yb, 180, 124, '▶', 'lig:prox', this.pagina === this.paginas - 1);
     }
-    botao(W - 528, yb, 480, 76, 'Voltar à construção', 'lig:fechar');
+    botao(W - 640, yb, 600, 124, 'VOLTAR', 'lig:fechar');
     return regs;
   }
 }

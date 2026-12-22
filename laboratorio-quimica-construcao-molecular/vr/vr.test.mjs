@@ -477,7 +477,9 @@ test('Pegar com o A: padrão "apertar e apertar de novo"; Configurações troca 
 
 /* ---------- esquema de dois botões (A = menus, Pular = clique) ---------- */
 import { DoisBotoes, idsDosBotoes, alternarMenuA, estParaInteracao, PASSOS_DOIS, INTERVALO_CLIQUE, CliqueDuplo } from './dois-botoes.js';
-import { layout, GRUPOS } from './comandos.js';
+import { layout, GRUPOS, FIXOS } from './comandos.js';
+import { PASSOS_CURTOS, curtoAviso, eCurto } from './simples.js';
+import { EXPERIMENTOS } from '../ui/experimentos.js';
 import { lerAjustes } from './vr.js';
 import { analisarSelecao } from './ligacoes.js';
 import { Bancada } from '../quimica/bancada.js';
@@ -527,17 +529,34 @@ test('dois botões: o Pular vira o "A" da interação de átomos; o cancelamento
   assert.deepEqual(estParaInteracao({ clique: false, segurando: false }).mover, [0, 0]);
 });
 
-test('barra de comandos: todos os botões cabem, sem sobreposição, com tamanho para mirar', () => {
-  const L = layout(), todos = L.grupos.flatMap((g) => g.itens);
-  assert.equal(todos.length, GRUPOS.flatMap((g) => g.itens).length);
-  assert.ok(L.altura < 1600, `altura ${L.altura}`);
-  for (const a of todos) {
-    assert.ok(a.w >= 200 && a.h >= 100, `${a.id} pequeno`);
-    for (const b of todos) if (a !== b) assert.ok(a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y, `${a.id} sobrepõe ${b.id}`);
+test('barra de comandos: três abas, poucos botões por vez, sem sobreposição e com todos os comandos', () => {
+  const todos = [];
+  for (const g of GRUPOS) {
+    const L = layout(g.id), vis = [...L.abas, ...L.itens, ...L.fixos];
+    assert.ok(L.itens.length <= 8, `${g.id}: botões demais`);
+    assert.ok(L.altura <= 1120, `altura ${L.altura}`);
+    for (const a of vis) {
+      assert.ok(a.w >= 160 && a.h >= 100, `${a.id} pequeno`);
+      assert.ok(a.texto.split(' ').length <= 2 && a.texto.length <= 9, `${a.id}: nome longo`);
+      for (const b of vis) if (a !== b) assert.ok(a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y, `${a.id} sobrepõe ${b.id}`);
+    }
+    todos.push(...L.itens.map((x) => x.id));
   }
-  const ids = todos.map((x) => x.id);
-  for (const id of ['aproximar', 'afastar', 'girar-e', 'girar-d', 'centralizar', 'reiniciar', 'adicionar', 'remover', 'criar-lig', 'remover-lig', 'tipo-lig', 'desfazer', 'cancelar', 'tabela', 'ferramentas', 'informacoes', 'menu', 'esconder']) assert.ok(ids.includes(id), id);
+  const ids = [...todos, ...FIXOS.map((x) => x.id)];
+  for (const id of ['aproximar', 'afastar', 'girar-e', 'girar-d', 'centralizar', 'reiniciar', 'adicionar', 'remover', 'criar-lig', 'remover-lig', 'tipo-lig', 'desfazer', 'refazer', 'cancelar', 'tabela', 'ferramentas', 'informacoes', 'geometria', 'polaridade', 'menu', 'esconder']) assert.ok(ids.includes(id), id);
   assert.equal(new Set(ids).size, ids.length, 'ids únicos');
+});
+
+test('no óculos só entram palavras curtas; os experimentos mantêm os mesmos passos', () => {
+  for (const e of EXPERIMENTOS) {
+    assert.equal(PASSOS_CURTOS[e.id]?.length, e.passos.length, e.id);
+    for (const p of PASSOS_CURTOS[e.id]) assert.ok(eCurto(p), p);
+  }
+  assert.equal(curtoAviso('Visão recentrada', 'Para onde você olha agora é a frente.'), 'CENTRADO');
+  assert.equal(curtoAviso('Passo concluído (2 de 4).'), 'PASSO 2/4 ✓');
+  assert.equal(curtoAviso('Oxigênio (O) na bancada.', 'Clique nele.'), 'O OXIGÊNIO ✓');
+  for (const t of ['Átomo selecionado. Clique em outro átomo para ver as ligações possíveis entre eles.', 'Uma mensagem nova qualquer que ainda não tem regra própria no óculos.'])
+    assert.ok(curtoAviso(t).length <= 24, curtoAviso(t));
 });
 
 test('dois botões: é o único esquema oferecido (um "completo" salvo antes é ignorado)', () => {

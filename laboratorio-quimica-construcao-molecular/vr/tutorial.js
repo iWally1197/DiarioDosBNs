@@ -2,8 +2,8 @@
    Segue a ordem do tutorial do laboratório (tutoriais/labs/construcao-molecular.js) — escolher um elemento,
    colocar na bancada, ligar, girar, exemplos, painel da molécula — com os gestos do óculos. Cada passo avança
    sozinho quando o aluno faz o que ele pede; "Pular" e "Sair" ficam no cartão (mirar + A). */
-import { PainelProprio, retanguloArredondado, quebrar, FONTE } from './painel.js?v=construcao-20261221-2';
-import { TEMAS } from './espelho.js?v=construcao-20261221-2';
+import { PainelProprio, retanguloArredondado, FONTE } from './painel.js?v=construcao-20261221-3';
+import { TEMAS } from './espelho.js?v=construcao-20261221-3';
 
 const CL = TEMAS.claro;
 const dist2 = (a, b) => Math.hypot(a[0] - b[0], a[2] - b[2]);
@@ -23,15 +23,15 @@ export const PASSOS_TUTORIAL = [
 
 /* esquema de dois botões: A abre e fecha menus; Pular é o clique na mira; o resto está na barra de comandos */
 export const PASSOS_TUTORIAL_DOIS = [
-  { titulo: 'A mira', texto: 'O ponto branco no centro da visão é a mira. Olhe para um painel, um átomo ou a grade no chão.', feito: 'Tudo o que fica sob o ponto branco pode ser acionado com Pular.', cond: (c) => !!c.alvo() },
-  { titulo: 'Botão A: menus', texto: 'Aperte A para abrir o menu do laboratório.', feito: 'A abre e fecha os menus. Aperte A de novo para fechar.', cond: (c) => c.menuD() },
-  { titulo: 'Escolha um elemento', texto: 'Mire o O na tabela, use Pular, leve até a grade e use Pular de novo para colocar.', feito: 'O átomo entrou na bancada, o mesmo do laboratório do computador.', cond: (c, i) => c.atomos() > i.atomos },
-  { titulo: 'Faça uma ligação', texto: 'Leve um H e solte sobre o átomo da bancada. Na janela de ligação, mire a opção e use Pular.', feito: 'Ligação feita. O painel Molécula mostra o nome e a geometria.', cond: (c, i) => c.ligacoes() > i.ligacoes },
-  { titulo: 'Mova um átomo', texto: 'Use Pular num átomo, vire a cabeça e use Pular de novo. O botão Cancelar da barra de comandos desfaz o movimento.', feito: 'Os ângulos seguem a repulsão dos pares de elétrons.', cond: (c) => c.arrastou() },
-  { titulo: 'Barra de comandos', texto: 'À sua direita: mire Aproximar ou Girar e use Pular. Ela traz Desfazer e Cancelar. Dois cliques rápidos no Pular abrem as Ligações Químicas.', feito: 'Todos os comandos que não cabem nos dois botões estão ali.', cond: (c) => c.acao('A') && c.alvo()?.tipo === 'painel' },
-  { titulo: 'Exemplos prontos', texto: 'Na barra de cima, mire Exemplos e use Pular: água, metano, gás carbônico e outros.', feito: 'Escolher um exemplo coloca a molécula pronta na bancada.', cond: (c) => c.menuEx() },
-  { titulo: 'Painel Molécula', texto: 'Na doca à esquerda, mire Molécula e use Pular: fórmula, nome, massa, geometria e polaridade.', feito: 'É o mesmo painel do computador.', cond: (c) => c.categoria() === 'molecula' },
-  { titulo: 'Andar', texto: 'Olhe para a grade no chão e use Pular: você se teletransporta até lá.', feito: 'Tutorial concluído. Bom trabalho!', cond: (c, i) => dist2(c.pos(), i.pos) > 0.6 }
+  { titulo: 'MIRE', texto: '◎ PONTO', feito: '✓ FEITO', cond: (c) => !!c.alvo() },
+  { titulo: 'MENU', texto: 'APERTE  A', feito: '✓ FEITO', cond: (c) => c.menuD() },
+  { titulo: 'ÁTOMO', texto: 'O → PULAR → GRADE', feito: '✓ FEITO', cond: (c, i) => c.atomos() > i.atomos },
+  { titulo: 'LIGAÇÃO', texto: 'H SOBRE O', feito: '✓ FEITO', cond: (c, i) => c.ligacoes() > i.ligacoes },
+  { titulo: 'MOVER', texto: 'PULAR → PULAR', feito: '✓ FEITO', cond: (c) => c.arrastou() },
+  { titulo: 'BOTÕES', texto: 'À DIREITA →', feito: '✓ FEITO', cond: (c) => c.acao('A') && c.alvo()?.tipo === 'painel' },
+  { titulo: 'EXEMPLOS', texto: 'BARRA DE CIMA', feito: '✓ FEITO', cond: (c) => c.menuEx() },
+  { titulo: 'MOLÉCULA', texto: '← ESQUERDA', feito: '✓ FEITO', cond: (c) => c.categoria() === 'molecula' },
+  { titulo: 'ANDAR', texto: 'CHÃO + PULAR', feito: '✓ FEITO', cond: (c, i) => dist2(c.pos(), i.pos) > 0.6 }
 ];
 
 export class TutorialVR {
@@ -41,7 +41,7 @@ export class TutorialVR {
     if (E) this.criar(E);
   }
   criar(E) {
-    this.painel = new PainelProprio(E, { px: [1216, 512], metros: [0.95, 0.4], desenhar: (c, W, H, m) => this.desenhar(c, W, H, m) });
+    this.painel = new PainelProprio(E, { px: [1216, 512], metros: [1.38, 0.581], desenhar: (c, W, H, m) => this.desenhar(c, W, H, m) });
     this.painel.visivel = false;
   }
   iniciar(c) { this.ativo = true; this.concluido = false; this.i = 0; this.comecarPasso(c); }
@@ -71,18 +71,18 @@ export class TutorialVR {
     if (!p) return regs;
     retanguloArredondado(c, 3, 3, W - 6, H - 6, 36); c.fillStyle = CL.fundo; c.fill(); c.lineWidth = 4; c.strokeStyle = CL.latao; c.stroke();
     c.textAlign = 'left'; c.textBaseline = 'alphabetic';
-    c.fillStyle = CL.latao; c.font = `700 28px ${FONTE}`; c.fillText(`TUTORIAL · PASSO ${this.i + 1} DE ${this.passos.length}`, 44, 62);
-    c.fillStyle = CL.texto; c.font = `700 50px Fraunces, Georgia, serif`; c.fillText(this.emFeito ? `✓ ${p.titulo}` : p.titulo, 44, 130, W - 88);
-    c.fillStyle = this.emFeito ? CL.ok : CL.texto; c.font = `500 34px ${FONTE}`;
-    quebrar(c, this.emFeito ? p.feito : p.texto, W - 88).slice(0, 3).forEach((l, k) => c.fillText(l, 44, 194 + k * 44));
+    c.fillStyle = CL.latao; c.font = `800 80px ${FONTE}`; c.fillText(p.titulo, 44, 108, W - 280);
+    c.textAlign = 'right'; c.fillStyle = CL.suave; c.font = `800 56px ${FONTE}`; c.fillText(`${this.i + 1}/${this.passos.length}`, W - 44, 104);
+    c.textAlign = 'center'; c.fillStyle = this.emFeito ? CL.ok : CL.texto; c.font = `800 92px ${FONTE}`;
+    c.fillText(this.emFeito ? p.feito : p.texto, W / 2, 272, W - 88);
     const chip = (x, w, texto, id) => {
-      const naMira = mira === id, y = H - 112, h = 76;
-      retanguloArredondado(c, x, y, w, h, 38); c.fillStyle = naMira ? CL.mira : CL.chip; c.fill(); c.lineWidth = 3; c.strokeStyle = naMira ? CL.texto : CL.chipBorda; c.stroke();
-      c.fillStyle = CL.texto; c.font = `600 30px ${FONTE}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(texto, x + w / 2, y + h / 2 + 2);
+      const naMira = mira === id, y = H - 144, h = 112;
+      retanguloArredondado(c, x, y, w, h, 40); c.fillStyle = naMira ? CL.mira : CL.chip; c.fill(); c.lineWidth = 4; c.strokeStyle = naMira ? CL.texto : CL.chipBorda; c.stroke();
+      c.fillStyle = CL.texto; c.font = `800 56px ${FONTE}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(texto, x + w / 2, y + h / 2 + 3);
       regs.push({ x, y, w, h, id });
     };
-    chip(44, 260, 'Pular passo', 'tut:pular');
-    chip(324, 260, 'Sair do tutorial', 'tut:sair');
+    chip(44, 520, 'PRÓXIMO', 'tut:pular');
+    chip(652, 520, 'SAIR', 'tut:sair');
     return regs;
   }
 }

@@ -40,7 +40,8 @@ const page = await ctx.newPage(); ouvir(page);
 const espera = (ms) => page.waitForTimeout(ms);
 const ev = (f, a) => page.evaluate(f, a);
 const mirar = async (expr, ms = 450) => { await page.evaluate(`__mirar(${expr})`); await espera(ms); };
-const mirarBotao = async (id, ms = 450) => { await mirar(`__regiao(__cmvr.plat.comandos.barra, ${JSON.stringify(id)})`, ms); };
+/* a barra tem três abas: abre a do comando antes de mirar */
+const mirarBotao = async (id, ms = 450) => { await ev((i) => { const b = __cmvr.plat.comandos, g = { ver: ['aproximar', 'afastar', 'girar-e', 'girar-d', 'centralizar', 'reiniciar'], editar: ['adicionar', 'remover', 'criar-lig', 'remover-lig', 'tipo-lig', 'refazer'], tela: ['tabela', 'informacoes', 'geometria', 'polaridade', 'ferramentas', 'menu', 'esconder'] }; const aba = Object.keys(g).find((k) => g[k].includes(i)); if (aba && b.aba !== aba) { b.aba = aba; b.barra.sujo = true; } }, id); await espera(200); await mirar(`__regiao(__cmvr.plat.comandos.barra, ${JSON.stringify(id)})`, ms); };
 const segurar = (b) => ev((b) => window.__pad.b.add(b), b);
 const soltar = (b) => ev((b) => window.__pad.b.delete(b), b);
 const apertar = async (b) => { await segurar(b); await espera(130); await soltar(b); await espera(260); };

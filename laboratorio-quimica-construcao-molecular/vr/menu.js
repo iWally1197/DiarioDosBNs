@@ -5,21 +5,18 @@
    Nada aqui refaz o laboratório: a tabela e as moléculas são os painéis do próprio laboratório; as ferramentas
    são os botões originais (A clica neles); as propriedades vêm dos mesmos dados da tabela lateral. O que é só do
    VR (configurações, calibração, tutorial) fica aqui. Mirar + A escolhe; B volta; D fecha. */
-import { ELEMENTS, byZ, categoryOf, CATEGORIES, eletronsValencia } from '../quimica/dados.js?v=construcao-20261221-2';
-import { comportamento, massaTexto, MAIS_USADOS } from '../ui/tabela.js?v=construcao-20261221-2';
-import { groundConfig, formatConfig } from '../../laboratorio-quimica-tabela-periodica/eletrosfera.js?v=tabela-20261211-1';
-import { PainelProprio, retanguloArredondado, quebrar, FONTE } from './painel.js?v=construcao-20261221-2';
-import { TEMAS, imagemSvg } from './espelho.js?v=construcao-20261221-2';
-import { linhasConfig, passoAjuste, trocarAjuste } from './conforto.js?v=construcao-20261221-2';
-import { CalibracaoVR } from './calibracao.js?v=construcao-20261221-2';
-import { descrever as descreverId } from './entrada.js?v=construcao-20261221-2';
+import { curto, maiusculas } from './simples.js?v=construcao-20261221-3';
+import { ELEMENTS, byZ, CATEGORIES, eletronsValencia } from '../quimica/dados.js?v=construcao-20261221-3';
+import { massaTexto, MAIS_USADOS } from '../ui/tabela.js?v=construcao-20261221-3';
+import { PainelProprio, retanguloArredondado, FONTE } from './painel.js?v=construcao-20261221-3';
+import { TEMAS, imagemSvg } from './espelho.js?v=construcao-20261221-3';
+import { linhasConfig, passoAjuste, trocarAjuste } from './conforto.js?v=construcao-20261221-3';
+import { CalibracaoVR } from './calibracao.js?v=construcao-20261221-3';
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
 const txt = (el) => (el?.textContent || '').replace(/\s+/g, ' ').trim();
 const CL = TEMAS.claro;
-const SERIF = 'Fraunces, Georgia, serif';
-const num = (v, d = 2) => Number(v).toFixed(d).replace('.', ',');
 
 /* ícones próprios do menu (constantes deste arquivo); os demais vêm dos botões do laboratório */
 const SVG = {
@@ -38,34 +35,19 @@ function svgDe(chave) {
 const svgCategoria = (id) => $(`.pnl-trilho .pnl-categoria[data-categoria="${id}"] svg`);
 
 export const OPCOES = [
-  { id: 'tabela', titulo: 'Tabela periódica', texto: 'Os 118 elementos no painel Elementos.', icone: () => svgCategoria('elementos') },
-  { id: 'disponiveis', titulo: 'Elementos disponíveis', texto: 'Os mais usados, em casas grandes para mirar.', icone: () => svgDe('disponiveis') },
-  { id: 'moleculas', titulo: 'Moléculas construídas', texto: 'Fórmula, nome, geometria e polaridade.', icone: () => svgCategoria('molecula') },
-  { id: 'ferramentas', titulo: 'Ferramentas químicas', texto: 'Mover, desfazer, duplicar, separar, limpar, modos.', icone: () => svgDe('ferramentas') },
-  { id: 'propriedades', titulo: 'Propriedades dos elementos', texto: 'A ficha do átomo ou elemento na mira.', icone: () => svgDe('propriedades') },
-  { id: 'config', titulo: 'Configurações', texto: 'Tamanho, andar, conforto, lentes, qualidade.', icone: () => svgDe('config') },
-  { id: 'calib', titulo: 'Calibração do controle', texto: 'Escolha o botão de cada ação, sem tirar o óculos.', icone: () => svgDe('calib') },
-  { id: 'tutorial', titulo: 'Tutorial', texto: 'Passo a passo: mirar, pegar, ligar, andar.', icone: () => svgCategoria('aprender') },
-  { id: 'sair', titulo: 'Sair do VR', texto: 'Volta ao laboratório do computador.', icone: () => svgDe('sair') }
+  { id: 'tabela', titulo: 'TABELA', icone: () => svgCategoria('elementos') },
+  { id: 'disponiveis', titulo: 'ÁTOMOS', icone: () => svgDe('disponiveis') },
+  { id: 'moleculas', titulo: 'MOLÉCULAS', icone: () => svgCategoria('molecula') },
+  { id: 'ferramentas', titulo: 'FERRAMENTAS', icone: () => svgDe('ferramentas') },
+  { id: 'propriedades', titulo: 'DADOS', icone: () => svgDe('propriedades') },
+  { id: 'config', titulo: 'AJUSTES', icone: () => svgDe('config') },
+  { id: 'calib', titulo: 'CONTROLE', icone: () => svgDe('calib') },
+  { id: 'tutorial', titulo: 'TUTORIAL', icone: () => svgCategoria('aprender') },
+  { id: 'sair', titulo: 'SAIR', icone: () => svgDe('sair') }
 ];
-const TITULOS = { disponiveis: 'Elementos disponíveis', ferramentas: 'Ferramentas químicas', propriedades: 'Propriedades dos elementos', config: 'Configurações', calib: 'Calibração do controle' };
-const DESCRICOES = {
-  menu: 'Mire uma opção e aperte A. B volta · D fecha.',
-  disponiveis: 'Aperte A numa casa, leve o átomo até a bancada e aperte A de novo.',
-  ferramentas: 'Os mesmos botões do laboratório. A aciona.',
-  propriedades: 'Mire um átomo da bancada ou um elemento da tabela.',
-  config: 'Ficam guardadas neste aparelho.',
-  calib: 'Cada passo avança sozinho; sem pressionar nada, a ação fica como está.'
-};
-
-const DESCRICOES_DOIS = {
-  menu: 'Mire uma opção e use Pular. A volta e fecha o menu.',
-  disponiveis: 'Use Pular numa casa, aperte A para ver a bancada, leve o átomo e use Pular de novo.',
-  ferramentas: 'Os mesmos botões do laboratório. Pular aciona.',
-  propriedades: DESCRICOES.propriedades,
-  config: DESCRICOES.config,
-  calib: 'Aperte A, depois Pular, quando a tela pedir. Sem apertar nada, o passo avança.'
-};
+const TITULOS = { disponiveis: 'ÁTOMOS', ferramentas: 'FERRAMENTAS', propriedades: 'DADOS', config: 'AJUSTES', calib: 'CONTROLE' };
+/* rótulos das configurações (conforto.js) em uma ou duas palavras */
+const AJUSTES = { tamanho: 'TAMANHO', andar: 'ANDAR', pegarA: 'PEGAR', distSegurar: 'DISTÂNCIA', dicas: 'DICAS', velocidade: 'VELOCIDADE', vinheta: 'BORDAS', reduzir: 'CALMO', sentado: 'POSIÇÃO', luz: 'BRILHO', qualidade: 'QUALIDADE', lente: 'LENTE', k1: 'CURVATURA', ipd: 'OLHOS' };
 
 /* cor clara da família (a mesma mistura do painel Elementos) */
 function clara(hex, f = 0.24) {
@@ -82,7 +64,7 @@ export class MenuVR {
     this.criar(E);
   }
   criar(E) {
-    this.painel = new PainelProprio(E, { px: [1300, 1100], metros: [1.3, 1.1], desenhar: (c, W, H, m) => this.desenhar(c, W, H, m) });
+    this.painel = new PainelProprio(E, { px: [1300, 1100], metros: [1.8, 1.523], desenhar: (c, W, H, m) => this.desenhar(c, W, H, m) });
     this.painel.visivel = false;
   }
   get visivel() { return !!this.aberto; }
@@ -141,9 +123,6 @@ export class MenuVR {
   }
   pintar(olho) { this.painel.pintar(olho); }
 
-  /** o texto de ajuda de cada tela do menu (muda com o esquema de botões) */
-  descricao(v) { return (this.ctx.ajustes.doisBotoes ? DESCRICOES_DOIS[v] : DESCRICOES[v]) || ''; }
-
   /* ---------- A num botão ---------- */
   clicar(mira) {
     const r = mira.regiao, { ctx } = this, plat = ctx.plat();
@@ -181,7 +160,7 @@ export class MenuVR {
     const regs = [];
     retanguloArredondado(c, 3, 3, W - 6, H - 6, 40); c.fillStyle = CL.fundo; c.fill(); c.lineWidth = 3; c.strokeStyle = CL.borda; c.stroke();
     const v = this.aberto;
-    const topo = this.cabecalho(c, W, regs, mira, v === 'menu' ? 'Menu do laboratório' : TITULOS[v], this.descricao(v), v !== 'menu');
+    const topo = this.cabecalho(c, W, regs, mira, v === 'menu' ? 'MENU' : TITULOS[v], v !== 'menu');
     const corpo = { menu: this.desenharMenu, disponiveis: this.desenharDisponiveis, ferramentas: this.desenharFerramentas, propriedades: this.desenharPropriedades, config: this.desenharConfig, calib: this.desenharCalib }[v];
     corpo?.call(this, c, W, H, topo, regs, mira);
     return regs;
@@ -195,41 +174,34 @@ export class MenuVR {
     const cor = naMira ? '#15192a' : ativo || principal ? CL.ativoTexto : CL.texto;
     let tx = x + 26;
     if (icone) { const im = imagemSvg(icone, cor, () => { this.painel.sujo = true; }); if (im.pronta) c.drawImage(im, tx, y + h / 2 - 22, 44, 44); tx += 58; }
-    c.fillStyle = cor; c.font = `600 ${tam}px ${FONTE}`; c.textBaseline = 'middle'; c.textAlign = icone ? 'left' : 'center';
+    c.fillStyle = cor; c.font = `800 ${tam}px ${FONTE}`; c.textBaseline = 'middle'; c.textAlign = icone ? 'left' : 'center';
     c.fillText(texto, icone ? tx : x + w / 2, y + h / 2 + 2, w - (icone ? tx - x + 20 : 40));
     c.globalAlpha = 1;
     regs.push({ x, y, w, h, el, id, desligado });
   }
-  cabecalho(c, W, regs, mira, titulo, descricao, voltar) {
+  cabecalho(c, W, regs, mira, titulo, voltar) {
     let x = 56;
-    if (voltar) { this.chip(c, regs, mira, { x: 48, y: 40, w: 170, h: 72, texto: '← Menu', id: 'menu', tam: 30 }); x = 246; }
-    c.textAlign = 'left'; c.textBaseline = 'alphabetic';
-    c.fillStyle = CL.latao; c.font = `700 30px ${FONTE}`; c.fillText(titulo.toUpperCase(), x, 70, W - x - 160);
-    c.fillStyle = CL.suave; c.font = `500 26px ${FONTE}`; c.fillText(descricao, x, 110, W - x - 160);
-    this.chip(c, regs, mira, { x: W - 120, y: 40, w: 72, h: 72, texto: '×', id: 'fechar', tam: 44 });
-    c.strokeStyle = CL.borda; c.lineWidth = 2; c.beginPath(); c.moveTo(48, 144); c.lineTo(W - 48, 144); c.stroke();
-    return 170;
+    if (voltar) { this.chip(c, regs, mira, { x: 40, y: 30, w: 270, h: 112, texto: '◀ MENU', id: 'menu', tam: 48 }); x = 350; }
+    c.textAlign = 'left'; c.textBaseline = 'middle';
+    c.fillStyle = CL.latao; c.font = `800 80px ${FONTE}`; c.fillText(titulo, x, 90, W - x - 180);
+    this.chip(c, regs, mira, { x: W - 152, y: 30, w: 112, h: 112, texto: '×', id: 'fechar', tam: 80 });
+    c.strokeStyle = CL.borda; c.lineWidth = 2; c.beginPath(); c.moveTo(48, 158); c.lineTo(W - 48, 158); c.stroke();
+    return 180;
   }
   desenharMenu(c, W, H, y0, regs, mira) {
-    const gap = 22, cw = (W - 96 - 2 * gap) / 3, ch = 268;
+    const gap = 24, cw = (W - 80 - 2 * gap) / 3, ch = (H - y0 - 30 - 2 * gap) / 3;
     OPCOES.forEach((o, i) => {
-      const x = 48 + (i % 3) * (cw + gap), y = y0 + Math.floor(i / 3) * (ch + gap);
+      const x = 40 + (i % 3) * (cw + gap), y = y0 + Math.floor(i / 3) * (ch + gap);
       const naMira = mira === o.id;
-      retanguloArredondado(c, x, y, cw, ch, 26);
-      c.fillStyle = naMira ? CL.mira : o.id === 'sair' ? '#f3ede2' : CL.chip; c.fill();
-      c.lineWidth = naMira ? 5 : 3; c.strokeStyle = naMira ? CL.texto : CL.chipBorda; c.stroke();
+      retanguloArredondado(c, x, y, cw, ch, 30);
+      c.fillStyle = naMira ? CL.mira : CL.chip; c.fill();
+      c.lineWidth = naMira ? 8 : 4; c.strokeStyle = naMira ? CL.texto : CL.chipBorda; c.stroke();
       const ic = o.icone();
-      if (ic) { const im = imagemSvg(ic, naMira ? '#15192a' : CL.latao, () => { this.painel.sujo = true; }); if (im.pronta) c.drawImage(im, x + 30, y + 28, 68, 68); }
-      c.textAlign = 'left'; c.textBaseline = 'alphabetic';
-      c.fillStyle = CL.texto; c.font = `700 36px ${FONTE}`;
-      quebrar(c, o.titulo, cw - 56).slice(0, 2).forEach((l, k) => c.fillText(l, x + 30, y + 140 + k * 40, cw - 50));
-      const tl = quebrar(c, o.titulo, cw - 56).length > 1 ? 40 : 0;
-      c.fillStyle = naMira ? '#3a2c08' : CL.suave; c.font = `500 25px ${FONTE}`;
-      quebrar(c, o.texto, cw - 56).slice(0, tl ? 1 : 2).forEach((l, k) => c.fillText(l, x + 30, y + 186 + tl + k * 32, cw - 50));
+      if (ic) { const im = imagemSvg(ic, naMira ? '#15192a' : CL.latao, () => { this.painel.sujo = true; }); if (im.pronta) c.drawImage(im, x + cw / 2 - 66, y + 30, 132, 132); }
+      c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = CL.texto; c.font = `800 56px ${FONTE}`;
+      c.fillText(o.titulo, x + cw / 2, y + ch - 56, cw - 28);
       regs.push({ x, y, w: cw, h: ch, id: o.id });
     });
-    c.fillStyle = CL.suave; c.font = `500 26px ${FONTE}`; c.textAlign = 'center';
-    c.fillText(this.ctx.ajustes.doisBotoes ? 'Pular escolhe · A abre e fecha o menu' : 'A escolhe · B volta · D abre e fecha o menu', W / 2, H - 34);
   }
   desenharDisponiveis(c, W, H, y0, regs, mira) {
     const cols = 6, gap = 18, s = (W - 96 - (cols - 1) * gap) / cols, pego = this.ctx.pego?.();
@@ -240,121 +212,86 @@ export class MenuVR {
       c.fillStyle = naMira ? CL.mira : clara(COR_CAT[e.category] || '#999999'); c.fill();
       c.lineWidth = naMira ? 6 : 3; c.strokeStyle = naMira ? CL.texto : 'rgba(21,25,42,0.22)'; c.stroke();
       c.globalAlpha = pego === z ? 0.35 : 1;
-      c.fillStyle = CL.suave; c.font = `600 24px ${FONTE}`; c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.fillText(String(z), x + 16, y + 34);
-      c.fillStyle = CL.texto; c.font = `700 76px ${FONTE}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(e.symbol, x + s / 2, y + s / 2 + 4);
-      c.font = `500 23px ${FONTE}`; c.fillText(e.name, x + s / 2, y + s - 24, s - 16);
+            c.fillStyle = CL.texto; c.font = `800 92px ${FONTE}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(e.symbol, x + s / 2, y + s * 0.4);
+      c.font = `800 30px ${FONTE}`; c.fillText(maiusculas(e.name), x + s / 2, y + s * 0.8, s - 10);
       c.globalAlpha = 1;
       regs.push({ x, y, w: s, h: s, id: `z:${z}`, z });
     });
     const yb = y0 + Math.ceil(this.rapidos.length / cols) * (s + gap) + 6;
-    this.chip(c, regs, mira, { x: 48, y: yb, w: 520, h: 80, texto: 'Tabela periódica completa', id: 'tabela', icone: svgCategoria('elementos') });
+    this.chip(c, regs, mira, { x: 48, y: yb, w: 520, h: 100, texto: 'TABELA', id: 'tabela', icone: svgCategoria('elementos'), tam: 52 });
   }
   desenharFerramentas(c, W, H, y0, regs, mira) {
-    const secao = (t, y) => { c.fillStyle = CL.latao; c.font = `700 26px ${FONTE}`; c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.fillText(t.toUpperCase(), 56, y); return y + 22; };
-    let y = secao('Construção', y0 + 10);
-    const cw = (W - 96 - 20) / 2, h = 78;
-    $$('#cm-ferramentas button').forEach((b, i) => {
-      const x = 48 + (i % 2) * (cw + 20), yy = y + Math.floor(i / 2) * (h + 14);
-      this.chip(c, regs, mira, { x, y: yy, w: cw, h, texto: b.getAttribute('aria-label') || txt(b), el: b, icone: b.querySelector('svg'), ativo: b.getAttribute('aria-pressed') === 'true', desligado: b.disabled, tam: 30 });
-    });
-    y += Math.ceil($$('#cm-ferramentas button').length / 2) * (h + 14) + 30;
-    y = secao('Análise e visualização', y);
-    const outros = [...$$('.cm-modos [data-modo]').map((b) => ({ el: b, texto: txt(b), ativo: b.getAttribute('aria-selected') === 'true' })),
+    const itens = [
+      ...$$('#cm-ferramentas button').map((b) => ({ el: b, texto: b.getAttribute('aria-label') || txt(b), ativo: b.getAttribute('aria-pressed') === 'true', desligado: b.disabled })),
+      ...$$('.cm-modos [data-modo]').map((b) => ({ el: b, texto: txt(b), ativo: b.getAttribute('aria-selected') === 'true' })),
       ...['#cm-vista', '#cm-estilo'].map((s) => $(s)).filter(Boolean).map((b) => ({ el: b, texto: b.id === 'cm-vista' ? 'Fórmulas 2D' : txt(b), ativo: b.getAttribute('aria-pressed') === 'true' })),
-      { id: 'ex', texto: 'Exemplos', icone: $('#cm-bt-ex svg') }];
-    outros.forEach((o, i) => {
-      const x = 48 + (i % 2) * (cw + 20), yy = y + Math.floor(i / 2) * (h + 14);
-      this.chip(c, regs, mira, { x, y: yy, w: cw, h, texto: o.texto, el: o.el || null, id: o.id || null, icone: o.icone || o.el?.querySelector('svg'), ativo: o.ativo, tam: 30 });
+      { id: 'ex', texto: 'Exemplos', icone: $('#cm-bt-ex svg') }
+    ];
+    const cols = 2, gap = 16, cw = (W - 80 - (cols - 1) * gap) / cols, linhas = Math.ceil(itens.length / cols), h = Math.min(150, (H - y0 - 30) / linhas - gap);
+    itens.forEach((o, i) => {
+      const x = 40 + (i % cols) * (cw + gap), y = y0 + Math.floor(i / cols) * (h + gap);
+      this.chip(c, regs, mira, { x, y, w: cw, h, texto: maiusculas(curto(o.texto)), el: o.el || null, id: o.id || null, ativo: o.ativo, desligado: o.desligado, tam: 52 });
     });
   }
-  desenharPropriedades(c, W, H, y0, regs, mira) {
+  desenharPropriedades(c, W, H, y0) {
     const z = this.zFicha;
-    c.textAlign = 'left'; c.textBaseline = 'alphabetic';
-    if (!z) {
-      c.fillStyle = CL.texto; c.font = `600 34px ${FONTE}`;
-      quebrar(c, 'Mire um átomo da bancada ou um elemento da tabela: a ficha dele aparece aqui.', W - 140).forEach((l, i) => c.fillText(l, 64, y0 + 60 + i * 44));
-      return;
-    }
-    const e = byZ(z), cat = categoryOf(e.category), s = 250, x0 = 56, y = y0 + 6;
-    retanguloArredondado(c, x0, y, s, s, 26); c.fillStyle = clara(COR_CAT[e.category] || '#999999'); c.fill(); c.lineWidth = 3; c.strokeStyle = 'rgba(21,25,42,0.22)'; c.stroke();
-    c.fillStyle = CL.suave; c.font = `600 30px ${FONTE}`; c.fillText(String(z), x0 + 20, y + 44);
-    c.fillStyle = CL.texto; c.font = `700 110px ${FONTE}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(e.symbol, x0 + s / 2, y + s / 2 + 6);
-    c.font = `500 26px ${FONTE}`; c.fillText(massaTexto(e), x0 + s / 2, y + s - 30);
-    const x = x0 + s + 40, wv = W - x - 56;
-    c.textAlign = 'left'; c.textBaseline = 'alphabetic';
-    c.fillStyle = CL.texto; c.font = `700 56px ${SERIF}`; c.fillText(e.name, x, y + 56, wv);
-    c.fillStyle = CL.latao; c.font = `600 28px ${FONTE}`; c.fillText(cat?.one || cat?.name || '', x, y + 98, wv);
-    let conf = '';
-    try { conf = formatConfig(groundConfig(z).subshells, { abbreviated: true, z }); } catch {}
-    const linhas = [
-      ['Número atômico', String(z)],
-      ['Massa atômica', `${massaTexto(e)} u`],
-      ['Eletronegatividade', e.en != null ? `${num(e.en)} (Pauling)` : '—'],
-      ['Elétrons de valência', String(eletronsValencia(z))],
-      ['Configuração eletrônica', conf || '—'],
-      ['Nox mais comuns', e.ox?.length ? e.ox.map((n) => (n > 0 ? `+${n}` : String(n).replace('-', '−'))).join(', ') : '—']
-    ];
-    let yy = y + 146;
-    for (const [k, v] of linhas) {
-      c.fillStyle = CL.suave; c.font = `500 27px ${FONTE}`; c.fillText(k, x, yy);
-      c.fillStyle = CL.texto; c.font = `600 29px ${FONTE}`; c.textAlign = 'right'; c.fillText(v, W - 56, yy, wv * 0.56); c.textAlign = 'left';
-      yy += 44;
-    }
-    yy = Math.max(yy, y + s) + 34;
-    c.strokeStyle = CL.borda; c.lineWidth = 2; c.beginPath(); c.moveTo(48, yy - 18); c.lineTo(W - 48, yy - 18); c.stroke();
-    c.fillStyle = CL.latao; c.font = `700 26px ${FONTE}`; c.fillText('NA BANCADA', 56, yy + 16); yy += 54;
-    c.fillStyle = CL.texto; c.font = `500 29px ${FONTE}`;
-    for (const l of quebrar(c, comportamento(z), W - 112).slice(0, 3)) { c.fillText(l, 56, yy); yy += 38; }
-    yy += 20;
-    c.fillStyle = CL.suave; c.font = `500 27px ${FONTE}`;
-    for (const l of quebrar(c, e.description || '', W - 112).slice(0, Math.max(0, Math.floor((H - 40 - yy) / 36)))) { c.fillText(l, 56, yy); yy += 36; }
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    if (!z) { c.fillStyle = CL.texto; c.font = `800 96px ${FONTE}`; c.fillText('MIRE UM ÁTOMO', W / 2, H / 2, W - 80); return; }
+    const e = byZ(z), s = 360, x0 = (W - s) / 2, y = y0 + 10;
+    retanguloArredondado(c, x0, y, s, s, 36); c.fillStyle = clara(COR_CAT[e.category] || '#999999'); c.fill(); c.lineWidth = 4; c.strokeStyle = 'rgba(21,25,42,0.3)'; c.stroke();
+    c.fillStyle = CL.texto; c.font = `800 210px ${FONTE}`; c.fillText(e.symbol, W / 2, y + s / 2 + 8, s - 30);
+    c.font = `800 110px ${FONTE}`; c.fillText(maiusculas(e.name), W / 2, y + s + 90, W - 80);
+    const dados = [['NÚMERO', String(z)], ['MASSA', massaTexto(e)], ['VALÊNCIA', String(eletronsValencia(z))]];
+    const cw = (W - 80) / 3;
+    dados.forEach(([k, v], i) => {
+      const cx = 40 + i * cw + cw / 2;
+      c.fillStyle = CL.suave; c.font = `800 48px ${FONTE}`; c.fillText(k, cx, y + s + 220, cw - 20);
+      c.fillStyle = CL.texto; c.font = `800 100px ${FONTE}`; c.fillText(v, cx, y + s + 320, cw - 20);
+    });
   }
   desenharConfig(c, W, H, y0, regs, mira) {
     const linhas = linhasConfig(this.ctx.ajustes, { modo: this.ctx.modo(), qualidade: this.ctx.qualidade });
-    const gap = 10, h = Math.max(48, Math.min(66, Math.floor((H - y0 - 48) / linhas.length) - gap)); // cabe sempre no painel
-    let y = y0;
-    for (const L of linhas) {
-      c.textAlign = 'left'; c.textBaseline = 'middle';
-      c.fillStyle = CL.texto; c.font = `600 30px ${FONTE}`; c.fillText(L.rotulo, 56, y + (L.nota ? h / 2 - 12 : h / 2), 470);
-      if (L.nota) { c.fillStyle = CL.suave; c.font = `500 22px ${FONTE}`; c.fillText(L.nota, 56, y + h / 2 + 18, 470); }
+    // duas colunas: nome grande em cima, botão grande embaixo
+    const nRows = Math.ceil(linhas.length / 2), gap = 14, cw = (W - 60 - gap) / 2;
+    const ch = Math.floor((H - y0 - 20) / nRows), h = Math.min(84, ch - 52);
+    linhas.forEach((L, i) => {
+      const x = 30 + (i % 2) * (cw + gap), y = y0 + Math.floor(i / 2) * ch;
+      const valor = maiusculas(String(L.valor).split(/\s*[(·—]/)[0])
+        .replace('ANDAR COM O JOYSTICK', 'JOYSTICK').replace('ONDE ELE ESTAVA', 'MANTER').replace('AUTOMÁTICA', 'AUTO').replace(' POR Å', '');
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillStyle = CL.texto; c.font = `800 46px ${FONTE}`; c.fillText(AJUSTES[L.k] || maiusculas(L.rotulo), x + cw / 2, y + 24, cw - 12);
       if (L.tipo === 'passo') {
-        c.fillStyle = CL.texto; c.font = `600 30px ${FONTE}`; c.textAlign = 'right'; c.fillText(L.valor, W - 270, y + h / 2, 380);
-        this.chip(c, regs, mira, { x: W - 240, y, w: 86, h, texto: '−', id: `cfg:${L.k}:-`, tam: 42 });
-        this.chip(c, regs, mira, { x: W - 134, y, w: 86, h, texto: '+', id: `cfg:${L.k}:+`, tam: 42 });
-      } else this.chip(c, regs, mira, { x: W - 560, y, w: 512, h, texto: L.valor, id: `cfg:${L.k}:t`, tam: 29 });
-      y += h + gap;
-    }
-    if (this.ctx.modo() === 'webxr') { c.fillStyle = CL.suave; c.font = `500 24px ${FONTE}`; c.textAlign = 'left'; c.fillText('No WebXR, o navegador ajusta as lentes.', 56, y + 24); }
+        this.chip(c, regs, mira, { x, y: y + 50, w: 130, h, texto: '−', id: `cfg:${L.k}:-`, tam: 64 });
+        this.chip(c, regs, mira, { x: x + cw - 130, y: y + 50, w: 130, h, texto: '+', id: `cfg:${L.k}:+`, tam: 64 });
+        c.fillStyle = CL.texto; c.font = `800 54px ${FONTE}`; c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.fillText(valor, x + cw / 2, y + 50 + h / 2, cw - 290);
+      } else this.chip(c, regs, mira, { x, y: y + 50, w: cw, h, texto: valor, id: `cfg:${L.k}:t`, tam: 52 });
+    });
   }
   desenharCalib(c, W, H, y0, regs, mira) {
     const k = this.calib;
-    c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+    c.textAlign = 'center'; c.textBaseline = 'middle';
     if (!k) return;
+    const nome = (a) => maiusculas(a === 'L1' ? 'Pular' : a);
     if (!k.fim) {
-      const a = k.acao, dir = !['A', 'B', 'C', 'D', 'L1', 'R1', '@'].includes(a), r = k.resumo().find((x) => x.acao === a);
-      c.fillStyle = CL.latao; c.font = `700 28px ${FONTE}`; c.fillText(`PASSO ${k.i + 1} DE ${k.passos.length}`, 56, y0 + 40);
-      c.fillStyle = CL.texto; c.font = `700 56px ${SERIF}`;
-      quebrar(c, dir ? `Empurre o ${r.nome}` : `Pressione o botão para ${r.nome}`, W - 112).slice(0, 2).forEach((l, i) => c.fillText(l, 56, y0 + 118 + i * 64));
-      c.fillStyle = CL.suave; c.font = `500 30px ${FONTE}`; c.fillText(`Função: ${r.funcao}.`, 56, y0 + 250, W - 112);
-      const rec = k.reconhecido;
-      retanguloArredondado(c, 56, y0 + 300, W - 112, 96, 24); c.fillStyle = rec ? '#e3f2e8' : CL.chip; c.fill(); c.lineWidth = 3; c.strokeStyle = rec ? CL.ok : CL.chipBorda; c.stroke();
-      c.fillStyle = rec ? CL.ok : CL.texto; c.font = `600 34px ${FONTE}`; c.textBaseline = 'middle';
-      c.fillText(rec ? `Reconhecido: ${descreverId(rec)}` : `Esperando… ${Math.ceil(k.restante / 1000)} s`, 84, y0 + 348, W - 170);
-      if (!rec) { const f = k.restante / k.espera; c.fillStyle = CL.latao; c.fillRect(56, y0 + 410, (W - 112) * f, 8); }
-      c.textBaseline = 'alphabetic'; c.fillStyle = CL.suave; c.font = `500 27px ${FONTE}`;
-      quebrar(c, 'Sem pressionar nada, o passo avança e a ação continua com o botão de antes. Não use o botão Power: ele desliga o controle. Esc no teclado sai do VR.', W - 112).forEach((l, i) => c.fillText(l, 56, y0 + 480 + i * 36));
+      const a = k.acao, rec = k.reconhecido, dir = !['A', 'B', 'C', 'D', 'L1', 'R1', '@'].includes(a);
+      c.fillStyle = CL.suave; c.font = `800 64px ${FONTE}`; c.fillText(`${k.i + 1}/${k.passos.length}`, W / 2, y0 + 50);
+      c.fillStyle = CL.texto; c.font = `800 110px ${FONTE}`; c.fillText(dir ? 'EMPURRE' : 'APERTE', W / 2, y0 + 180);
+      c.fillStyle = CL.latao; c.font = `800 260px ${FONTE}`; c.fillText(nome(a), W / 2, y0 + 420, W - 80);
+      c.fillStyle = rec ? CL.ok : CL.texto; c.font = `800 120px ${FONTE}`;
+      c.fillText(rec ? '✓ OK' : `${Math.ceil(k.restante / 1000)} s`, W / 2, y0 + 660);
+      if (!rec) { c.fillStyle = CL.latao; c.fillRect(80, y0 + 760, (W - 160) * (k.restante / k.espera), 24); }
       return;
     }
-    c.fillStyle = CL.texto; c.font = `700 46px ${SERIF}`; c.fillText(k.cancelada ? 'Calibração interrompida' : 'Seu controle ficou assim', 56, y0 + 50);
-    const lista = k.resumo();
+    c.fillStyle = CL.texto; c.font = `800 90px ${FONTE}`; c.fillText(k.cancelada ? 'CANCELADO' : 'PRONTO ✓', W / 2, y0 + 60);
+    const lista = k.resumo(), passo = Math.min(120, 560 / lista.length);
     lista.forEach((L, i) => {
-      const col = i % 2, x = 56 + col * ((W - 112) / 2), y = y0 + 100 + Math.floor(i / 2) * 58;
-      c.fillStyle = CL.texto; c.font = `700 28px ${FONTE}`; c.fillText(L.nome.replace('joystick para ', 'joystick '), x, y, 230);
-      c.fillStyle = L.novo ? CL.ok : CL.suave; c.font = `500 25px ${FONTE}`; c.fillText(L.texto, x + 240, y, (W - 112) / 2 - 260);
+      c.fillStyle = L.novo ? CL.ok : CL.texto; c.font = `800 ${Math.min(72, passo - 14)}px ${FONTE}`;
+      c.fillText(`${nome(L.acao)}  ✓`, W / 2, y0 + 180 + i * passo);
     });
-    const yb = y0 + 100 + Math.ceil(lista.length / 2) * 58 + 20;
-    this.chip(c, regs, mira, { x: 48, y: yb, w: 300, h: 80, texto: 'Concluir', id: 'menu', principal: true });
-    this.chip(c, regs, mira, { x: 368, y: yb, w: 330, h: 80, texto: 'Calibrar de novo', id: 'calib:de-novo' });
-    this.chip(c, regs, mira, { x: 718, y: yb, w: 360, h: 80, texto: 'Restaurar o padrão', id: 'calib:padrao' });
+    const yb = H - 170;
+    this.chip(c, regs, mira, { x: 40, y: yb, w: 390, h: 130, texto: 'OK', id: 'menu', principal: true, tam: 56 });
+    this.chip(c, regs, mira, { x: 455, y: yb, w: 390, h: 130, texto: 'REPETIR', id: 'calib:de-novo', tam: 56 });
+    this.chip(c, regs, mira, { x: 870, y: yb, w: 390, h: 130, texto: 'PADRÃO', id: 'calib:padrao', tam: 56 });
   }
 }

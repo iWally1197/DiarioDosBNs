@@ -142,7 +142,7 @@ export class Aviso {
       c.fillStyle = CORES.fundo; c.fill();
       c.lineWidth = 5; c.strokeStyle = CORES.borda; c.stroke();
       c.textAlign = 'center'; c.textBaseline = 'middle';
-      c.fillStyle = CORES.texto; c.font = `700 62px ${FONTE}`;
+      c.fillStyle = CORES.texto; c.font = `800 ${texto ? 62 : 104}px ${FONTE}`;
       if (texto) {
         c.fillText(titulo, W / 2, 86, W - 60);
         c.fillStyle = CORES.suave; c.font = `500 48px ${FONTE}`;
@@ -169,7 +169,7 @@ export class Aviso {
 /** Faixa discreta com os comandos que valem agora. Fica bem abaixo do centro da visão (não cobre as moléculas
     nem o ponto branco), segue a cabeça com calma e pode ser desligada nas configurações. */
 export class Dicas {
-  constructor(E) { this.p = new PainelTexto(E, { px: [2048, 128], metros: [1.1, 0.069] }); this.alfa = 0; this.pos = null; this.texto = null; }
+  constructor(E) { this.p = new PainelTexto(E, { px: [1024, 128], metros: [0.72, 0.09] }); this.alfa = 0; this.pos = null; this.texto = null; }
   recriar(E) { this.p.recriar(E); this.p.sujo = true; }
   /** texto = null esconde */
   atualizar(dt, cab, texto) {
@@ -178,7 +178,7 @@ export class Dicas {
       this.p.desenhar((c, W, H) => {
         retanguloArredondado(c, 4, 4, W - 8, H - 8, 40);
         c.fillStyle = 'rgba(14, 18, 30, 0.72)'; c.fill();
-        c.fillStyle = CORES.suave; c.font = `600 54px ${FONTE}`; c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.fillStyle = '#ffffff'; c.font = `800 82px ${FONTE}`; c.textAlign = 'center'; c.textBaseline = 'middle';
         c.fillText(texto, W / 2, H / 2 + 2, W - 60);
       });
     }

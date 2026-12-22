@@ -6,15 +6,16 @@
      • no centro: a bancada 3D com a grade — o próprio palco do laboratório.
    Todos os painéis ESPELHAM os elementos do laboratório (botões, textos, estados) e mirar + A clica nos botões
    originais. Os painéis acompanham o corpo do aluno (não a cabeça): ao andar, a interface vai junto. */
-import { PainelTexto, PainelProprio, retanguloArredondado, eixosVoltadosPara, FONTE } from './painel.js?v=construcao-20261221-2';
-import { PainelEspelho, TEMAS, imagemSvg } from './espelho.js?v=construcao-20261221-2';
-import { TabelaVR } from './tabela.js?v=construcao-20261221-2';
-import { paraQuimica } from './matematica.js?v=construcao-20261221-2';
-import { MenuVR } from './menu.js?v=construcao-20261221-2';
-import { TutorialVR, PASSOS_TUTORIAL, PASSOS_TUTORIAL_DOIS } from './tutorial.js?v=construcao-20261221-2';
-import { ComandosVR } from './comandos.js?v=construcao-20261221-2';
-import { alternarMenuA } from './dois-botoes.js?v=construcao-20261221-2';
-import { PainelLigacoes, analisarSelecao } from './ligacoes.js?v=construcao-20261221-2';
+import { curto, maiusculas, PASSOS_CURTOS } from './simples.js?v=construcao-20261221-3';
+import { PainelTexto, PainelProprio, retanguloArredondado, eixosVoltadosPara, FONTE } from './painel.js?v=construcao-20261221-3';
+import { PainelEspelho, TEMAS, imagemSvg } from './espelho.js?v=construcao-20261221-3';
+import { TabelaVR } from './tabela.js?v=construcao-20261221-3';
+import { paraQuimica } from './matematica.js?v=construcao-20261221-3';
+import { MenuVR } from './menu.js?v=construcao-20261221-3';
+import { TutorialVR, PASSOS_TUTORIAL, PASSOS_TUTORIAL_DOIS } from './tutorial.js?v=construcao-20261221-3';
+import { ComandosVR } from './comandos.js?v=construcao-20261221-3';
+import { alternarMenuA } from './dois-botoes.js?v=construcao-20261221-3';
+import { PainelLigacoes, analisarSelecao } from './ligacoes.js?v=construcao-20261221-3';
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
@@ -23,8 +24,8 @@ const CL = TEMAS.claro, ES = TEMAS.escuro;
 const RAD = Math.PI / 180;
 /* lugares em volta do corpo: ângulo (graus, positivo = esquerda), altura e distância (m) */
 export const LUGARES = {
-  barra: { ang: 0, y: 2.36, R: 2.6 },
-  doca: { ang: 64, y: 1.45, R: 2.05 },
+  barra: { ang: 0, y: 2.7, R: 2.6 },
+  doca: { ang: 66, y: 1.45, R: 2.05 },
   painel: { ang: 37, y: 1.5, R: 2.1 },
   categoria: { ang: 36, y: 1.5, R: 1.85 }, // painéis de texto um pouco mais perto: letras maiores no campo de visão
   ferramentas: { ang: -40, y: 1.45, R: 2.05 },
@@ -47,15 +48,16 @@ export class Plataforma {
   criar(E) {
     this.E = E;
     const modo = () => this.api.labEl?.dataset.modo || this.api.S.modo;
-    this.barra = new PainelProprio(E, { px: [3456, 224], metros: [3.4, 0.22], desenhar: (c, W, H, m) => this.desenharBarra(c, W, H, m) });
-    this.doca = new PainelProprio(E, { px: [256, 1024], metros: [0.33, 1.32], desenhar: (c, W, H, m) => this.desenharDoca(c, W, H, m) });
+    this.barra = new PainelProprio(E, { px: [2816, 256], metros: [3.3, 0.3], desenhar: (c, W, H, m) => this.desenharBarra(c, W, H, m) });
+    this.doca = new PainelProprio(E, { px: [352, 1152], metros: [0.44, 1.44], desenhar: (c, W, H, m) => this.desenharDoca(c, W, H, m) });
     this.ferr = new PainelProprio(E, { px: [192, 1152], metros: [0.3, 1.8], desenhar: (c, W, H, m) => this.desenharFerramentas(c, W, H, m) });
-    this.dica = new PainelTexto(E, { px: [768, 128], metros: [0.6, 0.1] });
-    this.tabela = new TabelaVR(E, { larguraM: 1.7 });
-    this.categoria = new PainelEspelho(E, { fonte: () => $('.pnl-painel'), px: [1024, 1280], metros: [1.2, 1.5], modo, fechar: false });
-    this.menuEx = new PainelEspelho(E, { fonte: () => $('#cm-menu-ex'), px: [1024, 1152], metros: [1.25, 1.406], titulo: 'Exemplos', descricao: 'Escolha uma molécula, um íon ou um cristal: ele aparece na bancada.', modo });
-    this.menuExp = new PainelEspelho(E, { fonte: () => $('#cm-menu-exp'), px: [1024, 1152], metros: [1.25, 1.406], titulo: 'Experimentos', descricao: 'Experimentos guiados: o painel Molécula mostra os passos.', modo });
-    this.pop = new PainelEspelho(E, { fonte: () => $('#cm-pop'), px: [1024, 900], metros: [0.66, 0.58], modo, fechar: false });
+    this.dica = new PainelTexto(E, { px: [512, 160], metros: [0.56, 0.175] });
+    this.tabela = new TabelaVR(E, { larguraM: 1.9 });
+    const passos = () => PASSOS_CURTOS[this.api.S.exp] || null;
+    this.categoria = new PainelEspelho(E, { fonte: () => $('.pnl-painel'), px: [1024, 1280], metros: [1.2, 1.5], modo, fechar: false, passos });
+    this.menuEx = new PainelEspelho(E, { fonte: () => $('#cm-menu-ex'), px: [1024, 1152], metros: [1.25, 1.406], titulo: 'Exemplos', modo });
+    this.menuExp = new PainelEspelho(E, { fonte: () => $('#cm-menu-exp'), px: [1024, 1152], metros: [1.25, 1.406], titulo: 'Testes', modo });
+    this.pop = new PainelEspelho(E, { fonte: () => $('#cm-pop'), px: [1024, 900], metros: [0.8, 0.703], modo, fechar: false });
     this.avisoGeo = new PainelEspelho(E, { fonte: () => $('#cm-aviso'), px: [1024, 320], metros: [1.0, 0.3125], modo, fechar: false });
     this.dois = new PainelEspelho(E, { fonte: () => $('#cm-2d'), px: [1024, 1024], metros: [1.4, 1.4], modo, fechar: false });
     this.res = new PainelEspelho(E, { fonte: () => $('#cm-res'), px: [1024, 640], metros: [1.1, 0.6875], modo, fechar: false });
@@ -116,7 +118,7 @@ export class Plataforma {
     const m = pts.reduce((s, q) => s.map((x, i) => x + q[i] / pts.length), [0, 0, 0]);
     const d0 = [m[0] - olho[0], m[1] - olho[1], m[2] - olho[2]], D = Math.hypot(...d0) || 1;
     const dist = Math.min(1.6, Math.max(0.6, D - 0.5));
-    const c = [olho[0] + d0[0] / D * dist, olho[1] + d0[1] / D * dist + 0.42, olho[2] + d0[2] / D * dist];
+    const c = [olho[0] + d0[0] / D * dist, olho[1] + d0[1] / D * dist + this.pop.metros[1] / 2 + 0.12, olho[2] + d0[2] / D * dist];
     const d = [olho[0] - c[0], olho[1] - c[1], olho[2] - c[2]], L = Math.hypot(...d) || 1;
     Object.assign(this.pop, { c, ...eixosVoltadosPara(d.map((x) => x / L)) });
   }
@@ -197,6 +199,7 @@ export class Plataforma {
     if (this.comandos.paineis.includes(mira.painel)) { this.comandos.clicar(mira); return; }
     if (mira.painel === this.tutorial.painel) { if (r === 'tut:pular') this.tutorial.pular(this.contextoTutorial()); else if (r === 'tut:sair') { this.tutorial.sair(); this.anunciar('Tutorial encerrado', 'D → Tutorial recomeça.'); } return; }
     if (mira.painel === this.tabela) { $('.pnl-painel .pnl-x')?.click(); return; }
+    if (r === 'rolar:cima' || r === 'rolar:baixo') { mira.painel.rolar(r === 'rolar:cima' ? -360 : 360); return; }
     if (typeof r !== 'string') { // botão original do laboratório
       // câmera do computador (órbita) não existe no óculos: os mesmos botões fazem o equivalente no VR
       const cam = { 'cm-zoom-mais': () => this.camera.tamanho(1.2), 'cm-zoom-menos': () => this.camera.tamanho(1 / 1.2), 'cm-centralizar': () => this.camera.centralizar(), 'cm-cima': () => this.camera.cima() }[r.id];
@@ -303,7 +306,7 @@ export class Plataforma {
     if (m?.dica && this.ferr.visivel) { // dica da ferramenta, como no computador (à esquerda da barra)
       if (this.dicaTexto !== m.dica) {
         this.dicaTexto = m.dica;
-        this.dica.desenhar((c, W, H) => { retanguloArredondado(c, 4, 4, W - 8, H - 8, 22); c.fillStyle = '#15192a'; c.fill(); c.fillStyle = '#ece8df'; c.font = `600 40px ${FONTE}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(m.dica, W / 2, H / 2, W - 40); });
+        this.dica.desenhar((c, W, H) => { retanguloArredondado(c, 4, 4, W - 8, H - 8, 22); c.fillStyle = '#15192a'; c.fill(); c.fillStyle = '#ece8df'; c.font = `800 72px ${FONTE}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(m.dica, W / 2, H / 2, W - 40); });
       }
       const f = this.ferr, v = 0.5 - (m.y + m.h / 2) / f.p.px[1];
       const c = [0, 1, 2].map((i) => f.c[i] + f.cima[i] * v * f.metros[1] - f.direita[i] * (f.metros[0] / 2 + this.dica.metros[0] / 2 + 0.03));
@@ -316,33 +319,25 @@ export class Plataforma {
     const regs = [];
     retanguloArredondado(c, 3, 3, W - 6, H - 6, 40); c.fillStyle = CL.fundo; c.fill(); c.lineWidth = 3; c.strokeStyle = CL.borda; c.stroke();
     c.textBaseline = 'middle'; c.textAlign = 'left';
-    c.fillStyle = CL.texto; c.font = `700 56px Fraunces, Georgia, serif`; c.fillText('Construção e análise', 40, H / 2);
-    let x = 40 + c.measureText('Construção e análise ').width;
-    c.fillStyle = CL.latao; c.font = `italic 500 56px Fraunces, Georgia, serif`; c.fillText('molecular 3D', x, H / 2);
-    x += c.measureText('molecular 3D').width + 40;
-    const bh = 104, by = (H - bh) / 2;
-    const pilula = (el, texto, icone, { ativo = false, escuro = false, id = null } = {}) => {
-      c.font = `600 38px ${FONTE}`;
-      const w = c.measureText(texto).width + (icone ? 104 : 64);
-      const naMira = mira && (mira === el || mira === id);
-      retanguloArredondado(c, x, by, w, bh, bh / 2);
-      c.fillStyle = naMira ? CL.mira : ativo || escuro ? CL.ativo : CL.chip; c.fill();
-      c.lineWidth = 3; c.strokeStyle = naMira ? CL.texto : CL.chipBorda; c.stroke();
-      const cor = naMira ? '#15192a' : ativo || escuro ? CL.ativoTexto : CL.texto;
-      let tx = x + 32;
-      if (icone) { const im = imagemSvg(icone, cor, () => { this.barra.sujo = true; }); if (im.pronta) c.drawImage(im, tx, H / 2 - 22, 44, 44); tx += 58; }
-      c.fillStyle = cor; c.textAlign = 'left'; c.fillText(texto, tx, H / 2 + 2);
-      regs.push({ x, y: by, w, h: bh, el, id });
-      x += w + 18;
-    };
-    for (const b of $$('.cm-modos [data-modo]')) pilula(b, txt(b), b.querySelector('svg'), { ativo: b.getAttribute('aria-selected') === 'true' });
-    x += 24;
-    pilula(null, 'Exemplos', $('#cm-bt-ex svg'), { id: 'ex', ativo: this.menu === 'ex' });
-    pilula(null, 'Experimentos', $('#cm-bt-exp svg'), { id: 'exp', escuro: true });
-    x += 24;
-    pilula(null, 'Menu', null, { id: 'menuD', ativo: this.menuD.visivel });
-    pilula(null, 'Recentrar', null, { id: 'recentrar' });
-    pilula(null, 'Sair do VR', null, { id: 'sair' });
+    const bh = 176, by = (H - bh) / 2, NOMES = { construir: 'GEOMETRIA', polaridade: 'POLAR', forcas: 'FORÇAS' };
+    const itens = [
+      ...$$('.cm-modos [data-modo]').map((b) => ({ el: b, texto: NOMES[b.dataset.modo] || maiusculas(curto(txt(b))), ativo: b.getAttribute('aria-selected') === 'true' })),
+      { id: 'ex', texto: 'EXEMPLOS', ativo: this.menu === 'ex' }, { id: 'exp', texto: 'TESTES', ativo: this.menu === 'exp' },
+      { id: 'menuD', texto: 'MENU', ativo: this.menuD.visivel }, { id: 'recentrar', texto: 'CENTRO' }, { id: 'sair', texto: 'SAIR' }
+    ];
+    let tam = 68;
+    const largura = () => { c.font = `800 ${tam}px ${FONTE}`; return itens.reduce((s, i) => s + c.measureText(i.texto).width + 56 + 16, -16); };
+    while (tam > 40 && largura() > W - 40) tam -= 2;
+    let x = (W - largura()) / 2;
+    for (const i of itens) {
+      const w = c.measureText(i.texto).width + 56, naMira = mira && (mira === i.el || mira === i.id);
+      retanguloArredondado(c, x, by, w, bh, 40);
+      c.fillStyle = naMira ? CL.mira : i.ativo ? CL.ativo : CL.chip; c.fill();
+      c.lineWidth = 4; c.strokeStyle = naMira ? CL.texto : CL.chipBorda; c.stroke();
+      c.fillStyle = naMira ? '#15192a' : i.ativo ? CL.ativoTexto : CL.texto; c.fillText(i.texto, x + 28, H / 2 + 3);
+      regs.push({ x, y: by, w, h: bh, el: i.el || null, id: i.id || null });
+      x += w + 16;
+    }
     return regs;
   }
   desenharDoca(c, W, H, mira) {
@@ -350,19 +345,20 @@ export class Plataforma {
     retanguloArredondado(c, 3, 3, W - 6, H - 6, 34); c.fillStyle = '#ecebe8'; c.fill(); c.lineWidth = 3; c.strokeStyle = CL.borda; c.stroke();
     let y = 18;
     const item = (el, texto, icone, ativo, id) => {
-      const h = 150, naMira = mira && (mira === el || mira === id);
+      const h = 180, naMira = mira && (mira === el || mira === id);
       retanguloArredondado(c, 16, y, W - 32, h, 22);
       c.fillStyle = naMira ? CL.mira : ativo ? '#f6ecd6' : 'rgba(0,0,0,0)'; c.fill();
       if (ativo || naMira) { c.lineWidth = 4; c.strokeStyle = CL.latao; c.stroke(); }
-      if (icone) { const im = imagemSvg(icone, CL.texto, () => { this.doca.sujo = true; }); if (im.pronta) c.drawImage(im, W / 2 - 30, y + 22, 60, 60); }
-      c.fillStyle = CL.texto; c.font = `600 30px ${FONTE}`; c.textAlign = 'center'; c.textBaseline = 'middle';
-      c.fillText(texto, W / 2, y + 112, W - 30);
+      if (icone) { const im = imagemSvg(icone, CL.texto, () => { this.doca.sujo = true; }); if (im.pronta) c.drawImage(im, W / 2 - 44, y + 20, 88, 88); }
+      c.fillStyle = CL.texto; c.font = `800 52px ${FONTE}`; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText(maiusculas(texto === 'Elementos' ? 'Tabela' : curto(texto)), W / 2, y + 142, W - 36);
       regs.push({ x: 16, y, w: W - 32, h, el, id });
       y += h + 12;
     };
-    const cats = $$('.pnl-trilho .pnl-categoria').filter((b) => !b.classList.contains('pnl-ocultar'));
+    // "Aprender" é só texto explicativo: fica no laboratório convencional
+    const cats = $$('.pnl-trilho .pnl-categoria').filter((b) => !b.classList.contains('pnl-ocultar') && b.dataset.categoria !== 'aprender');
     for (const b of cats) item(b, txt(b), b.querySelector('svg'), b.classList.contains('is-ativa') && !this.oculto, null);
-    y = H - 186;
+    y = H - 216;
     c.strokeStyle = CL.borda; c.lineWidth = 2; c.beginPath(); c.moveTo(24, y - 12); c.lineTo(W - 24, y - 12); c.stroke();
     item(null, this.oculto ? 'Mostrar' : 'Ocultar', $('.pnl-trilho .pnl-ocultar svg'), false, 'ocultar');
     return regs;
@@ -384,7 +380,7 @@ export class Plataforma {
         const im = imagemSvg(b.querySelector('svg'), naMira ? '#15192a' : ativo ? ES.mira : '#d8dbe3', () => { this.ferr.sujo = true; });
         if (im.pronta) c.drawImage(im, x + s / 2 - 30, y + s / 2 - 30, 60, 60);
         c.globalAlpha = 1;
-        regs.push({ x, y, w: s, h: s, el: b, desligado: desl, dica: b.dataset.dica || b.getAttribute('aria-label') });
+        regs.push({ x, y, w: s, h: s, el: b, desligado: desl, dica: maiusculas(curto(b.getAttribute('aria-label') || b.dataset.dica)) });
         y += s + 8;
       }
     });

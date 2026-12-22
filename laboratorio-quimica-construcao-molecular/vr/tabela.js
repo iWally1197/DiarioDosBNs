@@ -2,10 +2,11 @@
    Mesma organização do painel do computador: cabeçalho ELEMENTOS, "Mais usados" (a mesma lista de ui/tabela.js)
    e "Tabela periódica completa" (os 118 elementos de elementos.js, na disposição tradicional, com as cores claras
    por família). Mirar uma casa destaca o elemento e mostra a ficha; segurar A leva o átomo à bancada. */
-import { ELEMENTS, CATEGORIES, byZ, categoryOf } from '../quimica/dados.js?v=construcao-20261221-2';
-import { comportamento, massaTexto, MAIS_USADOS } from '../ui/tabela.js?v=construcao-20261221-2';
-import { PainelTexto, FONTE, pontoNoPainel, retanguloArredondado, quebrar, programaVR } from './painel.js?v=construcao-20261221-2';
-import { TEMAS } from './espelho.js?v=construcao-20261221-2';
+import { maiusculas } from './simples.js?v=construcao-20261221-3';
+import { ELEMENTS, CATEGORIES, byZ } from '../quimica/dados.js?v=construcao-20261221-3';
+import { MAIS_USADOS } from '../ui/tabela.js?v=construcao-20261221-3';
+import { PainelTexto, FONTE, pontoNoPainel, retanguloArredondado, quebrar, programaVR } from './painel.js?v=construcao-20261221-3';
+import { TEMAS } from './espelho.js?v=construcao-20261221-3';
 
 const MARGEM = 0.3, CABECALHO = 1.1, VAO_F = 0.45, CASA = 0.9;
 
@@ -52,7 +53,7 @@ function clara(hex, f = 0.24) {
 }
 
 /* medidas do painel em pixels (textura 2048 de largura) */
-const PX_W = 2048, PAD = 64, CAB = 178, RAPIDO = 122, RAPIDO_GAP = 14;
+const PX_W = 2048, PAD = 64, CAB = 150, RAPIDO = 228, RAPIDO_H = 190, RAPIDO_GAP = 16;
 
 export class TabelaVR {
   constructor(E, { larguraM = 2.0 } = {}) {
@@ -61,8 +62,8 @@ export class TabelaVR {
     this.rapidos = MAIS_USADOS.map((s) => ELEMENTS.find((e) => e.symbol === s)?.z).filter(Boolean);
     this.porLinha = Math.floor((PX_W - 2 * PAD + RAPIDO_GAP) / (RAPIDO + RAPIDO_GAP));
     const linhasRapidos = Math.ceil(this.rapidos.length / this.porLinha);
-    this.yRapidos = CAB + 64;
-    this.yGrade = this.yRapidos + linhasRapidos * (RAPIDO + RAPIDO_GAP) + 70;
+    this.yRapidos = CAB + 24;
+    this.yGrade = this.yRapidos + linhasRapidos * (RAPIDO_H + RAPIDO_GAP) + 30;
     const altura = Math.round(this.yGrade + this.L.altura * this.passoPx + 24);
     this.px = [PX_W, altura];
     this.metros = [larguraM, larguraM * altura / PX_W];
@@ -91,7 +92,7 @@ export class TabelaVR {
     const r = this.L.retangulo(z);
     return { x: PAD + r.x * this.passoPx, y: this.yGrade + r.y * this.passoPx, w: r.w * this.passoPx, h: r.h * this.passoPx };
   }
-  rapidoPx(i) { return { x: PAD + (i % this.porLinha) * (RAPIDO + RAPIDO_GAP), y: this.yRapidos + Math.floor(i / this.porLinha) * (RAPIDO + RAPIDO_GAP), w: RAPIDO, h: RAPIDO }; }
+  rapidoPx(i) { return { x: PAD + (i % this.porLinha) * (RAPIDO + RAPIDO_GAP), y: this.yRapidos + Math.floor(i / this.porLinha) * (RAPIDO_H + RAPIDO_GAP), w: RAPIDO, h: RAPIDO_H }; }
   centroMundo(z) { const r = this.retanguloPx(z); return this.pxParaMundo(r.x + r.w / 2, r.y + r.h / 2); }
   centroRapidoMundo(z) { const i = this.rapidos.indexOf(z); if (i < 0) return this.centroMundo(z); const r = this.rapidoPx(i); return this.pxParaMundo(r.x + r.w / 2, r.y + r.h / 2); }
   /** o que está na mira: { z } (casa ou "mais usado"), { fechar: true } ou nada; t = distância */
@@ -101,8 +102,8 @@ export class TabelaVR {
     if (!a) return null;
     const x = a.u * this.px[0], y = a.v * this.px[1];
     if (x > PX_W - 120 && y < 120) return { t: a.t, fechar: true };
-    if (y >= this.yRapidos - RAPIDO_GAP / 2 && y < this.yGrade - 60) { // "mais usados" (a fresta também conta)
-      const col = Math.floor((x - PAD + RAPIDO_GAP / 2) / (RAPIDO + RAPIDO_GAP)), lin = Math.floor((y - this.yRapidos + RAPIDO_GAP / 2) / (RAPIDO + RAPIDO_GAP));
+    if (y >= this.yRapidos - RAPIDO_GAP / 2 && y < this.yGrade - 20) { // "mais usados" (a fresta também conta)
+      const col = Math.floor((x - PAD + RAPIDO_GAP / 2) / (RAPIDO + RAPIDO_GAP)), lin = Math.floor((y - this.yRapidos + RAPIDO_GAP / 2) / (RAPIDO_H + RAPIDO_GAP));
       const z = col >= 0 && col < this.porLinha ? this.rapidos[lin * this.porLinha + col] : null;
       return { t: a.t, z: z ?? null, rapido: true };
     }
@@ -115,14 +116,11 @@ export class TabelaVR {
     retanguloArredondado(c, 3, 3, W - 6, H - 6, 36);
     c.fillStyle = T.fundo; c.fill(); c.lineWidth = 4; c.strokeStyle = T.borda; c.stroke();
     c.textAlign = 'left'; c.textBaseline = 'top';
-    c.fillStyle = T.latao; c.font = `700 40px ${FONTE}`; c.fillText('ELEMENTOS', PAD, 40);
-    c.fillStyle = T.suave; c.font = `500 34px ${FONTE}`; c.fillText('Olhe para um elemento e aperte A para levá-lo à bancada; A de novo coloca. Sobre outro átomo, liga.', PAD, 96, W - 2 * PAD - 120);
+    c.fillStyle = T.latao; c.font = `800 80px ${FONTE}`; c.fillText('ELEMENTOS', PAD, 36);
     retanguloArredondado(c, W - 106, 28, 76, 76, 38); c.fillStyle = this.miraFechar ? T.mira : 'rgba(0,0,0,0)'; c.fill();
     c.fillStyle = T.texto; c.font = `500 64px ${FONTE}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('×', W - 68, 62);
     c.strokeStyle = T.borda; c.lineWidth = 3; c.beginPath(); c.moveTo(30, CAB - 6); c.lineTo(W - 30, CAB - 6); c.stroke();
-    c.textAlign = 'left'; c.textBaseline = 'top'; c.fillStyle = T.texto; c.font = `700 38px ${FONTE}`; c.fillText('Mais usados', PAD, CAB + 8);
     this.rapidos.forEach((z, i) => { const r = this.rapidoPx(i); this.casa(c, byZ(z), r.x, r.y, r.w, r.h, true); });
-    c.textAlign = 'left'; c.textBaseline = 'top'; c.fillStyle = T.texto; c.font = `700 38px ${FONTE}`; c.fillText('Tabela periódica completa', PAD, this.yGrade - 50);
     for (const e of ELEMENTS) { const r = this.retanguloPx(e.z); this.casa(c, e, r.x, r.y, r.w, r.h, false); }
     c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = T.suave; c.font = `600 ${Math.round(this.passoPx * 0.2)}px ${FONTE}`;
     for (const [row, txt] of [[6, '57–71'], [7, '89–103']]) {
@@ -137,26 +135,20 @@ export class TabelaVR {
     c.fillStyle = clara(cor, grande ? 0.28 : 0.24); c.fill();
     c.lineWidth = grande ? 3 : 2.5; c.strokeStyle = cor; c.stroke();
     c.fillStyle = '#15192a'; c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.font = `700 ${Math.round(h * (grande ? 0.4 : 0.38))}px ${FONTE}`; c.fillText(e.symbol, x + w / 2, y + h * (grande ? 0.5 : 0.52), w * 0.9);
-    c.textAlign = 'left'; c.fillStyle = '#3d4354'; c.font = `600 ${Math.round(h * 0.18)}px ${FONTE}`; c.fillText(String(e.z), x + w * 0.08, y + h * 0.16);
-    if (!grande) { c.textAlign = 'center'; c.fillStyle = '#3d4354'; c.font = `500 ${Math.round(h * 0.12)}px ${FONTE}`; c.fillText(e.name, x + w / 2, y + h * 0.85, w * 0.94); }
+    c.font = `800 ${Math.round(h * (grande ? 0.5 : 0.56))}px ${FONTE}`; c.fillText(e.symbol, x + w / 2, y + h * (grande ? 0.4 : 0.53), w * 0.94);
+    if (grande) { c.font = `800 ${Math.round(h * 0.18)}px ${FONTE}`; c.fillText(maiusculas(e.name), x + w / 2, y + h * 0.81, w * 0.94); }
   }
 
   /* ficha do elemento (no computador ela aparece embaixo da tabela) */
   desenharFicha(z) {
     if (this.fichaZ === z) return;
     this.fichaZ = z;
-    const e = byZ(z), cat = categoryOf(e.category), cor = COR_CAT[e.category] || '#8890a0';
+    const e = byZ(z), cor = COR_CAT[e.category] || '#8890a0';
     this.ficha.desenhar((c, W, H) => {
-      retanguloArredondado(c, 4, 4, W - 8, H - 8, 26); c.fillStyle = T.fundo; c.fill(); c.lineWidth = 5; c.strokeStyle = cor; c.stroke();
-      retanguloArredondado(c, 28, 28, 170, 170, 18); c.fillStyle = clara(cor, 0.34); c.fill(); c.lineWidth = 4; c.strokeStyle = cor; c.stroke();
-      c.fillStyle = '#15192a'; c.textAlign = 'left'; c.textBaseline = 'middle'; c.font = `700 30px ${FONTE}`; c.fillText(String(e.z), 44, 58);
-      c.textAlign = 'center'; c.font = `800 86px ${FONTE}`; c.fillText(e.symbol, 113, 128);
-      c.textAlign = 'left'; c.fillStyle = T.texto; c.font = `700 54px ${FONTE}`; c.fillText(e.name, 224, 62, W - 250);
-      c.fillStyle = T.suave; c.font = `500 30px ${FONTE}`; c.fillText(`Número atômico ${e.z} · massa ${massaTexto(e)} u`, 224, 118, W - 250);
-      c.fillStyle = T.latao; c.font = `700 30px ${FONTE}`; c.fillText(cat?.one || e.category, 224, 166, W - 250);
-      c.fillStyle = T.texto; c.font = `500 28px ${FONTE}`;
-      quebrar(c, comportamento(z), W - 60).slice(0, 4).forEach((l, i) => c.fillText(l, 30, 238 + i * 36, W - 60));
+      retanguloArredondado(c, 4, 4, W - 8, H - 8, 26); c.fillStyle = T.fundo; c.fill(); c.lineWidth = 8; c.strokeStyle = cor; c.stroke();
+      c.fillStyle = '#15192a'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.font = `800 210px ${FONTE}`; c.fillText(e.symbol, W / 2, 140, W - 60);
+      c.font = `800 104px ${FONTE}`; c.fillText(maiusculas(e.name), W / 2, 304, W - 60);
     });
   }
 
@@ -180,10 +172,10 @@ export class TabelaVR {
       const s = (q.w / this.px[0]) * this.metros[0] / 2 * 1.14;
       this.E.draw(this.E.quad, this.pHl, { uViewProj: olho.viewProj, uC: ctr, uR: this.direita.map((x) => x * s), uU: this.cima.map((x) => x * s), uCor: pego ? [0.89, 0.71, 0.37, 1] : [0.08, 0.1, 0.16, 0.95], uMiolo: pego ? 0.3 : 0.08 }, { blend: 'alpha', depthTest: false, depthWrite: false, cull: 'none' });
     }
-    if (!pego) { // ficha logo abaixo do painel
+    if (!pego) { // ficha grande logo acima do painel
       this.desenharFicha(z);
-      const base = this.pxParaMundo(this.px[0] / 2, this.px[1], 0.02);
-      const cc = [0, 1, 2].map((k) => base[k] - this.cima[k] * (this.ficha.metros[1] / 2 + 0.04));
+      const base = this.pxParaMundo(this.px[0] / 2, 0, 0.05);
+      const cc = [0, 1, 2].map((k) => base[k] + this.cima[k] * (this.ficha.metros[1] / 2 + 0.02));
       this.ficha.pintar(olho, { c: cc, direita: this.direita, cima: this.cima, alfa: this.alfa });
     }
   }

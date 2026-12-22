@@ -118,6 +118,10 @@ await page.screenshot({ path: 'vr4-molecula.png' });
 const rol0 = await ev(() => __cmvr.plat.categoria.rolagem);
 await ev(() => { window.__pad.e = [0, 1, 0, 0]; }); await espera(1400); await ev(() => { window.__pad.e = [0, 0, 0, 0]; }); await espera(300);
 conferir(await ev((r) => __cmvr.plat.categoria.rolagem > r + 200, rol0), 'joystick sobre o painel rola o conteúdo');
+// as letras são grandes: rola mais até o botão aparecer
+for (let i = 0; i < 8 && !await ev(() => !!__regiao(__cmvr.plat.categoria, (el) => el && el.dataset && el.dataset.acao === 'ver-polaridade')); i++) {
+  await ev(() => { window.__pad.e = [0, 1, 0, 0]; }); await espera(700); await ev(() => { window.__pad.e = [0, 0, 0, 0]; }); await espera(400);
+}
 // botão do painel: "Ver dipolos e cargas na bancada" → modo Polaridade (mesma função do computador)
 await clicarPainel('__cmvr.plat.categoria', '(el) => el && el.dataset && el.dataset.acao === "ver-polaridade"', 'Ver dipolos e cargas na bancada');
 conferir(await ev(() => __cm.S.modo === 'polaridade'), 'botão do painel Molécula muda o modo para Polaridade');

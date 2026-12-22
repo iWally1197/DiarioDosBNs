@@ -3,14 +3,17 @@
    laboratório (painel de propriedades, exibição, câmera, conceitos, menus, janela de ligação, avisos, vista 2D)
    e os desenha num painel 3D com a mesma organização e o mesmo estilo. Mirar um botão e apertar A clica
    no botão original: toda a lógica continua sendo a do laboratório padrão. Redesenha quando o HTML muda. */
-import { PainelTexto, pontoNoPainel, retanguloArredondado, quebrar, FONTE } from './painel.js?v=construcao-20261221-2';
+import { curto, eCurto, maiusculas, TESTES_CURTOS } from './simples.js?v=construcao-20261221-3';
+import { PainelTexto, pontoNoPainel, retanguloArredondado, quebrar, FONTE } from './painel.js?v=construcao-20261221-3';
 
 export const TEMAS = {
   claro: { fundo: '#fbf8f2', borda: 'rgba(21, 25, 42, 0.16)', texto: '#15192a', suave: '#545b6d', latao: '#8f5a0a', chip: '#ffffff', chipBorda: 'rgba(21, 25, 42, 0.2)', ativo: '#15192a', ativoTexto: '#fbf8f2', mira: '#e3b65e', ok: '#1f7a4a' },
   escuro: { fundo: '#121826', borda: 'rgba(236, 232, 223, 0.18)', texto: '#ece8df', suave: '#a3a9b8', latao: '#e3b65e', chip: 'rgba(255,255,255,0.06)', chipBorda: 'rgba(236, 232, 223, 0.25)', ativo: '#e3b65e', ativoTexto: '#15192a', mira: '#e3b65e', ok: '#6fcf97' }
 };
 /* tamanho mínimo das letras nos painéis (px da textura de 1024): ~0,95° de altura na distância dos painéis */
-export const LETRA_MIN = 25;
+export const LETRA_MIN = 34;
+/* o óculos tem pouca nitidez: tudo é desenhado nesta escala, e frases ficam de fora (simples.js) */
+export const ESCALA_VR = 1.9;
 const INTERATIVOS = new Set(['BUTTON', 'A', 'SUMMARY']);
 const BLOCOS = new Set(['DIV', 'P', 'SECTION', 'HEADER', 'FOOTER', 'UL', 'OL', 'LI', 'DL', 'DT', 'DD', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'TABLE', 'TBODY', 'TR', 'TD', 'TH', 'DETAILS', 'FIGURE', 'NAV', 'ARTICLE', 'ASIDE', 'FIELDSET', 'LABEL', 'FORM']);
 const texto = (el) => (el?.textContent || '').replace(/\s+/g, ' ').trim();
@@ -60,14 +63,15 @@ export function imagemSvg(svg, cor, aoCarregar) {
 }
 
 /** Desenha o conteúdo de um elemento do laboratório num canvas e devolve as regiões clicáveis. */
-export function desenharDom(ctx, raiz, { x, y, w, tema = TEMAS.claro, mira = null, escala = 1, modo = 'construir', ignorarRaizEscondida = true, aoCarregar } = {}) {
+export function desenharDom(ctx, raiz, { x, y, w, tema = TEMAS.claro, mira = null, escala = 1, modo = 'construir', ignorarRaizEscondida = true, aoCarregar, passos = null } = {}) {
   const regs = [];
   const T = tema, k = escala;
   let cy = y, cx = x, linhaH = 0;
   const quebraLinha = () => { if (cx !== x) { cy += linhaH + 10 * k; cx = x; linhaH = 0; } };
   const trecho = (t, { tam = 27, peso = 500, cor = T.texto } = {}) => { // texto em linha, ao lado de selos e bolinhas
     t = String(t || '').replace(/\s+/g, ' ').trim();
-    if (!t) return;
+    if (!t || !eCurto(t)) return;
+    t = curto(t);
     ctx.font = `${peso} ${Math.round(Math.max(tam, LETRA_MIN) * k)}px ${FONTE}`;
     const tw = Math.min(ctx.measureText(t).width, w), h = 40 * k;
     if (cx !== x && cx + tw > x + w) quebraLinha();
@@ -77,9 +81,10 @@ export function desenharDom(ctx, raiz, { x, y, w, tema = TEMAS.claro, mira = nul
   const paragrafo = (t, { tam = 28, peso = 500, cor = T.texto, recuo = 0, marcador = '' } = {}) => {
     if (!t) return;
     tam = Math.max(tam, LETRA_MIN); // no óculos, letra menor que ~1° de altura fica difícil de ler
+    marcador = '';
     quebraLinha();
     ctx.font = `${peso} ${Math.round(tam * k)}px ${FONTE}`; ctx.fillStyle = cor; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-    const linhas = quebrar(ctx, t, w - recuo - (marcador ? 26 * k : 0));
+    const linhas = quebrar(ctx, t, w - recuo).slice(0, 2);
     if (marcador) ctx.fillText(marcador, x + recuo, cy);
     for (const l of linhas) { ctx.fillText(l, x + recuo + (marcador ? 26 * k : 0), cy); cy += tam * k * 1.3; }
     cy += 8 * k;
@@ -88,8 +93,8 @@ export function desenharDom(ctx, raiz, { x, y, w, tema = TEMAS.claro, mira = nul
     quebraLinha();
     const aberta = el.getAttribute('aria-expanded') === 'true', naMira = mira === el, h = 64 * k;
     if (naMira) { retanguloArredondado(ctx, x - 12 * k, cy, w + 24 * k, h, 12 * k); ctx.fillStyle = T.mira; ctx.fill(); }
-    ctx.fillStyle = T.texto; ctx.font = `700 ${Math.round(28 * k)}px ${FONTE}`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-    ctx.fillText(texto(el.querySelector('.pnl-secao-nome') || el), x, cy + h / 2, w - 60 * k);
+    ctx.fillStyle = T.texto; ctx.font = `700 ${Math.round(34 * k)}px ${FONTE}`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(maiusculas(curto(texto(el.querySelector('.pnl-secao-nome') || el))), x, cy + h / 2, w - 60 * k);
     ctx.textAlign = 'right'; ctx.fillText(aberta ? '⌃' : '⌄', x + w, cy + h / 2 + (aberta ? 6 : -4) * k);
     regs.push({ x: x - 12 * k, y: cy, w: w + 24 * k, h, el });
     cy += h + 8 * k;
@@ -98,17 +103,27 @@ export function desenharDom(ctx, raiz, { x, y, w, tema = TEMAS.claro, mira = nul
     if (el.classList.contains('pnl-secao-botao')) { secao(el); return; }
     const b = el.querySelector(':scope b'), sm = el.querySelector(':scope small');
     const duasLinhas = b && sm && (el.getAttribute('role') === 'menuitem' || el.classList.contains('cm-pop-op'));
-    const principal = duasLinhas ? texto(b) : (texto(el) || el.getAttribute('aria-label') || el.title || '');
-    const sub = duasLinhas ? texto(sm) : '';
+    let principal = duasLinhas ? texto(b) : (texto(el) || el.getAttribute('aria-label') || el.title || '');
+    let sub = duasLinhas ? texto(sm) : '';
+    if (el.classList.contains('cm-pop-op')) { principal = curto(principal.replace(/\s*mais adequada/i, ' ★').replace(/^covalente /i, '')); sub = ''; }
+    else principal = curto(principal);
+    if (el.dataset?.exp) { sub = ''; principal = TESTES_CURTOS[el.dataset.exp] || principal; } // título e resumo longos
+    else if (/^retículo/i.test(sub)) sub = 'Cristal';
+    else if (/^formação/i.test(sub)) sub = 'Íons';
+    else if (!eCurto(sub)) sub = '';
+    principal = maiusculas(principal) === principal || /[₀-₉⁺⁻]|^[A-Z][a-z]?$/.test(principal) ? principal : maiusculas(principal);
+    if (el.dataset?.ex && /[₀-₉]|^[A-Z][a-z]?$/.test(texto(b) || '')) principal = texto(b); // fórmulas e símbolos como são
+    sub = maiusculas(sub);
     const icone = [...el.querySelectorAll(':scope > svg, :scope > span > svg')].find((s) => !s.closest('[hidden]'));
     const numero = el.querySelector('.cm-exp-n') ? texto(el.querySelector('.cm-exp-n')) : '';
     const ativo = el.getAttribute('aria-pressed') === 'true' || el.getAttribute('aria-selected') === 'true' || el.getAttribute('aria-current') === 'true' || el.classList.contains('is-atual');
     const desligado = el.disabled || el.getAttribute('aria-disabled') === 'true';
     const naMira = mira === el;
-    ctx.font = `600 ${Math.round(26 * k)}px ${FONTE}`;
+    if (principal === '×') principal = 'FECHAR';
+    ctx.font = `700 ${Math.round(34 * k)}px ${FONTE}`;
     const larguraIcone = icone ? 34 * k : 0;
     const bw = duasLinhas ? w : Math.min(w, ctx.measureText(numero ? `${numero} ${principal}` : principal).width + 44 * k + larguraIcone);
-    const bh = (duasLinhas ? 96 : 58) * k;
+    const bh = (duasLinhas ? (sub ? 112 : 84) : 72) * k;
     if (cx !== x && cx + bw > x + w) quebraLinha();
     const bx = cx, by = cy;
     retanguloArredondado(ctx, bx, by, bw, bh, duasLinhas ? 16 * k : bh / 2);
@@ -117,12 +132,12 @@ export function desenharDom(ctx, raiz, { x, y, w, tema = TEMAS.claro, mira = nul
     ctx.globalAlpha = desligado ? 0.4 : 1;
     const corTxt = naMira ? '#15192a' : ativo ? T.ativoTexto : T.texto;
     let tx = bx + 22 * k;
-    if (icone) { const im = imagemSvg(icone, corTxt, aoCarregar); if (im.pronta) ctx.drawImage(im, tx - 4 * k, by + bh / 2 - (duasLinhas ? 30 : 13) * k, 26 * k, 26 * k); tx += larguraIcone; }
-    if (numero) { ctx.fillStyle = T.latao; ctx.font = `700 ${Math.round(28 * k)}px ${FONTE}`; ctx.textBaseline = 'middle'; ctx.fillText(numero, tx, by + (duasLinhas ? 30 : bh / 2) * (duasLinhas ? k : 1)); tx += 38 * k; }
+    if (icone) { const im = imagemSvg(icone, corTxt, aoCarregar); if (im.pronta) ctx.drawImage(im, tx - 4 * k, by + bh / 2 - 13 * k, 26 * k, 26 * k); tx += larguraIcone; }
+    if (numero) { ctx.fillStyle = T.latao; ctx.font = `700 ${Math.round(28 * k)}px ${FONTE}`; ctx.textBaseline = 'middle'; ctx.fillText(numero, tx, by + bh / 2); tx += 38 * k; }
     ctx.fillStyle = corTxt; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-    ctx.font = `${duasLinhas ? 700 : 600} ${Math.round((duasLinhas ? 28 : 26) * k)}px ${FONTE}`;
-    ctx.fillText(principal, tx, duasLinhas ? by + 30 * k : by + bh / 2, bw - (tx - bx) - 16 * k);
-    if (sub) { ctx.fillStyle = naMira ? '#3a2c08' : T.suave; ctx.font = `500 ${Math.round(24 * k)}px ${FONTE}`; ctx.fillText(sub, tx, by + 66 * k, bw - (tx - bx) - 16 * k); }
+    ctx.font = `700 ${Math.round((duasLinhas ? 40 : 34) * k)}px ${FONTE}`;
+    ctx.fillText(principal, tx, sub ? by + 38 * k : by + bh / 2, bw - (tx - bx) - 16 * k);
+    if (sub) { ctx.fillStyle = naMira ? '#3a2c08' : T.suave; ctx.font = `600 ${Math.round(32 * k)}px ${FONTE}`; ctx.fillText(sub, tx, by + 84 * k, bw - (tx - bx) - 16 * k); }
     ctx.globalAlpha = 1;
     regs.push({ x: bx, y: by, w: bw, h: bh, el, desligado });
     cx = bx + bw + 12 * k; linhaH = Math.max(linhaH, bh);
@@ -142,9 +157,19 @@ export function desenharDom(ctx, raiz, { x, y, w, tema = TEMAS.claro, mira = nul
     if (tag === 'svg' || tag === 'SVG') { figura(el); return; }
     if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || tag === 'SCRIPT' || tag === 'STYLE' || tag === 'TEMPLATE') return; // busca por teclado não existe no óculos
     if (interativo(el)) { botao(el); return; }
+    /* textos longos do laboratório convencional não entram no óculos */
+    if (tag === 'DETAILS' || el.classList.contains('sr-only')) return;
+    if (el.classList.contains('cm-pop-aviso')) { if (!el.parentElement.querySelector('.cm-pop-op')) paragrafo('SEM LIGAÇÃO', { tam: 40, peso: 800 }); return; }
+    if (el.classList.contains('cm-p-alerta')) { paragrafo('⚠ ATENÇÃO', { tam: 36, peso: 800, cor: T.latao }); return; }
+    if (el.parentElement?.id === 'cm-aviso' && tag === 'P') { paragrafo('GEOMETRIA', { tam: 40, peso: 800 }); return; }
+    if (tag === 'LI' && el.parentElement?.classList.contains('cm-p-check')) { // passo de experimento
+      const i = [...el.parentElement.children].indexOf(el), feito = el.classList.contains('is-feito');
+      paragrafo(`${feito ? '✓' : `${i + 1}.`} ${maiusculas(passos?.[i] || `Passo ${i + 1}`)}`, { tam: 38, peso: 800, cor: feito ? T.ok : T.texto });
+      return;
+    }
     if (el.classList.contains('cm-badge') || el.classList.contains('cm-chip')) {
-      ctx.font = `700 ${Math.round(24 * k)}px ${FONTE}`;
-      const t = texto(el), bw = ctx.measureText(t).width + 30 * k, bh = 40 * k;
+      ctx.font = `700 ${Math.round(32 * k)}px ${FONTE}`;
+      const t = maiusculas(curto(texto(el))), bw = ctx.measureText(t).width + 30 * k, bh = 40 * k;
       if (cx !== x && cx + bw > x + w) quebraLinha();
       retanguloArredondado(ctx, cx, cy, bw, bh, bh / 2);
       ctx.fillStyle = el.classList.contains('is-ok') ? 'rgba(31,122,74,0.14)' : 'rgba(143,90,10,0.12)'; ctx.fill();
@@ -167,11 +192,11 @@ export function desenharDom(ctx, raiz, { x, y, w, tema = TEMAS.claro, mira = nul
       const dt = el.querySelector('dt'), dd = el.querySelector('dd');
       quebraLinha();
       ctx.textBaseline = 'top'; ctx.textAlign = 'left';
-      ctx.font = `500 ${Math.round(LETRA_MIN * k)}px ${FONTE}`; ctx.fillStyle = T.suave; ctx.fillText(texto(dt), x, cy + 4 * k, w * 0.46);
-      ctx.font = `700 ${Math.round(26 * k)}px ${FONTE}`; ctx.fillStyle = T.texto;
-      const linhas = quebrar(ctx, texto(dd), w * 0.52);
-      linhas.forEach((l, i) => ctx.fillText(l, x + w * 0.48, cy + i * 32 * k, w * 0.52));
-      cy += Math.max(1, linhas.length) * 32 * k + 10 * k;
+      ctx.font = `500 ${Math.round(LETRA_MIN * k)}px ${FONTE}`; ctx.fillStyle = T.suave; ctx.fillText(maiusculas(curto(texto(dt))), x, cy + 2 * k, w * 0.44);
+      ctx.font = `800 ${Math.round(36 * k)}px ${FONTE}`; ctx.fillStyle = T.texto;
+      const linhas = quebrar(ctx, texto(dd).split(/\s*[(;—]/)[0], w * 0.52).slice(0, 2);
+      linhas.forEach((l, i) => ctx.fillText(l, x + w * 0.48, cy + i * 42 * k, w * 0.52));
+      cy += Math.max(1, linhas.length) * 42 * k + 12 * k;
       ctx.strokeStyle = T.borda; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, cy - 5 * k); ctx.lineTo(x + w, cy - 5 * k); ctx.stroke();
       return;
     }
@@ -194,21 +219,16 @@ export function desenharDom(ctx, raiz, { x, y, w, tema = TEMAS.claro, mira = nul
     const soTexto = !temEstrutura(el);
     if (soTexto) {
       const t = texto(el);
-      if (el.classList.contains('pnl-titulo')) paragrafo(t.toUpperCase(), { tam: 27, peso: 700, cor: T.latao });
-      else if (el.classList.contains('pnl-descricao')) paragrafo(t, { tam: 24, cor: T.suave });
-      else if (/^H[1-3]$/.test(tag)) paragrafo(t, { tam: 40, peso: 700 });
-      else if (/^H[4-6]$/.test(tag)) { cy += 6 * k; paragrafo(t, { tam: 28, peso: 700, cor: T.latao }); }
-      else if (tag === 'LI') paragrafo(t, { tam: 25, marcador: '•' });
-      else if (el.classList.contains('cm-p-formula')) paragrafo(t, { tam: 34, peso: 600, cor: T.suave });
-      else if (el.classList.contains('pnl-secao-descricao') || el.classList.contains('cm-p-nota') || tag === 'SMALL') paragrafo(t, { tam: 24, cor: T.suave });
-      else paragrafo(t, { tam: 27 });
+      if (el.classList.contains('pnl-titulo')) paragrafo(maiusculas(curto(t)), { tam: 40, peso: 800, cor: T.latao });
+      else if (/^H[1-6]$/.test(tag)) paragrafo(maiusculas(curto(t.replace(/^(construa|investigue|compare) (a |as |o |uma )?/i, '').replace(/\s*\(.*\)/, ''))), { tam: 44, peso: 800 });
+      else if (el.classList.contains('cm-p-formula')) paragrafo(t, { tam: 48, peso: 800 });
+      else if (!el.classList.contains('pnl-descricao') && !el.classList.contains('cm-p-nota') && eCurto(t)) paragrafo(maiusculas(curto(t)), { tam: 36, peso: 700 });
       return;
     }
     // bloco com estrutura: texto solto direto dentro dele vira parágrafo; filhos são percorridos em ordem
     const soltos = [...el.childNodes].filter((n) => n.nodeType === 3 || (n.nodeType === 1 && !BLOCOS.has(n.tagName) && !interativo(n) && !temEstrutura(n) && n.tagName !== 'svg' && !n.classList?.contains('cm-badge') && !n.classList?.contains('cm-chip') && !n.classList?.contains('cm-bola')));
     const t = soltos.map((n) => n.textContent).join(' ').replace(/\s+/g, ' ').trim();
-    if (t && el.tagName === 'LI') paragrafo(t, { tam: 25, marcador: '•' });
-    else if (t) paragrafo(t, { tam: 26 });
+    if (t && eCurto(t)) paragrafo(maiusculas(curto(t)), { tam: 38, peso: 800 });
     const blocoDeBotoes = [...el.children].every((c) => interativo(c) || escondido(c, modo));
     for (const c of el.children) if (!soltos.includes(c)) andar(c);
     if (blocoDeBotoes || BLOCOS.has(tag)) quebraLinha();
@@ -223,7 +243,8 @@ export function desenharDom(ctx, raiz, { x, y, w, tema = TEMAS.claro, mira = nul
 
 /** Painel 3D que espelha um elemento do laboratório. */
 export class PainelEspelho {
-  constructor(E, { fonte, px = [1024, 1024], metros = [1, 1], tema = 'claro', titulo = '', descricao = '', modo = () => 'construir', fechar = true }) {
+  constructor(E, { fonte, px = [1024, 1024], metros = [1, 1], tema = 'claro', titulo = '', descricao = '', modo = () => 'construir', fechar = true, passos = () => null }) {
+    this.passos = passos;
     this.fonte = fonte; this.tema = TEMAS[tema]; this.titulo = titulo; this.descricao = descricao; this.modo = modo; this.botaoFechar = fechar;
     this.p = new PainelTexto(E, { px, metros });
     this.regioes = []; this.mira = null; this.rolagem = 0; this.alturaConteudo = 0; this.sujo = true; this.visivel = false;
@@ -251,30 +272,34 @@ export class PainelEspelho {
       c.fillStyle = T.fundo; c.fill(); c.lineWidth = 3; c.strokeStyle = T.borda; c.stroke();
       let topo = 28;
       this.regioes = [];
-      if (this.titulo) { // cabeçalho igual ao dos painéis do laboratório
-        c.textAlign = 'left'; c.textBaseline = 'top';
-        c.fillStyle = T.latao; c.font = `700 26px ${FONTE}`; c.fillText(this.titulo.toUpperCase(), 34, 30, W - 140);
-        if (this.descricao) { c.fillStyle = T.suave; c.font = `500 ${LETRA_MIN}px ${FONTE}`; quebrar(c, this.descricao, W - 150).slice(0, 2).forEach((l, i) => c.fillText(l, 34, 68 + i * 30)); }
-        topo = this.descricao ? 140 : 84;
+      if (this.titulo) { // um título grande, sem descrição
+        c.textAlign = 'left'; c.textBaseline = 'middle';
+        c.fillStyle = T.latao; c.font = `800 56px ${FONTE}`; c.fillText(maiusculas(this.titulo), 34, 58, W - 160);
+        topo = 116;
         if (this.botaoFechar) {
-          const g = { x: W - 92, y: 22, w: 64, h: 64, id: 'fechar' };
-          retanguloArredondado(c, g.x, g.y, g.w, g.h, 32); c.fillStyle = this.mira === 'fechar' ? T.mira : 'transparent'; c.fill();
-          c.fillStyle = T.texto; c.font = `500 46px ${FONTE}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('×', g.x + 32, g.y + 30);
+          const g = { x: W - 108, y: 14, w: 88, h: 88, id: 'fechar' };
+          retanguloArredondado(c, g.x, g.y, g.w, g.h, 44); c.fillStyle = this.mira === 'fechar' ? T.mira : 'transparent'; c.fill();
+          c.fillStyle = T.texto; c.font = `700 68px ${FONTE}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('×', g.x + 44, g.y + 42);
           this.regioes.push(g);
         }
         c.strokeStyle = T.borda; c.lineWidth = 2; c.beginPath(); c.moveTo(20, topo - 8); c.lineTo(W - 20, topo - 8); c.stroke();
       }
       this.topo = topo;
       c.save(); c.beginPath(); c.rect(0, topo, W, H - topo - 10); c.clip();
-      const { regs, altura } = desenharDom(c, r, { x: 34, y: topo + 14 - this.rolagem, w: W - 68, tema: T, mira: this.mira, modo: this.modo(), aoCarregar: () => { this.sujo = true; } });
+      const { regs, altura } = desenharDom(c, r, { x: 34, y: topo + 14 - this.rolagem, w: W - 68, tema: T, mira: this.mira, modo: this.modo(), escala: ESCALA_VR, passos: this.passos(), aoCarregar: () => { this.sujo = true; } });
       c.restore();
       this.alturaConteudo = altura + 28;
       for (const g of regs) if (g.y + g.h > topo && g.y < H - 10) this.regioes.push(g);
-      // barra de rolagem quando não cabe
+      // não coube: duas setas grandes (o controle de dois botões não tem como rolar)
       const util = H - topo - 10;
       if (this.alturaConteudo > util) {
-        const frac = util / this.alturaConteudo, pos = this.rolagem / (this.alturaConteudo - util);
-        c.fillStyle = T.chipBorda; retanguloArredondado(c, W - 16, topo + (util - util * frac) * pos, 8, util * frac, 4); c.fill();
+        for (const [id, sinal, gy] of [['rolar:cima', '▲', H - 232], ['rolar:baixo', '▼', H - 120]]) {
+          const g = { x: W - 126, y: gy, w: 108, h: 100, id };
+          this.regioes = this.regioes.filter((r) => r.y + r.h <= g.y || r.x + r.w <= g.x || r.y >= g.y + g.h);
+          retanguloArredondado(c, g.x, g.y, g.w, g.h, 26); c.fillStyle = this.mira === id ? T.mira : T.ativo; c.fill();
+          c.fillStyle = this.mira === id ? '#15192a' : T.ativoTexto; c.font = `800 52px ${FONTE}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(sinal, g.x + 54, g.y + 52);
+          this.regioes.unshift(g);
+        }
       }
     });
   }

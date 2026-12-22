@@ -693,3 +693,9 @@
 - Dois cliques rápidos no Pular (até 320 ms entre apertos) abrem a aba Ligações Químicas (`vr/ligacoes.js`): só informa, usando `quimica/regras.js` numa cópia da bancada. O duplo não seleciona, não pega e não move.
 - Consequência: o clique simples no cenário age cerca de 1/3 de segundo depois; botões de painéis respondem na hora. Pegar e soltar para selecionar pede uma pequena pausa entre os dois apertos.
 - Versão `construcao-20261221-2` (Construção e os módulos de Reações que a importam).
+
+## 21/12/2026 — Construção molecular VR: interface de nomes grandes (VR Box tem pouca nitidez)
+- Só `vr/` mudou; computador e celular seguem iguais, e as explicações científicas continuam lá. No óculos: nomes curtos e grandes, sem descrições, avisos de poucas palavras (`vr/simples.js`), barra de comandos em 3 abas (VER · EDITAR · TELA), Ajustes em duas colunas, setas ▲▼ nos painéis que não cabem. "Aprender" (só texto) saiu do VR.
+- Regra para o futuro: texto novo do laboratório que deva aparecer no óculos precisa de forma curta em `vr/simples.js`; frases longas são omitidas.
+- A tela de preparação (antes de pôr o óculos) não mudou.
+- Versão `construcao-20261221-3`. Testes: VR 40/40, navegador 343/343, laboratórios 59/59, segurança 14/14. Falta conferir a nitidez num VR Box real.

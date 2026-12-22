@@ -4,21 +4,22 @@
    montada em laboratorio.js. O espaço é o do laboratório do computador — o fundo escuro e a grade da bancada,
    em escala gigante — e a interface (barra, doca de painéis, ferramentas, janela de ligação) é a do laboratório,
    espelhada em painéis 3D em volta do aluno (plataforma.js). Controle: BNS VR Controller (entrada.js). */
-import { SessaoVR, AJUSTES_PADRAO } from './sessao.js?v=construcao-20261221-2';
-import { Cabeca } from './cabeca.js?v=construcao-20261221-2';
-import { CenaVR } from './cena.js?v=construcao-20261221-2';
-import { matrizBancada, paraQuimica, raioParaQuimica, intersecaoPlanoY, mul4, q } from './matematica.js?v=construcao-20261221-2';
-import { Entrada } from './entrada.js?v=construcao-20261221-2';
-import { calibrar, resumoMapa } from './calibracao.js?v=construcao-20261221-2';
-import { testarControle } from './teste-controle.js?v=construcao-20261221-2';
-import { travarVoltar } from './trava-voltar.js?v=construcao-20261221-2';
-import { Locomocao, NOMES_MODOS, MODOS } from './locomocao.js?v=construcao-20261221-2';
-import { Aviso, Dicas, liberarRecursosVR, definirNitidez } from './painel.js?v=construcao-20261221-2';
-import { Plataforma } from './plataforma.js?v=construcao-20261221-2';
-import { Interacao } from './interacao.js?v=construcao-20261221-2';
-import { RotulosVR } from './rotulos.js?v=construcao-20261221-2';
-import { DoisBotoes, CliqueDuplo, alternarMenuA, estParaInteracao } from './dois-botoes.js?v=construcao-20261221-2';
-import { QualidadeVR } from './conforto.js?v=construcao-20261221-2';
+import { curtoAviso } from './simples.js?v=construcao-20261221-3';
+import { SessaoVR, AJUSTES_PADRAO } from './sessao.js?v=construcao-20261221-3';
+import { Cabeca } from './cabeca.js?v=construcao-20261221-3';
+import { CenaVR } from './cena.js?v=construcao-20261221-3';
+import { matrizBancada, paraQuimica, raioParaQuimica, intersecaoPlanoY, mul4, q } from './matematica.js?v=construcao-20261221-3';
+import { Entrada } from './entrada.js?v=construcao-20261221-3';
+import { calibrar, resumoMapa } from './calibracao.js?v=construcao-20261221-3';
+import { testarControle } from './teste-controle.js?v=construcao-20261221-3';
+import { travarVoltar } from './trava-voltar.js?v=construcao-20261221-3';
+import { Locomocao, NOMES_MODOS, MODOS } from './locomocao.js?v=construcao-20261221-3';
+import { Aviso, Dicas, liberarRecursosVR, definirNitidez } from './painel.js?v=construcao-20261221-3';
+import { Plataforma } from './plataforma.js?v=construcao-20261221-3';
+import { Interacao } from './interacao.js?v=construcao-20261221-3';
+import { RotulosVR } from './rotulos.js?v=construcao-20261221-3';
+import { DoisBotoes, CliqueDuplo, alternarMenuA, estParaInteracao } from './dois-botoes.js?v=construcao-20261221-3';
+import { QualidadeVR } from './conforto.js?v=construcao-20261221-3';
 
 const CHAVE_AJUSTES = 'diario-bns-vr-ajustes';
 const TAMANHO_PADRAO = 0.4; // metros por ångström: a água fica com ~60 cm (escala gigante, como no computador)
@@ -266,7 +267,7 @@ export async function iniciarVR(api, { aoSair } = {}) {
     if (k === 'dicas') anunciar(ajustes.dicas ? 'Dicas dos botões ligadas' : 'Dicas dos botões desligadas', 'Menu D → Configurações muda de novo.');
     Object.assign(sessao.ajustes, { sentado: ajustes.sentado, lente: ajustes.lente, k1: ajustes.k1, k2: ajustes.k2, ipd: ajustes.ipd });
   };
-  const anunciar = (titulo, texto = '', ms = 2600) => { aviso3d.mostrar(titulo, texto, ms); vr.ultimoAviso = `${titulo} ${texto}`.trim(); };
+  const anunciar = (titulo, texto = '', ms = 2600) => { aviso3d.mostrar(curtoAviso(titulo, texto), '', ms); vr.ultimoAviso = `${titulo} ${texto}`.trim(); };
   const yawMundo = (f) => Math.atan2(-f[0], -f[2]);
   const recentrar = () => {
     if (vr.modo === 'webxr') sessao.corpo.rumo -= yawMundo(vr.cab?.fwd || [0, 0, -1]);
@@ -461,17 +462,17 @@ export async function iniciarVR(api, { aoSair } = {}) {
     plat.atualizarTutorial(bloqueado ? [] : dois ? new Set([...(b2.clique ? ['A'] : []), ...(b2.menu ? ['D'] : [])]) : est.desceu);
     vr.escuro = passoFade(dt);
     aviso3d.atualizar(dt, cab);
-    dicas.atualizar(dt, cab, ajustes.dicas && !plat.menuD.calibrando ? textoDicas() : null);
+    dicas.atualizar(dt, cab, ajustes.dicas && !plat.menuD.calibrando && !plat.tabela.visivel ? textoDicas() : null); // a tabela ocupa o lugar da dica
   };
   /* faixa discreta com os comandos que valem agora (menu D → Configurações → Dicas dos botões) */
   const textoDicas = () => {
-    if (ajustes.doisBotoes) {
-      if (inter.arraste) return 'Mexa a cabeça para posicionar · Pular solta · Cancelar (barra à direita) volta · A abre o menu';
-      if (inter.transporte) return 'Pular coloca · sobre outro átomo: ligação · 2× Pular: ligações · Cancelar (barra à direita) desiste · A abre o menu';
-      if (vr.alvo?.tipo === 'atomo') return 'Pular: pegar e mover (de novo solta) · 2× Pular: ligações · A: menu';
-      if (vr.alvo?.tipo === 'ligacao') return 'Pular: abre a janela da ligação · A: menu';
-      if (vr.alvo?.tipo === 'painel' || vr.alvo?.tipo === 'tabela') return 'Pular aciona o botão na mira · A: abre e fecha o menu';
-      return 'A: menu · Pular: clicar na mira · 2× Pular: ligações químicas · grade no chão: Pular vai até lá';
+    if (ajustes.doisBotoes) { // duas ou três palavras
+      if (inter.arraste) return 'PULAR: SOLTAR';
+      if (inter.transporte) return 'PULAR: COLOCAR';
+      if (vr.alvo?.tipo === 'atomo') return 'PEGAR · 2× LIGAÇÕES';
+      if (vr.alvo?.tipo === 'ligacao') return 'PULAR: LIGAÇÃO';
+      if (vr.alvo?.tipo === 'painel' || vr.alvo?.tipo === 'tabela') return 'PULAR: ESCOLHER';
+      return 'A: MENU';
     }
     const alt = inter.alternar, soltarA = alt ? 'aperte A de novo para soltar' : 'solte A para deixar';
     if (inter.arraste) return `Mexa a cabeça para posicionar · ${soltarA} · B cancela · 360° anda`;
