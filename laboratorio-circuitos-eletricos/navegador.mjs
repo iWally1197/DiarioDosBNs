@@ -3,6 +3,7 @@
    PLAYWRIGHT=/caminho/do/playwright usa uma instalação fora do repositório; CAPTURAS=pasta guarda as capturas. */
 import { spawn } from 'node:child_process';
 import net from 'node:net';
+import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -103,14 +104,14 @@ await caso('teclado: liga fios em Conexões, move com setas e alterna o interrup
 });
 await caso('o circuito volta depois de recarregar a página', async () => { await p.waitForTimeout(500); const a = await n(p); await p.reload(); await p.waitForFunction(() => window.__circuitos); certo((await n(p)).join() === a.join(), a.join()); });
 await caso('visitante não vê a bancada', async () => { const v = await abrir({ width: 1200, height: 800 }, {}, '?visitante'); await v.waitForSelector('.ce-restrito'); certo(await v.locator('.ce-lab').count() === 0, 'sem bancada'); const r = await v.evaluate(() => performance.getEntriesByType('resource').map((x) => x.name).filter((x) => /circuitos-eletricos\/(app|circuito|bancada)\.js/.test(x))); certo(!r.length, 'código não carregado'); await v.context().close(); });
-/* trava de acesso no endereço real: os arquivos vêm do servidor local e a conta é simulada */
+/* trava de acesso no endereço real: os arquivos vêm do disco e a conta é simulada */
 for (const [quem, sessao, papel, abre] of [['sem conta', false, null, false], ['aluno', true, null, false], ['administrador', true, 'admin', true], ['banco fora do ar', true, 'erro', false]]) await caso(`endereço real, ${quem}: ${abre ? 'abre' : 'não abre'}`, async () => {
   const ctx = await browser.newContext(), v = await ctx.newPage();
   await ctx.route('**/*', async (r) => {
     const u = new URL(r.request().url());
     if (u.hostname !== 'diariodosbns.com.br') return r.abort();
     if (u.pathname === '/src-supabase.js') return r.fulfill({ contentType: 'text/javascript', body: `const q={select:()=>q,eq:()=>q,maybeSingle:async()=>{${papel === 'erro' ? "throw new Error('fora')" : `return {data:${papel ? `{role:'${papel}',status:'active'}` : 'null'}}`}}};export const supabasePromise=Promise.resolve({auth:{getSession:async()=>({data:{session:{user:{id:'x'}}}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},from:()=>q});export const supabase=null;` });
-    const f = await fetch(`http://127.0.0.1:${porta}${u.pathname}`); return r.fulfill({ status: f.status, contentType: f.headers.get('content-type'), body: Buffer.from(await f.arrayBuffer()) });
+    const arq = path.join(RAIZ, u.pathname, u.pathname.endsWith('/') ? 'index.html' : ''); return existsSync(arq) ? r.fulfill({ path: arq }) : r.fulfill({ status: 404, body: '' });
   });
   if (sessao) await v.addInitScript(() => localStorage.setItem('sb-teste-auth-token', '{}'));
   await v.goto('https://diariodosbns.com.br/laboratorio-circuitos-eletricos/'); await v.waitForSelector('.ce-restrito, .ce-lab', { timeout: 15000 });
