@@ -44,8 +44,8 @@ test("banco impede alteração direta por quem não é administrador",()=>{
   assert.match(migration,/security invoker/i);
 });
 
-test("aba Laboratórios conecta todos os nove experimentos gerenciáveis ao Supabase",()=>{
-  assert.deepEqual(laboratoryPublicationRecords.map((item)=>item.id),["movimento-retilineo","relatividade-geral","projectile","optics-reflection","optics-concave-mirror","optics-concave-parabolic-mirror","optics-convex-mirror","lens-diverging","lab-magnetic-field"]);
+test("aba Laboratórios conecta todos os dez experimentos gerenciáveis ao Supabase",()=>{
+  assert.deepEqual(laboratoryPublicationRecords.map((item)=>item.id),["movimento-retilineo","relatividade-geral","projectile","optics-reflection","optics-concave-mirror","optics-concave-parabolic-mirror","optics-convex-mirror","lens-diverging","optica-visao","lab-magnetic-field"]);
   assert.deepEqual(experiments.filter((item)=>laboratoryPublicationRecords.some((record)=>record.id===item.id)).map((item)=>item.id),laboratoryPublicationRecords.map((item)=>item.id));
   assert.match(ui,/from\("animations"\)\.select\("slug"\)\.in\("slug", laboratoryPublicationSlugs\)/);
   assert.match(panel,/\.insert\(seeds\)/);

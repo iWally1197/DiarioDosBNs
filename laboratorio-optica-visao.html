@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><!-- seg:start --><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://esm.sh 'sha256-xQoTtXryhGFx2IOXkWmJ123ZyZqjby4g1BD0Kfq3xH0='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://glzerebxnlkdtsbrwbhh.supabase.co; media-src 'self' blob: https:; connect-src 'self' https://glzerebxnlkdtsbrwbhh.supabase.co wss://glzerebxnlkdtsbrwbhh.supabase.co; frame-src https://www.youtube-nocookie.com https://www.youtube.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests"><meta name="referrer" content="strict-origin-when-cross-origin"><script defer src="/seguranca/pagina.js?v=seg-20261203-1"></script><!-- seg:end -->
+  <base href="/">
+  <script defer src="/clean-links.js?v=nav-20261230-1"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#08101f">
+  <meta name="description" content="Laboratório interativo de óptica da visão humana: miopia, hipermetropia, astigmatismo, presbiopia, anisometropia, afacia e ceratocone, com raios de luz calculados, lentes corretivas e desafios.">
+  <title>Laboratório de óptica da visão — Diário dos BNs</title>
+  <link rel="icon" type="image/jpeg" href="assets-diario-dos-bns-logo.jpeg">
+  <link rel="stylesheet" href="styles.css?v=agenda-20261209-1">
+  <link rel="stylesheet" href="/design/tokens.css?v=ds2-20261209-1">
+  <link rel="stylesheet" href="/design/componentes.css?v=ds2-20261209-1">
+  <link rel="stylesheet" href="laboratorio-lente-divergente/estilo.css?v=lente-20261229-1">
+  <link rel="stylesheet" href="laboratorio-optica-visao/estilo.css?v=visao-20261230-1">
+  <script src="script.js?v=menu-button-20261014-2" defer></script>
+  <script src="quick-menu.js?v=nav-20261230-1" defer></script>
+  <script type="module" src="laboratorio-optica-visao/app.js?v=visao-20261230-1"></script>
+  <script type="module" src="src-app.js?v=rg-20261211-1"></script>
+  <script defer data-diario-accessibility="true" src="accessibility.js?v=accessibility-20261013-1"></script>
+<!-- ds:start --><script>try{var d=document.documentElement;if(!d.dataset.theme){d.dataset.theme=localStorage.getItem('diario-bns-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}}catch(e){}</script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=JetBrains+Mono:wght@400;500&display=swap" media="print" data-fonte-assincrona><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=JetBrains+Mono:wght@400;500&display=swap"></noscript><link rel="stylesheet" href="/ds.css?v=caderno-20261204-1"><script defer src="/ds.js?v=fix-20261208-1"></script><link rel="stylesheet" href="/navegacao/navegacao.css?v=nav-20261230-1"><script type="module" src="/navegacao/navegacao.js?v=nav-20261230-1"></script><script type="module" src="/tutoriais/tutorial.js?v=tut-20261211-2" data-laboratorio="optica-visao"></script><!-- ds:end -->
+</head>
+<body class="ld-body ov-body">
+  <a class="skip-link" href="/laboratorio-optica-visao/#ov">Pular para o laboratório</a>
+  <main id="conteudo" class="ld-pagina ov-pagina">
+    <header class="ld-topo" id="ov-topo"><a class="ld-marca" href="/" aria-label="Diário dos BNs, página inicial"><img src="/assets-diario-dos-bns-logo.jpeg" alt="" width="28" height="28"><span>Diário dos <b>BNs</b></span></a><h1 id="ov-h1" tabindex="-1">Óptica da visão</h1></header>
+    <div id="ov" class="ov-app"><p class="ld-carregando" role="status">Montando o laboratório…</p><noscript><p class="ld-carregando">Este laboratório precisa de JavaScript.</p></noscript></div>
+    <dialog class="ld-dialogo" id="ov-d-modelo" aria-labelledby="ov-d-modelo-t"><div class="ld-dialogo-c">
+      <header><h2 id="ov-d-modelo-t">Modelo e limites</h2><button type="button" class="ld-op" data-fechar>Fechar</button></header>
+      <ul>
+        <li><b>Para que serve:</b> estudar óptica. O laboratório não faz diagnóstico nem calcula receita de óculos. Sintomas e correções são assunto para oftalmologista.</li>
+        <li><b>O olho:</b> esquema simplificado de Gullstrand–Emsley. Córnea com uma superfície (raio de 7,8 mm), cristalino com duas (10 mm e 6 mm), 60,5 di no total e 23,9 mm da córnea à retina.</li>
+        <li><b>Os raios:</b> aproximação paraxial, para raios pouco inclinados. Cada desvio acontece no plano que toca o vértice da superfície.</li>
+        <li><b>O grau:</b> potência da lente de óculos, a 12 mm da córnea, que corrige o olho relaxado para longe. Uma lente de contato para o mesmo olho tem outra potência.</li>
+        <li><b>Sinais:</b> potência positiva converge, negativa diverge. Posições em milímetros a partir da frente da córnea.</li>
+        <li><b>A imagem vista:</b> cada ponto da figura é espalhado pela mancha que os raios deixam na retina. O campo mostrado tem 2,5°. Difração, cores e o processamento do cérebro ficam de fora.</li>
+        <li><b>O desenho:</b> à direita da quebra, tudo está em escala. À esquerda, a distância até o objeto é encurtada. O perfil das lentes só indica o tipo e a intensidade.</li>
+        <li><b>Astigmatismo:</b> a córnea tem uma potência em cada meridiano. O eixo é contado em graus, no sentido anti-horário, para quem olha o olho de frente.</li>
+        <li><b>Ceratocone:</b> um relevo em forma de sino somado à córnea. Cada raio usa a inclinação do ponto por onde passa. O cone real é menos regular e também altera a face de trás da córnea.</li>
+        <li><b>Lentes rígida e escleral:</b> no modelo as duas têm o mesmo efeito óptico. Na prática diferem no apoio, no conforto e na indicação.</li>
+        <li><b>Progressiva:</b> o cálculo usa a potência do ponto por onde se olha. O borrão lateral aparece só no desenho da lente.</li>
+      </ul>
+    </div></dialog>
+    <dialog class="ld-dialogo" id="ov-d-atalhos" aria-labelledby="ov-d-atalhos-t"><div class="ld-dialogo-c">
+      <header><h2 id="ov-d-atalhos-t">Atalhos do teclado</h2><button type="button" class="ld-op" data-fechar>Fechar</button></header>
+      <dl class="ld-teclas"><div><dt>Mostrar ou ocultar cada raio</dt><dd><kbd>1</kbd> a <kbd>5</kbd></dd></div><div><dt>Trocar a comparação</dt><dd><kbd>C</kbd></dd></div><div><dt>Prolongamentos</dt><dd><kbd>T</kbd></dd></div><div><dt>Nomes das partes</dt><dd><kbd>N</kbd></dd></div><div><dt>Medidas</dt><dd><kbd>M</kbd></dd></div><div><dt>Aproximar e afastar</dt><dd><kbd>+</kbd> <kbd>-</kbd></dd></div><div><dt>Ajustar à tela</dt><dd><kbd>0</kbd></dd></div><div><dt>Painel</dt><dd><kbd>P</kbd></dd></div><div><dt>Tela cheia</dt><dd><kbd>F</kbd></dd></div></dl>
+    </div></dialog>
+    <dialog class="ld-dialogo" id="ov-d-professor" aria-labelledby="ov-d-professor-t"><div class="ld-dialogo-c">
+      <header><h2 id="ov-d-professor-t">Para o professor</h2><button type="button" class="ld-op" data-fechar>Fechar</button></header>
+      <ul>
+        <li><b>Objetivo:</b> explicar, pela posição do foco e pela vergência, por que cada condição visual pede um tipo de lente.</li>
+        <li><b>Antes:</b> refração, lentes convergentes e divergentes, distância focal e dioptria.</li>
+        <li><b>Tempo:</b> cerca de 15 minutos por laboratório no modo guiado e 10 nos desafios.</li>
+        <li><b>Ordem sugerida:</b> miopia, hipermetropia, presbiopia, astigmatismo, afacia, anisometropia e ceratocone.</li>
+        <li><b>Ideias a confrontar:</b> “a lente deixa a imagem mais nítida por si só”, “presbiopia é hipermetropia de idoso”, “toda miopia é olho comprido”, “astigmatismo é um grau a mais de miopia”.</li>
+        <li><b>Perguntas para a turma:</b> por que o míope tira os óculos para ler? Por que a mesma correção tem potências diferentes nos óculos, na lente de contato e na intraocular? Por que fechar um pouco os olhos ajuda a ver melhor? Diminua a pupila e confira.</li>
+      </ul>
+    </div></dialog>
+  </main>
+</body>
+</html>

@@ -21,6 +21,8 @@ export function physicsTopicCardMarkup(topic) {
     ?"/laboratorio-relatividade-geral/"+(/^[a-z0-9-]+$/.test(topic.linkedLabExperiment||"")?"?experimento="+topic.linkedLabExperiment:"")
     :topic.linkedExperimentId==="lens-diverging"
       ?"/laboratorio-lente-divergente/"
+    :topic.linkedExperimentId==="optica-visao"
+      ?"/laboratorio-optica-visao/"+(/^[a-z]+$/.test(topic.linkedLabExperiment||"")?"?lab="+topic.linkedLabExperiment:"")
     :topic.linkedExperimentId==="freefall"
       ?"laboratorio-queda-livre.html"
       :"laboratorio-experimento.html?topico="+encodeURIComponent(topic.linkedExperimentId);

@@ -6,9 +6,9 @@
    · lista de laboratórios de Física publicada (a mesma consulta do catálogo /laboratorio/);
    · busca geral (janela com sugestões, caixa da página inicial e a página /busca/);
    · visitas recentes (“Continue de onde parou”, guardadas só neste navegador). */
-import { PAGINAS, ICONES, AREAS, ATALHOS, paginaDoCaminho } from './mapa-do-site.js?v=nav-20261229-1';
+import { PAGINAS, ICONES, AREAS, ATALHOS, paginaDoCaminho } from './mapa-do-site.js?v=nav-20261230-1';
 
-const VERSAO = 'nav-20261229-1';
+const VERSAO = 'nav-20261230-1';
 const root = document.documentElement;
 const header = document.querySelector('header.site-header[data-nav="2"]');
 const celular = matchMedia('(max-width: 1080px)');
@@ -324,12 +324,12 @@ async function verificarSessao(area, botao) {
 }
 
 /* ------------------------------------------------------------------ laboratórios de Física publicados */
-const ICONE_LAB = { 'movimento-retilineo': 'movimento', 'relatividade-geral': 'universo', mru: 'movimento', muv: 'movimento', projectile: 'experimento', 'optics-mirrors': 'espelho', 'lens-diverging': 'espelho', 'lab-magnetic-field': 'ima', 'faraday-induction': 'inducao', freefall: 'queda', 'lab-vectors': 'vetor' };
+const ICONE_LAB = { 'movimento-retilineo': 'movimento', 'relatividade-geral': 'universo', mru: 'movimento', muv: 'movimento', projectile: 'experimento', 'optics-mirrors': 'espelho', 'lens-diverging': 'espelho', 'optica-visao': 'espelho', 'lab-magnetic-field': 'ima', 'faraday-induction': 'inducao', freefall: 'queda', 'lab-vectors': 'vetor' };
 const NOME_CURTO = { 'movimento-retilineo': 'Movimento retilíneo', 'relatividade-geral': 'Relatividade geral', mru: 'MRU', muv: 'MRUV', 'lab-vectors': 'Vetores' };
 let fisica = null;
 export function laboratoriosDeFisica() {
   if (!fisica) fisica = (async () => {
-    const L = await import('/laboratorio-lista.js?v=central-20261229-1');
+    const L = await import('/laboratorio-lista.js?v=central-20261230-1');
     let visiveis;
     try {
       const { supabasePromise } = await import('/src-supabase.js?v=single-client-20261130-1');

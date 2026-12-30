@@ -3,7 +3,7 @@
    (lab-antigo/labs.js): os mesmos laboratórios, na mesma ordem e com os mesmos endereços.
    Um laboratório aparece quando está liberado aqui (registro de publicação ou exceção abaixo)
    e publicado no painel administrativo (tabela "animations"); o de vetores fica sempre disponível. */
-import { experiments } from "./laboratorio-catalogo.js?v=lente-20261229-1";
+import { experiments } from "./laboratorio-catalogo.js?v=visao-20261230-1";
 import { laboratoryPublicationByExperimentId, laboratoryPublicationSlugs } from "./laboratorio-publicacao.js?v=laboratory-publication-sync-20261211-1";
 
 export { laboratoryPublicationSlugs };
@@ -42,7 +42,7 @@ export function isPublishedCatalogExperiment(item, publishedSlugs) {
 }
 
 /* página onde a simulação de cada tópico funciona */
-export const experimentPageUrl = (id) => id === "lab-magnetic-field" ? "/laboratorio-magnetismo/" : id === "movimento-retilineo" ? "/laboratorio-movimento-retilineo/" : id === "relatividade-geral" ? "/laboratorio-relatividade-geral/" : id === "mru" ? "/laboratorio-movimento-retilineo/?modo=mru" : id === "muv" ? "/laboratorio-movimento-retilineo/?modo=mruv" : id === "lens-diverging" ? "/laboratorio-lente-divergente/" : id === "freefall" ? "/laboratorio-queda-livre/" : id === "faraday-induction" ? "/laboratorio-faraday/" : `/laboratorio-experimento/?topico=${encodeURIComponent(id)}`;
+export const experimentPageUrl = (id) => id === "lab-magnetic-field" ? "/laboratorio-magnetismo/" : id === "movimento-retilineo" ? "/laboratorio-movimento-retilineo/" : id === "relatividade-geral" ? "/laboratorio-relatividade-geral/" : id === "mru" ? "/laboratorio-movimento-retilineo/?modo=mru" : id === "muv" ? "/laboratorio-movimento-retilineo/?modo=mruv" : id === "lens-diverging" ? "/laboratorio-lente-divergente/" : id === "optica-visao" ? "/laboratorio-optica-visao/" : id === "freefall" ? "/laboratorio-queda-livre/" : id === "faraday-induction" ? "/laboratorio-faraday/" : `/laboratorio-experimento/?topico=${encodeURIComponent(id)}`;
 
 /* endereço usado por todos os atalhos (cartões do catálogo, central, mapa e objetos 3D) */
 export const labUrl = (item) => item.destination || experimentPageUrl(item.id);
@@ -56,6 +56,7 @@ export const labDiagrams = {
   "optics-concave-parabolic-mirror": '<path d="M27 11Q51 38 27 65"/><path class="secondary" d="M9 23h36m0 0-7-6m7 6-7 6M9 53h36m0 0-7-6m7 6-7 6M42 23 27 38M42 53 27 38"/><circle cx="27" cy="38" r="3"/>',
   "optics-convex-mirror": '<path d="M48 12q-19 26 0 52"/><path class="secondary" d="M14 39h30m0 0-6-6m6 6-6 6M52 25l20 14-20 14"/>',
   "lens-diverging": '<path d="M36 13q7 25 0 50m12-50q-7 25 0 50"/><path class="secondary" d="M10 39h25m0 0-6-6m6 6-6 6M49 39h25m-25-12-11-8m11 32-11 8"/>',
+  "optica-visao": '<path d="M27 20a24 24 0 1 1 0 36M27 20q-10 18 0 36"/><path class="secondary" d="M8 30h20l38 8-38 8H8"/><ellipse cx="33" cy="38" rx="4" ry="10"/>',
   projectile: '<path d="M12 56 Q39 4 72 37"/><circle cx="12" cy="56" r="3"/><circle class="secondary" cx="72" cy="37" r="4"/><path class="secondary" d="M16 57h62M16 59v-8"/>',
   "relatividade-geral": '<path class="secondary" d="M8 30c12 0 18 3 24 12 4 6 8 8 11 8s7-2 11-8c6-9 12-12 24-12M8 46c12 0 18 2 24 8 4 4 8 6 11 6s7-2 11-6c6-6 12-8 24-8"/><circle cx="43" cy="40" r="8"/><path d="M14 18c12 2 22 10 29 22"/>',
   'movimento-retilineo': '<path d="M9 48h64"/><path d="m60 38 13 10-13 10"/><circle cx="24" cy="48" r="7"/><path class="secondary" d="M10 30c14-2 26-8 40-20"/>',

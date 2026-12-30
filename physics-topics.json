@@ -4717,24 +4717,51 @@
     "title": "Olho humano",
     "category": "Óptica",
     "subcategory": null,
-    "description": "Este tópico está no plano de implementação; o modelo e a explicação específicos ainda serão definidos.",
-    "learningObjectives": [],
-    "difficulty": null,
-    "simulationType": "A definir",
-    "implementationStatus": "planned",
-    "linkedExperimentId": null,
-    "linkedExperimentTitle": null,
-    "modelPhysics": "Ainda não definido.",
-    "interfaceStatus": "Não implementada.",
-    "interactionsStatus": "Não implementadas.",
-    "equations": [],
-    "equationsStatus": "A verificar contra a implementação e as hipóteses do modelo.",
-    "variables": [],
-    "units": [],
+    "description": "Observe como a córnea e o cristalino formam a imagem na retina e o que muda em sete condições visuais.",
+    "learningObjectives": [
+      "Identificar o papel da córnea, da pupila, do cristalino e da retina na formação da imagem.",
+      "Relacionar a posição do foco com a nitidez da imagem."
+    ],
+    "difficulty": "Ensino médio",
+    "simulationType": "2D",
+    "implementationStatus": "implemented-awaiting-validation",
+    "linkedExperimentId": "optica-visao",
+    "linkedExperimentTitle": "Óptica da visão humana",
+    "modelPhysics": "Olho esquemático simplificado de Gullstrand–Emsley na aproximação paraxial; vergência, matrizes de potência e traçado de raios até a retina.",
+    "interfaceStatus": "Página própria responsiva com cena em SVG, imagem na retina, painel, resultados e tela cheia.",
+    "interactionsStatus": "Grau, medidas do olho, objeto, pupila e biblioteca de lentes; comparação sem e com correção; modos livre, guiado e desafio.",
+    "equations": [
+      "V = 1/f",
+      "V′ = V/(1 − dV/n) + P"
+    ],
+    "equationsStatus": "Conferidas por testes automatizados com casos de referência.",
+    "variables": [
+      {
+        "name": "Grau",
+        "symbol": "P",
+        "unit": "di",
+        "range": "−12 a +8 di"
+      },
+      {
+        "name": "Distância do objeto",
+        "symbol": "d",
+        "unit": "m",
+        "range": "0,10 m ao infinito"
+      }
+    ],
+    "units": [
+      "di",
+      "mm",
+      "m"
+    ],
     "references": [],
-    "validationTests": [],
-    "testsStatus": "Ainda não há testes específicos.",
-    "limitations": "Modelo científico e limitações ainda não definidos."
+    "validationTests": [
+      "Olho sem erro: 60,5 di e 23,9 mm da córnea à retina.",
+      "A lente de óculos com o grau do olho leva o foco à retina.",
+      "Os raios traçados se cruzam no foco previsto pela vergência."
+    ],
+    "testsStatus": "npm run test:visao e npm run test:visao-navegador.",
+    "limitations": "Olho médio simplificado, sem difração nem dispersão. Não serve para diagnóstico nem receita."
   },
   {
     "id": "FIS-170",
@@ -4743,24 +4770,52 @@
     "title": "Miopia",
     "category": "Óptica",
     "subcategory": null,
-    "description": "Este tópico está no plano de implementação; o modelo e a explicação específicos ainda serão definidos.",
-    "learningObjectives": [],
-    "difficulty": null,
-    "simulationType": "A definir",
-    "implementationStatus": "planned",
-    "linkedExperimentId": null,
-    "linkedExperimentTitle": null,
-    "modelPhysics": "Ainda não definido.",
-    "interfaceStatus": "Não implementada.",
-    "interactionsStatus": "Não implementadas.",
-    "equations": [],
-    "equationsStatus": "A verificar contra a implementação e as hipóteses do modelo.",
-    "variables": [],
-    "units": [],
+    "description": "Veja o foco se formar antes da retina e corrija com uma lente divergente.",
+    "learningObjectives": [
+      "Explicar por que a imagem de objetos distantes se forma antes da retina.",
+      "Escolher e ajustar uma lente divergente a partir da posição do foco."
+    ],
+    "difficulty": "Ensino médio",
+    "simulationType": "2D",
+    "implementationStatus": "implemented-awaiting-validation",
+    "linkedExperimentId": "optica-visao",
+    "linkedExperimentTitle": "Óptica da visão humana — Miopia",
+    "modelPhysics": "Olho esquemático simplificado de Gullstrand–Emsley na aproximação paraxial; vergência, matrizes de potência e traçado de raios até a retina.",
+    "interfaceStatus": "Página própria responsiva com cena em SVG, imagem na retina, painel, resultados e tela cheia.",
+    "interactionsStatus": "Grau, medidas do olho, objeto, pupila e biblioteca de lentes; comparação sem e com correção; modos livre, guiado e desafio.",
+    "equations": [
+      "V = 1/f",
+      "V′ = V/(1 − dV/n) + P"
+    ],
+    "equationsStatus": "Conferidas por testes automatizados com casos de referência.",
+    "variables": [
+      {
+        "name": "Grau",
+        "symbol": "P",
+        "unit": "di",
+        "range": "−12 a +8 di"
+      },
+      {
+        "name": "Distância do objeto",
+        "symbol": "d",
+        "unit": "m",
+        "range": "0,10 m ao infinito"
+      }
+    ],
+    "units": [
+      "di",
+      "mm",
+      "m"
+    ],
     "references": [],
-    "validationTests": [],
-    "testsStatus": "Ainda não há testes específicos.",
-    "limitations": "Modelo científico e limitações ainda não definidos."
+    "validationTests": [
+      "Olho sem erro: 60,5 di e 23,9 mm da córnea à retina.",
+      "A lente de óculos com o grau do olho leva o foco à retina.",
+      "Os raios traçados se cruzam no foco previsto pela vergência."
+    ],
+    "testsStatus": "npm run test:visao e npm run test:visao-navegador.",
+    "limitations": "Olho médio simplificado, sem difração nem dispersão. Não serve para diagnóstico nem receita.",
+    "linkedLabExperiment": "miopia"
   },
   {
     "id": "FIS-171",
@@ -4769,24 +4824,52 @@
     "title": "Hipermetropia",
     "category": "Óptica",
     "subcategory": null,
-    "description": "Este tópico está no plano de implementação; o modelo e a explicação específicos ainda serão definidos.",
-    "learningObjectives": [],
-    "difficulty": null,
-    "simulationType": "A definir",
-    "implementationStatus": "planned",
-    "linkedExperimentId": null,
-    "linkedExperimentTitle": null,
-    "modelPhysics": "Ainda não definido.",
-    "interfaceStatus": "Não implementada.",
-    "interactionsStatus": "Não implementadas.",
-    "equations": [],
-    "equationsStatus": "A verificar contra a implementação e as hipóteses do modelo.",
-    "variables": [],
-    "units": [],
+    "description": "Veja o foco atrás da retina, use a acomodação e corrija com uma lente convergente.",
+    "learningObjectives": [
+      "Explicar o foco atrás da retina com o olho relaxado.",
+      "Relacionar acomodação e lente convergente na correção."
+    ],
+    "difficulty": "Ensino médio",
+    "simulationType": "2D",
+    "implementationStatus": "implemented-awaiting-validation",
+    "linkedExperimentId": "optica-visao",
+    "linkedExperimentTitle": "Óptica da visão humana — Hipermetropia",
+    "modelPhysics": "Olho esquemático simplificado de Gullstrand–Emsley na aproximação paraxial; vergência, matrizes de potência e traçado de raios até a retina.",
+    "interfaceStatus": "Página própria responsiva com cena em SVG, imagem na retina, painel, resultados e tela cheia.",
+    "interactionsStatus": "Grau, medidas do olho, objeto, pupila e biblioteca de lentes; comparação sem e com correção; modos livre, guiado e desafio.",
+    "equations": [
+      "V = 1/f",
+      "V′ = V/(1 − dV/n) + P"
+    ],
+    "equationsStatus": "Conferidas por testes automatizados com casos de referência.",
+    "variables": [
+      {
+        "name": "Grau",
+        "symbol": "P",
+        "unit": "di",
+        "range": "−12 a +8 di"
+      },
+      {
+        "name": "Distância do objeto",
+        "symbol": "d",
+        "unit": "m",
+        "range": "0,10 m ao infinito"
+      }
+    ],
+    "units": [
+      "di",
+      "mm",
+      "m"
+    ],
     "references": [],
-    "validationTests": [],
-    "testsStatus": "Ainda não há testes específicos.",
-    "limitations": "Modelo científico e limitações ainda não definidos."
+    "validationTests": [
+      "Olho sem erro: 60,5 di e 23,9 mm da córnea à retina.",
+      "A lente de óculos com o grau do olho leva o foco à retina.",
+      "Os raios traçados se cruzam no foco previsto pela vergência."
+    ],
+    "testsStatus": "npm run test:visao e npm run test:visao-navegador.",
+    "limitations": "Olho médio simplificado, sem difração nem dispersão. Não serve para diagnóstico nem receita.",
+    "linkedLabExperiment": "hipermetropia"
   },
   {
     "id": "FIS-172",
@@ -4795,24 +4878,53 @@
     "title": "Astigmatismo",
     "category": "Óptica",
     "subcategory": null,
-    "description": "Este tópico está no plano de implementação; o modelo e a explicação específicos ainda serão definidos.",
-    "learningObjectives": [],
-    "difficulty": null,
-    "simulationType": "A definir",
-    "implementationStatus": "planned",
-    "linkedExperimentId": null,
-    "linkedExperimentTitle": null,
-    "modelPhysics": "Ainda não definido.",
-    "interfaceStatus": "Não implementada.",
-    "interactionsStatus": "Não implementadas.",
-    "equations": [],
-    "equationsStatus": "A verificar contra a implementação e as hipóteses do modelo.",
-    "variables": [],
-    "units": [],
+    "description": "Siga os dois focos de uma córnea com duas curvaturas e alinhe a lente tórica.",
+    "learningObjectives": [
+      "Explicar por que há dois focos perpendiculares.",
+      "Diferenciar lentes esféricas, cilíndricas e tóricas e o papel do eixo."
+    ],
+    "difficulty": "Ensino médio",
+    "simulationType": "2D",
+    "implementationStatus": "implemented-awaiting-validation",
+    "linkedExperimentId": "optica-visao",
+    "linkedExperimentTitle": "Óptica da visão humana — Astigmatismo",
+    "modelPhysics": "Olho esquemático simplificado de Gullstrand–Emsley na aproximação paraxial; vergência, matrizes de potência e traçado de raios até a retina.",
+    "interfaceStatus": "Página própria responsiva com cena em SVG, imagem na retina, painel, resultados e tela cheia.",
+    "interactionsStatus": "Grau, medidas do olho, objeto, pupila e biblioteca de lentes; comparação sem e com correção; modos livre, guiado e desafio.",
+    "equations": [
+      "V = 1/f",
+      "V′ = V/(1 − dV/n) + P",
+      "P(θ) = S + C·sen²(θ − eixo)"
+    ],
+    "equationsStatus": "Conferidas por testes automatizados com casos de referência.",
+    "variables": [
+      {
+        "name": "Grau",
+        "symbol": "P",
+        "unit": "di",
+        "range": "−12 a +8 di"
+      },
+      {
+        "name": "Distância do objeto",
+        "symbol": "d",
+        "unit": "m",
+        "range": "0,10 m ao infinito"
+      }
+    ],
+    "units": [
+      "di",
+      "mm",
+      "m"
+    ],
     "references": [],
-    "validationTests": [],
-    "testsStatus": "Ainda não há testes específicos.",
-    "limitations": "Modelo científico e limitações ainda não definidos."
+    "validationTests": [
+      "Olho sem erro: 60,5 di e 23,9 mm da córnea à retina.",
+      "A lente de óculos com o grau do olho leva o foco à retina.",
+      "Os raios traçados se cruzam no foco previsto pela vergência."
+    ],
+    "testsStatus": "npm run test:visao e npm run test:visao-navegador.",
+    "limitations": "Olho médio simplificado, sem difração nem dispersão. Não serve para diagnóstico nem receita.",
+    "linkedLabExperiment": "astigmatismo"
   },
   {
     "id": "FIS-173",
@@ -4821,24 +4933,52 @@
     "title": "Presbiopia",
     "category": "Óptica",
     "subcategory": null,
-    "description": "Este tópico está no plano de implementação; o modelo e a explicação específicos ainda serão definidos.",
-    "learningObjectives": [],
-    "difficulty": null,
-    "simulationType": "A definir",
-    "implementationStatus": "planned",
-    "linkedExperimentId": null,
-    "linkedExperimentTitle": null,
-    "modelPhysics": "Ainda não definido.",
-    "interfaceStatus": "Não implementada.",
-    "interactionsStatus": "Não implementadas.",
-    "equations": [],
-    "equationsStatus": "A verificar contra a implementação e as hipóteses do modelo.",
-    "variables": [],
-    "units": [],
+    "description": "Compare cristalinos com boa e pouca acomodação e use lentes de leitura, bifocais e progressivas.",
+    "learningObjectives": [
+      "Explicar a presbiopia pela perda de acomodação, e não pelo comprimento do olho.",
+      "Calcular a adição necessária para perto."
+    ],
+    "difficulty": "Ensino médio",
+    "simulationType": "2D",
+    "implementationStatus": "implemented-awaiting-validation",
+    "linkedExperimentId": "optica-visao",
+    "linkedExperimentTitle": "Óptica da visão humana — Presbiopia",
+    "modelPhysics": "Olho esquemático simplificado de Gullstrand–Emsley na aproximação paraxial; vergência, matrizes de potência e traçado de raios até a retina.",
+    "interfaceStatus": "Página própria responsiva com cena em SVG, imagem na retina, painel, resultados e tela cheia.",
+    "interactionsStatus": "Grau, medidas do olho, objeto, pupila e biblioteca de lentes; comparação sem e com correção; modos livre, guiado e desafio.",
+    "equations": [
+      "V = 1/f",
+      "V′ = V/(1 − dV/n) + P"
+    ],
+    "equationsStatus": "Conferidas por testes automatizados com casos de referência.",
+    "variables": [
+      {
+        "name": "Grau",
+        "symbol": "P",
+        "unit": "di",
+        "range": "−12 a +8 di"
+      },
+      {
+        "name": "Distância do objeto",
+        "symbol": "d",
+        "unit": "m",
+        "range": "0,10 m ao infinito"
+      }
+    ],
+    "units": [
+      "di",
+      "mm",
+      "m"
+    ],
     "references": [],
-    "validationTests": [],
-    "testsStatus": "Ainda não há testes específicos.",
-    "limitations": "Modelo científico e limitações ainda não definidos."
+    "validationTests": [
+      "Olho sem erro: 60,5 di e 23,9 mm da córnea à retina.",
+      "A lente de óculos com o grau do olho leva o foco à retina.",
+      "Os raios traçados se cruzam no foco previsto pela vergência."
+    ],
+    "testsStatus": "npm run test:visao e npm run test:visao-navegador.",
+    "limitations": "Olho médio simplificado, sem difração nem dispersão. Não serve para diagnóstico nem receita.",
+    "linkedLabExperiment": "presbiopia"
   },
   {
     "id": "FIS-174",

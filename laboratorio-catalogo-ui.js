@@ -1,7 +1,7 @@
-import { experiments } from "./laboratorio-catalogo.js?v=lente-20261229-1";
+import { experiments } from "./laboratorio-catalogo.js?v=visao-20261230-1";
 import { laboratoryPublicationByExperimentId, laboratoryPublicationSlugs } from "./laboratorio-publicacao.js?v=laboratory-publication-sync-20261211-1";
 import { supabasePromise } from "./src-supabase.js?v=single-client-20261130-1";
-import { allowedExperiments, isPublishedCatalogExperiment, experimentPageUrl, labUrl, labDiagramSvg } from "./laboratorio-lista.js?v=central-20261229-1";
+import { allowedExperiments, isPublishedCatalogExperiment, experimentPageUrl, labUrl, labDiagramSvg } from "./laboratorio-lista.js?v=central-20261230-1";
 import { cartaoHtml, desenharGrade, textoResumo, textoContagem, iniciarTopo, corresponde, chipsHtml } from "./laboratorio-catalogo-comum.js?v=labs-20261220-1";
 
 export { experimentPageUrl };

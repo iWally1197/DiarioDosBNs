@@ -2,7 +2,7 @@
 
 > **Leia este arquivo primeiro em toda nova sessão.** Depois analise o código atual e continue de onde parou. Não recomece do zero e preserve todas as funcionalidades existentes.
 
-Última atualização: 29/12/2026 · Etapa mais recente: **Laboratório de lente divergente 2D** · antes: **Laboratório de circuitos elétricos 2D (publicado só para administradores)** · antes: **Páginas de laboratórios de Física e Química padronizadas (mesma interface)** · antes: **Gerenciar laboratórios com Física e Química na mesma página**, **Construção molecular VR com dois botões**, **Laboratório de Pilhas, Etapa 4 de 4 (concluído)**
+Última atualização: 30/12/2026 · Etapa mais recente: **Laboratório de óptica da visão (sete laboratórios)** · antes: **Laboratório de lente divergente 2D** · antes: **Laboratório de circuitos elétricos 2D (publicado só para administradores)** · antes: **Páginas de laboratórios de Física e Química padronizadas (mesma interface)** · antes: **Gerenciar laboratórios com Física e Química na mesma página**, **Construção molecular VR com dois botões**, **Laboratório de Pilhas, Etapa 4 de 4 (concluído)**
 
 ---
 
@@ -724,3 +724,13 @@
 - **Biblioteca:** FIS-163 passou a "Implementado, aguardando validação". Navegação `nav-20261229-1`, lista `central-20261229-1`.
 - **Sem o cabeçalho do site**, esta página não conta tempo de uso (`navegacao.js` depende dele).
 - **Testes:** `npm run test:lente` 21/21; `npm run test:lente-navegador` 33/33; segurança 14/14; suíte com as 7 falhas antigas. Falta testar num tablet real.
+
+## 30/12/2026 — Laboratório de óptica da visão (pedido: "LABORATÓRIO DIGITAL INTERATIVO DE ÓPTICA DA VISÃO HUMANA")
+- **Endereço:** `/laboratorio-optica-visao/` (cópia `laboratorio-optica-visao.html`), versão `visao-20261230-1`. `?lab=miopia|hipermetropia|astigmatismo|presbiopia|anisometropia|afacia|ceratocone` abre direto; sem `lab`, a visão geral.
+- **Publicação:** registro novo `lab-optica-visao`. Até o proprietário publicá-lo em Admin → Laboratórios, não aparece no catálogo nem no menu; o endereço direto funciona. Os tópicos 169 a 173 da Biblioteca (olho humano, miopia, hipermetropia, astigmatismo, presbiopia) apontam para ele, como "Implementado, aguardando validação".
+- **Interface:** aplicativo em tela inteira, no padrão da lente divergente (`gerar: 'nenhum'`). Menu dos laboratórios à esquerda, comparação no centro (sem, com, lado a lado; normal × ceratocone, com × sem cristalino, boa × reduzida acomodação, quatro painéis na anisometropia), painel com Olho, Lente, Resultados e Fundamentação. Abaixo de 1024 px, menu e painel viram gavetas.
+- **Arquitetura:** `optica.js` = física sem DOM (vergência, matrizes de potência 2 × 2, traçado de raios, mancha na retina); `modulos.js` = os sete laboratórios como dados (controles, painéis, como montar o olho e a lente); `conteudo.js` = fundamentação, guiado e desafios; `retina.js` = imagem na retina por convolução (FFT) com a mancha traçada, e mapa da córnea; `desenho.js` = SVG; `app.js` = estado, rota e controles comuns. Reaproveita **sem mudar** `ui.js`, `icones.js`, `formato.js` e `estilo.css` da lente divergente: se a versão dela mudar, troque também aqui (o `pagina.test.mjs` acusa).
+- **Modelo:** olho simplificado de Gullstrand–Emsley (60,5 di; 23,9 mm). "Grau" = lente de óculos a 12 mm que corrige para longe. Astigmatismo por matrizes (eixo TABO). Afacia com óculos, contato e LIO. Ceratocone = relevo gaussiano na córnea, desvio pela inclinação local; sob lente rígida sobra (1,376 − 1,336)/0,376 ≈ 11% do relevo. Limites em "Modelo e limites".
+- **Regras:** toda mudança passa por `mudar()`; o desenho só usa o que `avaliar()` devolve. Desafios escondem o grau e são conferidos pelo erro de foco calculado. Nada é diagnóstico.
+- **Uso no perfil:** ainda não é contado (precisa de migração com `optica-visao` em `registrar_uso_laboratorio` e o nome em `LABS_COM_REGISTRO`).
+- **Testes:** `npm run test:visao` 30/30 (inclui lei de Knapp, LIO, Snell exata × modelo, todos os desafios em seis sorteios); `npm run test:visao-navegador` 26/26; segurança 14/14; suíte com as mesmas 6 falhas antigas. Falta testar num tablet e num celular reais.

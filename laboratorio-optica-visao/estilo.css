@@ -1,0 +1,99 @@
+/* Diário dos BNs — óptica da visão. A base (barra, painel, campos, diálogos) é o estilo.css da lente divergente; aqui só o que é deste laboratório. */
+.ov-pagina { --ov-r1: #5aa7ff; --ov-r2: #2fd0a8; --ov-r3: #ffd166; --ov-r4: #ff8a4c; --ov-r5: #ff86bd; --ov-m1: #5aa7ff; --ov-m2: #ff9a52; --ov-tecido: #c9b6a4; --ov-retina: #ff8d6b; --ov-iris: #7f94c9; --ov-vitreo: rgba(150, 190, 255, .07); --ov-foco: #fff; }
+[data-theme="light"] .ov-pagina { --ov-r1: #1c66c4; --ov-r2: #057a5f; --ov-r3: #8a6100; --ov-r4: #bb4508; --ov-r5: #b8296c; --ov-m1: #1c66c4; --ov-m2: #b34a00; --ov-tecido: #9b8572; --ov-retina: #c8431c; --ov-iris: #5a6da3; --ov-vitreo: rgba(60, 110, 190, .06); --ov-foco: #10131a; }
+.ov-r1 { --c: var(--ov-r1); } .ov-r2 { --c: var(--ov-r2); } .ov-r3 { --c: var(--ov-r3); } .ov-r4 { --c: var(--ov-r4); } .ov-r5 { --c: var(--ov-r5); } .ov-m1 { --c: var(--ov-m1); } .ov-m2 { --c: var(--ov-m2); } .ov-r0 { --c: var(--ld-obj); } .ov-principal, .ov-fc { --c: var(--ov-foco); }
+
+/* ---------- regiões ---------- */
+.ov-app { display: grid; grid-template-columns: 172px minmax(0, 1fr) auto; min-block-size: 0; min-inline-size: 0; position: relative; }
+.ov-app.sem-lado .ov-lado, .no-inicio .ov-lado, .no-inicio .ov-centro, .ov-app:not(.no-inicio) .ov-inicio { display: none; }
+.ov-pagina.no-inicio :is(#ov-modos, #ov-reiniciar, #ov-b-painel) { display: none; }
+.ov-pagina .ov-lado { inline-size: 348px; border-inline-start: 1px solid var(--bn-borda); }
+.ov-menu { display: flex; flex-direction: column; gap: 1px; padding: 8px 6px; border-inline-end: 1px solid var(--bn-borda); overflow-y: auto; background: var(--ld-chapa); }
+.ov-pagina .ov-menu hr { inline-size: auto; margin: 5px 8px; border: 0; border-block-start: 1px solid var(--bn-borda); }
+html body .ov-pagina .ov-item { display: flex; align-items: center; min-block-size: 36px !important; padding: 4px 10px; border: 0; border-radius: 5px; background: none; color: var(--bn-texto); font: 500 14.5px/1.25 var(--bn-fonte-texto); text-align: start; text-decoration: none; cursor: pointer; box-shadow: none; }
+html body .ov-pagina .ov-item:hover { background: var(--ld-chapa-2); } html body .ov-pagina .ov-item[aria-current] { background: var(--bn-destaque-fundo); color: var(--bn-destaque); font-weight: 600; }
+html body .ov-pagina .ov-item.is-fraco { min-block-size: 32px !important; color: var(--bn-texto-2); font-weight: 400; font-size: 14px; }
+html body .ov-pagina #ov-b-menu { display: none; }
+.ov-fundo { display: none; }
+.ov-centro { display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; min-inline-size: 0; min-block-size: 0; }
+.ov-pagina .ov-faixa { grid-row: 1; } .ov-barra { grid-row: 2; } .ov-grade { grid-row: 3; } .ov-pagina .ov-centro .ld-rodape { grid-row: 4; }
+/* camadas: ligada tem fundo, desligada fica apagada (sem riscar o nome) */
+html body .ov-pagina .ld-leg { border-color: transparent; padding: 0 6px; } .ov-pagina .ld-leg > span { display: inline; } html body .ov-pagina .ld-leg[aria-pressed="false"] { text-decoration: none; color: var(--bn-texto-2); } html body .ov-pagina .ld-leg[aria-pressed="true"]:not([id^="ov-raio"]) { background: var(--ld-chapa-2); }
+.ov-barra { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 6px 10px; border-block-end: 1px solid var(--bn-borda); }
+.ov-seg { display: inline-flex; padding: 2px; gap: 2px; border: 1px solid var(--bn-borda-forte); border-radius: 7px; }
+html body .ov-pagina .ov-seg-b { min-block-size: 0 !important; min-inline-size: 0 !important; block-size: calc(var(--ld-alt) - 4px); margin: 0; padding: 0 11px; border: 0; border-radius: 5px; background: none; color: var(--bn-texto-2); font: 500 13.5px/1 var(--bn-fonte-texto); white-space: nowrap; box-shadow: none; cursor: pointer; }
+html body .ov-pagina .ov-seg-b:hover { color: var(--bn-texto); } html body .ov-pagina .ov-seg-b[aria-pressed="true"] { background: var(--bn-destaque-fundo); color: var(--bn-destaque); font-weight: 600; }
+.ov-figura { display: flex; align-items: center; gap: 8px; color: var(--bn-texto-2); font-size: 14px; }
+
+/* ---------- painéis da comparação ---------- */
+.ov-grade { display: grid; grid-auto-rows: minmax(0, 1fr); min-block-size: 0; background: var(--bn-borda); gap: 1px; } .ov-grade[data-n="4"] { grid-template-columns: 1fr 1fr; }
+.ov-painel { position: relative; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto; min-block-size: 0; min-inline-size: 0; background: var(--ld-palco); overflow: hidden; container-type: size; }
+.ov-painel > header { position: absolute; z-index: 2; inset-block-start: 7px; inset-inline-start: 12px; max-inline-size: 38%; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; pointer-events: none; }
+.ov-pagina .ov-painel h2 { font: 600 14.5px/1.3 var(--bn-fonte-texto); letter-spacing: 0; color: var(--bn-texto); } .ov-sit { font-size: 13.5px; color: var(--bn-aviso); } .ov-sit[data-q="nitida"] { color: var(--bn-sucesso); }
+.ov-cena { min-block-size: 0; min-inline-size: 0; } .ov-svg { display: block; inline-size: 100%; block-size: 100%; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; } .ov-svg:active { cursor: grabbing; }
+.ov-imgs { display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 10px 12px 10px 4px; }
+.ov-imgs figure, .ov-mapas figure { margin: 0; } .ov-imgs canvas { display: block; inline-size: min(176px, 100cqh - 48px, 34cqw); block-size: auto; aspect-ratio: 1; border-radius: 6px; border: 1px solid var(--bn-borda-forte); }
+.ov-pagina figcaption { margin-block-start: 3px; font-size: 13px; color: var(--bn-texto-2); text-align: center; }
+.ov-mancha-svg { display: block; inline-size: 116px; block-size: 116px; margin-inline: auto; } .ov-f-mancha { display: none; }
+@container (min-height: 318px) and (min-width: 380px) { .ov-f-mancha { display: block; } .ov-imgs canvas { inline-size: min(150px, 32cqw); } .ov-mancha-svg { inline-size: 92px; block-size: 92px; } }
+@container (min-height: 440px) and (min-width: 560px) { .ov-imgs canvas { inline-size: min(220px, 32cqw); } .ov-mancha-svg { inline-size: 130px; block-size: 130px; } }
+@container (max-width: 560px) { .ov-cena :is(.ov-nome, .ov-guia, .ov-fino) { display: none; } }
+
+/* ---------- desenho: medidas de traço em px, texto em px pela variável --u (unidades por px) ---------- */
+.ov-svg :is(line, path, circle, rect), .ov-frente :is(line, path, circle), .ov-mancha-svg :is(line, path, circle) { vector-effect: non-scaling-stroke; fill: none; }
+.ov-t { font-family: var(--bn-fonte-texto); font-size: calc(var(--u, 1) * 13px); fill: var(--bn-texto); paint-order: stroke; stroke: var(--ld-palco); stroke-width: calc(var(--u, 1) * 4px); stroke-linejoin: round; pointer-events: none; }
+.ov-svg .ov-nome { fill: var(--bn-texto-2); font-size: calc(var(--u, 1) * 12.5px); } .ov-svg .ov-fino { fill: var(--bn-texto-2); font-size: calc(var(--u, 1) * 12px); } .ov-svg .ov-cota-t { font-family: var(--bn-fonte-dados); font-weight: 500; } .ov-svg .ov-destaque { font-weight: 600; }
+.ov-svg .ov-tm { fill: var(--c); font-weight: 600; }
+.ov-guia { stroke: var(--bn-texto-3); stroke-width: 1; opacity: .7; }
+.ov-eixo { stroke: var(--bn-texto-3); stroke-width: 1; stroke-dasharray: 9 4 2 4; }
+.ov-svg .ov-esclera { stroke: var(--ov-tecido); stroke-width: 3; } .ov-svg .ov-vitreo { fill: var(--ov-vitreo); } .ov-svg .ov-retina { stroke: var(--ov-retina); stroke-width: 3.4; stroke-linecap: round; } .ov-svg .ov-nervo { fill: color-mix(in srgb, var(--ov-tecido) 45%, var(--ld-palco)); stroke: var(--ov-tecido); stroke-width: 1.4; } .ov-svg .ov-suave { opacity: .55; }
+.ov-svg .ov-cornea { fill: var(--ld-vidro); stroke: var(--ld-vidro-b); stroke-width: 1.7; } .ov-cornea-ref { stroke: var(--bn-texto-2); stroke-width: 1.2; stroke-dasharray: 3 4; }
+.ov-svg .ov-cristalino { fill: var(--ld-vidro); stroke: var(--ld-vidro-b); stroke-width: 1.7; } .ov-svg .ov-lio { fill: color-mix(in srgb, var(--bn-destaque) 22%, transparent); stroke: var(--bn-destaque); stroke-width: 1.8; } .ov-alca { stroke: var(--bn-destaque); stroke-width: 1.4; } .ov-zonula { stroke: var(--ov-tecido); stroke-width: 1; opacity: .8; } .ov-svg .ov-anel { fill: none; opacity: .9; }
+.ov-svg .ov-iris { fill: var(--ov-iris); } .ov-svg .ov-ciliar { fill: var(--ov-tecido); opacity: .8; }
+.ov-svg .ov-lente { fill: color-mix(in srgb, var(--bn-destaque) 14%, transparent); stroke: var(--bn-destaque); stroke-width: 2; } .ov-svg .ov-segmento { fill: var(--bn-destaque); fill-opacity: .5; stroke: none; } .ov-svg .ov-lagrima { fill: var(--ov-r1); fill-opacity: .28; }
+.ov-svg .ov-luz { fill: var(--c); fill-opacity: .1; stroke: none; } .ov-raio { stroke: var(--c); stroke-width: 1.9; stroke-linejoin: round; } .ov-longe { opacity: .7; } .ov-pro { stroke: var(--c); stroke-width: 1.5; stroke-dasharray: 5 4; opacity: .85; } .ov-fantasma { stroke: var(--c); stroke-width: 1; opacity: .6; } .ov-svg .ov-ponta { fill: var(--c); } .ov-principal { stroke-width: 1.4; }
+.ov-svg .ov-obj-h { stroke: var(--ld-obj); stroke-width: 3.5; } .ov-svg .ov-obj-p { fill: var(--ld-obj); } .ov-img-h { stroke: var(--ov-foco); stroke-width: 2.6; } .ov-svg .ov-img-p { fill: var(--ov-foco); }
+.ov-svg .ov-tampa { fill: var(--ld-palco); } .ov-quebra { stroke: var(--bn-texto-2); stroke-width: 1.5; }
+.ov-svg .ov-foco { r: calc(var(--u, 1) * 6px); fill: var(--c); stroke: var(--ld-palco); stroke-width: 2; } .ov-mancha { stroke: #ff3d3d; stroke-width: 5; stroke-linecap: round; } .ov-cota line { stroke: var(--bn-texto-2); stroke-width: 1.3; } .ov-plano-f { stroke: var(--ov-foco); stroke-width: 1.4; stroke-dasharray: 3 3; }
+.ov-secao { stroke: var(--bn-texto-2); stroke-width: 1; opacity: .65; } .ov-svg .ov-secao-ret { stroke: #ff3d3d; stroke-width: 2.4; fill: #ff3d3d; fill-opacity: .25; } .ov-linha-f { stroke: var(--c); stroke-width: 5; stroke-linecap: round; } .ov-svg .ov-disco-ret { stroke: var(--ov-retina); stroke-width: 2; fill: var(--ov-retina); fill-opacity: .12; }
+.ov-mira { stroke: var(--bn-borda-forte); stroke-width: 1; } .ov-pts { stroke: var(--ov-r3); stroke-width: 2.2; stroke-linecap: round; }
+
+/* ---------- painel lateral ---------- */
+.ov-dist output { font: 500 14px var(--bn-fonte-dados); color: var(--bn-texto); min-inline-size: 104px; text-align: end; }
+.ov-linha { display: grid; gap: 4px; } .ov-linha label { color: var(--bn-texto-2); } html body .ov-pagina .ov-linha select { inline-size: 100%; }
+.ov-tipos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } html body .ov-pagina .ov-tipos .ov-tipo { flex-direction: column; gap: 3px; block-size: 60px; padding: 0 4px; font-size: 13px; } .ov-tipos .ld-ic { inline-size: 24px; block-size: 24px; } .ov-corr { display: flex; flex-wrap: wrap; gap: 6px; } html body .ov-pagina .ov-corr .ov-tipo { flex: 1 1 auto; }
+html body .ov-pagina .ov-tipo[aria-pressed="true"] { border-color: var(--bn-destaque); background: var(--bn-destaque-fundo); color: var(--bn-destaque); }
+.ov-frente { inline-size: 100%; max-block-size: 190px; } .ov-frente .ov-t { stroke: var(--ld-chapa); font-size: 13px; stroke-width: 4px; } .ov-frente .ov-fino { font-size: 12px; fill: var(--bn-texto-2); } .ov-frente .ov-forte { font-family: var(--bn-fonte-dados); font-weight: 600; }
+.ov-frente .ov-aro { stroke: var(--bn-destaque); stroke-width: 2; } .ov-frente .ov-seg-f { fill: color-mix(in srgb, var(--bn-destaque) 24%, transparent); stroke: var(--bn-destaque); stroke-width: 1.4; } .ov-g0 { stop-color: var(--bn-destaque); stop-opacity: .04; } .ov-g1 { stop-color: var(--bn-destaque); stop-opacity: .45; } .ov-frente .ov-lateral { fill: var(--bn-texto-3); fill-opacity: .3; } .ov-frente .ov-olhar { fill: var(--bn-texto); fill-opacity: .25; stroke: var(--bn-texto); stroke-width: 2; }
+.ov-eixo-l { stroke: var(--bn-destaque); stroke-width: 2.6; } .ov-eixo-f { stroke-width: 1; opacity: .7; } .ov-perp { stroke: var(--ov-m2); stroke-width: 1.8; stroke-dasharray: 5 4; }
+.ov-receita { font: 600 15px var(--bn-fonte-dados); text-align: center; color: var(--bn-texto); }
+.ov-mapas { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; } .ov-mapas canvas { inline-size: 100%; block-size: auto; display: block; } .ov-escala-m { display: grid; grid-template-columns: repeat(3, 1fr); font: 12.5px var(--bn-fonte-dados); color: var(--bn-texto-2); } .ov-escala-m i { grid-column: 1 / -1; block-size: 9px; border-radius: 3px; margin-block-end: 4px; } .ov-escala-m span:nth-of-type(2) { text-align: center; } .ov-escala-m span:last-child { text-align: end; }
+.ov-pagina .ov-tabela :is(th, td) { vertical-align: top; padding-inline-start: 8px; } .ov-pagina .ov-tabela th:first-child { padding-inline-start: 0; } .ov-pagina .ov-tabela td { font-size: 13px; line-height: 1.35; } .ov-pagina .ov-tabela th { font-size: 13.5px; } .ov-pagina .ov-tabela thead th { font-weight: 600; color: var(--bn-texto); text-align: end; } .ov-pagina .ov-tabela td:is([data-r="est"], [data-r="tipo"]) { font-family: var(--bn-fonte-texto); }
+.ov-pagina .ov-fund h2 { font: 600 18px/1.3 var(--bn-fonte-titulo); } .ov-fund dl { display: grid; gap: 3px; } .ov-fund dt { font-weight: 600; } .ov-pagina .ov-fund dd { margin-block-end: 9px; color: var(--bn-texto-2); font-size: 14.5px; line-height: 1.5; } .ov-eq { font: 500 14px/1.5 var(--bn-fonte-dados); }
+#ov-legenda { flex-wrap: wrap; gap: 1px; } .ov-pagina .ov-centro .ld-rodape-l { column-gap: 0; } .ov-fino-t path { stroke-width: 1.2 !important; }
+
+/* ---------- página inicial ---------- */
+.ov-inicio { grid-column: 2 / -1; overflow-y: auto; padding: 28px clamp(16px, 4vw, 48px) 40px; background: var(--ld-palco); } .ov-inicio > * { max-inline-size: 1180px; margin-inline: auto !important; }
+.ov-pagina .ov-inicio h2 { font: 600 clamp(26px, 3vw, 36px)/1.15 var(--bn-fonte-titulo); color: var(--bn-texto); text-wrap: balance; } .ov-inicio header p { max-inline-size: 62ch; margin-block-start: 8px; font-size: 16.5px; line-height: 1.5; color: var(--bn-texto-2); }
+.ov-pagina .ov-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 14px; margin-block: 24px; } .ov-lista a { display: grid; block-size: 100%; grid-template-rows: auto 1fr; border: 1px solid var(--bn-borda-forte); border-radius: 8px; overflow: hidden; color: var(--bn-texto); text-decoration: none; transition: border-color var(--bn-dur-rapida); } .ov-lista a:is(:hover, :focus-visible) { border-color: var(--bn-destaque); }
+.ov-mini { display: block; block-size: 172px; background: var(--ld-palco); border-block-end: 1px solid var(--bn-borda); } .ov-mini .ov-svg { pointer-events: none; } .ov-mini .ov-t { display: none; }
+.is-tapada .ov-imgs { visibility: hidden; } .ov-l-t { display: grid; align-content: start; gap: 3px; padding: 12px 16px 14px; background: var(--ld-chapa); } .ov-l-t b { font: 600 19px/1.25 var(--bn-fonte-titulo); } .ov-l-t span { font-size: 15px; line-height: 1.45; color: var(--bn-texto-2); } .ov-l-t small { font-size: 13.5px; color: var(--bn-sucesso); } .ov-l-t small:empty { display: none; }
+.ov-aviso { font-size: 14px; color: var(--bn-texto-2); }
+
+/* ---------- tamanhos ---------- */
+@media (max-width: 1240px) { .ov-pagina #ov-reiniciar span { display: none; } }
+@media (max-width: 1023px) {
+  .ov-app { grid-template-columns: minmax(0, 1fr); } .ov-inicio { grid-column: 1; } html body .ov-pagina #ov-b-menu { display: grid; }
+  .ov-menu { position: absolute; inset-block: 0; inset-inline-start: 0; z-index: 16; inline-size: 232px; translate: -105% 0; visibility: hidden; transition: translate var(--bn-dur-media, .2s), visibility 0s .2s; } .com-menu .ov-menu { translate: 0 0; visibility: visible; transition: translate var(--bn-dur-media, .2s); box-shadow: var(--bn-sombra-1); }
+  .ov-pagina .ov-lado { position: absolute; inset-block: 0; inset-inline-end: 0; z-index: 15; inline-size: min(348px, calc(100vw - 40px)); box-shadow: var(--bn-sombra-1); }
+  .com-menu .ov-fundo { display: block; position: absolute; inset: 0; z-index: 14; background: rgba(5, 8, 15, .45); } .ov-pagina .ld-marca { display: none; }
+}
+@media (max-width: 700px) {
+  .ov-pagina .ld-topo { flex-wrap: wrap; padding-block: 3px; } #ov-modos { order: 5; flex: 1 1 100%; } #ov-modos .ov-seg-b { flex: 1; } .ov-pagina .ld-topo h1 { font-size: 17px; }
+  .ov-barra { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-inline: 8px; } .ov-figura span { display: none; } html body .ov-pagina .ov-seg-b { padding: 0 9px; }
+  .ov-grade { overflow-y: auto; grid-auto-rows: max-content; } #ov-legenda { flex-wrap: nowrap; } .ov-grade[data-n="4"] { grid-template-columns: 1fr; } .ov-painel { container-type: inline-size; grid-template: auto auto / 1fr; padding-block-start: 32px; } .ov-painel > header { max-inline-size: none; inset-inline-end: 8px; } .ov-cena { aspect-ratio: 614 / 330; } .ov-imgs { flex-direction: row; justify-content: center; gap: 24px; padding: 4px 12px 12px; } .ov-imgs canvas { inline-size: 124px; } .ov-f-mancha { display: block; }
+  .ov-pagina .ld-rodape-l { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .ov-pagina .ld-leg > span { display: inline; } .ov-t { font-size: calc(var(--u, 1) * 11.5px); } .ov-svg .ov-nome, .ov-svg .ov-fino { font-size: calc(var(--u, 1) * 10.5px); }
+  .ov-inicio { padding: 18px 14px 32px; }
+}
+@media (prefers-reduced-motion: reduce) { .ov-menu { transition: none !important; } }
+.ov-sit[data-q=""] { color: var(--bn-texto-2); }

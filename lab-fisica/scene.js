@@ -23,7 +23,7 @@ export const AREAS = [
   { id: 'em', name: 'Eletricidade e magnetismo', x0: 19, x1: 26.5, cx: 22.75 },
   { id: 'ond', name: 'Ondas e termodinâmica', x0: 26.5, x1: 34, cx: 30.25, note: 'Máquina de ondas, diapasões e máquina térmica' }
 ];
-const AREA_OF = { mru: 'mec', muv: 'mec', projectile: 'mec', 'lab-vectors': 'mec', 'optics-mirrors': 'opt', 'lens-diverging': 'opt', 'lab-magnetic-field': 'em' };
+const AREA_OF = { mru: 'mec', muv: 'mec', projectile: 'mec', 'lab-vectors': 'mec', 'optics-mirrors': 'opt', 'lens-diverging': 'opt', 'optica-visao': 'opt', 'lab-magnetic-field': 'em' };
 /* área de cada laboratório virtual: pelo id e, para laboratórios novos, pela área do catálogo */
 export function areaOf(lab) {
   if (AREA_OF[lab.id]) return AREA_OF[lab.id];

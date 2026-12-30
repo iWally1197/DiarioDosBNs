@@ -14,6 +14,8 @@
     "test:circuitos-navegador": "node laboratorio-circuitos-eletricos/navegador.mjs",
     "test:lente": "node --test laboratorio-lente-divergente/optica.test.mjs laboratorio-lente-divergente/roteiro.test.mjs laboratorio-lente-divergente/pagina.test.mjs",
     "test:lente-navegador": "node laboratorio-lente-divergente/navegador.mjs",
+    "test:visao": "node --test laboratorio-optica-visao/optica.test.mjs laboratorio-optica-visao/conteudo.test.mjs laboratorio-optica-visao/pagina.test.mjs",
+    "test:visao-navegador": "node laboratorio-optica-visao/navegador.mjs",
     "test:lab3d": "node --test laboratorio-3d/qualidade.test.mjs",
     "test:movimento": "node --test laboratorio-movimento-retilineo/modelo.test.mjs laboratorio-movimento-retilineo/pagina.test.mjs laboratorio-movimento-retilineo/instrumentos.test.mjs laboratorio-movimento-retilineo/aprendizagem.test.mjs laboratorio-movimento-retilineo/modelo.validacao.test.mjs",
     "test:paineis": "node --test paineis/paineis.test.mjs",
