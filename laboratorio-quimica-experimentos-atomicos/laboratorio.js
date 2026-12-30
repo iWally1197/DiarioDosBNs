@@ -2,9 +2,10 @@
    Quatro estações independentes (Thomson, Millikan, Rutherford, Bohr), cada uma num módulo de ./estacoes/.
    O painel é montado a partir do que a estação informa: controles, leituras, gráfico, tabela e área extra.
    Estado na URL: ?experimento=thomson|millikan|rutherford|bohr */
-import { Bancada, VERSION } from './palco.js?v=atomicos-20261203-1';
-import { ESTACOES, estacao } from './dados.js?v=atomicos-20261203-1';
-import { desenharGrafico } from './grafico.js?v=atomicos-20261203-1';
+import { Bancada, VERSION } from './palco.js?v=atomicos-20261230-1';
+import { ESTACOES, estacao } from './dados.js?v=atomicos-20261230-1';
+import { criarInterface } from './camara/interface.js?v=atomicos-20261230-1';
+import { desenharGrafico } from './grafico.js?v=atomicos-20261230-1';
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -16,7 +17,7 @@ const state = { id: null, feitos: new Set(), playing: true };
 const canvas = $('#xa-canvas');
 const cena = new Bancada(canvas, {
   labels: $('#xa-labels'),
-  onPick: (h) => { mostrarParte(h?.part); cena.selected = h?.part || null; },
+  onPick: (h) => { cena.model?.escolher?.(h); mostrarParte(h?.part); cena.selected = h?.part || null; },
   onHover: (h) => {
     const tip = $('#xa-tip'), p = h && estacao(state.id).partes[h.part];
     if (!p) { tip.hidden = true; return; }
@@ -25,13 +26,23 @@ const cena = new Bancada(canvas, {
     tip.style.transform = `translate(${h.x - r.left + 14}px, ${h.y - r.top + 14}px)`;
   },
   onEvent: (e) => {
-    if (e.type === 'model') montarPainel();
+    if (e.type === 'model') { marcarVista(e.id === 'rutherford' ? cena.model.vistaAtual() : ''); montarPainel(); }
     else if (e.type === 'leituras') agendar();
+    else if (e.type === 'vista') marcarVista(e.vista);
+    else if (e.type === 'camara') camara.atualizar();
     else if (e.type === 'controles') renderControles();
     else if (e.type === 'aviso') aviso(e.texto);
     else if (e.type === 'passo') marcarPasso(e.chave);
   }
 });
+/* câmara de espalhamento: ocupa a tela e traz só a sua barra; as outras vistas mantêm painel e medidas */
+const camara = criarInterface($('#xa-palco'), { cena, tocar: (p) => setPlaying(p), tocando: () => state.playing, velocidade: (v) => { const r = $('#xa-vel'); r.value = v; r.dispatchEvent(new Event('input')); }, telaCheia: () => btTela.click(), vista: (v) => { cena.set('vista', v); renderControles(); renderLeituras(); } });
+function marcarVista(v) {
+  const antes = lab.dataset.vista; if (v) lab.dataset.vista = v; else delete lab.dataset.vista;
+  document.documentElement.classList.toggle('xa-camara', v === 'camara'); camara.mostrar(v === 'camara'); $('#xa-parte').hidden = true; $('#xa-tip').hidden = true;
+  if (state.id === 'rutherford' && antes) { const q = new URLSearchParams(location.search); if (v === 'camara') q.delete('vista'); else q.set('vista', v); history.replaceState(history.state, '', `${location.pathname}?${q}`); }
+  requestAnimationFrame(() => { cena.resize(); cena.dirty = true; cena.kick(); });
+}
 if (!cena.ok) { $('#xa-nogl').hidden = false; canvas.hidden = true; }
 new IntersectionObserver(([en]) => cena.setActive(en.isIntersecting)).observe(canvas);
 
@@ -56,7 +67,8 @@ function abrir(id, push) {
   $('#xa-parte').hidden = true;
   document.title = `${e.nome} (${e.cientista}) — Laboratório de Experimentos Atômicos — Diário dos BNs`;
   $('#xa-painel-corpo').classList.add('is-carregando');
-  cena.show(e.id);
+  if (e.id !== 'rutherford') marcarVista('');
+  cena.show(e.id, { vista: new URLSearchParams(location.search).get('vista') });
 }
 addEventListener('popstate', () => abrir(new URLSearchParams(location.search).get('experimento') || 'thomson', false));
 
@@ -122,7 +134,7 @@ let agendado = 0;
 function agendar() { if (!agendado) agendado = setTimeout(() => { agendado = 0; renderLeituras(); }, 120); }
 function renderLeituras() {
   const m = cena.model;
-  if (!m) return;
+  if (!m || lab.dataset.vista === 'camara') return;
   const L = m.leituras?.() || [];
   $('#xa-leituras').innerHTML = L.map(([k, v, nota]) => `<div class="xa-leitura"><dt>${esc(k)}</dt><dd>${esc(v)}${nota ? `<small>${esc(nota)}</small>` : ''}</dd></div>`).join('');
   $('#xa-resumo-sr').textContent = L.slice(0, 3).map(([k, v]) => `${k}: ${v}`).join('. ');
@@ -177,7 +189,7 @@ function setPlaying(p) {
   state.playing = p; cena.setPlaying(p);
   const b = $('#xa-play');
   b.setAttribute('aria-pressed', String(p)); b.querySelector('span').textContent = p ? 'Pausar' : 'Continuar';
-  b.classList.toggle('is-pausado', !p);
+  b.classList.toggle('is-pausado', !p); camara.atualizar();
 }
 $('#xa-play').addEventListener('click', () => setPlaying(!state.playing));
 $('#xa-reiniciar').addEventListener('click', () => { cena.action('reiniciar'); renderControles(); renderLeituras(); });

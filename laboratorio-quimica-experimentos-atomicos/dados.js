@@ -80,6 +80,7 @@ export const ESTACOES = [
     ],
     porque: 'Se a carga positiva estivesse espalhada pelo átomo (modelo de Thomson), a força seria fraca e nenhuma partícula voltaria. Só uma carga concentrada num núcleo cerca de 20 000 vezes menor que o átomo produz desvios grandes. Como o núcleo ocupa uma fração ínfima do volume, a maioria das partículas atravessa a lâmina quase sem desvio.',
     simplificacoes: [
+      'Câmara 3D: esquema fora de escala. Núcleos e desvios estão ampliados (a máxima aproximação, cerca de 250 vezes) para poderem ser vistos; no ouro real, só cerca de 1 em cada 8 000 partículas voltava. As trajetórias são integradas com a força de Coulomb dentro de cada átomo.',
       'Cada partícula sofre um desvio único, causado pelo núcleo mais próximo da sua reta; o parâmetro de impacto é sorteado pela densidade real de núcleos da lâmina.',
       'A soma dos milhares de desvios pequenos (espalhamento múltiplo) entra como uma distribuição gaussiana pela fórmula de Highland.',
       'O núcleo fica parado (é 49 vezes mais pesado que a alfa); a perda de energia na lâmina e o efeito dos elétrons são desprezados.',
@@ -93,6 +94,7 @@ export const ESTACOES = [
       detector: { title: 'Tela de sulfeto de zinco', text: 'Cada partícula alfa que a atinge produz um clarão minúsculo. Geiger e Marsden contavam os clarões olhando pelo microscópio.' },
       microscopio: { title: 'Microscópio giratório', text: 'Preso a um braço que gira em torno da lâmina, para contar as partículas em cada ângulo de desvio.' },
       camara: { title: 'Câmara de vácuo', text: 'Sem ar, as partículas alfa não perdem energia nem são desviadas por moléculas de gás antes de chegar à lâmina.' },
+      alfa: { title: 'Partícula alfa', text: 'Núcleo de hélio-4: dois prótons e dois nêutrons, carga +2e. A câmera acompanha a partícula em que você clicar.' },
       nucleo: { title: 'Núcleo de ouro', text: 'Raio de cerca de 7 fm, com carga +79e. Concentra quase toda a massa do átomo num volume minúsculo.' }
     },
     roteiro: [

@@ -1,4 +1,5 @@
 /* Estação 3 — Lâmina de ouro (Geiger e Marsden, 1909; Rutherford, 1911).
+   Vista “câmara” (a que abre): a lâmina em 3D numa câmara escura, em ../camara/ (física, cena e controles próprios).
    Vista “aparelho”: câmara de vácuo em escala (1 unidade = 10 cm). As partículas saem da fonte no bloco de chumbo;
    as que não acertam a fenda do colimador param nele. Na lâmina, cada partícula recebe o desvio sorteado pela
    física (../fisica.js: núcleo mais próximo + espalhamento múltiplo) e segue em linha reta até um obstáculo:
@@ -7,8 +8,10 @@
    está acelerado. Vista “núcleo”: trajetórias de Coulomb integradas, em femtômetros. */
 import { raySphere, m4 } from '../../cosmos/engine.js';
 import { SphereSet, BillboardSet, Ribbon } from '../../laboratorio-quimica-modelos-atomicos/gl.js?v=modelos-20261203-1';
-import { Malha, Peca, MAT, hex, sala, fonte } from '../malha.js?v=atomicos-20261203-1';
-import { MATERIAIS, FONTES, distanciaMinimaFm, anguloRutherford, parametroImpacto, raioNuclearFm, espalhamentoMultiplo, fracaoAcima, sortearDesvio, taxaEsperada, trajetoriaAlfa, rng, gauss } from '../fisica.js?v=atomicos-20261203-1';
+import { Malha, Peca, MAT, hex, sala, fonte } from '../malha.js?v=atomicos-20261230-1';
+import { MATERIAIS, FONTES, distanciaMinimaFm, anguloRutherford, parametroImpacto, raioNuclearFm, espalhamentoMultiplo, fracaoAcima, sortearDesvio, taxaEsperada, trajetoriaAlfa, rng, gauss } from '../fisica.js?v=atomicos-20261230-1';
+
+import { criarCamara } from '../camara/cena3d.js?v=atomicos-20261230-1';
 
 const TOPO = -1.3, Y0 = 0;                 // tampo da bancada e altura do feixe
 const RC = 1.35, H0 = -0.55, H1 = 0.55;     // câmara: raio e alturas do piso e da tampa (em relação ao feixe)
@@ -62,11 +65,12 @@ function montarBraco(E) {
 
 export function create(cena, state = {}) {
   const E = cena.E;
+  let camara = null;                         // criada ao abrir; continua viva enquanto a estação estiver aberta
   const peca = montarAparelho(E), braco = montarBraco(E);
   const pontos = new BillboardSet(E, 400), flashes = new BillboardSet(E, 80), rib = new Ribbon(E, 8000), esf = new SphereSet(E, 8, 'hi');
   const r = rng(1909);
   const s = {
-    vista: 'aparelho', material: 'Au', fonte: 'po210', espessura: 0.4, angulo: state.angulo ?? 20, ritmo: 1, feixe: true,
+    vista: state.vista === 'aparelho' || state.vista === 'nucleo' ? state.vista : 'camara', material: 'Au', fonte: 'po210', espessura: 0.4, angulo: state.angulo ?? 20, ritmo: 1, feixe: true,
     mostrar: { rotulos: true, todas: true },
     alfas: [], emitir: 0, flashes: [], contagem: 0, tempoContagem: 0, registros: [], acc: 0, bZoom: 1,
     zoomT: 0, ultimoEvento: 0, voltas: 0
@@ -174,7 +178,7 @@ export function create(cena, state = {}) {
     limites: () => (s.vista === 'aparelho' ? [-0.05, 1.4] : [-1.4, 1.45]),
     minDist: () => 0.35,
     controls: () => [
-      { type: 'segmented', key: 'vista', label: 'Ver', value: s.vista, options: [['aparelho', 'O aparelho'], ['nucleo', 'Ampliação do núcleo']], grupo: 'Vista' },
+      { type: 'segmented', key: 'vista', label: 'Ver', value: s.vista, options: [['camara', 'Câmara 3D'], ['aparelho', 'O aparelho'], ['nucleo', 'Trajetórias no plano']], grupo: 'Vista' },
       ...(s.vista === 'nucleo' ? [{ type: 'range', key: 'bZoom', label: 'Parâmetro de impacto (b / d)', value: s.bZoom, min: 0.05, max: 4, step: 0.05, casas: 2, hint: 'd = distância de máxima aproximação num choque frontal', grupo: 'Vista' }] : []),
       { type: 'select', key: 'fonte', label: 'Fonte de partículas alfa', value: s.fonte, options: Object.entries(FONTES).map(([k, f]) => [k, `${f.nome} — ${f.E.toFixed(2).replace('.', ',')} MeV`]), grupo: 'Experimento' },
       { type: 'select', key: 'material', label: 'Lâmina', value: s.material, options: Object.entries(MATERIAIS).map(([k, x]) => [k, `${x.nome} (Z = ${x.Z})`]), grupo: 'Experimento' },
@@ -190,7 +194,7 @@ export function create(cena, state = {}) {
     ],
     set(key, v) {
       if (key.startsWith('mostrar:')) s.mostrar[key.slice(8)] = v;
-      else if (key === 'vista') { s.vista = v; cena.fit(true); cena.onEvent({ type: 'controles' }); if (v === 'nucleo') cena.onEvent({ type: 'passo', chave: 'ampliar' }); }
+      else if (key === 'vista') { s.vista = v; cena.selected = null; cena.fit(true); cena.onEvent({ type: 'vista', vista: v }); cena.onEvent({ type: 'controles' }); if (v === 'nucleo') cena.onEvent({ type: 'passo', chave: 'ampliar' }); }
       else if (['espessura', 'angulo', 'bZoom'].includes(key)) { s[key] = +v; if (key !== 'bZoom') zerar(); if (key === 'angulo' && +v >= 30) cena.onEvent({ type: 'passo', chave: 'angulo' }); }
       else if (key === 'ritmo') s.ritmo = +v;
       else if (key === 'feixe') { s.feixe = !!v; if (v) cena.onEvent({ type: 'passo', chave: 'feixe' }); }
@@ -341,7 +345,17 @@ export function create(cena, state = {}) {
     pontos.add(P(S[i]), 0.06, [1, 0.85, 0.4, 1], 0);
     pontos.draw(rc, m4.identity());
   }
-  return api;
+  camara = criarCamara(cena, () => cena.onEvent({ type: 'camara' }));
+  /* na câmara, tudo o que é da cena (câmera, desenho, seleção, tempo) vem dela; medidas e gráfico continuam da bancada */
+  const na = () => s.vista === 'camara', DA_CENA = ['radius', 'alvo', 'view', 'limites', 'minDist', 'update', 'draw', 'labels', 'pick', 'estado'], juntos = Object.create(api);
+  for (const k of DA_CENA) juntos[k] = (...a) => (na() ? camara : api)[k](...a);
+  for (const k of ['interromper', 'soltar', 'escolher']) juntos[k] = (...a) => { if (na()) camara[k](...a); };
+  for (const [k, fn] of [['escuro', na], ['podeMover', na], ['maxDist', () => (na() ? camara.maxDist : undefined)], ['enquadrar', () => (na() ? camara.enquadrar : undefined)], ['camara', () => (na() ? camara : null)]]) Object.defineProperty(juntos, k, { get: fn });
+  juntos.set = (k, v) => (na() && k !== 'vista' ? camara.set(k, v) : api.set(k, v));
+  juntos.action = (n) => (na() ? camara.action(n) : api.action(n));
+  juntos.vistaAtual = () => s.vista;
+  juntos.dispose = () => { camara.dispose(); api.dispose(); };
+  return juntos;
 }
 function formatarTempo(t) {
   if (t < 120) return `${t.toFixed(t < 10 ? 1 : 0).replace('.', ',')} s`;

@@ -14,6 +14,8 @@
     "test:circuitos-navegador": "node laboratorio-circuitos-eletricos/navegador.mjs",
     "test:lente": "node --test laboratorio-lente-divergente/optica.test.mjs laboratorio-lente-divergente/roteiro.test.mjs laboratorio-lente-divergente/pagina.test.mjs",
     "test:lente-navegador": "node laboratorio-lente-divergente/navegador.mjs",
+    "test:atomicos": "node --test laboratorio-quimica-experimentos-atomicos/fisica.test.mjs laboratorio-quimica-experimentos-atomicos/pagina.test.mjs laboratorio-quimica-experimentos-atomicos/camara/espalhamento.test.mjs",
+    "test:atomicos-navegador": "node laboratorio-quimica-experimentos-atomicos/camara/navegador.mjs",
     "test:visao": "node --test laboratorio-optica-visao/optica.test.mjs laboratorio-optica-visao/conteudo.test.mjs laboratorio-optica-visao/pagina.test.mjs",
     "test:visao-navegador": "node laboratorio-optica-visao/navegador.mjs",
     "test:lab3d": "node --test laboratorio-3d/qualidade.test.mjs",

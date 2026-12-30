@@ -6,8 +6,8 @@
    Câmera lenta: 1 s na tela = 10 ns no tubo. Cada ponto luminoso representa um grande número de elétrons. */
 import { raySphere, m4 } from '../../cosmos/engine.js';
 import { BillboardSet, Ribbon } from '../../laboratorio-quimica-modelos-atomicos/gl.js?v=modelos-20261203-1';
-import { Malha, Peca, MAT, hex, sala, fonte } from '../malha.js?v=atomicos-20261203-1';
-import { TUBO, raioVidro, campoBobinas, velocidadeFeixe, emitirEletron, passoEletron, desvioTeorico, equilibrioThomson, cargaMassaMedida, rng, K } from '../fisica.js?v=atomicos-20261203-1';
+import { Malha, Peca, MAT, hex, sala, fonte } from '../malha.js?v=atomicos-20261230-1';
+import { TUBO, raioVidro, campoBobinas, velocidadeFeixe, emitirEletron, passoEletron, desvioTeorico, equilibrioThomson, cargaMassaMedida, rng, K } from '../fisica.js?v=atomicos-20261230-1';
 
 const LENTO = 1e-8;            // segundos no tubo por segundo na tela
 const X = (xm) => (xm - 0.15) * 10, S = 10;

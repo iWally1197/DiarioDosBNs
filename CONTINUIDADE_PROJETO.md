@@ -2,7 +2,7 @@
 
 > **Leia este arquivo primeiro em toda nova sessão.** Depois analise o código atual e continue de onde parou. Não recomece do zero e preserve todas as funcionalidades existentes.
 
-Última atualização: 30/12/2026 · Etapa mais recente: **Laboratório de óptica da visão (sete laboratórios)** · antes: **Laboratório de lente divergente 2D** · antes: **Laboratório de circuitos elétricos 2D (publicado só para administradores)** · antes: **Páginas de laboratórios de Física e Química padronizadas (mesma interface)** · antes: **Gerenciar laboratórios com Física e Química na mesma página**, **Construção molecular VR com dois botões**, **Laboratório de Pilhas, Etapa 4 de 4 (concluído)**
+Última atualização: 30/12/2026 · Etapa mais recente: **Câmara 3D de espalhamento de Rutherford (vista antiga recuperada)** · antes: **Laboratório de óptica da visão (sete laboratórios)** · antes: **Laboratório de lente divergente 2D** · antes: **Laboratório de circuitos elétricos 2D (publicado só para administradores)** · antes: **Páginas de laboratórios de Física e Química padronizadas (mesma interface)** · antes: **Gerenciar laboratórios com Física e Química na mesma página**, **Construção molecular VR com dois botões**, **Laboratório de Pilhas, Etapa 4 de 4 (concluído)**
 
 ---
 
@@ -734,3 +734,14 @@
 - **Regras:** toda mudança passa por `mudar()`; o desenho só usa o que `avaliar()` devolve. Desafios escondem o grau e são conferidos pelo erro de foco calculado. Nada é diagnóstico.
 - **Uso no perfil:** ainda não é contado (precisa de migração com `optica-visao` em `registrar_uso_laboratorio` e o nome em `LABS_COM_REGISTRO`).
 - **Testes:** `npm run test:visao` 30/30 (inclui lei de Knapp, LIO, Snell exata × modelo, todos os desafios em seis sorteios); `npm run test:visao-navegador` 26/26; segurança 14/14; suíte com as mesmas 6 falhas antigas. Falta testar num tablet e num celular reais.
+
+## 30/12/2026 — Câmara 3D de espalhamento de Rutherford (pedido: "RESTAURAÇÃO OU RECRIAÇÃO DA SIMULAÇÃO 3D DO EXPERIMENTO DE RUTHERFORD")
+- **Origem:** a vista "Lâmina de ouro" nasceu nos Modelos Atômicos em `19b3830` (02/12) e foi retirada em `0700582` (03/12), quando a estação Rutherford foi criada. Recuperada do histórico e evoluída; não há segunda página nem segunda simulação.
+- **Onde fica:** Experimentos atômicos → Rutherford (`?experimento=rutherford`) abre na câmara. A bancada com detector, medidas e gráfico continua igual em Ajustes → "Aparelho, medidas e gráfico" (`&vista=aparelho`); lá, Vista → "Câmara 3D" volta.
+- **Arquivos** (`laboratorio-quimica-experimentos-atomicos/camara/`): `espalhamento.js` = física sem DOM; `cena3d.js` = desenho no motor do site; `interface.js` = barra discreta. `estacoes/rutherford.js` encaminha à câmara quando `vista === 'camara'`; `palco.js` ganhou deslocamento da câmera e fundo preto, só para estações que pedem.
+- **Física:** Coulomb dentro do átomo (raio 1), zero fora (átomo neutro); Verlet de velocidade com passo proporcional à distância ao núcleo; 66 átomos na rede cúbica de faces centradas. Nenhum desvio é sorteado. Escala esquemática: máxima aproximação de 0,075 raio atômico a 5,3 MeV (real: 0,0003), avisada na tela.
+- **Da versão antiga ficaram:** átomos esféricos, rastros coloridos pelo desvio, contagem, mira nos núcleos (agora o modo Núcleo) e átomo de Thomson (Ajustes → "Sem núcleo").
+- **Desenho:** rastros guardados na placa de vídeo com hora de nascimento (somem no sombreador), prótons e nêutrons como esferas em quadrados instanciados. Sem Three.js: o motor do site cobre tudo e o site não tem build.
+- **Corrigido no caminho:** erro repetido no console na estação Millikan quando a ocular estava escondida (raio negativo).
+- **Versão** `atomicos-20261230-1` na pasta. As Pilhas continuam importando `malha.js?v=atomicos-20261203-1` (o arquivo não mudou).
+- **Testes:** `npm run test:atomicos` 21/21; `npm run test:atomicos-navegador` 23/23. Falta medir em computador e tablet reais (aqui o desenho foi por software; o JavaScript custa cerca de 1 ms por quadro com 690 partículas).

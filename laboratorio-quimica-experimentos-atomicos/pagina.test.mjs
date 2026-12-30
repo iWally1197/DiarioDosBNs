@@ -4,7 +4,7 @@ import { readFile, readdir } from 'node:fs/promises';
 import { ESTACOES } from './dados.js';
 
 const read = (p) => readFile(new URL(p, import.meta.url), 'utf8');
-const VERSION = 'atomicos-20261203-1';
+const VERSION = 'atomicos-20261230-1';
 
 test('as duas cópias da página são iguais e carregam o laboratório com a mesma versão', async () => {
   const a = await read('./index.html'), b = await read('../laboratorio-quimica-experimentos-atomicos.html');

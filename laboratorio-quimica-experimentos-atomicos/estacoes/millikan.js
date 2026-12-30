@@ -5,8 +5,8 @@
    A ocular do microscópio (no painel) mostra 0,6 mm da região central, com a escala de medida. */
 import { raySphere, m4 } from '../../cosmos/engine.js';
 import { BillboardSet } from '../../laboratorio-quimica-modelos-atomicos/gl.js?v=modelos-20261203-1';
-import { Malha, Peca, MAT, hex, sala, fonte } from '../malha.js?v=atomicos-20261203-1';
-import { MILLIKAN, velocidadeGota, difusao, novaGota, cargaPorSubidaQueda, divisorComum, rng, gauss, K } from '../fisica.js?v=atomicos-20261203-1';
+import { Malha, Peca, MAT, hex, sala, fonte } from '../malha.js?v=atomicos-20261230-1';
+import { MILLIKAN, velocidadeGota, difusao, novaGota, cargaPorSubidaQueda, divisorComum, rng, gauss, K } from '../fisica.js?v=atomicos-20261230-1';
 
 const TOPO = -1.4;
 const CAMPO_UM = 600;            // altura da vista da ocular (μm)
@@ -284,7 +284,7 @@ export function create(cena, state = {}) {
         if (g.trocou && cena.time - g.trocou < 1.2) { c.fillStyle = '#9ad0ff'; c.font = '11px system-ui'; c.fillText('carga mudou', x + 10, y - 8); }
       });
       // máscara circular da ocular
-      c.fillStyle = '#14171c'; c.beginPath(); c.rect(0, 0, W, W); c.arc(W / 2, W / 2, W / 2 - 2, 0, Math.PI * 2, true); c.fill();
+      c.fillStyle = '#14171c'; c.beginPath(); c.rect(0, 0, W, W); c.arc(W / 2, W / 2, Math.max(0, W / 2 - 2), 0, Math.PI * 2, true); c.fill();
       c.fillStyle = 'rgba(200,210,230,.7)'; c.font = '11px system-ui'; c.fillText('50 μm', W * 0.84, W * 0.5 - 4);
       const txt = root.querySelector('#xa-ocular-txt');
       const g = sel();

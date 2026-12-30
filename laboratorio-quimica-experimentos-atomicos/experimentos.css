@@ -163,3 +163,35 @@ html.xa-tela-cheia .site-header, html.xa-tela-cheia .a11y-launcher { visibility:
   .xa-leitura dd { text-align: left; }
 }
 @media (prefers-reduced-motion: reduce) { .xa-sw, .xa-sw::after { transition: none; } }
+
+/* ---------- câmara de espalhamento (Rutherford): a cena domina a tela; controles só numa barra discreta ---------- */
+.xa-lab[data-vista="camara"] { --alt: max(420px, calc(100dvh - var(--header-h, 68px) - 78px)); display: block; }
+.xa-lab[data-vista="camara"] :is(.xa-painel, .xa-barra, .pnl-trilho, .pnl-mostrar, .pnl-painel) { display: none !important; }
+.xa-lab[data-vista="camara"] .xa-palco { border: 0; border-radius: 10px; background: #000; }
+html.xa-camara .xa-titulo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+html.xa-camara .xa-page { max-width: none; padding-top: 4px; } html.xa-camara .xa-page .breadcrumbs { margin-block: 0; } html.xa-camara .xa-top { margin-bottom: 6px; align-items: center; } html.xa-camara .xa-estacoes { max-width: none; flex: 1 1 100%; }
+html.xa-camara body .xa-page .xa-estacoes button { min-height: 44px !important; padding: 3px 12px; border-radius: 10px; } html.xa-camara .xa-estacoes small { display: none; }
+@media (min-width: 1320px) { html.xa-camara .xa-page { position: relative; } html.xa-camara .xa-page > .breadcrumbs { position: absolute; left: clamp(10px, 2vw, 26px); top: 4px; height: 46px; display: flex; align-items: center; width: max-content; margin: 0; } html.xa-camara .xa-estacoes { flex: 0 1 720px; margin-left: auto; } }
+.xa-lab.is-tela-cheia[data-vista="camara"], .xa-lab[data-vista="camara"]:fullscreen { --alt: 100dvh; padding: 0; background: #000; } .xa-lab.is-tela-cheia[data-vista="camara"] .xa-palco { border-radius: 0; }
+.xc { position: absolute; inset: 0; z-index: 4; pointer-events: none; color: #dce4f2; font: 500 13px/1.3 var(--font); } .xc[hidden] { display: none; }
+.xc :is(.xc-barra, .xc-conta) { transition: opacity .5s; } .xc.is-quieta .xc-barra { opacity: .14; } .xc.is-quieta .xc-conta { opacity: .7; }
+.xc-escala, .xc-conta { position: absolute; top: 12px; margin: 0; color: #93a0b8; font-size: 13px; font-weight: 400; text-shadow: 0 0 6px #000; } .xc-escala { left: 16px; } .xc-conta { right: 16px; font-variant-numeric: tabular-nums; }
+.xc-barra { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; align-items: center; justify-content: center; gap: 6px 14px; width: max-content; max-width: calc(100% - 24px); padding: 6px 8px; border: 1px solid rgba(160, 180, 220, .16); border-radius: 12px; background: rgba(6, 8, 13, .82); pointer-events: auto; }
+.xc-g { display: flex; gap: 2px; } .xc-sep { width: 1px; height: 24px; background: rgba(160, 180, 220, .18); }
+html body .xa-page .xc :is(.xc-b, .xc-s, .xc-link) { min-height: 36px !important; min-width: 0; margin: 0; padding: 0; border: 0; border-radius: 8px; background: transparent; color: #c3cde0; font: 500 13px/1 var(--font); cursor: pointer; }
+html body .xa-page .xc .xc-b { display: grid; place-items: center; width: 36px; height: 36px; } .xc-b svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+html body .xa-page .xc :is(.xc-b, .xc-s, .xc-link):hover { background: rgba(160, 180, 220, .14); color: #fff; } html body .xa-page .xc :is(.xc-b, .xc-s)[aria-pressed="true"], html body .xa-page .xc .xc-b[aria-expanded="true"] { background: rgba(120, 190, 255, .2); color: #d9eeff; }
+html body .xa-page .xc .xc-b.is-forte { background: #dbe9fb; color: #0a0e16; } html body .xa-page .xc .xc-b.is-forte:hover { background: #fff; color: #0a0e16; } .xc :focus-visible { outline: 2px solid #8fd0ff; outline-offset: 2px; }
+.xc-seg { display: flex; gap: 2px; padding: 2px; border: 1px solid rgba(160, 180, 220, .2); border-radius: 10px; } html body .xa-page .xc .xc-s { min-height: 30px !important; padding: 0 11px; white-space: nowrap; }
+.xc-faixas { display: flex; gap: 14px; } .xc-f { display: grid; grid-template-columns: auto auto; gap: 1px 8px; color: #aab6cb; font-size: 12.5px; } .xc-f output { text-align: right; color: #eaf1fc; font: 500 12.5px var(--mono); white-space: nowrap; }
+html body .xa-page .xc input[type="range"] { grid-column: 1 / -1; grid-row: 2; width: 128px; min-height: 18px; height: 18px; margin: 0; padding: 0; accent-color: #8fd0ff; background: transparent; }
+.xc-ajustes { position: absolute; right: 14px; bottom: 74px; display: grid; gap: 14px; width: min(330px, calc(100% - 28px)); padding: 14px 16px; border: 1px solid rgba(160, 180, 220, .2); border-radius: 12px; background: rgba(6, 8, 13, .94); pointer-events: auto; } .xc-ajustes[hidden] { display: none; }
+html body .xa-page .xc .xc-ajustes input[type="range"] { width: 100%; } .xc-l { display: grid; gap: 5px; color: #aab6cb; font-size: 12.5px; } .xc-l .xc-seg { justify-self: stretch; } .xc-l .xc-s { flex: 1; } html body .xa-page .xc .xc-link { justify-self: start; padding: 0 10px; margin-left: -10px; color: #a9d8ff; }
+.xa-lab[data-vista="camara"] .xa-parte { bottom: 84px; }
+@media (pointer: coarse) { html body .xa-page .xc .xc-b { width: 44px; height: 44px; } html body .xa-page .xc .xc-s { min-height: 40px !important; } html body .xa-page .xc input[type="range"] { height: 32px; } }
+html.xa-camara .a11y-launcher { bottom: 96px !important; }
+@media (max-width: 1319px) { .xa-lab[data-vista="camara"] { --alt: max(420px, calc(100dvh - var(--header-h, 68px) - 124px)); } }
+@media (max-width: 1240px) { html.xa-camara .a11y-launcher { bottom: 150px !important; } .xc-barra { flex-wrap: wrap; } .xc-sep { display: none; } .xc-ajustes { bottom: 122px; } .xa-lab[data-vista="camara"] .xa-parte { bottom: 130px; } }
+@media (max-width: 700px) { html.xa-camara .xa-estacoes { grid-template-columns: repeat(4, minmax(0, 1fr)); } html.xa-camara .xa-num { display: none; } html.xa-camara body .xa-page .xa-estacoes button { justify-content: center; padding: 3px 4px; text-align: center; } html.xa-camara .xa-estacoes b { font-size: .78rem; } .xc-faixas { order: 5; width: 100%; gap: 10px; } .xc-f { flex: 1; } html body .xa-page .xc .xc-faixas input[type="range"] { width: 100%; } .xc-escala { top: 8px; left: 10px; right: 10px; } .xc-conta { top: 26px; left: 10px; right: 10px; } .xc-escala, .xc-conta { font-size: 12.5px; } .xc-ajustes { bottom: 170px; } .xa-lab[data-vista="camara"] { --alt: max(420px, calc(100dvh - var(--header-h, 60px) - 146px)); } html.xa-camara .a11y-launcher { bottom: 200px !important; } }
+@media (max-height: 520px) { .xa-lab[data-vista="camara"] { --alt: calc(100dvh - 20px); } .xc-ajustes { max-height: calc(100% - 80px); overflow-y: auto; bottom: 66px; } }
+@media (prefers-reduced-motion: reduce) { .xc :is(.xc-barra, .xc-conta) { transition: none; } }
