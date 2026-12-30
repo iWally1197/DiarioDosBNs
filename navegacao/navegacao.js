@@ -6,9 +6,9 @@
    · lista de laboratórios de Física publicada (a mesma consulta do catálogo /laboratorio/);
    · busca geral (janela com sugestões, caixa da página inicial e a página /busca/);
    · visitas recentes (“Continue de onde parou”, guardadas só neste navegador). */
-import { PAGINAS, ICONES, AREAS, ATALHOS, paginaDoCaminho } from './mapa-do-site.js?v=nav-20261220-1';
+import { PAGINAS, ICONES, AREAS, ATALHOS, paginaDoCaminho } from './mapa-do-site.js?v=nav-20261229-1';
 
-const VERSAO = 'nav-20261220-1';
+const VERSAO = 'nav-20261229-1';
 const root = document.documentElement;
 const header = document.querySelector('header.site-header[data-nav="2"]');
 const celular = matchMedia('(max-width: 1080px)');
@@ -329,7 +329,7 @@ const NOME_CURTO = { 'movimento-retilineo': 'Movimento retilíneo', 'relatividad
 let fisica = null;
 export function laboratoriosDeFisica() {
   if (!fisica) fisica = (async () => {
-    const L = await import('/laboratorio-lista.js?v=central-20261211-1');
+    const L = await import('/laboratorio-lista.js?v=central-20261229-1');
     let visiveis;
     try {
       const { supabasePromise } = await import('/src-supabase.js?v=single-client-20261130-1');

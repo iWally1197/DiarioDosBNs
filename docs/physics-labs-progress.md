@@ -212,7 +212,7 @@ Atualizado em 11/10/2026. Este registro cobre o plano de 480 tópicos do Diário
 | FIS-160 | Prismas ópticos | Planejado | — |
 | FIS-161 | Fibras ópticas | Planejado | — |
 | FIS-162 | Lentes convergentes | Implementado, aguardando validação | Lente delgada convergente |
-| FIS-163 | Lentes divergentes | Planejado | — |
+| FIS-163 | Lentes divergentes | Implementado, aguardando validação | Lente divergente |
 | FIS-164 | Equação das lentes delgadas | Planejado | — |
 | FIS-165 | Vergência de lentes | Planejado | — |
 | FIS-166 | Formação de imagens em lentes | Planejado | — |

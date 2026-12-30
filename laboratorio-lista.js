@@ -3,7 +3,7 @@
    (lab-antigo/labs.js): os mesmos laboratórios, na mesma ordem e com os mesmos endereços.
    Um laboratório aparece quando está liberado aqui (registro de publicação ou exceção abaixo)
    e publicado no painel administrativo (tabela "animations"); o de vetores fica sempre disponível. */
-import { experiments } from "./laboratorio-catalogo.js?v=rg-20261211-1";
+import { experiments } from "./laboratorio-catalogo.js?v=lente-20261229-1";
 import { laboratoryPublicationByExperimentId, laboratoryPublicationSlugs } from "./laboratorio-publicacao.js?v=laboratory-publication-sync-20261211-1";
 
 export { laboratoryPublicationSlugs };
@@ -42,7 +42,7 @@ export function isPublishedCatalogExperiment(item, publishedSlugs) {
 }
 
 /* página onde a simulação de cada tópico funciona */
-export const experimentPageUrl = (id) => id === "lab-magnetic-field" ? "/laboratorio-magnetismo/" : id === "movimento-retilineo" ? "/laboratorio-movimento-retilineo/" : id === "relatividade-geral" ? "/laboratorio-relatividade-geral/" : id === "mru" ? "/laboratorio-movimento-retilineo/?modo=mru" : id === "muv" ? "/laboratorio-movimento-retilineo/?modo=mruv" : id === "freefall" ? "/laboratorio-queda-livre/" : id === "faraday-induction" ? "/laboratorio-faraday/" : `/laboratorio-experimento/?topico=${encodeURIComponent(id)}`;
+export const experimentPageUrl = (id) => id === "lab-magnetic-field" ? "/laboratorio-magnetismo/" : id === "movimento-retilineo" ? "/laboratorio-movimento-retilineo/" : id === "relatividade-geral" ? "/laboratorio-relatividade-geral/" : id === "mru" ? "/laboratorio-movimento-retilineo/?modo=mru" : id === "muv" ? "/laboratorio-movimento-retilineo/?modo=mruv" : id === "lens-diverging" ? "/laboratorio-lente-divergente/" : id === "freefall" ? "/laboratorio-queda-livre/" : id === "faraday-induction" ? "/laboratorio-faraday/" : `/laboratorio-experimento/?topico=${encodeURIComponent(id)}`;
 
 /* endereço usado por todos os atalhos (cartões do catálogo, central, mapa e objetos 3D) */
 export const labUrl = (item) => item.destination || experimentPageUrl(item.id);

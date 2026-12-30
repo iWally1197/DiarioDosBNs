@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><!-- seg:start --><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://esm.sh 'sha256-xQoTtXryhGFx2IOXkWmJ123ZyZqjby4g1BD0Kfq3xH0='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://glzerebxnlkdtsbrwbhh.supabase.co; media-src 'self' blob: https:; connect-src 'self' https://glzerebxnlkdtsbrwbhh.supabase.co wss://glzerebxnlkdtsbrwbhh.supabase.co; frame-src https://www.youtube-nocookie.com https://www.youtube.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests"><meta name="referrer" content="strict-origin-when-cross-origin"><script defer src="/seguranca/pagina.js?v=seg-20261203-1"></script><!-- seg:end -->
+  <base href="/">
+  <script defer src="/clean-links.js?v=nav-20261229-1"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#08101f">
+  <meta name="description" content="Laboratório virtual 2D de lentes divergentes: arraste o objeto, os focos e a lente, siga os três raios notáveis e veja a imagem virtual calculada pela equação de Gauss.">
+  <title>Lentes divergentes — Laboratórios de Física do Diário dos BNs</title>
+  <link rel="icon" type="image/jpeg" href="assets-diario-dos-bns-logo.jpeg">
+  <link rel="stylesheet" href="styles.css?v=agenda-20261209-1">
+  <link rel="stylesheet" href="/design/tokens.css?v=ds2-20261209-1">
+  <link rel="stylesheet" href="/design/componentes.css?v=ds2-20261209-1">
+  <link rel="stylesheet" href="laboratorio-lente-divergente/estilo.css?v=lente-20261229-1">
+  <script src="script.js?v=menu-button-20261014-2" defer></script>
+  <script src="quick-menu.js?v=nav-20261229-1" defer></script>
+  <script type="module" src="laboratorio-lente-divergente/app.js?v=lente-20261229-1"></script>
+  <script type="module" src="src-app.js?v=rg-20261211-1"></script>
+  <script defer data-diario-accessibility="true" src="accessibility.js?v=accessibility-20261013-1"></script>
+<!-- ds:start --><script>try{var d=document.documentElement;if(!d.dataset.theme){d.dataset.theme=localStorage.getItem('diario-bns-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}}catch(e){}</script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=JetBrains+Mono:wght@400;500&display=swap" media="print" data-fonte-assincrona><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=JetBrains+Mono:wght@400;500&display=swap"></noscript><link rel="stylesheet" href="/ds.css?v=caderno-20261204-1"><script defer src="/ds.js?v=fix-20261208-1"></script><link rel="stylesheet" href="/navegacao/navegacao.css?v=nav-20261229-1"><script type="module" src="/navegacao/navegacao.js?v=nav-20261229-1"></script><script type="module" src="/tutoriais/tutorial.js?v=tut-20261211-2" data-laboratorio="lente-divergente"></script><!-- ds:end -->
+</head>
+<body class="ld-body">
+  <a class="skip-link" href="/laboratorio-lente-divergente/#ld-svg">Pular para a bancada</a>
+  <main id="conteudo" class="ld-pagina">
+    <header class="ld-topo" id="ld-topo"><a class="ld-marca" href="/" aria-label="Diário dos BNs, página inicial"><img src="/assets-diario-dos-bns-logo.jpeg" alt="" width="28" height="28"><span>Diário dos <b>BNs</b></span></a><h1>Lentes divergentes</h1></header>
+    <div id="ld" class="ld-app"><p class="ld-carregando" role="status">Montando a bancada…</p><noscript><p class="ld-carregando">Este laboratório precisa de JavaScript.</p></noscript></div>
+    <dialog class="ld-dialogo" id="ld-d-conceitos" aria-labelledby="ld-d-conceitos-t"><div class="ld-dialogo-c">
+      <header><h2 id="ld-d-conceitos-t">Conceitos de óptica</h2><button type="button" class="ld-op" data-fechar>Fechar</button></header>
+      <ul><li><b>Lente divergente:</b> mais fina no centro que nas bordas. No ar, afasta os raios que chegam paralelos ao eixo.</li><li><b>Foco <var>F′</var>:</b> ponto de onde esses raios parecem sair. Fica do lado do objeto, por isso é um foco virtual.</li><li><b>Imagem virtual:</b> os raios não passam por ela, só os prolongamentos. O olho a vê através da lente, mas ela não aparece numa tela.</li><li><b>Equação de Gauss:</b> 1/<var>f</var> = 1/<var>p</var> + 1/<var>p′</var>. Liga a lente, a posição do objeto e a posição da imagem.</li><li><b>Ampliação:</b> <var>A</var> = −<var>p′</var>/<var>p</var> = <var>i</var>/<var>o</var>. Com objeto real, fica sempre entre 0 e 1: imagem direita e menor.</li><li><b>Vergência:</b> <var>V</var> = 1/<var>f</var>, com <var>f</var> em metros, medida em dioptrias (di). É o “grau” dos óculos, negativo para miopia.</li></ul>
+    </div></dialog>
+    <dialog class="ld-dialogo" id="ld-d-raios" aria-labelledby="ld-d-raios-t"><div class="ld-dialogo-c">
+      <header><h2 id="ld-d-raios-t">Significado dos raios</h2><button type="button" class="ld-op" data-fechar>Fechar</button></header>
+      <ol class="ld-raios-l"><li><b class="ld-num ld-c1">1</b><p><b>Paralelo ao eixo.</b> Depois da lente, abre como se tivesse saído de <var>F′</var>.</p></li><li><b class="ld-num ld-c2">2</b><p><b>Pelo centro óptico.</b> Passa por <var>O</var> e segue reto.</p></li><li><b class="ld-num ld-c3">3</b><p><b>Rumo ao foco <var>F</var>.</b> Vai na direção do foco do outro lado; a lente o desvia e ele sai paralelo ao eixo.</p></li></ol><p>Linha cheia é luz. Linha tracejada é prolongamento: a continuação do raio em linha reta, onde não há luz. Linha pontilhada mostra para onde o raio 3 iria sem a lente. O cruzamento dos prolongamentos marca a ponta da imagem.</p>
+    </div></dialog>
+    <dialog class="ld-dialogo" id="ld-d-modelo" aria-labelledby="ld-d-modelo-t"><div class="ld-dialogo-c">
+      <header><h2 id="ld-d-modelo-t">O modelo e os sinais</h2><button type="button" class="ld-op" data-fechar>Fechar</button></header>
+      <ul><li><b>Lente delgada:</b> a espessura é desprezada e toda a refração acontece no plano tracejado da lente. A forma desenhada é ilustrativa.</li><li><b>Aproximação paraxial:</b> vale para raios pouco inclinados e próximos ao eixo. Com objetos altos e perto da lente, uma lente real mostraria aberrações que este modelo não tem.</li><li><b>Meio:</b> lente de vidro no ar, luz de uma cor só. A cor dos raios serve apenas para distingui-los.</li><li><b>Sinais:</b> <var>f</var> negativa (lente divergente), <var>p</var> positiva (objeto real), <var>p′</var> negativa (imagem virtual, do lado do objeto). <var>A</var> positiva indica imagem direita.</li><li><b>Focos:</b> <var>F′</var> é o foco imagem, do lado do objeto. <var>F</var> é o foco objeto, do outro lado, à mesma distância. 2<var>F</var> e 2<var>F′</var> ficam ao dobro dela.</li><li><b>Objeto fora do eixo:</b> cada ponto dele tem a mesma ampliação, então a base e a ponta da imagem saem da mesma conta.</li><li><b>Escala:</b> a graduação do eixo mostra a distância até a lente, em centímetros. Altura e comprimento usam a mesma escala.</li></ul>
+    </div></dialog>
+    <dialog class="ld-dialogo" id="ld-d-atalhos" aria-labelledby="ld-d-atalhos-t"><div class="ld-dialogo-c">
+      <header><h2 id="ld-d-atalhos-t">Atalhos do teclado</h2><button type="button" class="ld-op" data-fechar>Fechar</button></header>
+      <div class="ld-teclas-g"><section><h3>Ferramentas</h3><dl class="ld-teclas"><div><dt>Selecionar</dt><dd><kbd>V</kbd></dd></div><div><dt>Mover objeto</dt><dd><kbd>O</kbd></dd></div><div><dt>Mover lente</dt><dd><kbd>L</kbd></dd></div><div><dt>Régua</dt><dd><kbd>R</kbd></dd></div><div><dt>Medir distância</dt><dd><kbd>M</kbd></dd></div><div><dt>Marcador</dt><dd><kbd>K</kbd></dd></div><div><dt>Zoom</dt><dd><kbd>Z</kbd></dd></div><div><dt>Voltar a selecionar</dt><dd><kbd>Esc</kbd></dd></div></dl></section><section><h3>Vista</h3><dl class="ld-teclas"><div><dt>Aproximar e afastar</dt><dd><kbd>+</kbd> <kbd>-</kbd></dd></div><div><dt>Ajustar à tela</dt><dd><kbd>0</kbd></dd></div><div><dt>Centralizar a lente</dt><dd><kbd>C</kbd></dd></div><div><dt>Tela cheia</dt><dd><kbd>F</kbd></dd></div><div><dt>Barra de ferramentas</dt><dd><kbd>B</kbd></dd></div><div><dt>Painel</dt><dd><kbd>P</kbd></dd></div></dl></section><section><h3>Mostrar</h3><dl class="ld-teclas"><div><dt>Raios</dt><dd><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></dd></div><div><dt>Prolongamentos</dt><dd><kbd>T</kbd></dd></div><div><dt>Distâncias</dt><dd><kbd>D</kbd></dd></div><div><dt>Grade</dt><dd><kbd>G</kbd></dd></div></dl></section><section><h3>Na bancada</h3><dl class="ld-teclas"><div><dt>Percorrer os elementos</dt><dd><kbd>Tab</kbd></dd></div><div><dt>Mover o elemento em foco</dt><dd><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></dd></div><div><dt>Passo maior</dt><dd><kbd>Shift</kbd> + seta</dd></div><div><dt>Criar marcador ou medição</dt><dd><kbd>Enter</kbd></dd></div><div><dt>Apagar marcação</dt><dd><kbd>Del</kbd></dd></div></dl></section></div>
+    </div></dialog>
+    <dialog class="ld-dialogo" id="ld-d-professor" aria-labelledby="ld-d-professor-t"><div class="ld-dialogo-c">
+      <header><h2 id="ld-d-professor-t">Para o professor</h2><button type="button" class="ld-op" data-fechar>Fechar</button></header>
+      <ul><li><b>Objetivo:</b> prever a posição e o tamanho da imagem de uma lente divergente e justificar, com raios e com a equação de Gauss, por que ela é sempre virtual, direita e menor quando o objeto é real.</li><li><b>Tempo:</b> cerca de 20 minutos no modo guiado e 25 nos desafios.</li><li><b>Ideias a confrontar:</b> “os prolongamentos são luz”, “toda lente forma imagem numa tela”, “objeto mais perto pode inverter a imagem”.</li><li><b>Perguntas para a turma:</b> por que a lente para miopia é divergente? Se metade da lente for tampada, some metade da imagem?</li></ul>
+    </div></dialog>
+    <dialog class="ld-dialogo" id="ld-d-config" aria-labelledby="ld-d-config-t"><div class="ld-dialogo-c">
+      <header><h2 id="ld-d-config-t">Configurações experimentais</h2><button type="button" class="ld-op" data-fechar>Fechar</button></header>
+      <div id="ld-config"></div>
+    </div></dialog>
+  </main>
+</body>
+</html>

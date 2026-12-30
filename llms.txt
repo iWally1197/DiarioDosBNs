@@ -21,6 +21,7 @@ O site reúne conteúdos de Física para estudantes e professores. Use os links 
 - [Pilhas e eletroquímica 3D](https://diariodosbns.com.br/laboratorio-quimica-pilhas/): a pilha de Daniell em 3D sobre a bancada; troque metais, soluções, concentrações e a ponte salina e veja ânodo, cátodo, semirreações e a tensão calculada pela equação de Nernst.
 - [Experiência interativa: laboratório antigo em 3D](https://diariodosbns.com.br/laboratorio-antigo/): quadro de giz, telas de pesquisa, auditório ao vivo e escolha entre os laboratórios de Física e Química.
 - [Laboratórios de espelhos](https://diariodosbns.com.br/laboratorio-espelhos/): área de espelhos publicados, com disponibilidade atualizada pelo site.
+- [Lente divergente](https://diariodosbns.com.br/laboratorio-lente-divergente/): bancada óptica 2D com raios notáveis, prolongamentos, imagem virtual pela equação de Gauss, modo guiado e desafios.
 - [Biblioteca de Física](https://diariodosbns.com.br/biblioteca-fisica/): mapa de tópicos e conteúdos de Física.
 - [Downloads](https://diariodosbns.com.br/downloads/): projetos e materiais disponíveis.
 - [Aprenda Blender](https://diariodosbns.com.br/blender/): orientações para explorar e editar projetos no Blender.

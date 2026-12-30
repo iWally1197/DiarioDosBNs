@@ -4529,24 +4529,56 @@
     "title": "Lentes divergentes",
     "category": "Óptica",
     "subcategory": null,
-    "description": "Este tópico está no plano de implementação; o modelo e a explicação específicos ainda serão definidos.",
-    "learningObjectives": [],
-    "difficulty": null,
-    "simulationType": "A definir",
-    "implementationStatus": "planned",
-    "linkedExperimentId": null,
-    "linkedExperimentTitle": null,
-    "modelPhysics": "Ainda não definido.",
-    "interfaceStatus": "Não implementada.",
-    "interactionsStatus": "Não implementadas.",
-    "equations": [],
-    "equationsStatus": "A verificar contra a implementação e as hipóteses do modelo.",
-    "variables": [],
-    "units": [],
+    "description": "Arraste o objeto, os focos e a lente e veja, com os três raios notáveis e a equação de Gauss, por que a imagem é sempre virtual, direita e menor.",
+    "learningObjectives": [
+      "Traçar os três raios notáveis de uma lente divergente e localizar a imagem pelos prolongamentos.",
+      "Calcular p′, A e i com a equação de Gauss e a convenção de sinais.",
+      "Explicar por que um objeto real tem sempre imagem virtual, direita e menor."
+    ],
+    "difficulty": "Ensino médio",
+    "simulationType": "2D",
+    "implementationStatus": "implemented-awaiting-validation",
+    "linkedExperimentId": "lens-diverging",
+    "linkedExperimentTitle": "Lente divergente",
+    "modelPhysics": "Lente delgada divergente no ar, na aproximação paraxial, com objeto real: 1/f = 1/p + 1/p′, f < 0.",
+    "interfaceStatus": "Página própria responsiva com bancada óptica em SVG, painel, resultados, contas e tela cheia.",
+    "interactionsStatus": "Arrastar objeto, focos, lente e régua; controles sincronizados; zoom, vista, raios e camadas; modos livre, guiado e desafio.",
+    "equations": [
+      "1/f = 1/p + 1/p′",
+      "A = −p′/p = i/o"
+    ],
+    "equationsStatus": "Conferidas por testes automatizados em toda a faixa dos controles.",
+    "variables": [
+      {
+        "name": "Distância focal",
+        "symbol": "f",
+        "unit": "cm",
+        "range": "−60 a −5 cm"
+      },
+      {
+        "name": "Distância do objeto",
+        "symbol": "p",
+        "unit": "cm",
+        "range": "4–150 cm"
+      },
+      {
+        "name": "Altura do objeto",
+        "symbol": "o",
+        "unit": "cm",
+        "range": "1–20 cm"
+      }
+    ],
+    "units": [
+      "cm"
+    ],
     "references": [],
-    "validationTests": [],
-    "testsStatus": "Ainda não há testes específicos.",
-    "limitations": "Modelo científico e limitações ainda não definidos."
+    "validationTests": [
+      "Com f = −20 cm e p = 40 cm, p′ = −13,3 cm e A = 0,33.",
+      "Os prolongamentos dos três raios, refratados um a um, cruzam-se na imagem prevista pela equação de Gauss.",
+      "Em toda a faixa, a imagem é virtual, direita e menor."
+    ],
+    "testsStatus": "npm run test:lente e npm run test:lente-navegador.",
+    "limitations": "Sem espessura, aberrações nem dispersão; só objeto real. A forma da lente é ilustrativa."
   },
   {
     "id": "FIS-164",

@@ -103,7 +103,10 @@ export const PAGINAS = {
   'queda-livre': { url: '/laboratorio-queda-livre/', titulo: 'Queda livre', secao: 'laboratorios', pai: 'lab-fisica', gerar: 'completo', icone: 'queda', area: 'fisica',
     descricao: 'Compare massas numa queda livre ideal, com gráfico, referencial e gravidade ajustável.', palavras: 'queda livre gravidade aceleração', relacionados: ['movimento-retilineo'] },
   espelhos: { url: '/laboratorio-espelhos/', titulo: 'Espelhos', tituloLongo: 'Laboratórios de espelhos', secao: 'laboratorios', pai: 'lab-fisica', gerar: 'completo', icone: 'espelho', area: 'fisica', labFisica: 'optics-mirrors',
-    descricao: 'Espelhos planos, esféricos e parabólicos: raios, focos e imagens.', palavras: 'espelho espelhos óptica reflexão côncavo convexo parabólico imagem foco', relacionados: ['lab-fisica'] },
+    descricao: 'Espelhos planos, esféricos e parabólicos: raios, focos e imagens.', palavras: 'espelho espelhos óptica reflexão côncavo convexo parabólico imagem foco', relacionados: ['lente-divergente', 'lab-fisica'] },
+  /* interface de aplicativo (barra própria, sem cabeçalho nem rodapé do site) */
+  'lente-divergente': { url: '/laboratorio-lente-divergente/', titulo: 'Lente divergente', tituloLongo: 'Laboratório de lente divergente', secao: 'laboratorios', pai: 'lab-fisica', gerar: 'nenhum', icone: 'espelho', area: 'fisica', labFisica: 'lens-diverging',
+    descricao: 'Bancada óptica 2D: raios notáveis, prolongamentos, imagem virtual e equação de Gauss em tempo real.', palavras: 'lente lentes divergente óptica foco virtual imagem raios notáveis gauss ampliação vergência miopia', relacionados: ['espelhos', 'lab-fisica'] },
   magnetismo: { url: '/laboratorio-magnetismo/', titulo: 'Ímãs e eletroímãs', secao: 'laboratorios', pai: 'lab-fisica', gerar: 'completo', icone: 'ima', area: 'fisica', labFisica: 'lab-magnetic-field',
     descricao: 'Mova ímãs, ajuste a corrente e as espiras e veja as linhas de campo e a bússola.', palavras: 'ímã ímãs eletroímã campo magnético bússola bobina magnetismo', relacionados: ['faraday'] },
   'magnetismo-completo': { url: '/laboratorio-magnetismo-completo/', titulo: 'Bancada avançada', secao: 'laboratorios', pai: 'magnetismo', gerar: 'completo', icone: 'ima', area: 'fisica',
