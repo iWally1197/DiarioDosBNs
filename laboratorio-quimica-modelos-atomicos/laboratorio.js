@@ -108,7 +108,7 @@ function renderHistory() {
     <details><summary>Limitações</summary>${list(m.limitations)}</details>
     <details id="ma-simp"><summary>Simplificações desta visualização</summary>${list(m.simplifications)}</details>`;
 }
-$('#ma-badge').addEventListener('click', () => { const d = $('#ma-simp'); if (d) { d.open = true; d.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'nearest' }); } });
+$('#ma-badge').addEventListener('click', () => { const d = $('#ma-simp'); if (d) { window.__paineisBNs?.revelar?.(d); d.open = true; d.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'nearest' }); } });
 
 /* controles gerados a partir do modelo */
 function controlHtml(c) {
@@ -124,26 +124,31 @@ function controlHtml(c) {
 function renderControls() {
   const m = cena.model;
   if (!m || cena.id !== state.id) { $('#ma-controls').innerHTML = ''; $('#ma-components').innerHTML = ''; return; }
+  const f = document.activeElement, foco = f?.closest?.('#ma-controls, #ma-components') && f.dataset.key ? `[data-key="${CSS.escape(f.dataset.key)}"]${f.dataset.value != null ? `[data-value="${CSS.escape(f.dataset.value)}"]` : ''}` : ''; // redesenhar não pode tirar o foco de quem usa o teclado
   const ctr = m.controls?.() || [];
   const buttons = ctr.filter((c) => c.type === 'button');
   $('#ma-controls').innerHTML = ctr.filter((c) => c.type !== 'button').map(controlHtml).join('') + (buttons.length ? `<div class="ma-actions">${buttons.map(controlHtml).join('')}</div>` : '');
   const comps = m.components?.() || [];
   $('#ma-components').innerHTML = comps.length ? `<div class="ma-field"><span class="ma-flabel">Mostrar / ocultar</span><div class="ma-checks">${comps.map(([k, t, on]) => `<label class="ma-check"><input type="checkbox" data-key="show:${k}"${on ? ' checked' : ''}><span>${esc(t)}</span></label>`).join('')}</div></div>` : '';
+  if (foco) for (const caixa of [$('#ma-controls'), $('#ma-components')]) caixa.querySelector(foco)?.focus({ preventScroll: true });
 }
-$('#ma-explore').addEventListener('click', (e) => {
+/* Os ouvintes ficam nas próprias caixas de controles, e não no cartão #ma-explore: os painéis retráteis (paineis/) movem
+   essas caixas para outro lugar da página, e o que ficasse no cartão deixaria de receber os eventos. */
+const CAIXAS = [$('#ma-controls'), $('#ma-components')], ouvir = (tipo, f) => { for (const c of CAIXAS) c.addEventListener(tipo, f); };
+ouvir('click', (e) => {
   const b = e.target.closest('button[data-key]');
   if (b) { if (b.dataset.key === 'view') { $('#ma-part').hidden = true; cena.selected = null; } cena.set(b.dataset.key, isNaN(+b.dataset.value) || b.dataset.value === '' ? b.dataset.value : +b.dataset.value); renderControls(); renderExtra(); return; }
   const a = e.target.closest('button[data-action]');
   if (a) { cena.action(a.dataset.action); renderExtra(); }
 });
-$('#ma-explore').addEventListener('change', (e) => {
+ouvir('change', (e) => {
   const t = e.target;
   if (!t.dataset.key) return;
   if (t.type === 'checkbox') cena.set(t.dataset.key, t.checked);
   else if (t.tagName === 'SELECT') cena.set(t.dataset.key, t.value);
   renderControls(); renderExtra();
 });
-$('#ma-explore').addEventListener('input', (e) => {
+ouvir('input', (e) => {
   const t = e.target;
   if (t.type !== 'range' || !t.dataset.key) return;
   cena.set(t.dataset.key, +t.value);

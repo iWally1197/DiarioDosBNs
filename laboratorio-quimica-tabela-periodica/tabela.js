@@ -484,7 +484,7 @@ function bindAtom() {
   $('#pt-mini-finder').addEventListener('submit', (e) => {
     e.preventDefault();
     const inp = $('#pt-search2'), el = resolve(inp.value);
-    if (!el) { inp.setCustomValidity('Elemento não encontrado'); inp.reportValidity(); setTimeout(() => inp.setCustomValidity(''), 1500); return; }
+    if (!el) { inp.setCustomValidity('Elemento não encontrado'); inp.reportValidity(); inp.addEventListener('input', () => inp.setCustomValidity(''), { once: true }); setTimeout(() => inp.setCustomValidity(''), 1500); return; }
     inp.value = '';
     showAtom(el.z);
   });
@@ -656,7 +656,7 @@ function bindCompare() {
   $$('.pt-cmp-pick').forEach((f) => f.addEventListener('submit', (e) => {
     e.preventDefault();
     const inp = $('input', f), el = resolve(inp.value);
-    if (!el) { inp.setCustomValidity('Elemento não encontrado'); inp.reportValidity(); setTimeout(() => inp.setCustomValidity(''), 1500); return; }
+    if (!el) { inp.setCustomValidity('Elemento não encontrado'); inp.reportValidity(); inp.addEventListener('input', () => inp.setCustomValidity(''), { once: true }); setTimeout(() => inp.setCustomValidity(''), 1500); return; }
     inp.value = '';
     setCmpSlot(+f.dataset.slot, el.z);
   }));

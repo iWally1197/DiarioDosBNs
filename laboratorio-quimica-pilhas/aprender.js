@@ -1,8 +1,8 @@
 /* Diário dos BNs — Laboratório de Pilhas: painel "Aprender" (guia de conceitos e desafios).
    Painel não modal: o aluno continua mexendo na bancada com ele aberto. Os desafios são conferidos ao vivo a
    partir do estado do laboratório (verificar) e o progresso fica no localStorage deste navegador. */
-import { CONCEITOS, licao } from './quimica/conceitos.js?v=pilhas-20261217-4';
-import { DESAFIOS, verificar, responderAnodo } from './quimica/desafios.js?v=pilhas-20261217-4';
+import { CONCEITOS, licao } from './quimica/conceitos.js?v=pilhas-20261230-1';
+import { DESAFIOS, verificar, responderAnodo } from './quimica/desafios.js?v=pilhas-20261230-1';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };

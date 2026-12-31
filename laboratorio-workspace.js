@@ -533,7 +533,9 @@ function initializeExperimentPage(topicId) {
     document.querySelectorAll("[data-optics-level]").forEach((element) => {
       const required = element.dataset.opticsLevel || "basic";
       const unavailableComparison = element.hasAttribute("data-mirror-comparison-only") && !comparisonEligible;
-      element.hidden = !isMirror || didacticRank[required] > didacticRank[didacticMode] || unavailableComparison;
+      /* o nível didático é só dos espelhos: nos demais experimentos os parâmetros (massa, tensão, foco…) ficam sempre à mão */
+      const mirrorOnly = !element.classList.contains("lab-dynamic-control");
+      element.hidden = !isMirror ? mirrorOnly : didacticRank[required] > didacticRank[didacticMode] || unavailableComparison;
     });
     const comparisonToggle = $("#mirror-comparison-toggle");
     if (comparisonToggle) comparisonToggle.checked = state.parameters.compareMirrors === true;

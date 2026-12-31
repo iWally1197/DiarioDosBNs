@@ -6,16 +6,16 @@
      • no centro: a bancada 3D com a grade — o próprio palco do laboratório.
    Todos os painéis ESPELHAM os elementos do laboratório (botões, textos, estados) e mirar + A clica nos botões
    originais. Os painéis acompanham o corpo do aluno (não a cabeça): ao andar, a interface vai junto. */
-import { curto, maiusculas, PASSOS_CURTOS } from './simples.js?v=construcao-20261221-4';
-import { PainelTexto, PainelProprio, retanguloArredondado, eixosVoltadosPara, FONTE } from './painel.js?v=construcao-20261221-4';
-import { PainelEspelho, TEMAS, imagemSvg } from './espelho.js?v=construcao-20261221-4';
-import { TabelaVR } from './tabela.js?v=construcao-20261221-4';
-import { paraQuimica } from './matematica.js?v=construcao-20261221-4';
-import { MenuVR } from './menu.js?v=construcao-20261221-4';
-import { TutorialVR, PASSOS_TUTORIAL, PASSOS_TUTORIAL_DOIS } from './tutorial.js?v=construcao-20261221-4';
-import { ComandosVR } from './comandos.js?v=construcao-20261221-4';
-import { alternarMenuA } from './dois-botoes.js?v=construcao-20261221-4';
-import { PainelLigacoes, analisarSelecao } from './ligacoes.js?v=construcao-20261221-4';
+import { curto, maiusculas, PASSOS_CURTOS } from './simples.js?v=construcao-20261230-1';
+import { PainelTexto, PainelProprio, retanguloArredondado, eixosVoltadosPara, FONTE } from './painel.js?v=construcao-20261230-1';
+import { PainelEspelho, TEMAS, imagemSvg } from './espelho.js?v=construcao-20261230-1';
+import { TabelaVR } from './tabela.js?v=construcao-20261230-1';
+import { paraQuimica } from './matematica.js?v=construcao-20261230-1';
+import { MenuVR } from './menu.js?v=construcao-20261230-1';
+import { TutorialVR, PASSOS_TUTORIAL, PASSOS_TUTORIAL_DOIS } from './tutorial.js?v=construcao-20261230-1';
+import { ComandosVR } from './comandos.js?v=construcao-20261230-1';
+import { alternarMenuA } from './dois-botoes.js?v=construcao-20261230-1';
+import { PainelLigacoes, analisarSelecao } from './ligacoes.js?v=construcao-20261230-1';
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];

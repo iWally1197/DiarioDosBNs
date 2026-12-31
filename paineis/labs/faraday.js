@@ -5,6 +5,8 @@ export default {
   raiz: '#faraday-lab',
   classe: 'pnl-fd',
   compacto: true,
+  botaoAntigo: '#faraday-panel-toggle',
+  abaixoDe: ['.faraday-toolbar'],
   ocultar: ['#faraday-controls'],
   categorias: [
     { id: 'bobina', nome: 'Bobina', icone: 'campo', titulo: 'Bobina e campo', descricao: 'O que define o fluxo magnético: N, B e A.',

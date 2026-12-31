@@ -1,8 +1,8 @@
 /* Diário dos BNs — Laboratório de Pilhas: desafios experimentais (puro, sem DOM).
    Cada desafio é conferido pelo estado real do laboratório: ctx = { res (pilha da bancada), st (simulação),
    diag (montagem livre), comp (comparação) }. Nada é marcado como feito sem a montagem correspondente. */
-import { METAIS } from './dados.js?v=pilhas-20261217-4';
-import { fmtV } from './textos.js?v=pilhas-20261217-4';
+import { METAIS } from './dados.js?v=pilhas-20261230-1';
+import { fmtV } from './textos.js?v=pilhas-20261230-1';
 
 export const DESAFIOS = [
   { id: 'e0-1v', titulo: 'Monte uma pilha com potencial-padrão superior a 1,0 V.', modo: 'bancada', dica: 'Escolha dois metais distantes na série de potenciais (os valores aparecem nos botões dos metais).' },

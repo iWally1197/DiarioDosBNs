@@ -1,10 +1,10 @@
 /* Diário dos BNs — Construção Molecular 3D: tabela periódica lateral (fonte dos átomos).
    Passar o mouse (ou o foco) mostra os dados do elemento; pressionar e arrastar leva a esfera até a bancada;
    um clique simples “pega” o átomo, que fica preso ao cursor até um clique na bancada. */
-import { ELEMENTS, CATEGORIES, byZ, categoryOf } from '../quimica/dados.js?v=construcao-20261221-4';
-import { corHex, classe, cargasIon, cargaAnion, estruturaMetal, eletronsValencia, RETICULOS } from '../quimica/dados.js?v=construcao-20261221-4';
-import { valencia } from '../quimica/valencia.js?v=construcao-20261221-4';
-import { supCarga } from '../quimica/biblioteca.js?v=construcao-20261221-4';
+import { ELEMENTS, CATEGORIES, byZ, categoryOf } from '../quimica/dados.js?v=construcao-20261230-1';
+import { corHex, classe, cargasIon, cargaAnion, estruturaMetal, eletronsValencia, RETICULOS } from '../quimica/dados.js?v=construcao-20261230-1';
+import { valencia } from '../quimica/valencia.js?v=construcao-20261230-1';
+import { supCarga } from '../quimica/biblioteca.js?v=construcao-20261230-1';
 
 const fmt = (x, d = 2) => Number(x).toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: d });
 const fold = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -42,6 +42,7 @@ export function comportamento(z) {
 export class TabelaLateral {
   constructor(raiz, { onPressionar, onFoco, onAdicionar }) {
     this.raiz = raiz;
+    this.contagem = raiz.querySelector('#cm-busca-n'); // guardada já: os painéis retráteis tiram a tabela de dentro de `raiz`
     this.onPressionar = onPressionar;
     this.onAdicionar = onAdicionar;
     this.onFoco = onFoco;
@@ -122,7 +123,7 @@ export class TabelaLateral {
       if (ok) { n++; if (!primeiro || (q && el.symbol.toLowerCase() === q)) primeiro = el; }
     }
     if ((q || f) && primeiro) this.mostrar(primeiro.z);
-    this.raiz.querySelector('#cm-busca-n').textContent = q || f ? `${n} ${n === 1 ? 'elemento' : 'elementos'}` : '';
+    if (this.contagem) this.contagem.textContent = q || f ? `${n} ${n === 1 ? 'elemento' : 'elementos'}` : '';
   }
   mostrar(z) {
     if (z == null) { this.info.innerHTML = `<p class="cm-info-vazio">${matchMedia('(hover: none)').matches ? 'Toque num elemento para pegá-lo e ver seus dados.' : 'Passe o mouse sobre um elemento para ver seus dados.'}</p>`; return; }
@@ -140,5 +141,5 @@ export class TabelaLateral {
       ${this.onAdicionar && !el.superheavy ? `<button type="button" class="cm-pbtn is-destaque cm-info-add" data-adicionar="${z}">+ Adicionar ${el.symbol} à bancada</button>` : ''}`;
     this.onFoco?.(z);
   }
-  destacar(z) { for (const b of this.raiz.querySelectorAll('.cm-el')) b.classList.toggle('is-pego', Number(b.dataset.z) === z); }
+  destacar(z) { for (const caixa of [this.grade, this.rapidos]) for (const b of caixa.querySelectorAll('.cm-el')) b.classList.toggle('is-pego', Number(b.dataset.z) === z); }
 }

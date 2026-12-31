@@ -9,11 +9,11 @@
 .pnl-palco-relativo { position: relative; }
 
 /* menu de categorias: faixa estreita na borda esquerda da cena */
-.pnl-trilho { position: absolute; z-index: 30; left: 8px; top: 8px; bottom: 8px; width: 76px; display: flex; flex-direction: column; gap: 4px;
+.pnl-trilho { position: absolute; z-index: 30; left: 8px; top: 8px; bottom: var(--pnl-base, 8px); width: 80px; display: flex; flex-direction: column; gap: 4px;
   padding: 6px; overflow-y: auto; scrollbar-width: none; border: 1px solid var(--pnl-linha); border-radius: 12px; background: var(--pnl-trilho);
   backdrop-filter: blur(6px); }
 .pnl-trilho[hidden] { display: none; }
-.pnl-ativo .pnl-trilho .pnl-categoria { display: grid; justify-items: center; gap: 3px; min-height: 52px; padding: 6px 2px; border: 1px solid transparent; border-radius: 9px;
+.pnl-ativo .pnl-trilho .pnl-categoria { display: grid; justify-items: center; gap: 3px; min-height: 52px; padding: 6px 0; letter-spacing: -.015em; border: 1px solid transparent; border-radius: 9px;
   background: transparent; color: var(--pnl-suave); font: 600 11px/1.15 var(--font, "DM Sans", system-ui, sans-serif); text-align: center; cursor: pointer;
   transition: background-color .12s, color .12s, border-color .12s; }
 .pnl-ativo .pnl-trilho .pnl-categoria svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
@@ -23,7 +23,7 @@
 .pnl-ativo .pnl-trilho .pnl-ocultar { margin-top: auto; border-top: 1px solid var(--pnl-linha); border-radius: 0 0 9px 9px; padding-top: 8px; }
 
 /* painel: um por vez, ao lado do menu, por cima da borda da cena */
-.pnl-painel { position: absolute; z-index: 29; left: 92px; top: 8px; bottom: 8px; width: var(--pnl-largura); display: flex; flex-direction: column;
+.pnl-painel { position: absolute; z-index: 29; left: 92px; top: 8px; bottom: var(--pnl-base, 8px); width: var(--pnl-largura); display: flex; flex-direction: column;
   border: 1px solid var(--pnl-linha); border-radius: 12px; background: var(--pnl-fundo); color: var(--pnl-texto); backdrop-filter: blur(8px);
   box-shadow: 0 10px 30px rgba(0, 0, 0, .18); font-size: 14px; }
 .pnl-painel[hidden] { display: none; }
@@ -91,6 +91,7 @@ body.a11y-motion-reduced .pnl-categoria, body.a11y-motion-reduced .pnl-seta, bod
 .pnl-rg .pnl-secao-corpo .rg-catalogo { grid-template-columns: 1fr 1fr; }
 .pnl-rg .pnl-secao-corpo > .rg-campo { display: grid; gap: 4px; }
 .pnl-rg .rg-escala, .pnl-rg .rg-nota-topo { left: 96px; }
+.pnl-rg .rg-palco, .pnl-rg #rg-palco { --pnl-base: min(calc(var(--rg-dock-h, 0px) + 8px), 62%); } /* com os gráficos abertos embaixo, o painel para antes das abas deles */
 
 /* Ímãs e eletroímãs: o que era sobreposto à cena vira conteúdo do painel */
 .pnl-rg, .pnl-sim { --pnl-fundo: rgba(10, 17, 34, .93); --pnl-fundo-solido: #0a1122; --pnl-texto: #e8eefc; --pnl-suave: #a9b7d3; --pnl-linha: rgba(150, 175, 220, .22);
@@ -102,9 +103,12 @@ body.a11y-motion-reduced .pnl-categoria, body.a11y-motion-reduced .pnl-seta, bod
 .pnl-sim .pnl-secao-corpo > .sim-card h2 { display: none; }
 .pnl-sim .pnl-secao-corpo .sim-learn-grid { grid-template-columns: minmax(0, 1fr); }
 .pnl-sim .sim-hint { left: 96px; }
+/* o painel para antes dos botões de tempo, embaixo da cena */
+.pnl-sim { --pnl-base: 82px; }
 @media (max-width: 720px) {
   .pnl-rg .rg-centro:not(.rg-dock), .pnl-rg .rg-dock { left: 0; right: 0; }
   .pnl-sim .sim-hint, .pnl-rg .rg-escala, .pnl-rg .rg-nota-topo { left: 8px; }
+  .pnl-ativo.pnl-sim .sim-stage .sim-hint, .pnl-ativo.pnl-sim .sim-stage .sim-probe-readout { top: 88px !important; } /* o menu fica numa faixa no alto */
 }
 
 /* gráficos e cenas que mudaram para dentro de um painel seguem o fluxo do painel (regras do palco não valem aqui) */
@@ -115,16 +119,18 @@ body.a11y-motion-reduced .pnl-categoria, body.a11y-motion-reduced .pnl-seta, bod
 .pnl-compacto { padding-left: 96px !important; }
 .pnl-compacto > .pnl-trilho { bottom: auto; max-height: calc(100% - 16px); }
 .pnl-compacto > .pnl-trilho .pnl-ocultar { margin-top: 6px; }
-.pnl-compacto > .pnl-painel { bottom: auto; max-height: min(640px, calc(100% - 16px)); }
+.pnl-compacto > .pnl-painel { top: var(--pnl-topo, 8px); bottom: auto; max-height: min(640px, calc(100% - var(--pnl-topo, 8px) - 8px)); }
 .pnl-compacto.pnl-oculto { padding-left: clamp(12px, 2vw, 22px) !important; }
 .pnl-compacto > .pnl-mostrar { left: auto; right: 8px; }
+/* tela cheia com a barra padrão (laboratorio-fullscreen.js) no alto: a cena, o menu e os botões da vista começam embaixo dela */
+.lab-standard-fullscreen-active:not(.lab-standard-controls-collapsed) > .pnl-compacto { margin-top: calc(var(--lab-barra-h, 64px) + 6px); }
 /* Queda livre e Faraday: a cena ocupa a largura toda */
 .pnl-ff, .pnl-fd { grid-template-columns: minmax(0, 1fr) !important; }
 .pnl-ff .pnl-secao-corpo > label, .pnl-fd .pnl-secao-corpo > label { display: grid; gap: 4px; margin: 0 0 10px; }
 @media (max-width: 720px) {
-  .pnl-compacto { padding-left: clamp(12px, 2vw, 22px) !important; padding-top: 72px !important; }
+  .pnl-compacto { padding-left: clamp(12px, 2vw, 22px) !important; padding-top: 96px !important; }
   .pnl-compacto > .pnl-trilho { max-height: none; }
-  .pnl-compacto > .pnl-painel { bottom: 0; max-height: 62vh; }
+  .pnl-compacto > .pnl-painel { top: auto; bottom: 0; max-height: 62vh; }
 }
 
 /* Química: a tabela e a lateral foram para os painéis; a coluna da direita fica só com a barra de ferramentas de
@@ -150,6 +156,17 @@ body.a11y-motion-reduced .pnl-categoria, body.a11y-motion-reduced .pnl-seta, bod
 .pnl-cm .pnl-painel :is(.cm-exibir, .cm-camera) button:is([aria-pressed="true"], .is-ativo, [aria-checked="true"]) { color: var(--pnl-texto); border-color: var(--pnl-destaque); background: color-mix(in srgb, var(--pnl-destaque) 16%, transparent); }
 .pnl-cm .pnl-painel .cm-exibir button[aria-pressed="false"] { color: var(--pnl-suave); }
 .pnl-ma .pnl-secao-corpo > .ma-card, .pnl-xa .pnl-secao-corpo > .xa-card { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+
+/* a cena tem barra embaixo e título em cima: menu e painel param antes da barra, e título e explicações saem de trás do menu */
+.pnl-ma { --pnl-base: 74px; }
+.pnl-ma .ma-stage-head, .pnl-ma .ma-part, .pnl-xa .xa-parte { left: 96px; }
+.pnl-ma .pnl-oculto .ma-stage-head { left: 180px; }
+.pnl-ma .pnl-oculto .ma-part, .pnl-xa .pnl-oculto .xa-parte, .pnl-xa[data-vista="camara"] .xa-parte { left: 14px; }
+@media (max-width: 720px) {
+  .pnl-ma .ma-stage-head { left: 12px; top: 76px; }
+  .pnl-ma .ma-part, .pnl-xa .xa-parte { left: 8px; }
+  .pnl-ma .pnl-oculto .ma-stage-head { left: 12px; top: 58px; }
+}
 
 /* No celular a gaveta é fixa, mas fica dentro do palco; se o palco isola o empilhamento (isolation/z-index),
    o rodapé e outras camadas posteriores passariam por cima dela. Com um painel aberto, o palco sobe. */

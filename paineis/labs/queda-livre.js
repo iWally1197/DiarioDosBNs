@@ -5,6 +5,8 @@ export default {
   raiz: '#freefall-lab',
   classe: 'pnl-ff',
   compacto: true,
+  botaoAntigo: '#freefall-panel-toggle',
+  abaixoDe: ['.freefall-toolbar', '.lab-view-controls-overlay'],
   ocultar: ['#freefall-controls'],
   categorias: [
     { id: 'parametros', nome: 'Parâmetros', icone: 'configuracoes', titulo: 'Parâmetros da queda', descricao: 'Mude uma grandeza por vez e compare.',

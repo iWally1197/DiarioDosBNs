@@ -14,7 +14,7 @@
      diario-bns-tutorial:<id da conta ou "visitante">:<laboratório> → { nunca, concluido, visto }
    "Nunca mais mostrar o tutorial" vale só para aquele laboratório; "Ver tutorial" funciona sempre. */
 
-export const VERSAO = 'tut-20261211-2';
+export const VERSAO = 'tut-20261230-1';
 export const CHAVE_BASE = 'diario-bns-tutorial';
 export const TIPOS_ACAO = Object.freeze(['clique', 'mudar', 'arrastar', 'roda', 'condicao']);
 

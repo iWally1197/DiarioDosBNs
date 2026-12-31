@@ -122,9 +122,14 @@ export const TUTORIAIS = new Set(readdirSync(path.join(RAIZ, 'tutoriais/labs')).
 /* painéis retráteis: uma configuração em paineis/labs/<id>.js liga o componente paineis/paineis.js na página */
 const { VERSAO: VERSAO_PAINEIS } = await import(path.join(RAIZ, 'paineis/paineis.js'));
 export const PAINEIS = new Set(readdirSync(path.join(RAIZ, 'paineis/labs')).filter((f) => f.endsWith('.js')).map((f) => f.slice(0, -3)));
+/* "Tela cheia" por CSS onde o navegador não tem a API (iPhone): só nos laboratórios que não trazem alternativa própria */
+const VERSAO_TELA = 'tela-20261230-1';
+export const TELA_CHEIA = new Set(['modelos-atomicos', 'tabela-periodica', 'movimento-retilineo', 'queda-livre', 'faraday', 'magnetismo-completo', 'vetores-avancado', 'experimento', 'lente-divergente', 'optica-visao']);
 export function comTutorial(html, id) {
   let limpo = html.replace(/<script type="module" src="\/tutoriais\/tutorial\.js\?v=[\w-]+" data-laboratorio="[\w-]+"><\/script>/g, '')
-    .replace(/<link rel="stylesheet" href="\/paineis\/paineis\.css\?v=[\w-]+"><script type="module" src="\/paineis\/paineis\.js\?v=[\w-]+" data-laboratorio="[\w-]+"><\/script>/g, '');
+    .replace(/<link rel="stylesheet" href="\/paineis\/paineis\.css\?v=[\w-]+"><script type="module" src="\/paineis\/paineis\.js\?v=[\w-]+" data-laboratorio="[\w-]+"><\/script>/g, '')
+    .replace(/<script src="\/tela-cheia\.js\?v=[\w-]+" defer><\/script>/g, '');
+  if (TELA_CHEIA.has(id)) limpo = limpo.replace('<!-- ds:end -->', `<script src="/tela-cheia.js?v=${VERSAO_TELA}" defer></script><!-- ds:end -->`);
   if (PAINEIS.has(id)) limpo = limpo.replace('<!-- ds:end -->', `<link rel="stylesheet" href="/paineis/paineis.css?v=${VERSAO_PAINEIS}"><script type="module" src="/paineis/paineis.js?v=${VERSAO_PAINEIS}" data-laboratorio="${id}"></script><!-- ds:end -->`);
   if (TUTORIAIS.has(id)) limpo = limpo.replace('<!-- ds:end -->', `<script type="module" src="/tutoriais/tutorial.js?v=${VERSAO_TUTORIAL}" data-laboratorio="${id}"></script><!-- ds:end -->`);
   return limpo;

@@ -1,7 +1,7 @@
 /* Diário dos BNs — Laboratório de Pilhas: aba "Evolução das pilhas".
    Linha do tempo (painel esquerdo), modelo 3D do marco escolhido sobre a mesa (palco) e ficha histórica
    (painel direito). Ao clicar numa peça do modelo, a ficha mostra o papel dela. Tudo com textContent. */
-import { HISTORIA, textoEquacao } from './quimica/historia.js?v=pilhas-20261217-4';
+import { HISTORIA, textoEquacao } from './quimica/historia.js?v=pilhas-20261230-1';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };

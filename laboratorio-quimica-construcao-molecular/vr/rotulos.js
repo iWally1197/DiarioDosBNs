@@ -2,7 +2,7 @@
    No computador, símbolos, cargas, ângulos e δ+/δ− são HTML posicionado sobre a cena (rotulos() em laboratorio.js).
    Dentro do óculos o HTML não aparece: aqui a MESMA lista de rótulos é desenhada num atlas (Canvas 2D → textura)
    e cada rótulo vira um pequeno cartaz voltado para o aluno, com o estilo de cada tipo. */
-import { FONTE, programaVR, texturaVR, geometriaVR, AMOSTRA_NITIDA, NITIDEZ, anisotropia } from './painel.js?v=construcao-20261221-4';
+import { FONTE, programaVR, texturaVR, geometriaVR, AMOSTRA_NITIDA, NITIDEZ, anisotropia } from './painel.js?v=construcao-20261230-1';
 
 /* um rótulo = uma instância: todos os de um tipo saem num desenho só (antes, um desenho por rótulo e por olho) */
 const VS = `in vec2 aPos; in vec4 iC; in vec2 iT; in vec2 iUv; uniform mat4 uViewProj; uniform vec3 uOlho; uniform vec3 uR; uniform vec3 uU; uniform vec2 uCel; out vec2 vUv;

@@ -2,7 +2,7 @@
    No computador, cada traço de uma linha tracejada é montado no processador a cada quadro (Ribbon). No óculos isso
    era o maior custo dos cristais e das forças intermoleculares. Aqui cada segmento é UMA instância: a placa de vídeo
    abre a faixa voltada para o olho e recorta os traços. Mesma interface da Ribbon (begin, line, draw), mais `traco`. */
-import { programaVR, geometriaVR } from './painel.js?v=construcao-20261221-4';
+import { programaVR, geometriaVR } from './painel.js?v=construcao-20261230-1';
 
 const VS = `in vec2 aPos; in vec3 iA; in vec3 iB; in vec4 iCA; in vec4 iCB; in vec3 iFx;
 uniform mat4 uViewProj; uniform vec3 uCam; uniform float uPix; out vec4 vCor; out float vY; out float vS; flat out vec2 vT;

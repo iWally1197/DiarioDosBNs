@@ -5,7 +5,7 @@
 
 export const CHAVE = 'diario-bns-construcao-modalidade';
 const VALIDAS = ['padrao', 'vr'];
-const VERSAO = 'construcao-20261221-4';
+const VERSAO = 'construcao-20261230-1';
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /** Modalidade pedida no endereço (?modalidade=vr|padrao) ou null. */

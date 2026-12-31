@@ -63,7 +63,7 @@
 .tut-botao-ver:focus-visible { outline: 3px solid var(--gold, #d9ab4f); outline-offset: 2px; }
 html body .tut-botao-ver span.tut-botao-ver-icone[aria-hidden] { opacity: 1; color: #1a1406; font-size: 15px; }
 .tut-botao-ver-icone { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--gold, #d9ab4f); color: #1a1406; font-weight: 800; letter-spacing: 0; }
-.tut-botao-ver.is-fixo { position: fixed; top: 84px; right: 14px; z-index: 900; margin: 0; background: #0f1830; color: #eef3ff; border-color: #31406a; box-shadow: 0 6px 18px rgba(0, 0, 0, .3); }
+.tut-botao-ver.is-fixo { position: fixed; top: 84px; left: 14px; /* à direita ficam Pausar, Ligar som e Ajustes */ z-index: 900; margin: 0; background: #0f1830; color: #eef3ff; border-color: #31406a; box-shadow: 0 6px 18px rgba(0, 0, 0, .3); }
 
 /* baixo estímulo / movimento reduzido: sem escurecer e sem transições */
 .tut-raiz.is-calmo .tut-foco { box-shadow: none; outline-style: dashed; transition: none; }
@@ -72,7 +72,7 @@ html body .tut-botao-ver span.tut-botao-ver-icone[aria-hidden] { opacity: 1; col
 @media (prefers-reduced-motion: reduce) { .tut-foco { transition: none; } }
 @media (max-width: 639px) {
   .tut-titulo { font-size: 18px; }
-  .tut-botao-ver.is-fixo { top: 76px; right: 10px; }
+  .tut-botao-ver.is-fixo { top: 76px; left: 10px; }
   .tut-btn { flex: 1 1 auto; }
   .tut-btn-primario { margin-left: 0; }
 }

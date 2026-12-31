@@ -1,9 +1,9 @@
 /* Diário dos BNs — Laboratório de Pilhas: guia de conceitos (puro, sem DOM).
    As 9 lições pedidas, cada uma com um exemplo tirado da pilha que está montada na bancada e uma ação que mostra
    o conceito no laboratório ({ peca } abre a ficha da peça; { graf } escolhe o gráfico; { modo } troca a visão). */
-import { METAIS, PONTES } from './dados.js?v=pilhas-20261217-4';
-import { fmt, fmtC } from './pilha.js?v=pilhas-20261217-4';
-import { fmtV } from './textos.js?v=pilhas-20261217-4';
+import { METAIS, PONTES } from './dados.js?v=pilhas-20261230-1';
+import { fmt, fmtC } from './pilha.js?v=pilhas-20261230-1';
+import { fmtV } from './textos.js?v=pilhas-20261230-1';
 
 const par = (x) => (x < 0 ? `(${fmtV(x).replace(' V', '')})` : fmtV(x).replace(' V', ''));
 const nome = (p, k) => METAIS[p.entrada[`e${k}`].metal].nome.toLowerCase();

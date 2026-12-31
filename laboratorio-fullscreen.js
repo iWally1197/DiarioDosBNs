@@ -40,7 +40,8 @@
     .lab-standard-fullscreen-toolbar > .lab-standard-panel-button[aria-pressed="true"] { background:#1c3550; border-color:#e4c477; }
     .lab-standard-fullscreen-active .lab-standard-source-control { display:none!important; }
     .lab-standard-fullscreen-toolbar .magnet-action-menu { position:relative; flex:0 0 auto; z-index:3; }
-    .lab-standard-fullscreen-toolbar .magnet-scene-actions { position:fixed; top:70px; right:12px; max-height:calc(100dvh - 82px); }
+    .lab-standard-fullscreen-toolbar .magnet-scene-actions { position:fixed; top:calc(var(--lab-barra-h, 60px) + 10px); right:12px; max-height:calc(100dvh - var(--lab-barra-h, 60px) - 22px); }
+    .magnet-workspace.lab-standard-fullscreen-active:not(.lab-standard-controls-collapsed) .magnet-view-controls { top:calc(var(--lab-barra-h, 60px) + 8px); }
     #lab-workspace.lab-standard-fullscreen-active > .lab-standard-fullscreen-toolbar {
       position: relative; inset: auto; flex: 0 0 auto; align-self: stretch; margin: 0 0 7px;
     }
@@ -182,7 +183,7 @@
     },
     {
       selector: ".magnet-workspace", kind: "magnet", play: "#simulation-pause", controls: "#fullscreen-menu-toggle",
-      objects: "#action-menu-toggle", objectMenu: ".magnet-action-menu", objectInToolbar: true,
+      objects: "#action-menu-toggle", objectMenu: ".magnet-action-menu", objectInToolbar: true, drawer: ".magnet-controls",
       zoomEvent: true, extra: "#interaction-motion-toggle", extraLabel: "Simular movimento do ímã livre"
     },
     {
@@ -787,6 +788,10 @@
     configureExtras(profile, bar);
     const panels = configurePanelButtons(profile, bar);
     root.insertBefore(bar, root.firstChild);
+    // altura da barra para quem precisa começar embaixo dela (paineis/paineis.css)
+    const measure = () => { if (bar.offsetHeight) root.style.setProperty("--lab-barra-h", `${bar.offsetTop + bar.offsetHeight}px`); };
+    measure();
+    if (typeof ResizeObserver !== "undefined") new ResizeObserver(measure).observe(bar);
     const movedObjectMenu = dockObjectMenu(profile, bar);
     const fullscreenOptions = attachFullscreenOptions(root, profile, bar);
     return { bar, profile, owned: true, play, time, choose, form, ...panels, movedObjectMenu, ...fullscreenOptions };

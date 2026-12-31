@@ -5,9 +5,9 @@
    Vistas: 'inteiro' · 'transparente' (cascas de vidro) · 'explodido' (peças afastadas ao longo de um eixo). */
 import { m4 } from '../../cosmos/engine.js';
 import { Malha, MAT, hex } from '../../laboratorio-quimica-experimentos-atomicos/malha.js?v=atomicos-20261203-1';
-import { Liquido } from './liquido.js?v=pilhas-20261217-4';
-import { mesa, PecaBancada } from './pilha3d.js?v=pilhas-20261217-4';
-import { HISTORIA } from '../quimica/historia.js?v=pilhas-20261217-4';
+import { Liquido } from './liquido.js?v=pilhas-20261230-1';
+import { mesa, PecaBancada } from './pilha3d.js?v=pilhas-20261230-1';
+import { HISTORIA } from '../quimica/historia.js?v=pilhas-20261230-1';
 
 const C = {
   zinco: hex('#a9b2bb'), cobre: hex('#c9774a'), papelao: hex('#8a6a45'), madeira: hex('#6b4a2e'), vidro: hex('#dbe9f3'),

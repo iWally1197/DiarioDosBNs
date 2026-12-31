@@ -6,13 +6,13 @@ import { chemCardHtml } from '../laboratorio-quimica-catalogo.js';
 import { packNucleus } from './nucleo.js';
 
 const read = (p) => readFile(new URL(p, import.meta.url), 'utf8');
-const VERSION = 'tabela-20261211-1';
+const VERSION = 'tabela-20261211-1', PAGINA = 'tabela-20261230-1'; // os dados e desenhos são importados por outros laboratórios com a versão própria
 
 test('as duas cópias da página são iguais e carregam o módulo com a mesma versão', async () => {
   const a = await read('./index.html'), b = await read('../laboratorio-quimica-tabela-periodica.html');
   assert.equal(a, b);
-  assert.match(a, new RegExp(`tabela\\.js\\?v=${VERSION}`));
-  assert.match(a, new RegExp(`tabela\\.css\\?v=${VERSION}`));
+  assert.match(a, new RegExp(`tabela\\.js\\?v=${PAGINA}`));
+  assert.match(a, new RegExp(`tabela\\.css\\?v=${PAGINA}`));
   assert.match(a, /href="\/laboratorio-quimica\/"/);
 });
 

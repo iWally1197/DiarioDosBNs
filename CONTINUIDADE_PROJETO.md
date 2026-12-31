@@ -2,7 +2,7 @@
 
 > **Leia este arquivo primeiro em toda nova sessão.** Depois analise o código atual e continue de onde parou. Não recomece do zero e preserve todas as funcionalidades existentes.
 
-Última atualização: 30/12/2026 · Etapa mais recente: **Câmara 3D de espalhamento de Rutherford (vista antiga recuperada)** · antes: **Laboratório de óptica da visão (sete laboratórios)** · antes: **Laboratório de lente divergente 2D** · antes: **Laboratório de circuitos elétricos 2D (publicado só para administradores)** · antes: **Páginas de laboratórios de Física e Química padronizadas (mesma interface)** · antes: **Gerenciar laboratórios com Física e Química na mesma página**, **Construção molecular VR com dois botões**, **Laboratório de Pilhas, Etapa 4 de 4 (concluído)**
+Última atualização: 30/12/2026 · Etapa mais recente: **Auditoria de interatividade de todos os laboratórios** · antes: **Câmara 3D de espalhamento de Rutherford (vista antiga recuperada)** · antes: **Laboratório de óptica da visão (sete laboratórios)** · antes: **Laboratório de lente divergente 2D** · antes: **Laboratório de circuitos elétricos 2D (publicado só para administradores)** · antes: **Páginas de laboratórios de Física e Química padronizadas (mesma interface)** · antes: **Gerenciar laboratórios com Física e Química na mesma página**, **Construção molecular VR com dois botões**, **Laboratório de Pilhas, Etapa 4 de 4 (concluído)**
 
 ---
 
@@ -745,3 +745,11 @@
 - **Corrigido no caminho:** erro repetido no console na estação Millikan quando a ocular estava escondida (raio negativo).
 - **Versão** `atomicos-20261230-1` na pasta. As Pilhas continuam importando `malha.js?v=atomicos-20261203-1` (o arquivo não mudou).
 - **Testes:** `npm run test:atomicos` 21/21; `npm run test:atomicos-navegador` 23/23. Falta medir em computador e tablet reais (aqui o desenho foi por software; o JavaScript custa cerca de 1 ms por quadro com 690 partículas).
+
+## 30/12/2026 — Auditoria de interatividade de todos os laboratórios
+- **Causa principal:** `paineis/paineis.js` MOVE os controles para fora do cartão original. O que dependia desse ancestral deixou de funcionar: ouvintes de Modelos Atômicos presos a `#ma-explore`; `this.raiz.querySelector` na tabela da Construção Molecular; botão "Parâmetros" da tela cheia (Queda livre, Faraday) abrindo o painel antigo vazio. **Regra:** ouvinte e referência vão no nó movido (ou guardados na montagem), nunca num ancestral que fica para trás.
+- **Parâmetros escondidos:** em `laboratorio-workspace.js` o nível didático dos espelhos ocultava massa, tensão, foco etc. nos demais experimentos (desde 23/10).
+- **Sobreposição (componente `paineis/`):** `--pnl-base` (para antes da barra de baixo), `abaixoDe` (começa depois dos botões do alto), `botaoAntigo` (liga o botão de painel antigo ao novo). `laboratorio-fullscreen.js` publica `--lab-barra-h`.
+- **Tela cheia sem a API (iPhone):** `tela-cheia.js`, posto pelo gerador (`TELA_CHEIA` em `ferramentas/navegacao.mjs`).
+- **Ferramentas** (Playwright só no ambiente de testes): `npm run audit:interatividade` (aciona cada controle; `--so=a|b`, `--tela=`, `--cheia=1`), `npm run audit:cobertura` (controle debaixo de outro elemento em 5 tamanhos) e `npm run test:interatividade` (regressão). "Morto" pode ser legítimo: campo que só é lido por outro botão.
+- **Versões:** `pnl-20261230-1`, `tut-20261230-1`, `construcao-20261230-1`, `pilhas-20261230-1`; páginas de Modelos (`modelos-20261230-1`) e Tabela (`tabela-20261230-1`) com versão própria, porque os módulos internos são importados por outros laboratórios com a versão antiga.

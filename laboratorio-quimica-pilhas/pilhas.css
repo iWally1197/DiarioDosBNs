@@ -146,6 +146,7 @@ html body .pl-page .pl-btn-largo { width: 100%; margin-top: 6px; }
   .pl-grade { grid-template-columns: var(--pl-esq-w, 270px) minmax(0, 1fr); }
   .pl-dir, .pl-reabrir-dir { grid-column: 1 / -1; grid-row: 2; }
   .pl-dir { position: static; max-height: none; }
+  .pl-esq { position: static; } /* presa à tela, passava por cima das abas de informações, que aqui ficam embaixo */
   .pl-dir .pl-painel-corpo { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); align-items: start; }
   .pl-reabrir-dir { writing-mode: horizontal-tb; transform: none; padding: 10px; }
 }

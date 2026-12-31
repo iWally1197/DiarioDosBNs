@@ -443,7 +443,12 @@ if (!lab || !sceneContext || !chartContext) {
     controls.className = "lab-view-controls-overlay";
     controls.setAttribute("role", "group");
     controls.setAttribute("aria-label", "Controles da perspectiva da queda livre");
-    Object.assign(controls.style, { position: "absolute", top: "54px", right: "8px", zIndex: "4", width: "min(720px, calc(100% - 16px))", flexWrap: "wrap", justifyContent: "flex-end" });
+    Object.assign(controls.style, { position: "absolute", top: "54px", right: "8px", zIndex: "4", width: "max-content", maxWidth: "calc(100% - 16px)", flexWrap: "wrap", justifyContent: "flex-end" });
+    /* a barra fica sobre a borda de cima da cena; com 54px fixos ela cobria Iniciar, os passos e Tela cheia quando os botões quebravam de linha */
+    const placeControls = () => { const top = `${scene.offsetTop + 8}px`; if (controls.style.top !== top) controls.style.top = top; };
+    placeControls();
+    if (typeof ResizeObserver !== "undefined") { const watcher = new ResizeObserver(placeControls); [host, ...host.children].forEach((node) => watcher.observe(node)); }
+    window.addEventListener("resize", placeControls);
     const button = (text, label, cls = "lab-view-reset") => { const item = document.createElement("button"); item.type = "button"; item.className = cls; item.textContent = text; item.setAttribute("aria-label", label); return item; };
     const move = button("Mover", "Ativar ferramenta para mover a vista", "lab-view-pan-toggle");
     move.setAttribute("aria-pressed", "false");

@@ -38,6 +38,9 @@ export default {
   ],
   // o botão "Aprenda investigando" e a escolha de um experimento abrem a categoria Investigar
   ligar(api) {
+    /* o Centro de Controle abre atrás do painel que o chamou: recolhe o painel para as abas dele ficarem à mão */
+    const centro = document.querySelector('#rg-centro');
+    if (centro) new MutationObserver(() => { if (!centro.hidden) api.fechar(); }).observe(centro, { attributes: true, attributeFilter: ['hidden'] });
     document.querySelector('#rg-abrir-aprender')?.addEventListener('click', () => api.abrir('investigar'));
     document.querySelector('#rg-biblioteca')?.addEventListener('close', () => { if (new URLSearchParams(location.search).get('experimento')) api.abrir('investigar', { focar: false }); });
   }

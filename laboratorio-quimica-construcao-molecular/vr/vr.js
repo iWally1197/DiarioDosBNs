@@ -4,23 +4,23 @@
    montada em laboratorio.js. O espaço é o do laboratório do computador — o fundo escuro e a grade da bancada,
    em escala gigante — e a interface (barra, doca de painéis, ferramentas, janela de ligação) é a do laboratório,
    espelhada em painéis 3D em volta do aluno (plataforma.js). Controle: BNS VR Controller (entrada.js). */
-import { curtoAviso } from './simples.js?v=construcao-20261221-4';
-import { SessaoVR, AJUSTES_PADRAO } from './sessao.js?v=construcao-20261221-4';
-import { Cabeca } from './cabeca.js?v=construcao-20261221-4';
-import { CenaVR } from './cena.js?v=construcao-20261221-4';
-import { matrizBancada, paraQuimica, raioParaQuimica, intersecaoPlanoY, mul4, q } from './matematica.js?v=construcao-20261221-4';
-import { Entrada } from './entrada.js?v=construcao-20261221-4';
-import { calibrar, resumoMapa } from './calibracao.js?v=construcao-20261221-4';
-import { testarControle } from './teste-controle.js?v=construcao-20261221-4';
-import { travarVoltar } from './trava-voltar.js?v=construcao-20261221-4';
-import { Locomocao, NOMES_MODOS, MODOS } from './locomocao.js?v=construcao-20261221-4';
-import { Aviso, Dicas, FONTE, liberarRecursosVR, definirNitidez, comecarQuadroPaineis, fecharEnvios } from './painel.js?v=construcao-20261221-4';
-import { Plataforma } from './plataforma.js?v=construcao-20261221-4';
-import { Interacao } from './interacao.js?v=construcao-20261221-4';
-import { RotulosVR } from './rotulos.js?v=construcao-20261221-4';
-import { DoisBotoes, CliqueDuplo, alternarMenuA, estParaInteracao } from './dois-botoes.js?v=construcao-20261221-4';
-import { TracosVR } from './tracos.js?v=construcao-20261221-4';
-import { QualidadeVR, NOMES_NIVEIS, ESCOLHAS } from './conforto.js?v=construcao-20261221-4';
+import { curtoAviso } from './simples.js?v=construcao-20261230-1';
+import { SessaoVR, AJUSTES_PADRAO } from './sessao.js?v=construcao-20261230-1';
+import { Cabeca } from './cabeca.js?v=construcao-20261230-1';
+import { CenaVR } from './cena.js?v=construcao-20261230-1';
+import { matrizBancada, paraQuimica, raioParaQuimica, intersecaoPlanoY, mul4, q } from './matematica.js?v=construcao-20261230-1';
+import { Entrada } from './entrada.js?v=construcao-20261230-1';
+import { calibrar, resumoMapa } from './calibracao.js?v=construcao-20261230-1';
+import { testarControle } from './teste-controle.js?v=construcao-20261230-1';
+import { travarVoltar } from './trava-voltar.js?v=construcao-20261230-1';
+import { Locomocao, NOMES_MODOS, MODOS } from './locomocao.js?v=construcao-20261230-1';
+import { Aviso, Dicas, FONTE, liberarRecursosVR, definirNitidez, comecarQuadroPaineis, fecharEnvios } from './painel.js?v=construcao-20261230-1';
+import { Plataforma } from './plataforma.js?v=construcao-20261230-1';
+import { Interacao } from './interacao.js?v=construcao-20261230-1';
+import { RotulosVR } from './rotulos.js?v=construcao-20261230-1';
+import { DoisBotoes, CliqueDuplo, alternarMenuA, estParaInteracao } from './dois-botoes.js?v=construcao-20261230-1';
+import { TracosVR } from './tracos.js?v=construcao-20261230-1';
+import { QualidadeVR, NOMES_NIVEIS, ESCOLHAS } from './conforto.js?v=construcao-20261230-1';
 
 const CHAVE_AJUSTES = 'diario-bns-vr-ajustes';
 const TAMANHO_PADRAO = 0.4; // metros por ångström: a água fica com ~60 cm (escala gigante, como no computador)
