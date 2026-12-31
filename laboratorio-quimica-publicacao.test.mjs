@@ -70,11 +70,11 @@ test('controle geral suspende todos e a reativação devolve exatamente os estad
 });
 
 test('as 12 páginas de Química passam pela entrada, que carrega o módulo original sem mudanças', async () => {
-  const entrada = await ler('./laboratorio-quimica-acesso.js');
+  const entrada = await ler('./laboratorio-quimica-acesso.js') + await ler('./laboratorio-acesso.js') + await ler('./laboratorio-estado.js');
   for (const r of QUIMICA_PUBLICACAO) {
     for (const p of [`.${r.pagina}index.html`, `.${r.pagina.replace(/\/$/, '')}.html`]) {
       const html = await ler(p);
-      const m = html.match(/<script type="module" src="laboratorio-quimica-acesso\.js\?v=quimica-pub-20261221-1" data-modulo="(laboratorio-quimica-[a-z0-9-]+\/[a-z0-9-]+\.js\?v=[a-z0-9-]+)"><\/script>/);
+      const m = html.match(/<script type="module" src="laboratorio-quimica-acesso\.js\?v=pub-20261230-1" data-modulo="(laboratorio-quimica-[a-z0-9-]+\/[a-z0-9-]+\.js\?v=[a-z0-9-]+)"><\/script>/);
       assert.ok(m, p);
       assert.ok(m[1].startsWith(r.pagina.slice(1)), p);
       await access(new URL(`./${m[1].replace(/\?.*$/, '')}`, import.meta.url));
@@ -89,8 +89,8 @@ test('as 12 páginas de Química passam pela entrada, que carrega o módulo orig
 
 test('o menu, o rodapé, as novidades e a busca escondem os laboratórios de Química fora do ar', async () => {
   const nav = await ler('./navegacao/navegacao.js'), busca = await ler('./navegacao/busca.js');
-  assert.match(nav, /async function ocultarQuimicaForaDoAr\(\)/);
-  assert.match(nav, /void ocultarQuimicaForaDoAr\(\);/);
+  assert.match(nav, /async function ocultarForaDoAr\(\)/);
+  assert.match(nav, /void ocultarForaDoAr\(\);/);
   assert.match(nav, /B\.ocultar\(fora\)/);
   assert.match(busca, /export function ocultar\(urls\)/);
   const B = await import('./navegacao/busca.js');
@@ -111,11 +111,11 @@ test('Gerenciar laboratórios: Física e Química na mesma página, em abas, sem
   assert.equal((painel.match(/id: 'laboratorios'/g) || []).length, 1, 'uma só aba de laboratórios no menu do painel');
   for (const c of ['dashboard-cards admin-lab-stats', 'account-section', 'admin-lab-visibility-guide', 'admin-lab-toolbar', 'admin-lab-actions', 'admin-lab-feedback', 'admin-table', 'admin-lab-state is-published', 'admin-lab-state is-unpublished', 'privacy-note']) assert.ok(q.includes(c), c);
   assert.match(q, /window\.confirm\(/);
-  assert.match(q, /update\(\{ is_published: publicar \}\)\.eq\('slug', slug\)/);
+  assert.match(q, /await gravarPublicacao\(supabase, slug, publicar\)/);
   assert.match(q, /data-qui-acao/);
   assert.match(q, /data-qui-geral/);
   assert.match(q, /CHAVE_GERAL_QUIMICA\.slug, reativar/, 'o controle geral grava só a própria linha');
   assert.match(q, /\.insert\(sementes\)/);
   assert.doesNotMatch(q, /\.delete\(/);
-  for (const p of ['./admin-laboratorios.html', './admin-laboratorios/index.html']) assert.match(await ler(p), /src-app\.js\?v=quimica-pub-20261220-2/);
+  for (const p of ['./admin-laboratorios.html', './admin-laboratorios/index.html']) assert.match(await ler(p), /src-app\.js\?v=pub-20261230-1/);
 });

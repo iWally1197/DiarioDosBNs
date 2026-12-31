@@ -7,6 +7,7 @@
    Se o banco não responder, ou se os registros ainda não foram preparados (o painel os cria na primeira vez
    que a aba Química é aberta; o marcador "lab-quimica-registros", sempre publicado, diz que já foram),
    vale o estado padrão de cada registro (campo "padrao"). */
+import { lerPublicados, esquecerPublicados } from './laboratorio-estado.js?v=pub-20261230-1';
 import { CHEM_EXPERIMENTS } from './laboratorio-quimica-lista.js?v=quimica-20261220-2';
 
 export const TOPICO_QUIMICA = 'Laboratório de Química';
@@ -61,35 +62,9 @@ export function montarEstado(publicados, fonte = 'banco') {
 }
 export const estadoPadraoQuimica = () => montarEstado(null);
 
-const CACHE = 'diario-bns-quimica-publicacao';
-const VALIDADE = 60_000;
-let pendente = null;
-/* leitura anônima (a mesma que um visitante faz), com prazo e cache curto na aba */
-export function lerEstadoQuimica({ prazo = 3000 } = {}) {
-  if (pendente) return pendente;
-  pendente = (async () => {
-    try {
-      const c = JSON.parse(sessionStorage.getItem(CACHE) || 'null');
-      if (c && Date.now() - c.t < VALIDADE && Array.isArray(c.s)) return montarEstado(new Set(c.s), 'cache');
-    } catch { /* sem sessionStorage */ }
-    const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), prazo);
-    try {
-      const { supabaseConfig: cfg } = await import('./supabase-config.js');
-      const r = await fetch(`${cfg.url}/rest/v1/animations?select=slug&slug=in.(${QUIMICA_SLUGS.join(',')})`, {
-        headers: { apikey: cfg.publishableKey, Authorization: `Bearer ${cfg.publishableKey}`, Accept: 'application/json' },
-        signal: ctrl.signal, credentials: 'omit', cache: 'no-store'
-      });
-      if (!r.ok) throw new Error(`Resposta ${r.status}`);
-      const slugs = (await r.json()).map((x) => x.slug).filter((s) => QUIMICA_SLUGS.includes(s));
-      try { sessionStorage.setItem(CACHE, JSON.stringify({ t: Date.now(), s: slugs })); } catch { /* ok */ }
-      return montarEstado(new Set(slugs));
-    } catch {
-      return estadoPadraoQuimica();
-    } finally { clearTimeout(timer); }
-  })();
-  return pendente;
+/* leitura anônima (a mesma que um visitante faz), comum às duas disciplinas e sem cache: o painel vale na hora */
+export async function lerEstadoQuimica(opcoes) {
+  const { fonte, publicados } = await lerPublicados(opcoes);
+  return montarEstado(publicados, fonte);
 }
-export function esquecerEstadoQuimica() {
-  pendente = null;
-  try { sessionStorage.removeItem(CACHE); } catch { /* ok */ }
-}
+export const esquecerEstadoQuimica = esquecerPublicados;

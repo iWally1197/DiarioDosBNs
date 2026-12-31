@@ -55,6 +55,7 @@ const LISTAR = (jaVistos) => {
   /* em tela cheia só interessa o que está dentro dela; seções de outro tópico da mesma página ficam de fora */
   const cheio = document.fullscreenElement; return out.filter((x) => { const e = document.querySelector(`[data-sonda-k=${JSON.stringify(x.k)}]`); return (!cheio || cheio.contains(e)) && !e?.closest('main > section[hidden], #priority-lab[hidden], #lab-topic-not-found'); });
 };
+const REGISTROS = readFileSync(path.join(RAIZ, 'laboratorio-publicacao.js'), 'utf8') + readFileSync(path.join(RAIZ, 'laboratorio-quimica-publicacao.js'), 'utf8');
 const cache = new Map(); const arquivo = (u) => { let p = path.join(RAIZ, decodeURIComponent(u.pathname)); if (!p.startsWith(RAIZ)) return null; if (existsSync(p) && statSync(p).isDirectory()) p = path.join(p, 'index.html'); return existsSync(p) ? p : null; };
 /* cliente de mentira: ninguém entrou na conta e todo laboratório perguntado está publicado */
 const SUPABASE = `export const createClient = () => { const consulta = () => { let l = null, um = false; const q = new Proxy({}, { get: (_, n) => n === 'then' ? (ok, ruim) => Promise.resolve({ data: um ? (l?.[0] ?? null) : (l || []), error: null }).then(ok, ruim) : (...a) => { if (n === 'in' && a[0] === 'slug') l = a[1].map((slug) => ({ slug, is_published: true })); if (n === 'eq' && a[0] === 'slug') l = [{ slug: a[1], is_published: true }]; if (/ingle$/.test(n)) um = true; return q; } }); return q; };
@@ -64,9 +65,9 @@ export async function preparar(contexto) {
   await contexto.addInitScript(SONDA); await contexto.addInitScript(() => { try { localStorage.setItem('diario-bns-theme', 'dark'); sessionStorage.setItem('diario-bns-construcao-modalidade', 'padrao'); /* já escolheu entre bancada e VR */ } catch { /* ok */ } });
   await contexto.route('**/*', async (rota) => {
     const u = new URL(rota.request().url());
-    if (u.origin === ORIGEM) { const f = arquivo(u); if (!f) return rota.fulfill({ status: 404, body: '' }); if (!cache.has(f)) cache.set(f, readFileSync(f)); if (f.endsWith('laboratorio-circuitos-eletricos/acesso.js')) return rota.fulfill({ status: 200, contentType: 'text/javascript', body: String(cache.get(f)).replace('PUBLICO = false', 'PUBLICO = true') }); /* só no teste: a bancada é restrita à administração */ return rota.fulfill({ status: 200, contentType: TIPOS[path.extname(f)] || 'application/octet-stream', body: cache.get(f) }); }
+    if (u.origin === ORIGEM) { const f = arquivo(u); if (!f) return rota.fulfill({ status: 404, body: '' }); if (!cache.has(f)) cache.set(f, readFileSync(f)); return rota.fulfill({ status: 200, contentType: TIPOS[path.extname(f)] || 'application/octet-stream', body: cache.get(f) }); }
     /* banco: responde que todo laboratório consultado está publicado */
-    if (u.hostname.endsWith('.supabase.co')) { const l = [...decodeURIComponent(u.search).matchAll(/lab-[a-z0-9-]+/g)].map((m) => ({ slug: m[0], is_published: true })); return rota.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(l) }); }
+    if (u.hostname.endsWith('.supabase.co')) { const l = [...(u.search.includes('like.lab-') ? REGISTROS : decodeURIComponent(u.search)).matchAll(/lab-[a-z0-9-]+/g)].map((m) => ({ slug: m[0], is_published: true })); return rota.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(l) }); }
     if (u.hostname === 'esm.sh' && u.pathname.includes('supabase-js')) return rota.fulfill({ status: 200, contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: SUPABASE });
     return rota.abort();
   });

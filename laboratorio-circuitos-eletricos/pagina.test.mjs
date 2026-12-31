@@ -5,24 +5,26 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { TIPOS, GRUPOS, EXEMPLOS, faixas } from './componentes.js';
 import { DESAFIOS, conferir } from './desafios.js';
 import { resolver, associacao, avisos } from './circuito.js';
+import { laboratoryPublicationRecords } from '../laboratorio-publicacao.js';
 import { medida, visor } from './formato.js';
 
 const aqui = (f) => readFileSync(new URL(f, import.meta.url), 'utf8');
-const VERSAO = 'circuitos-20261222-1';
+const VERSAO = 'circuitos-20261230-1';
 const html = aqui('./index.html');
 const montar = (ex) => { const comps = ex.c.map(([id, tipo, x, y, rot, p]) => ({ id, tipo, x, y, rot, props: { ...TIPOS[tipo].props, ...p } })); return { comps, fios: ex.f.map(([a, ta, b, tb, cor], i) => ({ id: `f${i}`, a: [a, ta], b: [b, tb], cor })) }; };
 
-test('acesso restrito: só acesso.js entra na página, com PUBLICO desligado e sem depender do código da bancada', () => {
+test('acesso restrito: só acesso.js entra na página, seguindo o painel e sem depender do código da bancada', () => {
   assert.match(html, /<meta name="robots" content="noindex, nofollow">/);
   assert.match(html, /laboratorio-circuitos-eletricos\/acesso\.js\?v=/);
   assert.doesNotMatch(html, /laboratorio-circuitos-eletricos\/(app|bancada|circuito)\.js/);
   const a = aqui('./acesso.js');
-  assert.match(a, /const PUBLICO = false;/);
+  assert.match(a, /lerPublicados\(\)\)\.publicados\?\.has\(REGISTRO\)/); // sem resposta do banco = fora do ar
+  assert.equal(laboratoryPublicationRecords.find((r) => r.slug === 'lab-circuitos-eletricos').is_published, undefined);
   assert.match(a, /catch \{ pode = false; \}/);
-  assert.match(a, /\.eq\('role', 'admin'\)\.eq\('status', 'active'\)/);
+  assert.match(a, /contaAdministradora\(\)/);
 });
-test('fora de menu, rodapé, busca, catálogo, publicação e sitemap', () => {
-  for (const f of ['../sitemap.xml', '../navegacao/indice-busca.json', '../laboratorio-catalogo.js', '../laboratorio-publicacao.js', '../laboratorio-lista.js', '../index.html', '../laboratorios.html', '../robots.txt', '../llms.txt']) assert.doesNotMatch(aqui(f), /circuitos-eletricos/, f);
+test('fora do ar: não aparece no HTML do menu, do rodapé, da busca nem do sitemap', () => {
+  for (const f of ['../sitemap.xml', '../navegacao/indice-busca.json', '../index.html', '../laboratorios.html', '../robots.txt', '../llms.txt']) assert.doesNotMatch(aqui(f), /circuitos-eletricos/, f);
 });
 test('as duas cópias da página são iguais e todas as versões batem', () => {
   assert.equal(html, aqui('../laboratorio-circuitos-eletricos.html'));

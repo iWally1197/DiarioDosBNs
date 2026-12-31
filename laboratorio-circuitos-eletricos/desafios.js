@@ -1,7 +1,7 @@
 /* Diário dos BNs — circuitos elétricos: 8 desafios. Cada passo é conferido no circuito que o aluno montou
    (modelo + topologia), nunca pelo desenho. ctx = { circ, sol, estados, ligada, memo }; memo guarda o que já foi visto. */
-import { FONTES, OHMICOS, relacao, associacao, emSerie, posicaoMedidor, medirResistencia } from './circuito.js?v=circuitos-20261222-1';
-import { medida } from './formato.js?v=circuitos-20261222-1';
+import { FONTES, OHMICOS, relacao, associacao, emSerie, posicaoMedidor, medirResistencia } from './circuito.js?v=circuitos-20261230-1';
+import { medida } from './formato.js?v=circuitos-20261230-1';
 
 const de = (x, ...tipos) => x.circ.comps.filter((c) => tipos.includes(c.tipo));
 const fontes = (x) => x.circ.comps.filter((c) => FONTES.has(c.tipo));

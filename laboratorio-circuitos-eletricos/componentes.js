@@ -1,7 +1,7 @@
 /* Diário dos BNs — circuitos elétricos: catálogo de componentes (nome, propriedades, desenho e símbolo).
    Todos os componentes de dois terminais têm os terminais em (−60, 0) = terminal 0 e (60, 0) = terminal 1.
    Os desenhos são textos fixos; o que muda com a simulação é achado pela classe (d-…) em bancada.js. */
-import { medida, num } from './formato.js?v=circuitos-20261222-1';
+import { medida, num } from './formato.js?v=circuitos-20261230-1';
 
 export const CORES_LED = Object.freeze({
   vermelho: { nome: 'Vermelho', Vf: 1.9, cor: '#ff4438' },

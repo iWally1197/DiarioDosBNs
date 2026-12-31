@@ -1,11 +1,11 @@
 /* Diário dos BNs — Laboratório de circuitos elétricos: interface.
    circuito.js calcula, bancada.js desenha, desafios.js confere; aqui ficam o estado, os painéis e o relógio. */
-import { Simulacao, FONTES, CARGAS, OHMICOS, K, associacao, avisos, medirResistencia, varrerResistencia, correnteLed, numTerminais } from './circuito.js?v=circuitos-20261222-1';
-import { TIPOS, GRUPOS, CORES_FIO, CORES_LED, EXEMPLOS } from './componentes.js?v=circuitos-20261222-1';
-import { criarBancada, posTerminal, s, texto } from './bancada.js?v=circuitos-20261222-1';
-import { DESAFIOS, ARRANJOS, conferir } from './desafios.js?v=circuitos-20261222-1';
-import { desenharGrafico } from './graficos.js?v=circuitos-20261222-1';
-import { medida, num, visor } from './formato.js?v=circuitos-20261222-1';
+import { Simulacao, FONTES, CARGAS, OHMICOS, K, associacao, avisos, medirResistencia, varrerResistencia, correnteLed, numTerminais } from './circuito.js?v=circuitos-20261230-1';
+import { TIPOS, GRUPOS, CORES_FIO, CORES_LED, EXEMPLOS } from './componentes.js?v=circuitos-20261230-1';
+import { criarBancada, posTerminal, s, texto } from './bancada.js?v=circuitos-20261230-1';
+import { DESAFIOS, ARRANJOS, conferir } from './desafios.js?v=circuitos-20261230-1';
+import { desenharGrafico } from './graficos.js?v=circuitos-20261230-1';
+import { medida, num, visor } from './formato.js?v=circuitos-20261230-1';
 
 /* cria um elemento: h('button', { class, onclick, … }, filhos…); textos entram como texto, nunca como HTML */
 function h(tag, at = {}, ...filhos) {

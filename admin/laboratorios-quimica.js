@@ -4,7 +4,8 @@
    Cada laboratório tem o próprio estado; a chave geral suspende todos sem apagar esses estados.
    Os registros estão em laboratorio-quimica-publicacao.js. A autorização é conferida pelo banco. */
 import { CHEM_AREAS, CHEM_EXPERIMENTS, areaName } from '../laboratorio-quimica-lista.js?v=quimica-20261220-2';
-import { QUIMICA_PUBLICACAO, QUIMICA_SLUGS, CHAVE_GERAL_QUIMICA, MARCADOR_QUIMICA, ACOMPANHA_QUIMICA, registroQuimica, esquecerEstadoQuimica } from '../laboratorio-quimica-publicacao.js?v=quimica-pub-20261220-1';
+import { gravarPublicacao, explicarPublicacao, conferirNoSite, notaDoSite, reler } from './publicar-laboratorio.js?v=pub-20261230-1';
+import { QUIMICA_PUBLICACAO, QUIMICA_SLUGS, CHAVE_GERAL_QUIMICA, MARCADOR_QUIMICA, ACOMPANHA_QUIMICA, registroQuimica } from '../laboratorio-quimica-publicacao.js?v=pub-20261230-1';
 
 export async function montarQuimicaAdmin(root, { supabase, safeText, withDeadline, explicarErro }) {
   const { data: authData, error: authError } = await withDeadline(supabase.auth.getUser(), 'A validação da conta de administrador demorou demais.');
@@ -43,7 +44,7 @@ export async function montarQuimicaAdmin(root, { supabase, safeText, withDeadlin
   }
   await ler();
 
-  let busca = '', assunto = '', situacao = 'all', ocupado = false, mensagem = '', mensagemErro = false;
+  let busca = '', assunto = '', situacao = 'all', ocupado = false, emCurso = null, mensagem = '', mensagemErro = false;
   const suspensa = () => estados.get(CHAVE_GERAL_QUIMICA.slug) !== true;
   const proprio = (item) => { const r = registroQuimica(item.id); return r ? estados.get(r.slug) === true : false; };
   /* situação de cada cartão do catálogo: preparacao | no-ar | fora | suspenso */
@@ -56,7 +57,7 @@ export async function montarQuimicaAdmin(root, { supabase, safeText, withDeadlin
   });
 
   const selo = (s, item) => {
-    if (s === 'no-ar') return '<span class="admin-lab-state is-published"><span class="admin-lab-state__icon" aria-hidden="true">✓</span>No ar</span>';
+    if (s === 'no-ar') return '<span class="admin-lab-state is-published"><span class="admin-lab-state__icon" aria-hidden="true">✓</span>Publicado</span>';
     if (s === 'fora') return `<span class="admin-lab-state is-unpublished"><span class="admin-lab-state__icon" aria-hidden="true">○</span>${item?.otimizacao ? 'Fora do ar · em otimização' : 'Fora do ar'}</span>`;
     if (s === 'suspenso') return '<span class="admin-lab-state is-unpublished"><span class="admin-lab-state__icon" aria-hidden="true">⏸</span>Suspenso pelo controle geral</span>';
     return '<span class="admin-lab-state"><span class="admin-lab-state__icon" aria-hidden="true">…</span>Em preparação</span>';
@@ -77,10 +78,10 @@ export async function montarQuimicaAdmin(root, { supabase, safeText, withDeadlin
       let acao;
       if (s === 'preparacao') acao = '<small class="admin-user-detail">Sem bancada ainda</small>';
       else if (segue) acao = `<small class="admin-user-detail">Acompanha ${safeText(r.title)} (mesma página)</small>`;
-      else acao = `<button class="button button-outline" type="button" data-qui-acao="${safeText(r.slug)}" ${ocupado ? 'disabled' : ''}>${proprio(item) ? 'Retirar do ar' : 'Reativar'}</button>`;
+      else acao = `<button class="button button-outline" type="button" data-qui-acao="${safeText(r.slug)}" ${ocupado ? 'disabled' : ''}>${emCurso?.slug === r.slug ? (emCurso.publicar ? 'Publicando…' : 'Tirando do ar…') : proprio(item) ? 'Tirar do ar' : 'Publicar'}</button>`;
       const detalhe = s === 'suspenso' ? 'Volta ao ar quando o controle geral for reativado.' : r ? r.pagina : 'Bancada ainda não construída.';
       return `<tr>
-        <td><b>${safeText(item.title)}</b><small class="admin-user-detail">${safeText(detalhe)}</small></td>
+        <td><b>${r ? `<a href="${safeText(r.pagina)}" target="_blank" rel="noopener">${safeText(item.title)}</a>` : safeText(item.title)}</b><small class="admin-user-detail">${safeText(detalhe)}</small></td>
         <td>${safeText(areaName(item.area))}</td>
         <td>${selo(s, item)}</td>
         <td>${acao}</td>
@@ -88,7 +89,7 @@ export async function montarQuimicaAdmin(root, { supabase, safeText, withDeadlin
     }).join('');
     root.innerHTML = `<div class="dashboard-cards admin-lab-stats">
       <article><b>${CHEM_EXPERIMENTS.length}</b><span>laboratórios de Química</span></article>
-      <article><b>${noAr}</b><span>no ar para os visitantes</span></article>
+      <article><b>${noAr}</b><span>publicados</span></article>
       <article><b>${fora}</b><span>fora do ar</span></article>
       <article><b>${preparacao}</b><span>em preparação</span></article>
     </div>
@@ -118,7 +119,7 @@ export async function montarQuimicaAdmin(root, { supabase, safeText, withDeadlin
         <label for="admin-qui-area">Assunto<select id="admin-qui-area" ${ocupado ? 'disabled' : ''}><option value="">Todos os assuntos</option>${opcoes}</select></label>
         <label for="admin-qui-situacao">Situação<select id="admin-qui-situacao" ${ocupado ? 'disabled' : ''}>
           <option value="all" ${situacao === 'all' ? 'selected' : ''}>Todas</option>
-          <option value="no-ar" ${situacao === 'no-ar' ? 'selected' : ''}>No ar</option>
+          <option value="no-ar" ${situacao === 'no-ar' ? 'selected' : ''}>Publicado</option>
           <option value="fora" ${situacao === 'fora' ? 'selected' : ''}>Fora do ar ou suspenso</option>
           <option value="preparacao" ${situacao === 'preparacao' ? 'selected' : ''}>Em preparação</option>
         </select></label>
@@ -132,20 +133,16 @@ export async function montarQuimicaAdmin(root, { supabase, safeText, withDeadlin
 
   async function gravar(slug, publicar, confirmacao, sucesso) {
     if (ocupado || !window.confirm(confirmacao)) return;
-    ocupado = true; mensagem = ''; mensagemErro = false; render();
+    ocupado = true; emCurso = { slug, publicar }; mensagem = ''; mensagemErro = false; render();
     try {
-      const { data, error } = await withDeadline(
-        supabase.from('animations').update({ is_published: publicar }).eq('slug', slug).select('slug,is_published'),
-        'A atualização demorou demais. Confira o estado e tente novamente.', 20000);
-      if (error) throw error;
-      if (!data || data.length !== 1) throw new Error('O banco não confirmou a alteração.');
-      estados.set(slug, data[0].is_published === true);
-      esquecerEstadoQuimica();
-      mensagem = sucesso;
+      const linha = await gravarPublicacao(supabase, slug, publicar);
+      estados.set(slug, linha.is_published === true);
+      const site = await conferirNoSite([slug], publicar).catch(() => null);
+      mensagem = `${sucesso}${linha.jaEstava ? ' (Já estava assim: alguém mudou antes.)' : ''} ${notaDoSite(site)}`; mensagemErro = site === false;
     } catch (erro) {
-      try { await ler(); } catch { /* mantém o que havia */ }
-      mensagem = explicarErro(erro); mensagemErro = true;
-    } finally { ocupado = false; render(); }
+      let relido = true; try { await ler(); } catch { relido = false; }
+      mensagem = `Não foi possível alterar: ${explicarPublicacao(erro)}${relido ? '' : ' Não consegui reler o estado; atualize a página antes de tentar de novo.'}`; mensagemErro = true;
+    } finally { ocupado = false; emCurso = null; render(); }
   }
 
   root.addEventListener('input', (e) => { if (e.target.id === 'admin-qui-search') { busca = e.target.value; mensagem = ''; render(); } });
@@ -160,8 +157,8 @@ export async function montarQuimicaAdmin(root, { supabase, safeText, withDeadlin
       const publicar = estados.get(r.slug) !== true;
       const nota = publicar && suspensa() ? ' Ele só aparece para os visitantes quando o controle geral for reativado.' : '';
       void gravar(r.slug, publicar,
-        `Confirma ${publicar ? 'reativar' : 'retirar do ar'} “${r.title}”?${nota}`,
-        `“${r.title}” ${publicar ? 'reativado' : 'retirado do ar'}.${nota}`);
+        `${publicar ? `Publicar “${r.title}”? Fica disponível para todos.` : `Tirar “${r.title}” do ar? Sai das listas e o endereço direto deixa de abrir para os visitantes. Nada é apagado.`}${nota}`,
+        `“${r.title}” ${publicar ? 'publicado' : 'fora do ar'}.${nota}`);
     } else if (b.matches('[data-qui-geral]')) {
       const reativar = b.dataset.quiGeral === 'true';
       const n = QUIMICA_PUBLICACAO.filter((r) => estados.get(r.slug)).length;
@@ -172,5 +169,6 @@ export async function montarQuimicaAdmin(root, { supabase, safeText, withDeadlin
         reativar ? `Laboratórios de Química reativados: ${n} no ar.` : 'Todos os laboratórios de Química foram suspensos.');
     }
   });
+  reler(root, async () => { if (ocupado) return; const antes = JSON.stringify([...estados]); try { await ler(); } catch { return; } if (antes !== JSON.stringify([...estados])) render(); });
   render();
 }

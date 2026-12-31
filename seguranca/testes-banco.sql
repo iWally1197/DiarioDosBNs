@@ -754,3 +754,62 @@ begin
   execute 'reset role';
   raise exception 'RESULTADO (% falha(s)): %', falhas, r;
 end $$;
+
+-- P. publicação dos laboratórios (30/12/2026), Física e Química, por papel. Bloco à parte, com a mesma regra:
+-- termina SEMPRE com erro proposital ("RESULTADO: ..."), então nada fica gravado.
+do $$
+declare
+  r text := ''; falhas int := 0; n int; b boolean; d timestamptz; antes text; depois text; papel text; quem uuid;
+  v_admin uuid; v_prof uuid; v_aluno uuid; lab text; nome text; publicar boolean; negado boolean;
+begin
+  select user_id into v_admin from public.user_roles where role = 'admin' and status = 'active' limit 1;
+  select user_id into v_prof from public.user_roles where role = 'professor' and status = 'active' limit 1;
+  select user_id into v_aluno from public.user_roles where role = 'aluno' and status = 'active' order by created_at limit 1;
+  foreach lab in array array['lab-lente-divergente', 'lab-quimica-pilhas'] loop
+    nome := case when lab like 'lab-quimica%' then 'Química ' else 'Física ' end;
+    update public.animations set is_published = false where slug = lab;
+    select string_agg((to_jsonb(a) - 'is_published' - 'published_at' - 'updated_at')::text, '|' order by slug) into antes from public.animations a;
+
+    foreach publicar in array array[true, false] loop
+      -- quem não é administrador não altera (nos dois estados)
+      foreach papel in array array['visitante', 'aluno', 'professor'] loop
+        quem := case papel when 'aluno' then v_aluno when 'professor' then v_prof end;
+        if papel <> 'visitante' and quem is null then r := r || nome || '(sem conta de ' || papel || ' para testar); '; continue; end if;
+        perform set_config('request.jwt.claims', case when papel = 'visitante' then '{"role":"anon"}' else json_build_object('sub', quem, 'role', 'authenticated', 'aal', 'aal1')::text end, true);
+        execute case when papel = 'visitante' then 'set local role anon' else 'set local role authenticated' end;
+        begin update public.animations set is_published = publicar where slug = lab; exception when others then null; end;
+        execute 'reset role';
+        select is_published into b from public.animations where slug = lab;
+        if b is distinct from publicar then r := r || nome || papel || case when publicar then ' não publica OK; ' else ' não tira do ar OK; ' end;
+        else r := r || nome || papel || ' FALHA alterou; '; falhas := falhas + 1; end if;
+      end loop;
+      -- o administrador altera e o visitante passa a ver (ou deixa de ver)
+      perform set_config('request.jwt.claims', json_build_object('sub', v_admin, 'role', 'authenticated', 'aal', 'aal2')::text, true);
+      execute 'set local role authenticated';
+      update public.animations set is_published = publicar where slug = lab and is_published <> publicar;
+      get diagnostics n = row_count;
+      execute 'reset role';
+      perform set_config('request.jwt.claims', '{"role":"anon"}', true);
+      execute 'set local role anon';
+      select exists (select 1 from public.animations where slug = lab) into b;
+      execute 'reset role';
+      select published_at into d from public.animations where slug = lab;
+      if n = 1 and b = publicar and d is not null then r := r || nome || case when publicar then 'admin publica e visitante vê OK; ' else 'admin tira do ar e visitante não vê OK; ' end;
+      else r := r || nome || 'FALHA admin (' || n || ' linha, visível ' || b || '); '; falhas := falhas + 1; end if;
+    end loop;
+
+    select string_agg((to_jsonb(a) - 'is_published' - 'published_at' - 'updated_at')::text, '|' order by slug) into depois from public.animations a;
+    if antes = depois then r := r || nome || 'conteúdo preservado OK; '; else r := r || nome || 'FALHA conteúdo mudou; '; falhas := falhas + 1; end if;
+  end loop;
+
+  -- registros "lab-…" são só do administrador, também na criação
+  if v_prof is not null then
+    perform set_config('request.jwt.claims', json_build_object('sub', v_prof, 'role', 'authenticated', 'aal', 'aal1')::text, true);
+    execute 'set local role authenticated';
+    negado := false;
+    begin insert into public.animations(title, topic, slug, is_published, created_by) values ('x', 'x', 'lab-inventado', false, v_prof); exception when insufficient_privilege then negado := true; end;
+    execute 'reset role';
+    if negado then r := r || 'professor não cria registro de laboratório OK; '; else r := r || 'FALHA professor criou registro lab-; '; falhas := falhas + 1; end if;
+  end if;
+  raise exception 'RESULTADO (% falha(s)): %', falhas, r;
+end $$;

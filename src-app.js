@@ -644,7 +644,7 @@ async function renderAdminLaboratories(user) {
   const chemistryRoot=document.querySelector('#admin-laboratory-chemistry');
   const loadChemistry=async()=>{
     try {
-      const {montarQuimicaAdmin}=await import('./admin/laboratorios-quimica.js?v=quimica-pub-20261220-1');
+      const {montarQuimicaAdmin}=await import('./admin/laboratorios-quimica.js?v=pub-20261230-1');
       await montarQuimicaAdmin(chemistryRoot,{supabase,safeText,withDeadline,explicarErro:explainAdminLaboratoryError});
     } catch(error) {
       chemistryRoot.innerHTML=`<aside class="auth-notice" role="alert"><strong>Não foi possível carregar os laboratórios de Química</strong><p>${safeText(explainAdminLaboratoryError(error))}</p><button class="button button-outline" type="button" data-retry-admin-chemistry>Tentar novamente</button></aside>`;
@@ -675,7 +675,8 @@ async function renderAdminLaboratories(user) {
 }
 
 async function loadAdminLaboratoryRecords(root) {
-  const {laboratoryPublicationRecords,laboratoryPublicationSlugs}=await import('./laboratorio-publicacao.js?v=laboratory-publication-sync-20261211-1');
+  const {laboratoryPublicationRecords,laboratoryPublicationSlugs}=await import('./laboratorio-publicacao.js?v=pub-20261230-1');
+  const {gravarPublicacao,explicarPublicacao,conferirNoSite,notaDoSite,reler}=await import('./admin/publicar-laboratorio.js?v=pub-20261230-1');
   const {data:authData,error:authError}=await withDeadline(supabase.auth.getUser(),'A validação da conta de administrador demorou demais.');
   if(authError)throw authError;
   if(!authData.user?.id)throw new Error('Entre novamente na conta de administrador para gerenciar os laboratórios.');
@@ -709,8 +710,11 @@ async function loadAdminLaboratoryRecords(root) {
   const missingSlugs=laboratoryPublicationSlugs.filter((slug)=>!foundSlugs.has(slug));
   if(missingSlugs.length)throw new Error('Não foi possível preparar os registros de controle: '+missingSlugs.join(', ')+'. Verifique as permissões de administrador no Supabase.');
   const categories=[...new Set(records.map((item)=>item.topic).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+  const {experimentPageUrl,labUrl,allowedExperiments}=await import('./laboratorio-lista.js?v=pub-20261230-1');
+  const idDe=new Map(laboratoryPublicationRecords.map((item)=>[item.slug,item.id]));
+  const enderecoDe=(slug)=>{const id=idDe.get(slug);const item=allowedExperiments.find((x)=>x.id===id);return item?labUrl(item):experimentPageUrl(id);};
   const selected=new Set();
-  let search='',category='',publication='all',busy=false,validating=false,validationResults=null,message='',messageIsError=false;
+  let search='',category='',publication='all',busy=false,emCurso=null,validating=false,validationResults=null,message='',messageIsError=false;
   const visibleRecords=()=>records.filter((item)=>{
     const haystack=`${item.title||''} ${item.topic||''} ${item.slug||''}`.toLocaleLowerCase('pt-BR');
     return (!search||haystack.includes(search.toLocaleLowerCase('pt-BR'))) &&
@@ -728,33 +732,33 @@ async function loadAdminLaboratoryRecords(root) {
     const options=categories.map((item)=>`<option value="${safeText(item)}" ${category===item?'selected':''}>${safeText(item)}</option>`).join('');
     const rows=filtered.map((item)=>`<tr>
       <td><input type="checkbox" data-admin-lab-select="${safeText(item.slug)}" aria-label="Selecionar ${safeText(item.title)}" ${selected.has(item.slug)?'checked':''} ${locked?'disabled':''}></td>
-      <td><b>${safeText(item.title||'Sem título')}</b><small class="admin-user-detail">${safeText(item.slug||'')}</small></td>
+      <td><b><a href="${safeText(enderecoDe(item.slug))}" target="_blank" rel="noopener">${safeText(item.title||'Sem título')}</a></b><small class="admin-user-detail">${safeText(item.slug||'')}</small></td>
       <td>${safeText(item.topic||'Sem categoria')}</td>
-      <td><span class="admin-lab-state ${item.is_published?'is-published':'is-unpublished'}"><span class="admin-lab-state__icon" aria-hidden="true">${item.is_published?'✓':'○'}</span>${item.is_published?'Visível para todos':'Temporariamente indisponível'}</span></td>
-      <td><button class="button button-outline" type="button" data-admin-lab-action="${safeText(item.slug)}" ${locked?'disabled':''}>${item.is_published?'Ocultar do catálogo':'Publicar para todos'}</button></td>
+      <td><span class="admin-lab-state ${item.is_published?'is-published':'is-unpublished'}"><span class="admin-lab-state__icon" aria-hidden="true">${item.is_published?'✓':'○'}</span>${item.is_published?'Publicado':'Fora do ar'}</span></td>
+      <td><button class="button button-outline" type="button" data-admin-lab-action="${safeText(item.slug)}" ${locked?'disabled':''}>${emCurso?.slugs.includes(item.slug)?(emCurso.publish?'Publicando…':'Tirando do ar…'):item.is_published?'Tirar do ar':'Publicar'}</button></td>
     </tr>`).join('');
     root.innerHTML=`<div class="dashboard-cards admin-lab-stats">
       <article><b>${records.length}</b><span>registros cadastrados</span></article>
-      <article><b>${publishedCount}</b><span>visíveis para todos</span></article>
-      <article><b>${unpublishedCount}</b><span>ocultos do catálogo</span></article>
+      <article><b>${publishedCount}</b><span>publicados</span></article>
+      <article><b>${unpublishedCount}</b><span>fora do ar</span></article>
       <article><b>${selectedCount}</b><span>selecionados</span></article>
     </div>
     <section class="account-section">
       <div class="section-kicker">PUBLICAÇÃO DA BIBLIOTECA</div>
       <h2>Escolha quais conteúdos ficam no ar</h2>
-      <p>Este painel controla individualmente os laboratórios da aba pública. O primeiro acesso cria no banco os registros de controle que estiverem faltando, preservando o estado inicial do catálogo; use Publicar para exibir os que estiverem fora do ar.</p>
+      <p>Este painel controla individualmente os laboratórios da aba pública. O primeiro acesso cria no banco os registros de controle que estiverem faltando, preservando o estado inicial do catálogo; use Publicar para colocar no ar e Tirar do ar para retirar. A mudança vale na hora.</p>
       <p>Use “Validar laboratórios” para conferir o acesso de administrador, os registros no banco e se cada página de simulação está acessível.</p>
       <div class="admin-lab-visibility-guide" role="group" aria-label="Legenda da visibilidade dos laboratórios">
-        <span><span class="admin-lab-state is-published"><span class="admin-lab-state__icon" aria-hidden="true">✓</span>Visível para todos</span><small>Aparece no catálogo público.</small></span>
-        <span><span class="admin-lab-state is-unpublished"><span class="admin-lab-state__icon" aria-hidden="true">○</span>Temporariamente indisponível</span><small>Continua na lista pública, mas sem abrir; o status não bloqueia acesso por endereço direto.</small></span>
+        <span><span class="admin-lab-state is-published"><span class="admin-lab-state__icon" aria-hidden="true">✓</span>Publicado</span><small>Aparece no catálogo, no menu e na busca, e abre para todos.</small></span>
+        <span><span class="admin-lab-state is-unpublished"><span class="admin-lab-state__icon" aria-hidden="true">○</span>Fora do ar</span><small>Sai das listas, e quem abrir o endereço direto vê um aviso. Você continua vendo o laboratório.</small></span>
       </div>
       <div class="admin-lab-toolbar">
         <label for="admin-lab-search">Buscar por nome ou tópico<input id="admin-lab-search" type="search" value="${safeText(search)}" placeholder="Ex.: MRU, óptica, ondas" autocomplete="off" ${locked?'disabled':''}></label>
         <label for="admin-lab-category">Categoria<select id="admin-lab-category" ${locked?'disabled':''}><option value="">Todas as categorias</option>${options}</select></label>
         <label for="admin-lab-publication">Situação<select id="admin-lab-publication" ${locked?'disabled':''}>
           <option value="all" ${publication==='all'?'selected':''}>Todas</option>
-          <option value="published" ${publication==='published'?'selected':''}>Visível para todos</option>
-          <option value="unpublished" ${publication==='unpublished'?'selected':''}>Temporariamente indisponível</option>
+          <option value="published" ${publication==='published'?'selected':''}>Publicado</option>
+          <option value="unpublished" ${publication==='unpublished'?'selected':''}>Fora do ar</option>
         </select></label>
       </div>
       <div class="admin-lab-actions">
@@ -762,8 +766,8 @@ async function loadAdminLaboratoryRecords(root) {
         <button class="button button-outline" type="button" data-select-visible ${locked||filtered.length===0?'disabled':''}>Adicionar resultados filtrados (${filtered.length})</button>
         <button class="button button-outline" type="button" data-clear-selection ${locked||selectedCount===0?'disabled':''}>Desmarcar seleção</button>
         <button class="button button-outline" type="button" data-validate-admin-labs ${locked?'disabled':''}>${validating?'Validando…':'Validar laboratórios'}</button>
-        <button class="button button-primary" type="button" data-set-publication="true" ${locked||selectedCount===0?'disabled':''}>${busy?'Salvando…':'Publicar para todos os selecionados'}</button>
-        <button class="button button-outline" type="button" data-set-publication="false" ${locked||selectedCount===0?'disabled':''}>${busy?'Aguarde…':'Ocultar selecionados do catálogo'}</button>
+        <button class="button button-primary" type="button" data-set-publication="true" ${locked||selectedCount===0?'disabled':''}>${busy?(emCurso?.publish?'Publicando…':'Aguarde…'):'Publicar selecionados'}</button>
+        <button class="button button-outline" type="button" data-set-publication="false" ${locked||selectedCount===0?'disabled':''}>${busy?(emCurso?.publish?'Aguarde…':'Tirando do ar…'):'Tirar selecionados do ar'}</button>
       </div>
       <p class="admin-lab-feedback" role="status" aria-live="polite" data-error="${messageIsError}">${safeText(message||`Mostrando ${filtered.length} de ${records.length} registros. A seleção atual inclui ${selectedCount}.`)}</p>
       ${validating?'<p class="admin-lab-validation-progress" role="status">Conferindo o acesso ao Supabase e os endereços das simulações…</p>':''}
@@ -815,9 +819,7 @@ async function loadAdminLaboratoryRecords(root) {
           if(matches[0].title!==expected.title)problems.push('O título no Supabase difere do catálogo.');
           if(matches[0].topic!==expected.topic)problems.push('A categoria no Supabase difere do catálogo.');
         }
-        const path=expected.id==='lab-magnetic-field'
-          ?'/laboratorio-magnetismo/'
-          :'/laboratorio-experimento/?topico='+encodeURIComponent(expected.id);
+        const path=enderecoDe(expected.slug);
         try{
           const response=await withDeadline(
             fetch(new URL(path,window.location.href),{method:'HEAD',cache:'no-store',credentials:'same-origin'}),
@@ -841,47 +843,43 @@ async function loadAdminLaboratoryRecords(root) {
       validating=false;render();
     }
   };
+  /* relê o banco; o painel mostra sempre o que está gravado */
+  const refresh=async()=>{
+    const latest=await withDeadline(
+      supabase.from('animations').select('title,topic,slug,is_published,created_at').in('slug',laboratoryPublicationSlugs).order('title'),
+      'A leitura do estado atual demorou demais. Atualize a página.',12000);
+    if(latest.error)throw latest.error;
+    records.splice(0,records.length,...latest.data);
+  };
   const setPublication=async(publish,requestedIds=null)=>{
-    const slugs=requestedIds||[...selected];if(!slugs.length||busy||validating)return;
-    const action=publish?'colocar no ar':'retirar do ar';
-    const subject=requestedIds?.length===1?records.find((item)=>item.slug===requestedIds[0])?.title||'este laboratório':`${slugs.length} laboratório(s) selecionado(s)`;
-    if(!window.confirm(`Confirma ${action} ${subject}?`))return;
-    busy=true;validationResults=null;message='';messageIsError=false;render();
-    let completed=0,failure=null;
-    for(let offset=0;offset<slugs.length;offset+=50){
-      const batch=slugs.slice(offset,offset+50);
+    const slugs=(requestedIds||[...selected]).filter((slug)=>records.find((item)=>item.slug===slug)?.is_published!==publish);
+    if(busy||validating)return;
+    if(!slugs.length){if(selected.size){message=`Os selecionados já estão ${publish?'publicados':'fora do ar'}.`;messageIsError=false;render();}return;}
+    const title=(slug)=>records.find((item)=>item.slug===slug)?.title||slug;
+    const subject=slugs.length===1?`“${title(slugs[0])}”`:`${slugs.length} laboratórios`;
+    if(!window.confirm(publish?`Publicar ${subject}? Fica disponível para todos.`:`Tirar ${subject} do ar? Sai das listas e o endereço direto deixa de abrir para os visitantes. Nada é apagado.`))return;
+    busy=true;emCurso={slugs,publish};validationResults=null;message='';messageIsError=false;render();
+    const done=[],failures=[];let already=0;
+    for(const slug of slugs){
       try{
-        const result=await withDeadline(
-          supabase.from('animations').update({is_published:publish}).in('slug',batch).select('slug,is_published'),
-          'A atualização demorou demais. Confira o estado e tente novamente.',20000
-        );
-        if(result.error)throw result.error;
-        const changed=new Map((result.data||[]).map((row)=>[row.slug,row.is_published]));
-        for(const item of records){if(changed.has(item.slug))item.is_published=changed.get(item.slug);}
-        completed+=changed.size;
-        for(const slug of changed.keys())selected.delete(slug);
-        render();
-        if(changed.size!==batch.length)throw new Error(`O banco confirmou ${changed.size} de ${batch.length} registros neste lote.`);
-      }catch(error){failure=error;break;}
+        const row=await gravarPublicacao(supabase,slug,publish);
+        if(row.jaEstava)already+=1;
+        const item=records.find((record)=>record.slug===slug);if(item)item.is_published=row.is_published;
+        done.push(slug);selected.delete(slug);
+      }catch(error){
+        failures.push({slug,error});
+        if(['sessao','permissao','segundo-fator','tempo'].includes(error?.tipo))break;
+      }
     }
-    let refreshed=false;
-    if(failure){
-      try{
-        const latest=await withDeadline(
-          supabase.from('animations').select('title,topic,slug,is_published,created_at').in('slug',laboratoryPublicationSlugs).order('title'),
-          'A atualização do estado atual demorou demais. Tente recarregar a página.',
-          12000
-        );
-        if(!latest.error&&Array.isArray(latest.data)){records.splice(0,records.length,...latest.data);refreshed=true;}
-      }catch{}
-    }
-    busy=false;
-    if(failure){
-      message=`${completed} alteração(ões) confirmada(s) antes da falha. ${refreshed?'Os estados foram recarregados do banco.':'Não foi possível confirmar o estado final; recarregue a página antes de tentar novamente.'} ${explainAdminLaboratoryError(failure)}`;
-      messageIsError=true;
-    }else{message=`${completed} registro(s) ${publish?'publicados':'retirados do ar'} com sucesso.`;messageIsError=false;}
+    const site=done.length?await conferirNoSite(done,publish).catch(()=>null):null;
+    let reread=true;if(failures.length){try{await refresh();}catch{reread=false;}}
+    busy=false;emCurso=null;
+    const ok=done.length?`${done.length===1?`“${title(done[0])}”`:`${done.length} laboratórios`} ${publish?(done.length===1?'publicado':'publicados'):(done.length===1?'fora do ar':'tirados do ar')}${already?' (já estava assim: alguém mudou antes)':''}. ${notaDoSite(site)}`:'';
+    message=[ok,failures.length?`Não foi possível alterar “${title(failures[0].slug)}”${failures.length>1?` e mais ${failures.length-1}`:''}: ${explicarPublicacao(failures[0].error)}${reread?'':' Não consegui reler o estado; atualize a página antes de tentar de novo.'}`:''].filter(Boolean).join(' ');
+    messageIsError=failures.length>0||site===false;
     render();
   };
+  reler(root,async()=>{if(busy||validating)return;const before=JSON.stringify(records.map((item)=>[item.slug,item.is_published]));try{await refresh();}catch{return;}if(before!==JSON.stringify(records.map((item)=>[item.slug,item.is_published])))render();});
   root.addEventListener('click',(event)=>{
     const button=event.target.closest('button');if(!button)return;
     if(button.matches('[data-validate-admin-labs]'))void validateLaboratories();

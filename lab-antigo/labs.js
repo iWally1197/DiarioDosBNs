@@ -2,31 +2,18 @@
    Lista (tela de acesso rápido), mapa e objetos 3D usam a mesma lista e os mesmos endereços:
    os laboratórios da página /laboratorio/ (laboratorio-lista.js), filtrados pela mesma consulta
    de publicação do catálogo. Somente leitura: nada é gravado no banco. */
-import { allowedExperiments, isPublishedCatalogExperiment, labUrl, labDiagramSvg, laboratoryPublicationSlugs } from '../laboratorio-lista.js?v=central-20261230-1';
-import { supabaseConfig } from '../supabase-config.js';
+import { allowedExperiments, isPublishedCatalogExperiment, labUrl, labDiagramSvg, publicadosOuPadrao } from '../laboratorio-lista.js?v=pub-20261230-1';
+import { lerPublicados } from '../laboratorio-estado.js?v=pub-20261230-1';
 
-const SHORT = { 'movimento-retilineo': 'Movimento retilíneo', mru: 'MRU', muv: 'MRUV', projectile: 'Lançamento oblíquo', 'optics-mirrors': 'Espelhos', 'lens-diverging': 'Lente divergente', 'optica-visao': 'Óptica da visão', 'lab-magnetic-field': 'Ímãs e eletroímãs', 'lab-vectors': 'Vetores' };
+const SHORT = { 'movimento-retilineo': 'Movimento retilíneo', mru: 'MRU', muv: 'MRUV', projectile: 'Lançamento oblíquo', 'optics-mirrors': 'Espelhos', 'lens-diverging': 'Lente divergente', 'optica-visao': 'Óptica da visão', 'lab-magnetic-field': 'Ímãs e eletroímãs', freefall: 'Queda livre', 'faraday-induction': 'Lei de Faraday', 'lab-vectors': 'Vetores' };
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const decorate = (item) => ({ id: item.id, title: item.title, short: SHORT[item.id] || String(item.title).split(' — ')[0], category: item.category, description: item.description, url: labUrl(item), symbol: item.symbol || '•', svg: labDiagramSvg(item.id) });
 
-/* mesma regra do catálogo: publicados no painel + vetores; se a consulta falhar, todos os liberados */
+/* mesma leitura e mesma regra do catálogo; sem resposta do banco, a última conhecida ou o estado padrão */
 export async function loadLabs(timeout = 3500) {
-  try {
-    const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), timeout);
-    let rows;
-    try {
-      const r = await fetch(`${supabaseConfig.url}/rest/v1/animations?select=slug&slug=in.(${laboratoryPublicationSlugs.join(',')})`, {
-        headers: { apikey: supabaseConfig.publishableKey, Authorization: `Bearer ${supabaseConfig.publishableKey}`, Accept: 'application/json' },
-        signal: ctrl.signal, credentials: 'omit'
-      });
-      if (!r.ok) throw new Error(`Resposta ${r.status}`);
-      rows = await r.json();
-    } finally { clearTimeout(timer); }
-    const published = new Set((rows || []).map((row) => row.slug));
-    return { state: 'ready', labs: allowedExperiments.filter((item) => isPublishedCatalogExperiment(item, published)).map(decorate) };
-  } catch {
-    return { state: 'fallback', labs: allowedExperiments.map(decorate) };
-  }
+  const { fonte, publicados } = await lerPublicados({ prazo: timeout });
+  const visiveis = publicadosOuPadrao(publicados);
+  return { state: fonte === 'banco' ? 'ready' : 'fallback', labs: allowedExperiments.filter((item) => isPublishedCatalogExperiment(item, visiveis)).map(decorate) };
 }
 
 /* janela da central: aba "Todos os laboratórios" e aba "Mapa do laboratório".
@@ -63,7 +50,7 @@ export function createLabHub({ labs, state, parts = [], plan, onPart, onExplore,
     <div class="ol-hub-body">
       <div role="tabpanel" id="ol-hub-list" aria-labelledby="ol-hub-tab-list">
         <ul class="ol-lab-grid">${cards}</ul>
-        ${state === 'fallback' ? '<p class="ol-small">Não foi possível confirmar agora quais laboratórios estão publicados; a lista mostra todos os liberados no catálogo.</p>' : ''}
+        ${state === 'fallback' ? '<p class="ol-small">Não foi possível confirmar agora quais laboratórios estão publicados; a lista mostra os últimos conhecidos.</p>' : ''}
       </div>
       <div role="tabpanel" id="ol-hub-map" aria-labelledby="ol-hub-tab-map" hidden>
         <p class="ol-small">O percurso do laboratório, parte por parte. Clique numa parte para ir até ela, ou num laboratório para abrir a simulação.</p>

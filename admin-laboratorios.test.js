@@ -9,7 +9,9 @@ const [app,migration,page,ui]=await Promise.all([
   readFile(new URL("./laboratorio-catalogo-ui.js",import.meta.url),"utf8")
 ]);
 const panel=app.slice(app.indexOf("async function loadAdminLaboratoryRecords"),app.indexOf("async function loadAdminTools"));
-const {laboratoryPublicationRecords}=await import("./laboratorio-publicacao.js");
+const {laboratoryPublicationRecords,registroFisicaPorEndereco}=await import("./laboratorio-publicacao.js");
+const lista=await import("./laboratorio-lista.js");
+const [gravar,estado]=await Promise.all(["./admin/publicar-laboratorio.js","./laboratorio-estado.js"].map((f)=>readFile(new URL(f,import.meta.url),"utf8")));
 const {experiments}=await import("./laboratorio-catalogo.js");
 
 test("painel possui rota estática protegida para administradores",()=>{
@@ -17,7 +19,7 @@ test("painel possui rota estática protegida para administradores",()=>{
   assert.match(app,/'\/admin\/laboratorios':'admin-laboratorios\.html'/);
   assert.match(app,/const protectedRoutes = \[[^\]]*'\/admin\/laboratorios'/);
   assert.match(app,/route==='\/admin\/laboratorios'\?'admin'/);
-  assert.match(page,/src-app\.js\?v=laboratory-publication-sync-20261023-1/);
+  assert.match(page,/src-app\.js\?v=pub-20261230-1/);
 });
 
 test("painel permite selecionar todos, resultados filtrados e seleção individual",()=>{
@@ -30,9 +32,10 @@ test("painel permite selecionar todos, resultados filtrados e seleção individu
 
 test("publicar e retirar do ar pede confirmação e grava o estado no Supabase",()=>{
   assert.match(panel,/window\.confirm\(/);
-  assert.match(panel,/update\(\{is_published:publish\}\)/);
-  assert.match(panel,/\.in\('slug',batch\)/);
-  assert.match(panel,/messageIsError=true/);
+  assert.match(panel,/await gravarPublicacao\(supabase,slug,publish\)/);
+  assert.match(gravar,/\.update\(\{ is_published: publicar \}\)\.eq\('slug', slug\)\.neq\('is_published', publicar\)\.select\(/);
+  assert.match(gravar,/data\?\.length === 1 && data\[0\]\.is_published === publicar/,"sucesso só com a linha confirmada pelo banco");
+  assert.match(panel,/messageIsError=/);
   assert.match(app,/retry-admin-labs/);
 });
 
@@ -44,12 +47,39 @@ test("banco impede alteração direta por quem não é administrador",()=>{
   assert.match(migration,/security invoker/i);
 });
 
-test("aba Laboratórios conecta todos os dez experimentos gerenciáveis ao Supabase",()=>{
-  assert.deepEqual(laboratoryPublicationRecords.map((item)=>item.id),["movimento-retilineo","relatividade-geral","projectile","optics-reflection","optics-concave-mirror","optics-concave-parabolic-mirror","optics-convex-mirror","lens-diverging","optica-visao","lab-magnetic-field"]);
-  assert.deepEqual(experiments.filter((item)=>laboratoryPublicationRecords.some((record)=>record.id===item.id)).map((item)=>item.id),laboratoryPublicationRecords.map((item)=>item.id));
-  assert.match(ui,/from\("animations"\)\.select\("slug"\)\.in\("slug", laboratoryPublicationSlugs\)/);
+test("todo laboratório de Física que o site abre tem um registro e obedece ao painel",()=>{
+  const ids=new Set(laboratoryPublicationRecords.map((item)=>item.id));
+  for(const item of experiments)if(!["mru","muv","optics-mirrors"].includes(item.id))assert.ok(ids.has(item.id),`sem registro: ${item.id}`);
+  for(const id of ["lab-vectors","pendulum","lab-circuits","freefall","faraday-induction"])assert.ok(ids.has(id),id);
+  assert.equal(new Set(laboratoryPublicationRecords.map((item)=>item.slug)).size,laboratoryPublicationRecords.length);
+  for(const item of lista.allowedExperiments){
+    assert.equal(lista.isPublishedCatalogExperiment(item,new Set()),false,`${item.id} aparece sem estar publicado`);
+    assert.equal(lista.isPublishedCatalogExperiment(item,new Set(laboratoryPublicationRecords.map((x)=>x.slug))),true,item.id);
+  }
   assert.match(panel,/\.insert\(seeds\)/);
   assert.match(panel,/data-admin-lab-action/);
-  assert.match(app,/laboratorio-publicacao\.js\?v=laboratory-publication-sync-20261211-1/);
-  assert.match(ui,/laboratorio-publicacao\.js\?v=laboratory-publication-sync-20261211-1/);
+});
+
+test("o site público lê o estado sempre como visitante, nunca com a sessão de quem está na conta",async()=>{
+  assert.match(estado,/is_published=eq\.true/);
+  assert.match(estado,/Bearer \$\{cfg\.publishableKey\}/);
+  assert.match(estado,/cache: 'no-store'/);
+  for(const f of ["./laboratorio-catalogo-ui.js","./navegacao/navegacao.js","./lab-antigo/labs.js","./laboratorio-quimica-publicacao.js"]){
+    const s=await readFile(new URL(f,import.meta.url),"utf8");
+    assert.match(s,/lerPublicados/,f);
+    assert.doesNotMatch(s,/from\(["']animations["']\)/,`${f} consulta com a sessão da pessoa`);
+  }
+});
+
+test("cada página de Física passa pela entrada e encontra o seu registro",async()=>{
+  const paginas={"movimento-retilineo":"lab-movimento-retilineo","relatividade-geral":"lab-relatividade-geral","queda-livre":"lab-queda-livre",faraday:"lab-inducao-faraday","lente-divergente":"lab-lente-divergente","optica-visao":"lab-optica-visao",magnetismo:"lab-imas-e-eletroimas","magnetismo-completo":"lab-imas-e-eletroimas",vetores:"lab-vetores","vetores-avancado":"lab-vetores"};
+  for(const [p,slug] of Object.entries(paginas)){
+    for(const c of [`/laboratorio-${p}/`,`/laboratorio-${p}`,`/laboratorio-${p}.html`,`/laboratorio-${p}/index.html`])assert.equal(registroFisicaPorEndereco(c)?.slug,slug,c);
+    const html=await readFile(new URL(`./laboratorio-${p}/index.html`,import.meta.url),"utf8");
+    const m=html.match(/src="\/laboratorio-fisica-acesso\.js\?v=pub-20261230-1" data-modulo="([^"]+)"/);assert.ok(m,p);
+    assert.ok(!html.includes(`src="${m[1]}"`),`${p} ainda carrega o módulo direto`);
+  }
+  assert.equal(registroFisicaPorEndereco("/laboratorio-experimento/","?topico=spring").slug,"lab-massa-mola");
+  assert.equal(registroFisicaPorEndereco("/laboratorio-experimento/","?topico=optics-concave-mirror").slug,"lab-espelho-concavo");
+  assert.equal(registroFisicaPorEndereco("/laboratorio/"),null);
 });

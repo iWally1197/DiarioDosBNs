@@ -1,7 +1,7 @@
 /* Diário dos BNs — circuitos elétricos: a bancada em SVG (desenho, arraste, fios, zoom e animação da corrente).
    Não calcula nada de física: lê a solução do modelo e mostra. As mudanças no circuito passam por "ao" (app.js). */
-import { TIPOS, CORES_LED, CORES_FIO, faixas } from './componentes.js?v=circuitos-20261222-1';
-import { medida } from './formato.js?v=circuitos-20261222-1';
+import { TIPOS, CORES_LED, CORES_FIO, faixas } from './componentes.js?v=circuitos-20261230-1';
+import { medida } from './formato.js?v=circuitos-20261230-1';
 
 const NS = 'http://www.w3.org/2000/svg';
 export const GRADE = 10;

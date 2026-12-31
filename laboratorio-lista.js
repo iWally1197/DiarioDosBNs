@@ -2,11 +2,11 @@
    É a mesma lista da página /laboratorio/ (catálogo) e da central 3D do Modo interativo
    (lab-antigo/labs.js): os mesmos laboratórios, na mesma ordem e com os mesmos endereços.
    Um laboratório aparece quando está liberado aqui (registro de publicação ou exceção abaixo)
-   e publicado no painel administrativo (tabela "animations"); o de vetores fica sempre disponível. */
+   e publicado no painel administrativo (tabela "animations"). Todos, inclusive o de vetores, seguem o painel. */
 import { experiments } from "./laboratorio-catalogo.js?v=visao-20261230-1";
-import { laboratoryPublicationByExperimentId, laboratoryPublicationSlugs } from "./laboratorio-publicacao.js?v=laboratory-publication-sync-20261211-1";
+import { laboratoryPublicationByExperimentId, laboratoryPublicationSlugs, publicadosOuPadrao } from "./laboratorio-publicacao.js?v=pub-20261230-1";
 
-export { laboratoryPublicationSlugs };
+export { laboratoryPublicationSlugs, publicadosOuPadrao };
 
 /* os quatro espelhos ficam reunidos numa só página (/laboratorio-espelhos/) */
 export const mirrorTopicIds = new Set(["optics-reflection", "optics-concave-mirror", "optics-concave-parabolic-mirror", "optics-convex-mirror"]);
@@ -22,15 +22,18 @@ export const vectorLabExperiment = {
   status: "Funcional"
 };
 
+/* laboratórios com página própria que não estão em laboratorio-catalogo.js */
+export const circuitsLabExperiment = { id: "lab-circuits", title: "Circuitos elétricos", category: "Eletrodinâmica", level: "Ensino médio", mode: "2D", description: "Monte circuitos com fontes, resistores, medidores e capacitores, e resolva desafios na bancada.", destination: "/laboratorio-circuitos-eletricos/", status: "Funcional" };
+export const pendulumExperiment = { id: "pendulum", title: "Pêndulo simples", category: "Oscilações", level: "Ensino médio", mode: "2D", description: "Período, energia e trajetória de um pêndulo simples.", status: "Funcional" };
+
 /* laboratórios que podem aparecer no catálogo, na ordem do catálogo */
 export const allowedExperiments = [...experiments.filter((item) => {
   if (item.id === "optics-mirrors") return true;
   if (mirrorTopicIds.has(item.id) || item.hiddenFromCatalog) return false;
   return laboratoryPublicationByExperimentId.has(item.id);
-}), vectorLabExperiment];
+}), vectorLabExperiment, circuitsLabExperiment, pendulumExperiment];
 
 export function isPublishedCatalogExperiment(item, publishedSlugs) {
-  if (item.id === "lab-vectors") return true;
   if (item.id === "optics-mirrors") {
     return [...mirrorTopicIds].some((id) => {
       const publication = laboratoryPublicationByExperimentId.get(id);
@@ -62,6 +65,11 @@ export const labDiagrams = {
   'movimento-retilineo': '<path d="M9 48h64"/><path d="m60 38 13 10-13 10"/><circle cx="24" cy="48" r="7"/><path class="secondary" d="M10 30c14-2 26-8 40-20"/>',
   mru: '<path d="M9 48h64"/><path d="m60 38 13 10-13 10"/><circle cx="24" cy="48" r="7"/><circle class="secondary" cx="49" cy="48" r="7"/>',
   muv: '<path d="M10 56 28 46l18-13 22-21"/><path class="secondary" d="M10 59h64M10 59V12"/>',
+  freefall: '<path class="secondary" d="M12 64h62M43 8v8m0-8-4 5m4-5 4 5"/><circle cx="29" cy="28" r="6"/><circle cx="57" cy="28" r="9"/><path d="M29 38v18m0 0-4-6m4 6 4-6M57 41v15m0 0-4-6m4 6 4-6"/>',
+  "faraday-induction": '<ellipse cx="43" cy="38" rx="20" ry="11"/><path class="secondary" d="M8 24h70M8 38h12m46 0h12M8 52h70"/>',
+  "lab-circuits": '<path d="M12 20h18l3-6 6 12 6-12 6 12 3-6h20v36H12z"/><path class="secondary" d="M38 48v16m8-20v24"/>',
   "lab-vectors": '<path d="M43 65V11m0 0-5 8m5-8 5 8M12 39h62m0 0-8-5m8 5-8 5"/><path class="secondary" d="M21 57 61 23m0 0-1 10m1-10-10 1M21 57h40M21 57V23"/>'
 };
-export const labDiagramSvg = (id) => `<svg viewBox="0 0 86 76" aria-hidden="true">${labDiagrams[id] || ""}</svg>`;
+/* laboratório sem desenho próprio: um frasco com gráfico */
+const DESENHO_GERAL = '<path d="M14 10v52h60"/><path class="secondary" d="M18 54c10-2 14-34 26-34s14 22 28 20"/><circle cx="44" cy="20" r="3"/>';
+export const labDiagramSvg = (id) => `<svg viewBox="0 0 86 76" aria-hidden="true">${labDiagrams[id] || DESENHO_GERAL}</svg>`;

@@ -47,6 +47,7 @@ test('os controles citados nos roteiros existem no laboratório (ids conferidos 
   const fontes = (id) => {
     const html = arquivosDaPagina(id).map((f) => readFileSync(path.join(RAIZ, f), 'utf8')).join('\n');
     const scripts = [...html.matchAll(/src="\/?([\w/.-]+\.js)(?:\?[^"]*)?"/g)].map((m) => m[1]).filter((f) => !f.startsWith('tutoriais/'));
+    for (const [, l] of html.matchAll(/data-modulo(?:-lab)?="([^"]+)"/g)) for (const m of l.split(' ')) scripts.push(m.replace(/\?.*$/, '')); // carregados pela entrada (laboratorio-*-acesso.js)
     const pastas = new Set(scripts.map((f) => path.dirname(f)).filter((d) => d !== '.'));
     let texto = html;
     for (const f of scripts) if (existsSync(path.join(RAIZ, f))) texto += readFileSync(path.join(RAIZ, f), 'utf8');

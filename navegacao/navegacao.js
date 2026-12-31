@@ -6,9 +6,9 @@
    · lista de laboratórios de Física publicada (a mesma consulta do catálogo /laboratorio/);
    · busca geral (janela com sugestões, caixa da página inicial e a página /busca/);
    · visitas recentes (“Continue de onde parou”, guardadas só neste navegador). */
-import { PAGINAS, ICONES, AREAS, ATALHOS, paginaDoCaminho } from './mapa-do-site.js?v=nav-20261230-1';
+import { PAGINAS, ICONES, AREAS, ATALHOS, paginaDoCaminho } from './mapa-do-site.js?v=nav-20261230-2';
 
-const VERSAO = 'nav-20261230-1';
+const VERSAO = 'nav-20261230-2';
 const root = document.documentElement;
 const header = document.querySelector('header.site-header[data-nav="2"]');
 const celular = matchMedia('(max-width: 1080px)');
@@ -324,24 +324,15 @@ async function verificarSessao(area, botao) {
 }
 
 /* ------------------------------------------------------------------ laboratórios de Física publicados */
-const ICONE_LAB = { 'movimento-retilineo': 'movimento', 'relatividade-geral': 'universo', mru: 'movimento', muv: 'movimento', projectile: 'experimento', 'optics-mirrors': 'espelho', 'lens-diverging': 'espelho', 'optica-visao': 'espelho', 'lab-magnetic-field': 'ima', 'faraday-induction': 'inducao', freefall: 'queda', 'lab-vectors': 'vetor' };
+const ICONE_LAB = { 'movimento-retilineo': 'movimento', 'relatividade-geral': 'universo', mru: 'movimento', muv: 'movimento', projectile: 'experimento', 'optics-mirrors': 'espelho', 'lens-diverging': 'espelho', 'optica-visao': 'espelho', 'lab-magnetic-field': 'ima', 'faraday-induction': 'inducao', freefall: 'queda', 'lab-circuits': 'experimento', 'lab-vectors': 'vetor' };
 const NOME_CURTO = { 'movimento-retilineo': 'Movimento retilíneo', 'relatividade-geral': 'Relatividade geral', mru: 'MRU', muv: 'MRUV', 'lab-vectors': 'Vetores' };
 let fisica = null;
 export function laboratoriosDeFisica() {
   if (!fisica) fisica = (async () => {
-    const L = await import('/laboratorio-lista.js?v=central-20261230-1');
-    let visiveis;
-    try {
-      const { supabasePromise } = await import('/src-supabase.js?v=single-client-20261130-1');
-      const cliente = await prazo(supabasePromise, 5000);
-      if (!cliente) throw new Error('sem serviço');
-      const { data, error } = await prazo(cliente.from('animations').select('slug').in('slug', L.laboratoryPublicationSlugs), 5000);
-      if (error) throw error;
-      const publicados = new Set((data || []).map((linha) => linha.slug));
-      visiveis = L.allowedExperiments.filter((x) => L.isPublishedCatalogExperiment(x, publicados));
-    } catch {
-      visiveis = [...L.allowedExperiments]; // mesma regra do catálogo quando a consulta falha
-    }
+    const L = await import('/laboratorio-lista.js?v=pub-20261230-1');
+    const { lerPublicados } = await import('/laboratorio-estado.js?v=pub-20261230-1');
+    const publicados = L.publicadosOuPadrao((await lerPublicados()).publicados); // leitura de visitante, nunca com a sessão da pessoa
+    const visiveis = L.allowedExperiments.filter((x) => L.isPublishedCatalogExperiment(x, publicados));
     return visiveis.map((x) => ({
       id: x.id,
       titulo: NOME_CURTO[x.id] || x.title.replace(/^Laboratório de /, '').replace(/^./, (c) => c.toUpperCase()),
@@ -381,16 +372,17 @@ async function preencherFisica() {
   // busca: entram só os publicados
   buscaModulo().then((B) => B.acrescentar(labs.map((x) => ({ t: x.tituloLongo, u: x.url, c: 'laboratorio', d: x.descricao, k: `física laboratório simulação experimento ${x.categoria} ${x.titulo}`, i: x.icone, a: 'fisica' })))).catch(() => {});
 }
-/* laboratórios de Química fora do ar no painel (Gerenciar laboratórios → Química): saem do menu, do rodapé,
-   das novidades, dos cartões “Continue explorando” e da busca. O mapa do site lista todos; o filtro é aqui. */
-async function ocultarQuimicaForaDoAr() {
+/* laboratórios fora do ar no painel (Física e Química): saem do menu, do rodapé, das novidades, dos cartões
+   “Continue explorando” e da busca. O mapa do site lista todos; o filtro é aqui. */
+async function ocultarForaDoAr() {
   if (/^\/admin/.test(location.pathname)) return;
-  let P, estado;
+  let fora;
   try {
-    P = await import('/laboratorio-quimica-publicacao.js?v=quimica-pub-20261220-1');
-    estado = await P.lerEstadoQuimica();
+    const [P, L, F] = await Promise.all([import('/laboratorio-quimica-publicacao.js?v=pub-20261230-1'), import('/laboratorio-lista.js?v=pub-20261230-1'), laboratoriosDeFisica()]);
+    const estado = await P.lerEstadoQuimica(), noAr = new Set(F.map((x) => x.url));
+    fora = [...P.QUIMICA_PUBLICACAO.filter((r) => !estado.visivel(r.id)).map((r) => r.pagina),
+      ...L.allowedExperiments.map((x) => L.labUrl(x)).filter((u) => !u.includes('?') && !noAr.has(u))];
   } catch { return; }
-  const fora = P.QUIMICA_PUBLICACAO.filter((r) => !estado.visivel(r.id)).map((r) => r.pagina);
   if (!fora.length) return;
   const caminhoDe = (href) => { try { return new URL(href, location.href).pathname.replace(/\/index\.html$/, '/').replace(/\.html$/, '/'); } catch { return ''; } };
   const zonas = '#primary-nav, .site-footer, .nav2-novidades, .nav2-hub-secao, .nav2-inicio-secao, .nav2-rel';
@@ -780,7 +772,7 @@ function iniciar() {
   void iniciarPaginaBusca();
   registrarVisita();
   mostrarRecentes();
-  void ocultarQuimicaForaDoAr();
+  void ocultarForaDoAr();
   if (document.querySelector('[data-labs-fisica],[data-conta-fisica]')) void preencherFisica();
   if (document.querySelector('[data-labs-fisica]')) void preencherCadastrados();
 }

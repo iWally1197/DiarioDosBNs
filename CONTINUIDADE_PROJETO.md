@@ -2,7 +2,7 @@
 
 > **Leia este arquivo primeiro em toda nova sessão.** Depois analise o código atual e continue de onde parou. Não recomece do zero e preserve todas as funcionalidades existentes.
 
-Última atualização: 30/12/2026 · Etapa mais recente: **Auditoria de interatividade de todos os laboratórios** · antes: **Câmara 3D de espalhamento de Rutherford (vista antiga recuperada)** · antes: **Laboratório de óptica da visão (sete laboratórios)** · antes: **Laboratório de lente divergente 2D** · antes: **Laboratório de circuitos elétricos 2D (publicado só para administradores)** · antes: **Páginas de laboratórios de Física e Química padronizadas (mesma interface)** · antes: **Gerenciar laboratórios com Física e Química na mesma página**, **Construção molecular VR com dois botões**, **Laboratório de Pilhas, Etapa 4 de 4 (concluído)**
+Última atualização: 30/12/2026 · Etapa mais recente: **Publicar e tirar do ar valendo de verdade no site** · antes: **Auditoria de interatividade de todos os laboratórios** · antes: **Câmara 3D de espalhamento de Rutherford (vista antiga recuperada)** · antes: **Laboratório de óptica da visão (sete laboratórios)** · antes: **Laboratório de lente divergente 2D** · antes: **Laboratório de circuitos elétricos 2D (publicado só para administradores)** · antes: **Páginas de laboratórios de Física e Química padronizadas (mesma interface)** · antes: **Gerenciar laboratórios com Física e Química na mesma página**, **Construção molecular VR com dois botões**, **Laboratório de Pilhas, Etapa 4 de 4 (concluído)**
 
 ---
 
@@ -753,3 +753,13 @@
 - **Tela cheia sem a API (iPhone):** `tela-cheia.js`, posto pelo gerador (`TELA_CHEIA` em `ferramentas/navegacao.mjs`).
 - **Ferramentas** (Playwright só no ambiente de testes): `npm run audit:interatividade` (aciona cada controle; `--so=a|b`, `--tela=`, `--cheia=1`), `npm run audit:cobertura` (controle debaixo de outro elemento em 5 tamanhos) e `npm run test:interatividade` (regressão). "Morto" pode ser legítimo: campo que só é lido por outro botão.
 - **Versões:** `pnl-20261230-1`, `tut-20261230-1`, `construcao-20261230-1`, `pilhas-20261230-1`; páginas de Modelos (`modelos-20261230-1`) e Tabela (`tabela-20261230-1`) com versão própria, porque os módulos internos são importados por outros laboratórios com a versão antiga.
+
+## 30/12/2026 — Publicar e tirar do ar os laboratórios (Física e Química)
+- **Causa:** os botões gravavam no banco (registro de acesso: PATCH 200 e linhas alteradas); o site público é que lia errado. (1) O catálogo e o menu de Física consultavam com a sessão de quem estava na conta e tomavam "linha visível" por "publicado"; a regra do banco mostra ao administrador também os que estão fora do ar. (2) Nenhuma página de Física conferia o estado: o endereço direto abria sempre. (3) Só 10 laboratórios de Física tinham registro; Vetores estava fixo como publicado.
+- **Leitura única:** `laboratorio-estado.js` (`lerPublicados`), sempre anônima e sem cache. Usada por catálogos, menu, busca, central 3D e páginas. **Regra:** nenhuma lista pública consulta `animations` com a sessão da pessoa. Sem resposta do banco: último estado conhecido no navegador ou o padrão do registro.
+- **Entrada das páginas:** `laboratorio-acesso.js` (comum), `laboratorio-fisica-acesso.js` e `laboratorio-quimica-acesso.js`. Página nova: `data-modulo` no lugar do script do laboratório, registro em `laboratorio-publicacao.js` e página em `PAGINAS`.
+- **Fora do ar** agora some das listas (antes: cartão "Temporariamente indisponível"); o endereço direto mostra um aviso; o administrador vê o laboratório com uma faixa. Circuitos elétricos também segue o painel (`lab-circuitos-eletricos`).
+- **Painel:** `admin/publicar-laboratorio.js` (Física e Química): sucesso só com a linha confirmada pelo banco e conferência da leitura pública; explica sessão expirada, permissão, segundo fator, falta de rede e mudança feita por outro administrador.
+- **Banco:** `supabase/migrations/20261230230000_publicacao_laboratorios.sql` (published_at, registros "lab-…" só do administrador, 24 registros novos). **Aplicar ANTES de publicar o site**: sem o registro, Vetores, Queda livre e Faraday ficariam fora do ar até o administrador abrir o painel.
+- **Limite:** o site é estático (GitHub Pages): a página fechada não executa o laboratório, mas os arquivos .js continuam públicos no servidor.
+- **Testes:** `ferramentas/auditoria/publicacao.mjs` (ponta a ponta) e bloco P de `seguranca/testes-banco.sql`. Versão `pub-20261230-1`.

@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const VERSAO = 'nav-20261230-1';
+const VERSAO = 'nav-20261230-2';
 const DS_ANTIGA = /caderno-2026120[23]-1/g, DS_NOVA = 'caderno-20261204-1';
 const M = await import(path.join(RAIZ, 'navegacao/mapa-do-site.js'));
 const { PAGINAS, MENU, RODAPE, ICONES, AREAS, NOVIDADES, trilha } = M;
@@ -207,7 +207,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     for (const arq of arquivosDe(id)) {
       const caminho = path.join(RAIZ, arq);
       const antes = readFileSync(caminho, 'utf8');
-      const depois = comTutorial(antes.replace(DS_ANTIGA, DS_NOVA).replace(/quick-menu\.js\?v=[\w-]+/g, `quick-menu.js?v=${VERSAO}`).replace(/clean-links\.js\?v=[\w-]+/g, `clean-links.js?v=${VERSAO}`), id);
+      const depois = comTutorial(antes.replace(DS_ANTIGA, DS_NOVA).replace(/\/navegacao\/navegacao\.(css|js)\?v=[\w-]+/g, `/navegacao/navegacao.$1?v=${VERSAO}`).replace(/quick-menu\.js\?v=[\w-]+/g, `quick-menu.js?v=${VERSAO}`).replace(/clean-links\.js\?v=[\w-]+/g, `clean-links.js?v=${VERSAO}`), id);
       if (antes !== depois) { mudados++; if (!soVerificar) writeFileSync(caminho, depois); }
     }
   }
