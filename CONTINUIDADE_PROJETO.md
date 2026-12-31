@@ -760,6 +760,6 @@
 - **Entrada das páginas:** `laboratorio-acesso.js` (comum), `laboratorio-fisica-acesso.js` e `laboratorio-quimica-acesso.js`. Página nova: `data-modulo` no lugar do script do laboratório, registro em `laboratorio-publicacao.js` e página em `PAGINAS`.
 - **Fora do ar** agora some das listas (antes: cartão "Temporariamente indisponível"); o endereço direto mostra um aviso; o administrador vê o laboratório com uma faixa. Circuitos elétricos também segue o painel (`lab-circuitos-eletricos`).
 - **Painel:** `admin/publicar-laboratorio.js` (Física e Química): sucesso só com a linha confirmada pelo banco e conferência da leitura pública; explica sessão expirada, permissão, segundo fator, falta de rede e mudança feita por outro administrador.
-- **Banco:** `supabase/migrations/20261230230000_publicacao_laboratorios.sql` (published_at, registros "lab-…" só do administrador, 24 registros novos). **Aplicar ANTES de publicar o site**: sem o registro, Vetores, Queda livre e Faraday ficariam fora do ar até o administrador abrir o painel.
+- **Banco:** `supabase/migrations/20261231004838_publicacao_laboratorios.sql` (aplicada em 30/12/2026; published_at, registros "lab-…" só do administrador, 24 registros novos).
 - **Limite:** o site é estático (GitHub Pages): a página fechada não executa o laboratório, mas os arquivos .js continuam públicos no servidor.
 - **Testes:** `ferramentas/auditoria/publicacao.mjs` (ponta a ponta) e bloco P de `seguranca/testes-banco.sql`. Versão `pub-20261230-1`.
